@@ -1126,51 +1126,106 @@
         </span> `;
     }
 
+    // Escape API/file text before inserting it into HTML.
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    // Both local word datasets use the same Surah:Ayah:Word location keys.
+    let indopakWordData = null;
+    let englishWbwData = null;
+    let wordDataPromise = null;
+
+    async function loadWordData() {
+      if (indopakWordData && englishWbwData) return true;
+      if (wordDataPromise) return wordDataPromise;
+
+      wordDataPromise = (async () => {
+        try {
+          const [arabicResponse, englishResponse] = await Promise.all([
+            fetch("./indopak-nastaleeq.json"),
+            fetch("./english-wbw-translation.json")
+          ]);
+          if (!arabicResponse.ok) throw new Error(`IndoPak data: HTTP ${arabicResponse.status}`);
+          if (!englishResponse.ok) throw new Error(`English WBW data: HTTP ${englishResponse.status}`);
+
+          const [arabicData, englishData] = await Promise.all([
+            arabicResponse.json(),
+            englishResponse.json()
+          ]);
+
+          if (!arabicData || typeof arabicData !== "object" ||
+              !englishData || typeof englishData !== "object") {
+            throw new Error("Word data files have an unexpected format.");
+          }
+
+          indopakWordData = arabicData;
+          englishWbwData = englishData;
+          console.info("Loaded local IndoPak and English word-by-word datasets.");
+          return true;
+        } catch (error) {
+          console.warn("Local word datasets could not be loaded; using Quran.com API word data instead.", error);
+          indopakWordData = null;
+          englishWbwData = null;
+          return false;
+        } finally {
+          wordDataPromise = null;
+        }
+      })();
+
+      return wordDataPromise;
+    }
+
     function processVerseWords(words, ayahNum, verseKey) {
       if (!words || !words.length) return { arabicHtml: "", plainText: "" };
 
-      let normalWords = [];
-      
-      for (let i = 0; i < words.length; i++) {
-        const w = words[i];
+      const [surahId] = verseKey.split(":").map(Number);
+      let fallbackWordNumber = 0;
+      const normalWords = [];
+
+      for (const w of words) {
         if (w.char_type_name === "end") continue;
-        
-        let text = w.text_indopak || w.text || "";
-        
-        // Filter out rub-el-hizb marker (۞) completely
+
+        fallbackWordNumber++;
+        const wordNumber = Number(w.position) || fallbackWordNumber;
+        const location = `${surahId}:${ayahNum}:${wordNumber}`;
+        const localArabicWord = indopakWordData && indopakWordData[location];
+        const localEnglishWord = englishWbwData && englishWbwData[location];
+
+        let text = (localArabicWord && localArabicWord.text) || w.text_indopak || w.text || "";
         if (text === "۞" || w.char_type_name === "rub_el_hizb") continue;
 
-        let translation = (w.translation && w.translation.text) ? w.translation.text : "";
-        translation = translation.replace(/'/g, "'").replace(/"/g, '"');
+        const translation = (typeof localEnglishWord === "string" && localEnglishWord) ||
+          ((w.translation && w.translation.text) ? w.translation.text : "");
 
-        const isSymbolOrWaqf = 
-          w.char_type_name === "waqf" || 
-          w.char_type_name === "symbol" || 
+        const isSymbolOrWaqf =
+          w.char_type_name === "waqf" ||
+          w.char_type_name === "symbol" ||
           w.word_type === "waqf" ||
           /^[ۖۗۘۙۚۛۜ۝۩ٱۨ]/.test(text);
 
-        normalWords.push({
-          text: text,
-          translation: translation,
-          isWaqf: isSymbolOrWaqf
-        });
+        normalWords.push({ text, translation, isWaqf: isSymbolOrWaqf });
       }
 
       const lastIndex = normalWords.length - 1;
-
-      let renderedWordsHtml = normalWords.map((item, idx) => {
+      const renderedWordsHtml = normalWords.map((item, idx) => {
         const isTrailingWaqf = item.isWaqf && idx === lastIndex;
-        const classList = `word-tooltip ${isTrailingWaqf ? 'trailing-waqf' : ''}`;
+        const classList = `word-tooltip ${isTrailingWaqf ? "trailing-waqf" : ""}`;
+        const safeText = escapeHtml(item.text);
 
         if (item.isWaqf) {
-          return `<span class="${classList}" data-translation="" title="">${item.text}</span>`;
+          return `<span class="${classList}" data-translation="" title="">${safeText}</span>`;
         }
-        return `<span class="${classList}" data-translation="${item.translation}" title="${item.translation}">${item.text}</span>`;
+
+        const safeTranslation = escapeHtml(item.translation);
+        return `<span class="${classList}" data-translation="${safeTranslation}" title="${safeTranslation}">${safeText}</span>`;
       });
 
       return {
         arabicHtml: renderedWordsHtml.join(" ") + getAyahMarkerSvg(ayahNum),
-        plainText: normalWords.filter(i => !i.isWaqf).map(item => item.text).join(" ")
+        plainText: normalWords.filter(item => !item.isWaqf).map(item => item.text).join(" ")
       };
     }
 
@@ -1233,6 +1288,8 @@
 
         if (chaptersData.length === 0) await loadChapters();
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+        // Mushaf mode uses page images, so it does not need the word datasets.
+        if (hash !== "/" && displayMode !== "mushaf") await loadWordData();
         populateEveryAyahQariDropdown();
 
         resetNavControls();
@@ -1749,7 +1806,7 @@
                   </div>
                 </div>
                 <div class="text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
-                ${translatedText ? `<div class="text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translatedText}</div>` : ''}
+                ${translatedText ? `<div class="text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${escapeHtml(translatedText)}</div>` : ''}
               </div>
             `;
           }).join("")}
@@ -1793,7 +1850,7 @@
         }
         const [, ayahNum] = v.verse_key.split(":").map(Number);
         let translatedText = (translations && translations[ayahNum]) ? String(translations[ayahNum]) : "";
-        if (translatedText) items.push(`<p id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><strong class="theme-accent-text">[${v.verse_key}]</strong> ${translatedText}</p>`);
+        if (translatedText) items.push(`<p id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><strong class="theme-accent-text">[${v.verse_key}]</strong> ${escapeHtml(translatedText)}</p>`);
       });
       return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6"><div class="text-left text-xs sm:text-sm leading-relaxed space-y-2.5">${items.join("")}</div></div>`;
     }
