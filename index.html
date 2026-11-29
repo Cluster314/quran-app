@@ -245,9 +245,9 @@
     }
 
     .arabic-aligned-page .mushaf-line {
-      /* Pages after the opening spread use a consistent 550px justified width. */
-      width: min(550px, 100%);
-      max-width: 550px;
+      /* Pages after the opening spread use a consistent 575px justified width. */
+      width: min(575px, 100%);
+      max-width: 575px;
       min-width: 0;
       box-sizing: border-box;
       padding: 0;
@@ -2558,7 +2558,6 @@
           </div>
           ${renderAlignedArabicModeForVerses(pageVerses)}
         `;
-        requestAnimationFrame(fitArabicAlignedLines);
         initScrollObserver();
         restoreScrollPosition();
         return;
@@ -2672,7 +2671,6 @@
         contentContainer.innerHTML = renderMushafModeForPages(uniquePages, null, customHeaderTitle || "Quran");
       } else if (displayMode === "reading-arabic") {
         contentContainer.innerHTML = renderAlignedArabicModeForVerses(currentLoadedVerses);
-        requestAnimationFrame(fitArabicAlignedLines);
       }
       initScrollObserver();
       restoreScrollPosition();
@@ -2695,21 +2693,6 @@
 
     function renderMushafModeForVerses(verses) {
       return renderMushafModeForPages(getPagesForVerseRange(verses));
-    }
-
-    function fitArabicAlignedLines() {
-      document.querySelectorAll(
-        ".arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line"
-      ).forEach(line => {
-        line.style.fontSize = "";
-        const baseSize = parseFloat(getComputedStyle(line).fontSize) || 24;
-        let size = baseSize;
-        // Shrink only the lines that would otherwise overflow their 550px box.
-        while (line.scrollWidth > line.clientWidth + 1 && size > 10) {
-          size -= 0.5;
-          line.style.fontSize = size + "px";
-        }
-      });
     }
 
     function renderAlignedArabicModeForVerses(verses) {
@@ -2741,7 +2724,7 @@
               <section class="arabic-aligned-page ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
                 style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                 ${renderedLines.join("")}
-                <div class="arabic-aligned-page-number" aria-label="Page ${pageNumber}">${pageNumber}</div>
+                <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}">${pageNumber}</div>
               </section>
             `;
           }).join("")}
