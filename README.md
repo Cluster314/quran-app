@@ -1,125 +1,91 @@
-# My Quran App 
-([See It Here](https://cluster314.github.io/quran-app)) 
+# The Noble Quran — Indo-Pak Reader
 
-This is a Quran app that I made.
+[**Open the Quran App**](https://cluster314.github.io/quran-app/)
 
-Features:
+A browser-based Quran reader built around the Indo-Pak Arabic script, with multiple reading modes, translations, recitation audio, memorization tools, and customizable themes.
 
-- **Quran Reading**
-  - Indo-Pak Quran Arabic script
-  - Verse-by-verse reading
-  - Arabic-only reading
-  - Translation reading
-  - Mushaf (page-style) reading
-  - Quran page layout
-  - Quran text display
+## Features
 
-- **Quran Navigation**
-  - Surah navigation
-  - Juz navigation (30 Juz)
-  - Page navigation
-  - Individual Ayah navigation
-  - Verse range navigation
-  - Surah selection dropdown
-  - Starting Surah and Ayah selection
-  - Ending Surah and Ayah selection
-  - URL hash-based navigation
-  - Direct Quran location navigation
+### Quran Reading
+- Indo-Pak Quran Arabic script
+- Verse-by-verse reading
+- Arabic-only reading with aligned Quran text
+- Translation reading
+- Desktop-only Mushaf mode with a two-page, page-style layout
+- Surah names rendered with a dedicated Quranic Surah-name font
+- Basmala displayed beneath applicable Surah headings
+- Word-by-word translation tooltips in supported reading modes
 
-- **Quran Audio Player**
-  - Play recitation
-  - Pause recitation
-  - Stop recitation
-  - Individual Ayah playback
-  - Selected Ayah range playback
-  - Current playback status
-  - Current recitation information
-  - Sticky bottom audio player
-  - Audio playback while navigating
-  - Mishari Rashid al-Afasy recitation
+### Navigation
+- Browse all 114 Surahs
+- Navigate through all 30 Juz
+- Navigate by Quran page
+- Jump to an individual Ayah
+- Read a custom Ayah range
+- Select starting and ending Surahs and Ayahs
+- URL hash-based navigation and direct links to Quran locations
 
-- **Audio Playback Settings**
-  - Playback speed control (0.75x, 1.0x, 1.25x, 1.5x, 2.0x)
-  - Audio range selection
-  - Automatic next Ayah playback
-  - Playback completion handling
+### Audio Player
+- Listen to Mishari Rashid al-Afasy recitation
+- Play, pause, and stop recitation
+- Play individual Ayahs or selected Ayah ranges
+- Sticky bottom audio player
+- Playback status and recitation information
+- Continue audio playback while navigating
 
-- **Ayah Repetition and Memorization**
-  - Repeat individual Ayah
-  - Infinite Ayah repetition
-  - Custom Ayah repetition count
-  - Repeat selected Ayah range
-  - Infinite range repetition
-  - Custom range repetition count
-  - Automatic progression between verses
-  - Automatic stopping after selected repetitions
+### Repetition and Memorization
+- Repeat an individual Ayah
+- Repeat an Ayah indefinitely or a chosen number of times
+- Repeat a selected Ayah range
+- Set a repetition count for a range
+- Automatically progress between verses
+- Stop automatically when the selected repetitions are complete
 
-- **Reading Modes**
-  - Verse mode
-  - Arabic mode
-  - Translation mode
-  - Mushaf mode
+### Appearance and Settings
+- Dark, Light, Sepia, and OLED themes
+- Customizable accent colors:
+  - Diamond Blue
+  - Gold
+  - Emerald Green
+  - Sunset Orange
+  - Amethyst Purple
+- Persistent theme and accent preferences
+- Settings popup with a glow on/off toggle
+- Glow preference saved between visits
+- Arabic word tooltips styled with the selected accent
 
-- **Appearance and Themes**
-  - Dark theme
-  - Light theme
-  - Sepia theme
-  - OLED theme
-  - Accent color customization
-  - Diamond Blue accent
-  - Gold accent
-  - Emerald Green accent
-  - Sunset Orange accent
-  - Amethyst Purple accent
-  - Persistent theme preferences
-  - Persistent accent color preferences
+### Quran Utilities
+- Copy individual Ayahs or Quran text
+- Copy confirmation notification
+- Open the corresponding Quran location on Quran.com
+- Track total reading time, saved between visits
 
-- **Quran Verse Utilities**
-  - Copy individual Quran Ayah
-  - Copy Quran text to clipboard
-  - Copy confirmation notification
-  - Open corresponding Quran location on Quran.com
+### Responsive Experience
+- Mobile-friendly navigation and audio controls
+- Responsive reading layouts
+- Mushaf mode is available on desktop-sized screens; on mobile, selecting or opening a Mushaf link switches to Arabic reading mode
+- Arabic typography optimized with dedicated fonts
 
-- **Reading Time Tracker**
-  - Track total time spent in the application
-  - Display time in minutes and seconds
-  - Automatically update the timer
-  - Save tracked time in local storage
-  - Retain tracked time between visits
+## Data and Integrations
+- Quran.com API integration
+- Quran translation data
+- Word-by-word translation data
+- Indo-Pak Quran word data
+- 15-line Mushaf page-layout data
+- Quran page mapping data
+- Recitation audio streaming
+- Browser local storage for preferences and reading-time tracking
 
-- **User Interface and Experience**
-  - Responsive mobile layout
-  - Desktop-friendly layout
-  - Mobile-friendly navigation
-  - Mobile-friendly audio controls
-  - Arabic typography optimization
-  - Loading indicators
-  - Playback status indicators
-  - Navigation dropdowns
+## Built With
+- HTML, CSS, and JavaScript
+- Tailwind CSS
+- Quran.com data and API services
+- Custom Indo-Pak and Surah-name fonts
 
-- **Data and Storage**
-  - Quran content integration
-  - Quran.com API integration
-  - Quran translation JSON dataset
-  - Translation caching
-  - Audio streaming
-  - Browser local storage
-  - Persistent user preferences
-  - Quran page mapping data
+## Live App
 
-- **External Integrations**
-  - Quran.com integration
-  - Quran.com verse links
-  - Quran recitation audio sources
-  - Quran content API
+[https://cluster314.github.io/quran-app/](https://cluster314.github.io/quran-app/)
 
-- **Technical Features**
-  - URL hash-based navigation
-  - Direct Quran position linking
-  - Local preference persistence
-  - Client-side state management
-  - Cached translation data
-  - Responsive rendering
-  - Browser-based application
+---
 
-Hope you like it!
+Made with care to make reading and listening to the Quran accessible and comfortable.
