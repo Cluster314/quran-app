@@ -763,23 +763,6 @@
       .mushaf-spread.turning-forward,.mushaf-spread.turning-backward { animation-duration:.01ms; }
     }
 
-
-
-    /* Page 2 in the 15-line Mushaf has fully stretched word spacing.
-       Each line spans the complete text width, matching the later pages. */
-    .mushaf-page-2 .mushaf-line:not(.mushaf-basmala) {
-      display:flex;
-      flex-direction:row;
-      justify-content:space-between;
-      align-items:center;
-      width:100%;
-      text-align:initial !important;
-      text-align-last:auto !important;
-      white-space:nowrap;
-    }
-    .mushaf-page-2 .mushaf-line:not(.mushaf-basmala) .mushaf-word {
-      flex:0 0 auto;
-    }
     /* Keep both leaves of the Mushaf spread visually identical. */
     .mushaf-spread-page .mushaf-page {
       background:
@@ -2458,7 +2441,7 @@
 
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
-          <div class="mushaf-page ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""}" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+          <div class="mushaf-page" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
             ${linesHtml}
           </div>
         </div>
