@@ -325,6 +325,10 @@
     .mushaf-surah-name {
       align-self: center;
       justify-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .2em;
       direction: ltr;
       font-family: 'SurahNameV2', serif;
       font-size: clamp(1.7rem, 4.2vw, 2.8rem);
@@ -333,9 +337,16 @@
       color: var(--text-arabic);
     }
 
+    .mushaf-surah-ligature { font-family: 'SurahNameV2', serif; }
+
     .mushaf-basmala {
+      display: block;
+      direction: rtl;
+      font-family: 'font-indopak', serif;
+      font-size: .58em;
+      line-height: 1.5;
       text-align: center;
-      font-size: clamp(1.2rem, 3vw, 2rem);
+      color: var(--text-arabic);
     }
 
     @media (max-width: 640px) {
@@ -2590,18 +2601,18 @@
       const alignment = getMushafAlignment(line.alignment);
       const rowStyle = `grid-row:${lineNumber};text-align:${alignment};`;
 
-      if (type.includes("basmala") || type.includes("bismillah")) {
-        const surahNumber = Number(line.surah_number) || 0;
-        if (surahNumber === 1 || surahNumber === 9) return "";
-        if (allowedVerseKeys && (!surahNumber || !allowedVerseKeys.has(`${surahNumber}:1`))) return "";
-        return `<div class="mushaf-line mushaf-basmala" style="${rowStyle}" dir="rtl">${BISMILLAH_ARABIC}</div>`;
-      }
+      // Basmala is rendered inside the Surah heading below so it is never
+      // lost when the layout JSON omits a Surah number on its Basmala row.
+      if (type.includes("basmala") || type.includes("bismillah")) return "";
 
       if (type === "surah_name") {
         const surahNumber = Number(line.surah_number) || 1;
         if (allowedVerseKeys && !allowedVerseKeys.has(`${surahNumber}:1`)) return "";
         const ligature = `surah${String(surahNumber).padStart(3, "0")}`;
-        return `<div class="mushaf-surah-name" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}">${ligature}</div>`;
+        const basmala = surahNumber !== 1 && surahNumber !== 9
+          ? `<span class="mushaf-basmala">${BISMILLAH_ARABIC}</span>`
+          : "";
+        return `<div class="mushaf-surah-name" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}"><span class="mushaf-surah-ligature">${ligature}</span>${basmala}</div>`;
       }
 
       const data = Array.isArray(line.data) ? line.data : [];
