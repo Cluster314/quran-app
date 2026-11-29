@@ -1204,10 +1204,19 @@
       if (indopakWordData) {
         const prefix = `${surahId}:${ayahNum}:`;
         for (let position = lastWordNumber + 1; position <= lastWordNumber + 3; position++) {
-          const marker = indopakWordData[`${prefix}${position}`];
+          const location = `${prefix}${position}`;
+          const marker = indopakWordData[location];
           if (!marker || typeof marker.text !== "string" || !marker.text) break;
           if (marker.text === "۞") continue;
-          normalWords.push({ text: marker.text, translation: "", isWaqf: true });
+
+          const markerTranslation = englishWbwData && englishWbwData[location];
+          normalWords.push({
+            text: marker.text,
+            translation: typeof markerTranslation === "string" ? markerTranslation : "",
+            // Keep ayah-ending symbols as normal tooltip words. They are not
+            // trailing waqf marks and should not receive the waqf positioning.
+            isWaqf: false
+          });
         }
       }
 
