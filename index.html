@@ -230,7 +230,9 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      min-height: clamp(540px, 72vw, 760px);
+      min-height: 0;
+      align-content: start;
+      row-gap: .35rem;
       margin: 0 auto 30px;
       padding: 8px 0 22px;
       border: 0;
@@ -268,7 +270,9 @@
 
     @media (max-width: 640px) {
       .arabic-aligned-page {
-        min-height: 520px;
+        min-height: 0;
+        align-content: start;
+        row-gap: .3rem;
         margin-bottom: 22px;
       }
 
