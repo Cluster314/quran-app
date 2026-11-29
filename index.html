@@ -394,6 +394,150 @@
       font-size: clamp(1.05rem, 2.8vw, 1.8rem);
     }
 
+    /* Interactive right-to-left Mushaf book */
+    .mushaf-book {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      perspective: 1800px;
+    }
+
+    .mushaf-book-stage {
+      position: relative;
+      padding: 10px clamp(38px, 8vw, 76px);
+      touch-action: pan-y;
+    }
+
+    .mushaf-book-stage::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      bottom: 18px;
+      left: 50%;
+      width: 18px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: linear-gradient(90deg, rgba(54,36,16,.16), rgba(255,255,255,.25), rgba(54,36,16,.13));
+      filter: blur(5px);
+      pointer-events: none;
+    }
+
+    .mushaf-book-page-slot {
+      position: relative;
+      transform-style: preserve-3d;
+      transform-origin: right center;
+      will-change: transform;
+    }
+
+    .mushaf-book-page-slot.turning-forward {
+      animation: mushafTurnForward .58s cubic-bezier(.55,.08,.25,1) both;
+    }
+
+    .mushaf-book-page-slot.turning-backward {
+      transform-origin: left center;
+      animation: mushafTurnBackward .58s cubic-bezier(.55,.08,.25,1) both;
+    }
+
+    @keyframes mushafTurnForward {
+      0% { transform: rotateY(0); filter: brightness(1); }
+      45% { filter: brightness(.78); box-shadow: -22px 12px 28px rgba(0,0,0,.22); }
+      100% { transform: rotateY(-180deg); filter: brightness(.9); }
+    }
+
+    @keyframes mushafTurnBackward {
+      0% { transform: rotateY(0); filter: brightness(1); }
+      45% { filter: brightness(.78); box-shadow: 22px 12px 28px rgba(0,0,0,.22); }
+      100% { transform: rotateY(180deg); filter: brightness(.9); }
+    }
+
+    .mushaf-book-page-slot .mushaf-container {
+      margin: 0 auto;
+    }
+
+    .mushaf-book-page-slot .mushaf-page {
+      box-shadow:
+        0 3px 6px rgba(40,27,10,.12),
+        0 16px 38px rgba(0,0,0,.25),
+        inset 0 0 0 5px #f8f0df,
+        inset 0 0 0 6px #c9ad78,
+        inset 0 0 0 9px #f8f0df,
+        inset 0 0 0 10px rgba(167,132,75,.55);
+    }
+
+    .mushaf-book-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px auto 0;
+    }
+
+    .mushaf-turn-button {
+      min-width: 44px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid #b89b68;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #fff8e8, #ead9b8);
+      color: #60451f;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.8);
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    .mushaf-turn-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,.18);
+    }
+
+    .mushaf-turn-button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .mushaf-book-page-count {
+      min-width: 112px;
+      color: var(--text-muted);
+      font: 600 .78rem 'Inter', sans-serif;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .mushaf-book-hint {
+      margin-top: 9px;
+      color: var(--text-muted);
+      text-align: center;
+      font: .7rem 'Inter', sans-serif;
+      opacity: .8;
+    }
+
+    @media (max-width: 640px) {
+      .mushaf-book-stage {
+        padding: 8px 3px;
+      }
+
+      .mushaf-book-stage::before {
+        display: none;
+      }
+
+      .mushaf-book-controls {
+        gap: 9px;
+      }
+
+      .mushaf-turn-button {
+        min-width: 40px;
+        min-height: 38px;
+        padding: 7px 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mushaf-book-page-slot.turning-forward,
+      .mushaf-book-page-slot.turning-backward {
+        animation-duration: .01ms;
+      }
+    }
+
     @media (max-width: 640px) {
       .mushaf-container {
         padding: 0;
@@ -919,6 +1063,12 @@
     let currentAyahRepeatCount = 0;
     let currentRangeRepeatCount = 0;
     let isPlayingAudio = false;
+
+    let mushafBookPages = [];
+    let mushafBookIndex = 0;
+    let mushafBookIsSinglePageRoute = false;
+    let mushafFlipBusy = false;
+
 
     let scrollObserver = null;
     let lastActiveVerseKey = null;
@@ -2140,51 +2290,105 @@
       return `<div class="mushaf-line ${alignmentClass} ${isBasmala ? "mushaf-basmala" : ""}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
     }
 
-    function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null) {
-      let navHeader = "";
-      if (currentPageNum) {
-        navHeader = `
-          <div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center flex items-center justify-between" style="border-color: var(--accent);">
-            <button ${currentPageNum > 1 ? `onclick="navigate('page/${currentPageNum - 1}')"` : "disabled"} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${currentPageNum <= 1 ? "opacity-40 cursor-not-allowed" : "theme-accent-text"}">⬅ Prev</button>
-            <div>
-              <h1 class="text-xl sm:text-2xl font-extrabold">Page ${currentPageNum}</h1>
-              <p class="theme-accent-text font-medium text-3xs sm:text-2xs mt-0.5">Page ${currentPageNum} of ${MAX_PAGES}</p>
-            </div>
-            <button ${currentPageNum < MAX_PAGES ? `onclick="navigate('page/${currentPageNum + 1}')"` : "disabled"} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${currentPageNum >= MAX_PAGES ? "opacity-40 cursor-not-allowed" : "theme-accent-text"}">Next ➡</button>
-          </div>
-        `;
-      } else if (title) {
-        navHeader = `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center" style="border-color: var(--accent);"><h1 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(title)}</h1></div>`;
+    function renderMushafPageMarkup(pageNumber) {
+      const page = mushafLayoutData && mushafLayoutData[String(pageNumber)];
+      if (!page || !page.lines) {
+        return `<div class="mushaf-page flex items-center justify-center"><p class="text-sm" style="color:#8b342b;">Mushaf layout data for page ${pageNumber} is missing.</p></div>`;
       }
 
-      const pagesHtml = pageNumbers.map(pageNumber => {
-        const page = mushafLayoutData && mushafLayoutData[String(pageNumber)];
-        if (!page || !page.lines) {
-          return `<div class="p-8 text-center text-red-400 text-xs">Mushaf layout data for page ${pageNumber} is missing.</div>`;
-        }
+      const lineEntries = Object.entries(page.lines)
+        .sort((a, b) => Number(a[0]) - Number(b[0]));
+      const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
+      const linesHtml = lineEntries
+        .map(([lineNumber, line]) => renderMushafLayoutLine(line, Number(lineNumber)))
+        .join("");
 
-        const lineEntries = Object.entries(page.lines)
-          .sort((a, b) => Number(a[0]) - Number(b[0]));
-        const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
-        const linesHtml = lineEntries
-          .map(([lineNumber, line]) => renderMushafLayoutLine(line, Number(lineNumber)))
-          .join("");
+      return `
+        <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
+          <div class="mushaf-page" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+            ${linesHtml}
+          </div>
+        </div>
+      `;
+    }
 
-        return `
-          <div class="mushaf-container mb-8 text-center" id="page-mushaf-${pageNumber}">
-            <div class="w-full flex items-center my-6">
-              <div class="flex-1 border-t opacity-40" style="border-color: var(--accent);"></div>
-              <span class="px-4 py-1 theme-card border rounded-full theme-accent-text font-bold text-xs tracking-wider uppercase mx-3 shadow-md" style="border-color: var(--accent);">Page ${pageNumber}</span>
-              <div class="flex-1 border-t opacity-40" style="border-color: var(--accent);"></div>
-            </div>
-            <div class="mushaf-page" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
-              ${linesHtml}
+    function updateMushafBookControls() {
+      const prev = document.getElementById("mushafPrevButton");
+      const next = document.getElementById("mushafNextButton");
+      const count = document.getElementById("mushafBookPageCount");
+      if (!prev || !next || !count) return;
+
+      const pageNumber = mushafBookPages[mushafBookIndex] || 1;
+      const canGoBack = mushafBookIsSinglePageRoute ? pageNumber > 1 : mushafBookIndex > 0;
+      const canGoForward = mushafBookIsSinglePageRoute
+        ? pageNumber < MAX_PAGES
+        : mushafBookIndex < mushafBookPages.length - 1;
+
+      prev.disabled = !canGoBack || mushafFlipBusy;
+      next.disabled = !canGoForward || mushafFlipBusy;
+      count.textContent = `Page ${pageNumber} • ${mushafBookIsSinglePageRoute ? MAX_PAGES : mushafBookPages.length} pages`;
+    }
+
+    function turnMushafPage(direction) {
+      if (mushafFlipBusy) return;
+
+      if (mushafBookIsSinglePageRoute) {
+        const current = mushafBookPages[mushafBookIndex] || 1;
+        const target = current + direction;
+        if (target >= 1 && target <= MAX_PAGES) navigate(`page/${target}`);
+        return;
+      }
+
+      const targetIndex = mushafBookIndex + direction;
+      if (targetIndex < 0 || targetIndex >= mushafBookPages.length) return;
+
+      const slot = document.getElementById("mushafBookPageSlot");
+      if (!slot) return;
+
+      mushafFlipBusy = true;
+      slot.classList.remove("turning-forward", "turning-backward");
+      void slot.offsetWidth;
+      slot.classList.add(direction > 0 ? "turning-forward" : "turning-backward");
+
+      window.setTimeout(() => {
+        mushafBookIndex = targetIndex;
+        slot.innerHTML = renderMushafPageMarkup(mushafBookPages[mushafBookIndex]);
+        slot.classList.remove("turning-forward", "turning-backward");
+        mushafFlipBusy = false;
+        updateMushafBookControls();
+      }, 580);
+    }
+
+    function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null) {
+      const validPages = [...new Set((pageNumbers || []).map(Number).filter(n => n >= 1 && n <= MAX_PAGES))];
+      mushafBookIsSinglePageRoute = Boolean(currentPageNum);
+      mushafBookPages = mushafBookIsSinglePageRoute
+        ? [Number(currentPageNum)]
+        : (validPages.length ? validPages : [1]);
+      mushafBookIndex = 0;
+      mushafFlipBusy = false;
+
+      const initialPage = mushafBookPages[0];
+      const heading = title
+        ? `<h1 class="text-base sm:text-lg font-bold mb-3 text-center">${escapeHtml(title)}</h1>`
+        : "";
+
+      return `
+        <section class="mushaf-book" aria-label="Interactive Quran book">
+          ${heading}
+          <div class="mushaf-book-stage" id="mushafBookStage">
+            <div class="mushaf-book-page-slot" id="mushafBookPageSlot">
+              ${renderMushafPageMarkup(initialPage)}
             </div>
           </div>
-        `;
-      }).join("");
-
-      return `${navHeader}<div class="w-full space-y-4 max-w-4xl mx-auto">${pagesHtml}</div>`;
+          <div class="mushaf-book-controls">
+            <button id="mushafPrevButton" class="mushaf-turn-button" onclick="turnMushafPage(-1)" aria-label="Previous page" title="Previous page">❮</button>
+            <span class="mushaf-book-page-count" id="mushafBookPageCount">Page ${initialPage}</span>
+            <button id="mushafNextButton" class="mushaf-turn-button" onclick="turnMushafPage(1)" aria-label="Next page" title="Next page">❯</button>
+          </div>
+          <p class="mushaf-book-hint">Turn pages with the arrows or swipe left and right</p>
+        </section>
+      `;
     }
 
     function renderVerseByVerse(verses, translations) {
