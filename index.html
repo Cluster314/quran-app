@@ -334,6 +334,10 @@
 
       .arabic-aligned-page .mushaf-line {
         font-size: clamp(.85rem, 3.4vw, 1.3rem);
+        /* On phones, keep natural Arabic word spacing instead of stretching
+           every line to fill the available width. */
+        text-align: right !important;
+        text-align-last: right !important;
       }
     }
 
