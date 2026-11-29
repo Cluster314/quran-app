@@ -984,6 +984,25 @@
       box-shadow:none !important;
     }
 
+    /* Keep Arabic-mode tooltips above the header and outside clipped page containers. */
+    .arabic-aligned-flow {
+      position:relative;
+      z-index:2000;
+      overflow:visible !important;
+    }
+    .arabic-aligned-flow .arabic-aligned-page {
+      overflow:visible !important;
+    }
+    .arabic-aligned-flow .mushaf-word {
+      position:relative;
+    }
+    .arabic-aligned-flow .mushaf-word:hover {
+      z-index:2100;
+    }
+    .arabic-aligned-flow .mushaf-word:hover::after {
+      z-index:2200 !important;
+    }
+
     /* Arabic reading-mode word tooltips use the selected accent, not Mushaf gold. */
     .arabic-aligned-flow .mushaf-word[data-translation]:not([data-translation=""]):hover {
       color:var(--accent) !important;
