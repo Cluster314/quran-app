@@ -1168,13 +1168,17 @@
 
       const [surahId] = verseKey.split(":").map(Number);
       let fallbackWordNumber = 0;
+      let lastWordNumber = 0;
       const normalWords = [];
 
       for (const w of words) {
+        // The API's end token is not used: the local IndoPak dataset stores
+        // the actual ayah-ending ornament as its own numbered word entry.
         if (w.char_type_name === "end") continue;
 
         fallbackWordNumber++;
         const wordNumber = Number(w.position) || fallbackWordNumber;
+        lastWordNumber = Math.max(lastWordNumber, wordNumber);
         const location = `${surahId}:${ayahNum}:${wordNumber}`;
         const localArabicWord = indopakWordData && indopakWordData[location];
         const localEnglishWord = englishWbwData && englishWbwData[location];
@@ -1192,6 +1196,19 @@
           /^[ۖۗۘۙۚۛۜ۝۩ٱۨ]/.test(text);
 
         normalWords.push({ text, translation, isWaqf: isSymbolOrWaqf });
+      }
+
+      // In indopak-nastaleeq.json the ayah-ending symbol has its own
+      // location number immediately after the final Arabic word.
+      // Read that entry directly instead of generating a substitute marker.
+      if (indopakWordData) {
+        const prefix = `${surahId}:${ayahNum}:`;
+        for (let position = lastWordNumber + 1; position <= lastWordNumber + 3; position++) {
+          const marker = indopakWordData[`${prefix}${position}`];
+          if (!marker || typeof marker.text !== "string" || !marker.text) break;
+          if (marker.text === "۞") continue;
+          normalWords.push({ text: marker.text, translation: "", isWaqf: true });
+        }
       }
 
       const lastIndex = normalWords.length - 1;
