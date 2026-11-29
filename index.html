@@ -213,6 +213,51 @@
       text-align-last: justify;
     }
 
+    /* Arabic reading mode keeps the merged Mushaf word order and line alignment,
+       but presents it as a clean reading flow rather than a physical book page. */
+    .arabic-aligned-flow {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 8px clamp(8px, 2vw, 20px);
+      color: var(--text-arabic);
+    }
+
+    .arabic-aligned-page {
+      display: grid;
+      width: 100%;
+      min-height: clamp(540px, 72vw, 760px);
+      margin: 0 auto 30px;
+      padding: 8px 0 22px;
+      border: 0;
+      border-bottom: 1px solid var(--border-color);
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      box-sizing: border-box;
+    }
+
+    .arabic-aligned-page .mushaf-line {
+      color: var(--text-arabic);
+      font-size: clamp(.9rem, 2.2vw, 1.55rem);
+      line-height: 1.3;
+    }
+
+    .arabic-aligned-page .mushaf-surah-name {
+      color: var(--text-arabic);
+    }
+
+    @media (max-width: 640px) {
+      .arabic-aligned-page {
+        min-height: 520px;
+        margin-bottom: 22px;
+      }
+
+      .arabic-aligned-page .mushaf-line {
+        font-size: clamp(.68rem, 2.45vw, 1.05rem);
+      }
+    }
+
     .mushaf-word {
       position: relative;
       display: inline-block;
@@ -1980,7 +2025,7 @@
         if (chaptersData.length === 0) await loadChapters();
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
-          if (displayMode === "mushaf") await loadMushafData();
+          if (displayMode === "mushaf" || displayMode === "reading-arabic") await loadMushafData();
           else await loadWordData();
         }
         populateEveryAyahQariDropdown();
@@ -2432,13 +2477,41 @@
 
     function renderContent(verses, translations) {
       if (displayMode === "mushaf") return renderMushafModeForVerses(verses);
-      if (displayMode === "reading-arabic") return renderReadingArabicMode(verses);
+      if (displayMode === "reading-arabic") return renderAlignedArabicModeForVerses(verses);
       if (displayMode === "reading-translation") return renderReadingTranslationMode(verses, translations);
       return renderVerseByVerse(verses, translations);
     }
 
     function renderMushafModeForVerses(verses) {
       return renderMushafModeForPages(getPagesForVerseRange(verses));
+    }
+
+    function renderAlignedArabicModeForVerses(verses) {
+      const pages = getPagesForVerseRange(verses);
+      if (!mushafLayoutData || !indopakWordById.size || !pages.length) {
+        return renderReadingArabicMode(verses);
+      }
+
+      return `
+        <div class="arabic-aligned-flow indopak-text" dir="rtl">
+          ${pages.map(pageNumber => {
+            const page = mushafLayoutData[String(pageNumber)];
+            if (!page || !page.lines) return "";
+            const lineEntries = Object.entries(page.lines)
+              .sort((a, b) => Number(a[0]) - Number(b[0]));
+            const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
+            const linesHtml = lineEntries
+              .map(([lineNumber, line]) => renderMushafLayoutLine(line, Number(lineNumber)))
+              .join("");
+            return `
+              <section class="arabic-aligned-page" aria-label="Quran page ${pageNumber}"
+                style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));">
+                ${linesHtml}
+              </section>
+            `;
+          }).join("")}
+        </div>
+      `;
     }
 
     function getMushafAlignment(alignment) {
