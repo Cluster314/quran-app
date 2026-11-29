@@ -272,6 +272,175 @@
       .mushaf-page { min-height: 650px; }
     }
 
+    /* Printed 15-line Mushaf styling — scoped to Mushaf mode only */
+    .mushaf-container {
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 0 clamp(2px, 1.5vw, 12px);
+    }
+
+    .mushaf-page {
+      position: relative;
+      isolation: isolate;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 760px;
+      min-height: 780px;
+      aspect-ratio: 0.707;
+      margin: 0 auto;
+      padding: 42px 38px;
+      display: grid;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.72), transparent 58%),
+        linear-gradient(135deg, #fff9e9 0%, #f7edda 48%, #f3e7d0 100%);
+      color: #241b12;
+      border: 1px solid #b89b68;
+      border-radius: 5px;
+      box-shadow:
+        0 2px 4px rgba(40, 27, 10, .10),
+        0 14px 36px rgba(0, 0, 0, .22),
+        inset 0 0 0 5px #f8f0df,
+        inset 0 0 0 6px #c9ad78,
+        inset 0 0 0 9px #f8f0df,
+        inset 0 0 0 10px rgba(167, 132, 75, .55);
+      overflow: visible;
+    }
+
+    .mushaf-page::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 15px;
+      border: 1px solid rgba(164, 128, 69, .42);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .mushaf-line {
+      min-width: 0;
+      width: 100%;
+      align-self: center;
+      direction: rtl;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+      overflow: visible;
+      font-family: 'IndoPakQuran', 'Scheherazade New', serif;
+      font-size: clamp(.78rem, 2.25vw, 1.62rem);
+      line-height: 1.22;
+      color: #21180f;
+      text-shadow: 0 .25px 0 rgba(35, 24, 12, .15);
+    }
+
+    .mushaf-line.mushaf-justified {
+      text-align: justify;
+      text-align-last: justify;
+    }
+
+    .mushaf-word {
+      position: relative;
+      display: inline-block;
+      padding: 0 1px;
+      margin: 0;
+      border-radius: 3px;
+      cursor: help;
+      transition: color .16s ease, background-color .16s ease;
+    }
+
+    .mushaf-word[data-translation]:not([data-translation=""]):hover {
+      color: #8b5b16;
+      background: rgba(201, 166, 99, .19);
+    }
+
+    .mushaf-word::after {
+      content: attr(data-translation);
+      position: absolute;
+      bottom: 130%;
+      left: 50%;
+      transform: translateX(-50%) translateY(3px);
+      background: #211b14;
+      color: #fff8e9;
+      border: 1px solid #c6a66b;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font: 500 .75rem 'Inter', sans-serif;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, .25);
+      z-index: 60;
+      direction: ltr;
+    }
+
+    .mushaf-word[data-translation]:not([data-translation=""]):hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .mushaf-surah-name {
+      align-self: center;
+      justify-self: center;
+      direction: ltr;
+      font-family: 'SurahNameV2', serif;
+      font-size: clamp(1.7rem, 4.1vw, 2.65rem);
+      line-height: 1.15;
+      white-space: nowrap;
+      color: #72501f;
+      text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    }
+
+    .mushaf-basmala {
+      text-align: center;
+      font-size: clamp(1.05rem, 2.8vw, 1.8rem);
+    }
+
+    @media (max-width: 640px) {
+      .mushaf-container {
+        padding: 0;
+      }
+
+      .mushaf-page {
+        min-height: 590px;
+        padding: 31px 17px;
+        border-radius: 3px;
+        box-shadow:
+          0 2px 4px rgba(40, 27, 10, .10),
+          0 8px 22px rgba(0, 0, 0, .18),
+          inset 0 0 0 3px #f8f0df,
+          inset 0 0 0 4px #c9ad78,
+          inset 0 0 0 7px #f8f0df,
+          inset 0 0 0 8px rgba(167, 132, 75, .5);
+      }
+
+      .mushaf-page::before {
+        inset: 11px;
+      }
+
+      .mushaf-line {
+        font-size: clamp(.68rem, 2.55vw, 1.05rem);
+        line-height: 1.18;
+      }
+
+      .mushaf-surah-name {
+        font-size: clamp(1.35rem, 5vw, 2rem);
+      }
+
+      .mushaf-basmala {
+        font-size: clamp(.9rem, 3.1vw, 1.3rem);
+      }
+    }
+
+    @media (max-width: 380px) {
+      .mushaf-page {
+        padding-left: 13px;
+        padding-right: 13px;
+      }
+
+      .mushaf-line {
+        font-size: .66rem;
+      }
+    }
+
     .trailing-waqf {
       display: inline-block !important;
       position: relative;
