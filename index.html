@@ -709,8 +709,26 @@
     }
     .mushaf-book-side-button:hover:not(:disabled) { transform:translateY(-50%) scale(1.06); }
     .mushaf-book-side-button:disabled { opacity:.3; cursor:not-allowed; }
-    .mushaf-book-side-button.prev { left:3px; }
-    .mushaf-book-side-button.next { right:3px; }
+    /* In an RTL Mushaf, advance on the left and go back on the right. */
+    .mushaf-book-side-button.prev { right:3px; }
+    .mushaf-book-side-button.next { left:3px; }
+    .mushaf-spread::after {
+      content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
+      background:linear-gradient(90deg,transparent 0%,rgba(91,62,25,.05) 38%,rgba(255,255,255,.62) 50%,rgba(91,62,25,.12) 62%,transparent 100%);
+      transform:scaleX(0); transform-origin:right center;
+    }
+    .mushaf-spread.turning-forward::after { animation:mushafPageShine .62s ease-in-out; }
+    .mushaf-spread.turning-backward::after { animation:mushafPageShineBack .62s ease-in-out; }
+    @keyframes mushafPageShine {
+      0% { opacity:0; transform:scaleX(0); }
+      35% { opacity:1; transform:scaleX(1); }
+      100% { opacity:0; transform:scaleX(0); }
+    }
+    @keyframes mushafPageShineBack {
+      0% { opacity:0; transform:scaleX(0); transform-origin:left center; }
+      35% { opacity:1; transform:scaleX(1); }
+      100% { opacity:0; transform:scaleX(0); }
+    }
     .mushaf-spread.turning-forward { animation:mushafSpreadForward .62s cubic-bezier(.45,.05,.2,1); }
     .mushaf-spread.turning-backward { animation:mushafSpreadBackward .62s cubic-bezier(.45,.05,.2,1); }
     @keyframes mushafSpreadForward {
@@ -732,8 +750,8 @@
       .mushaf-spread-page .mushaf-line { font-size:clamp(.43rem,1.65vw,.72rem); line-height:1.08; }
       .mushaf-spread-page .mushaf-surah-name { font-size:clamp(.8rem,2.5vw,1.2rem); }
       .mushaf-book-side-button { width:32px; height:44px; font-size:1rem; }
-      .mushaf-book-side-button.prev { left:0; }
-      .mushaf-book-side-button.next { right:0; }
+      .mushaf-book-side-button.prev { right:0; left:auto; }
+      .mushaf-book-side-button.next { left:0; right:auto; }
     }
     @media (max-width:420px) {
       .mushaf-book-stage { padding:8px 31px; }
@@ -2241,7 +2259,9 @@
       updateDiscordEmbed({ title: customHeaderTitle || `Range: ${startMeta.name_simple}`, description: `Reading range`, path: isJuzView ? window.location.hash.replace('#/', '') : `${fromSurah}:${fromAyah}` });
       showLoading(`Loading Surah ${fromSurah} (${fromSurah}:${fromAyah} to ${toSurah}:${toAyah})...`);
 
-      app.innerHTML = `
+      app.innerHTML = displayMode === "mushaf" ? `
+        <div id="rangeContentContainer" class="w-full"></div>
+      ` : `
         <div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center" style="border-color: var(--accent);">
           <h1 class="text-xl sm:text-2xl font-extrabold">${customHeaderTitle || 'Custom Ayah Range'}</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs mt-1">${startMeta.name_simple} [${fromAyah}] ➔ ${endMeta.name_simple} [${toAyah}]</p>
@@ -2250,6 +2270,7 @@
       `;
 
       const contentContainer = document.getElementById("rangeContentContainer");
+      const mushafPagesForRange = [];
       currentLoadedVerses = [];
 
       for (let sId = fromSurah; sId <= toSurah; sId++) {
@@ -2267,8 +2288,7 @@
         currentLoadedVerses.push(...filtered);
 
         if (displayMode === "mushaf") {
-          const pageNumbers = getPagesForVerseRange(filtered);
-          contentContainer.innerHTML += renderMushafModeForPages(pageNumbers, null, `Surah ${meta.name_simple}`);
+          mushafPagesForRange.push(...getPagesForVerseRange(filtered));
         } else {
           const showBismillah = (sId !== 1 && sId !== 9) && (startFilter === 1);
           const surahSectionHtml = `
@@ -2290,6 +2310,10 @@
         await new Promise(r => setTimeout(r, 5));
       }
 
+      if (displayMode === "mushaf") {
+        const uniquePages = [...new Set(mushafPagesForRange.map(Number))].sort((a, b) => a - b);
+        contentContainer.innerHTML = renderMushafModeForPages(uniquePages, null, customHeaderTitle || "Quran");
+      }
       initScrollObserver();
       restoreScrollPosition();
     }
@@ -2422,10 +2446,11 @@
       if (!document.getElementById("mushafBookStage")) return;
       const target = event.target;
       if (target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName))) return;
-      if (event.key === ">" || (event.key === "." && event.shiftKey)) {
+      // Mushaf reading is right-to-left: left arrow advances, right arrow goes back.
+      if (event.key === "ArrowLeft" || event.key === ">" || (event.key === "." && event.shiftKey)) {
         event.preventDefault();
         turnMushafPage(1);
-      } else if (event.key === "<" || (event.key === "," && event.shiftKey)) {
+      } else if (event.key === "ArrowRight" || event.key === "<" || (event.key === "," && event.shiftKey)) {
         event.preventDefault();
         turnMushafPage(-1);
       }
@@ -2493,9 +2518,9 @@
         <section class="mushaf-book" aria-label="Two-page Quran book">
           ${heading}
           <div class="mushaf-book-stage" id="mushafBookStage" ontouchstart="startMushafTouch(event)" ontouchend="endMushafTouch(event)">
-            <button id="mushafPrevButton" class="mushaf-book-side-button prev" onclick="turnMushafPage(-1)" aria-label="Previous spread" title="Previous spread">‹</button>
+            <button id="mushafPrevButton" class="mushaf-book-side-button prev" onclick="turnMushafPage(-1)" aria-label="Previous spread" title="Previous spread">›</button>
             <div id="mushafBookPageSlot" style="width:100%;">${renderMushafSpreadMarkup()}</div>
-            <button id="mushafNextButton" class="mushaf-book-side-button next" onclick="turnMushafPage(1)" aria-label="Next spread" title="Next spread">›</button>
+            <button id="mushafNextButton" class="mushaf-book-side-button next" onclick="turnMushafPage(1)" aria-label="Next spread" title="Next spread">‹</button>
           </div>
           <div class="mushaf-book-controls">
             <span class="mushaf-book-page-count" id="mushafBookPageCount"></span>
