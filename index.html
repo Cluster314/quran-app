@@ -32,6 +32,12 @@
       font-display: swap;
     }
 
+    @font-face {
+      font-family: 'SurahNameV2';
+      src: url('surah-name-v2.ttf') format('truetype');
+      font-display: swap;
+    }
+
     :root[data-theme="dark"] {
       --bg-body: #0f172a;
       --bg-header: rgba(15, 23, 42, 0.95);
@@ -171,6 +177,100 @@
       direction: ltr;
     }
     .word-tooltip:hover::after { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+    .mushaf-page {
+      width: 100%;
+      max-width: 760px;
+      min-height: 760px;
+      aspect-ratio: 0.707;
+      margin: 0 auto;
+      padding: clamp(14px, 3.2vw, 30px) clamp(10px, 3.5vw, 32px);
+      display: grid;
+      background: var(--bg-card);
+      color: var(--text-arabic);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+      overflow: visible;
+    }
+
+    .mushaf-line {
+      min-width: 0;
+      width: 100%;
+      align-self: center;
+      direction: rtl;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+      overflow: visible;
+      font-family: 'IndoPakQuran', 'Scheherazade New', serif;
+      font-size: clamp(1rem, 2.45vw, 1.8rem);
+      line-height: 1.35;
+      color: var(--text-arabic);
+    }
+
+    .mushaf-line.mushaf-justified {
+      text-align: justify;
+      text-align-last: justify;
+    }
+
+    .mushaf-word {
+      position: relative;
+      display: inline-block;
+      padding: 0;
+      margin: 0;
+      border-radius: 3px;
+      cursor: help;
+    }
+
+    .mushaf-word[data-translation]:not([data-translation=""]):hover {
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .mushaf-word::after {
+      content: attr(data-translation);
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font: 0.75rem 'Inter', sans-serif;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 60;
+      direction: ltr;
+    }
+
+    .mushaf-word[data-translation]:not([data-translation=""]):hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    .mushaf-surah-name {
+      align-self: center;
+      justify-self: center;
+      direction: ltr;
+      font-family: 'SurahNameV2', serif;
+      font-size: clamp(1.7rem, 4.2vw, 2.8rem);
+      line-height: 1.2;
+      white-space: nowrap;
+      color: var(--text-arabic);
+    }
+
+    .mushaf-basmala {
+      text-align: center;
+      font-size: clamp(1.2rem, 3vw, 2rem);
+    }
+
+    @media (max-width: 640px) {
+      .mushaf-page { min-height: 650px; }
+    }
 
     .trailing-waqf {
       display: inline-block !important;
@@ -1122,6 +1222,9 @@
     let indopakWordData = null;
     let englishWbwData = null;
     let wordDataPromise = null;
+    let mushafLayoutData = null;
+    let mushafLayoutPromise = null;
+    let indopakWordById = new Map();
 
     async function loadWordData() {
       if (indopakWordData && englishWbwData) return true;
@@ -1161,6 +1264,56 @@
       })();
 
       return wordDataPromise;
+    }
+
+    async function loadMushafData() {
+      if (mushafLayoutData && indopakWordById.size) return true;
+      if (mushafLayoutPromise) return mushafLayoutPromise;
+
+      mushafLayoutPromise = (async () => {
+        try {
+          const wordsLoaded = await loadWordData();
+          if (!wordsLoaded || !indopakWordData || !englishWbwData) {
+            throw new Error("The IndoPak and English word datasets could not be loaded.");
+          }
+
+          const response = await fetch("./15_line_mushaf_data.json");
+          if (!response.ok) throw new Error(`Mushaf layout: HTTP ${response.status}`);
+          const layout = await response.json();
+          if (!layout || typeof layout !== "object") {
+            throw new Error("The merged Mushaf layout has an unexpected format.");
+          }
+
+          const idLookup = new Map();
+          Object.entries(indopakWordData).forEach(([location, entry]) => {
+            if (!entry || entry.id === undefined || entry.id === null) return;
+            const id = Number(entry.id);
+            if (!Number.isFinite(id)) return;
+            idLookup.set(id, {
+              ...entry,
+              location: entry.location || location
+            });
+          });
+
+          if (!idLookup.size) {
+            throw new Error("No word IDs were found in indopak-nastaleeq.json.");
+          }
+
+          indopakWordById = idLookup;
+          mushafLayoutData = layout;
+          console.info(`Loaded ${Object.keys(layout).length} Mushaf pages and ${idLookup.size} IndoPak word IDs.`);
+          return true;
+        } catch (error) {
+          console.error("Mushaf text data could not be loaded.", error);
+          mushafLayoutData = null;
+          indopakWordById = new Map();
+          throw error;
+        } finally {
+          mushafLayoutPromise = null;
+        }
+      })();
+
+      return mushafLayoutPromise;
     }
 
     function processVerseWords(words, ayahNum, verseKey) {
@@ -1302,8 +1455,10 @@
 
         if (chaptersData.length === 0) await loadChapters();
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
-        // Mushaf mode uses page images, so it does not need the word datasets.
-        if (hash !== "/" && displayMode !== "mushaf") await loadWordData();
+        if (hash !== "/") {
+          if (displayMode === "mushaf") await loadMushafData();
+          else await loadWordData();
+        }
         populateEveryAyahQariDropdown();
 
         resetNavControls();
@@ -1756,35 +1911,110 @@
       return renderMushafModeForPages(getPagesForVerseRange(verses));
     }
 
+    function getMushafAlignment(alignment) {
+      const value = String(alignment || "centered").toLowerCase();
+      if (value === "justified" || value === "justify") return "justify";
+      if (value === "right" || value === "right_aligned") return "right";
+      if (value === "left" || value === "left_aligned") return "left";
+      return "center";
+    }
+
+    function getMushafEntryTranslation(entry) {
+      if (!entry || !englishWbwData) return "";
+      const location = entry.location ||
+        (entry.surah && entry.ayah && entry.word ? `${entry.surah}:${entry.ayah}:${entry.word}` : "");
+      if (!location) return "";
+      const value = englishWbwData[location];
+      if (typeof value === "string") return value;
+      if (value && typeof value === "object") return value.text || value.translation || "";
+      return "";
+    }
+
+    function getMushafVerseKey(entry) {
+      if (!entry) return "";
+      if (entry.surah && entry.ayah) return `${entry.surah}:${entry.ayah}`;
+      const parts = String(entry.location || "").split(":");
+      return parts.length >= 2 ? `${parts[0]}:${parts[1]}` : "";
+    }
+
+    function renderMushafLayoutLine(line, lineNumber) {
+      const type = String(line.type || "ayah").toLowerCase();
+      const alignment = getMushafAlignment(line.alignment);
+      const rowStyle = `grid-row:${lineNumber};text-align:${alignment};`;
+
+      if (type === "surah_name") {
+        const surahNumber = Number(line.surah_number) || 1;
+        const ligature = `surah${String(surahNumber).padStart(3, "0")}`;
+        return `<div class="mushaf-surah-name" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}">${ligature}</div>`;
+      }
+
+      const data = Array.isArray(line.data) ? line.data : [];
+      const firstWordId = Number(line.first_word_id);
+      let verseKey = "";
+
+      const wordsHtml = data.map((wordText, index) => {
+        const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
+        const entry = Number.isFinite(wordId) ? indopakWordById.get(wordId) : null;
+        if (!verseKey && entry) verseKey = getMushafVerseKey(entry);
+
+        const translation = getMushafEntryTranslation(entry);
+        const safeTranslation = escapeHtml(translation);
+        const safeWord = escapeHtml(wordText);
+        const tooltipAttributes = translation
+          ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
+          : "";
+        return `<span class="mushaf-word" ${tooltipAttributes}>${safeWord}</span>`;
+      }).join(" ");
+
+      const isBasmala = type.includes("basmala") || type.includes("bismillah");
+      return `<div class="mushaf-line ${isBasmala ? "mushaf-basmala" : ""}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
+    }
+
     function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null) {
-      let navHeader = '';
+      let navHeader = "";
       if (currentPageNum) {
         navHeader = `
           <div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center flex items-center justify-between" style="border-color: var(--accent);">
-            <button ${currentPageNum > 1 ? `onclick="navigate('page/${currentPageNum - 1}')"` : 'disabled'} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${currentPageNum <= 1 ? 'opacity-40 cursor-not-allowed' : 'theme-accent-text'}">⬅ Prev</button>
+            <button ${currentPageNum > 1 ? `onclick="navigate('page/${currentPageNum - 1}')"` : "disabled"} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${currentPageNum <= 1 ? "opacity-40 cursor-not-allowed" : "theme-accent-text"}">⬅ Prev</button>
             <div>
               <h1 class="text-xl sm:text-2xl font-extrabold">Page ${currentPageNum}</h1>
               <p class="theme-accent-text font-medium text-3xs sm:text-2xs mt-0.5">Page ${currentPageNum} of ${MAX_PAGES}</p>
             </div>
-            <button ${currentPageNum < MAX_PAGES ? `onclick="navigate('page/${currentPageNum + 1}')"` : 'disabled'} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${currentPageNum >= MAX_PAGES ? 'opacity-40 cursor-not-allowed' : 'theme-accent-text'}">Next ➡</button>
+            <button ${currentPageNum < MAX_PAGES ? `onclick="navigate('page/${currentPageNum + 1}')"` : "disabled"} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${currentPageNum >= MAX_PAGES ? "opacity-40 cursor-not-allowed" : "theme-accent-text"}">Next ➡</button>
           </div>
         `;
       } else if (title) {
-        navHeader = `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center" style="border-color: var(--accent);"><h1 class="text-xl sm:text-2xl font-extrabold">${title}</h1></div>`;
+        navHeader = `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center" style="border-color: var(--accent);"><h1 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(title)}</h1></div>`;
       }
 
-      const imagesHtml = pageNumbers.map(p => `
-        <div class="mushaf-container mb-2 text-center" id="page-mushaf-${p}">
-          <div class="w-full flex items-center my-6">
-            <div class="flex-1 border-t opacity-40" style="border-color: var(--accent);"></div>
-            <span class="px-4 py-1 theme-card border rounded-full theme-accent-text font-bold text-xs tracking-wider uppercase mx-3 shadow-md" style="border-color: var(--accent);">Page ${p}</span>
-            <div class="flex-1 border-t opacity-40" style="border-color: var(--accent);"></div>
-          </div>
-          <img src="${p}.png" alt="Quran Page ${p}" class="mushaf-img" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'p-8 text-center text-red-400 text-xs\\'>Failed to load page ${p}.png</div>';" />
-        </div>
-      `).join("");
+      const pagesHtml = pageNumbers.map(pageNumber => {
+        const page = mushafLayoutData && mushafLayoutData[String(pageNumber)];
+        if (!page || !page.lines) {
+          return `<div class="p-8 text-center text-red-400 text-xs">Mushaf layout data for page ${pageNumber} is missing.</div>`;
+        }
 
-      return `${navHeader}<div class="w-full space-y-4 max-w-3xl mx-auto">${imagesHtml}</div>`;
+        const lineEntries = Object.entries(page.lines)
+          .sort((a, b) => Number(a[0]) - Number(b[0]));
+        const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
+        const linesHtml = lineEntries
+          .map(([lineNumber, line]) => renderMushafLayoutLine(line, Number(lineNumber)))
+          .join("");
+
+        return `
+          <div class="mushaf-container mb-8 text-center" id="page-mushaf-${pageNumber}">
+            <div class="w-full flex items-center my-6">
+              <div class="flex-1 border-t opacity-40" style="border-color: var(--accent);"></div>
+              <span class="px-4 py-1 theme-card border rounded-full theme-accent-text font-bold text-xs tracking-wider uppercase mx-3 shadow-md" style="border-color: var(--accent);">Page ${pageNumber}</span>
+              <div class="flex-1 border-t opacity-40" style="border-color: var(--accent);"></div>
+            </div>
+            <div class="mushaf-page" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+              ${linesHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `${navHeader}<div class="w-full space-y-4 max-w-4xl mx-auto">${pagesHtml}</div>`;
     }
 
     function renderVerseByVerse(verses, translations) {
