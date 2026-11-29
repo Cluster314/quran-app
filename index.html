@@ -2356,6 +2356,19 @@
         return;
       }
 
+      if (displayMode === "reading-arabic") {
+        app.innerHTML = `
+          <div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center">
+            <h1 class="text-xl sm:text-2xl font-extrabold">Page ${pageNum}</h1>
+            <p class="theme-accent-text font-medium text-3xs sm:text-2xs mt-0.5">Page ${pageNum} of ${MAX_PAGES}</p>
+          </div>
+          ${renderAlignedArabicModeForVerses(pageVerses)}
+        `;
+        initScrollObserver();
+        restoreScrollPosition();
+        return;
+      }
+
       let html = `
         <div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center flex items-center justify-between" style="border-color: var(--accent);">
           <button ${pageNum > 1 ? `onclick="navigate('page/${pageNum - 1}')"` : 'disabled'} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${pageNum <= 1 ? 'opacity-40 cursor-not-allowed' : 'theme-accent-text'}">⬅ Prev</button>
@@ -2462,6 +2475,8 @@
       if (displayMode === "mushaf") {
         const uniquePages = [...new Set(mushafPagesForRange.map(Number))].sort((a, b) => a - b);
         contentContainer.innerHTML = renderMushafModeForPages(uniquePages, null, customHeaderTitle || "Quran");
+      } else if (displayMode === "reading-arabic") {
+        contentContainer.innerHTML = renderAlignedArabicModeForVerses(currentLoadedVerses);
       }
       initScrollObserver();
       restoreScrollPosition();
