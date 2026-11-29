@@ -919,7 +919,7 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div id="standardNavigationTabs" class="flex items-center space-x-1.5 text-3xs sm:text-xs overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
+    <div class="flex items-center space-x-1.5 text-3xs sm:text-xs overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
       <button onclick="setNavMode('surah')" id="tabSurah" class="px-2.5 py-1 rounded-md border active-tab-btn font-semibold whitespace-nowrap transition shrink-0">Surah</button>
       <button onclick="setNavMode('juz')" id="tabJuz" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Juz</button>
       <button onclick="setNavMode('page')" id="tabPage" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Page</button>
@@ -927,7 +927,7 @@
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
     </div>
 
-    <div id="standardNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
+    <div class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
       <div id="controlsSurah" class="flex items-center space-x-2 w-full justify-center">
         <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Surah:</span>
         <select id="surahSelect" onchange="if(this.value) navigate(this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
@@ -975,14 +975,6 @@
         </div>
         <button onclick="applySingleAyahNavigate()" class="custom-btn-primary text-3xs sm:text-2xs px-2.5 py-1 rounded font-bold transition">Go</button>
       </div>
-    </div>
-    <div id="mushafJumpBar" class="hidden w-full theme-card border rounded-xl p-2 flex-wrap items-center justify-center gap-2 text-xs max-w-full">
-      <span class="font-bold theme-accent-text whitespace-nowrap">Jump to</span>
-      <label class="flex items-center gap-1"><span class="theme-text-muted">Surah</span><select id="mushafSurahJump" onchange="jumpMushafTo('surah',this.value)" class="theme-inner theme-text-muted border rounded-lg px-2 py-1 max-w-[145px]"><option value="">Surah...</option></select></label>
-      <label class="flex items-center gap-1"><span class="theme-text-muted">Juz</span><select id="mushafJuzJump" onchange="jumpMushafTo('juz',this.value)" class="theme-inner theme-text-muted border rounded-lg px-2 py-1"><option value="">Juz...</option></select></label>
-      <label class="flex items-center gap-1"><span class="theme-text-muted">Page</span><select id="mushafPageJump" onchange="jumpMushafTo('page',this.value)" class="theme-inner theme-text-muted border rounded-lg px-2 py-1 max-w-[105px]"><option value="">Page...</option></select></label>
-      <label class="flex items-center gap-1"><span class="theme-text-muted">Ayah</span><select id="mushafAyahSurahJump" onchange="updateMushafAyahOptions()" class="theme-inner theme-text-muted border rounded-lg px-2 py-1 max-w-[145px]"><option value="">Surah...</option></select><select id="mushafAyahNumberJump" class="theme-inner theme-text-muted border rounded-lg px-2 py-1 max-w-[85px]"><option value="">Ayah...</option></select><button onclick="jumpMushafTo('ayah',document.getElementById('mushafAyahSurahJump').value+':'+document.getElementById('mushafAyahNumberJump').value)" class="custom-btn-primary rounded-lg px-2 py-1 font-bold">Go</button></label>
-      <button onclick="copyMushafCustomLink()" class="custom-btn-primary rounded-lg px-3 py-1.5 font-bold whitespace-nowrap">Copy custom link</button>
     </div>
   </header>
 
@@ -1954,115 +1946,6 @@
       return pages;
     }
 
-    let currentMushafJump = "page:1";
-
-    function updateMushafNavigationVisibility() {
-      const isMushaf = displayMode === "mushaf";
-      document.getElementById("standardNavigationTabs")?.classList.toggle("hidden", isMushaf);
-      document.getElementById("standardNavigationControls")?.classList.toggle("hidden", isMushaf);
-      const bar = document.getElementById("mushafJumpBar");
-      if (bar) {
-        bar.classList.toggle("hidden", !isMushaf);
-        bar.classList.toggle("flex", isMushaf);
-      }
-    }
-
-    function populateMushafJumpControls() {
-      const surahOptions = `<option value="">Surah...</option>` +
-        chaptersData.map(c => `<option value="${c.id}">${c.id}. ${escapeHtml(c.name_simple)}</option>`).join("");
-      ["mushafSurahJump","mushafAyahSurahJump"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && el.options.length <= 1) el.innerHTML = surahOptions;
-      });
-      const juz = document.getElementById("mushafJuzJump");
-      if (juz && juz.options.length <= 1) {
-        juz.innerHTML = '<option value="">Juz...</option>' + Array.from({length:30},(_,i)=>`<option value="${i+1}">Juz ${i+1}</option>`).join("");
-      }
-      const page = document.getElementById("mushafPageJump");
-      if (page && page.options.length <= 1) {
-        page.innerHTML = '<option value="">Page...</option>' + Array.from({length:MAX_PAGES},(_,i)=>`<option value="${i+1}">Page ${i+1}</option>`).join("");
-      }
-      updateMushafAyahOptions();
-    }
-
-    function updateMushafAyahOptions() {
-      const surahId = Number(document.getElementById("mushafAyahSurahJump")?.value);
-      const ayah = document.getElementById("mushafAyahNumberJump");
-      if (!ayah) return;
-      const count = chaptersData.find(c => c.id === surahId)?.verses_count || 0;
-      ayah.innerHTML = '<option value="">Ayah...</option>' + Array.from({length:count},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
-    }
-
-    async function jumpMushafTo(type, value, updateUrl = false) {
-      if (displayMode !== "mushaf" || !value) return;
-      let pageNum = 1;
-      let jumpKey = "";
-      if (type === "page") {
-        pageNum = Number(value);
-        jumpKey = `page:${pageNum}`;
-      } else if (type === "surah") {
-        const surahId = Number(value);
-        if (!chaptersData.some(c => c.id === surahId)) return;
-        pageNum = findClosestPageForVerse(`${surahId}:1`);
-        jumpKey = `surah:${surahId}`;
-      } else if (type === "juz") {
-        const juzId = Number(value);
-        if (juzId < 1 || juzId > 30) return;
-        const startPage = Math.min(MAX_PAGES, 2 + (juzId - 1) * 20);
-        pageNum = startPage;
-        jumpKey = `juz:${juzId}`;
-      } else if (type === "ayah") {
-        const [surahId, ayahNum] = String(value).split(":").map(Number);
-        const chapter = chaptersData.find(c => c.id === surahId);
-        if (!chapter || ayahNum < 1 || ayahNum > chapter.verses_count) return;
-        pageNum = findClosestPageForVerse(`${surahId}:${ayahNum}`);
-        jumpKey = `ayah:${surahId}:${ayahNum}`;
-      } else return;
-      if (!Number.isFinite(pageNum) || pageNum < 1 || pageNum > MAX_PAGES) return;
-      currentMushafJump = jumpKey;
-      document.getElementById("mushafPageJump").value = String(pageNum);
-      if (type === "surah") document.getElementById("mushafSurahJump").value = String(value);
-      if (type === "juz") document.getElementById("mushafJuzJump").value = String(value);
-      if (type === "ayah") {
-        const [surahId, ayahNum] = String(value).split(":");
-        document.getElementById("mushafAyahSurahJump").value = surahId;
-        updateMushafAyahOptions();
-        document.getElementById("mushafAyahNumberJump").value = ayahNum;
-      }
-      const app = document.getElementById("app");
-      app.innerHTML = renderMushafModeForPages(Array.from({length:MAX_PAGES},(_,i)=>i+1), pageNum);
-      initScrollObserver();
-      if (updateUrl) {
-        const url = new URL(window.location.href);
-        url.hash = `#/?mode=mushaf&jump=${encodeURIComponent(jumpKey)}`;
-        history.replaceState(null, "", url);
-      }
-    }
-
-    async function openMushafCustomJump(jumpKey) {
-      const [type, a, b] = String(jumpKey || "").split(":");
-      if (type === "page") return jumpMushafTo("page", a);
-      if (type === "surah") return jumpMushafTo("surah", a);
-      if (type === "juz") return jumpMushafTo("juz", a);
-      if (type === "ayah") return jumpMushafTo("ayah", `${a}:${b}`);
-    }
-
-    async function copyMushafCustomLink() {
-      const url = new URL(window.location.href);
-      url.hash = `#/?mode=mushaf&jump=${encodeURIComponent(currentMushafJump)}`;
-      try {
-        await navigator.clipboard.writeText(url.toString());
-        const button = document.querySelector('#mushafJumpBar button[onclick="copyMushafCustomLink()"]');
-        if (button) {
-          const old = button.textContent;
-          button.textContent = "Link copied!";
-          setTimeout(() => button.textContent = old, 1600);
-        }
-      } catch (error) {
-        prompt("Copy your custom Mushaf link:", url.toString());
-      }
-    }
-
     function changeDisplayMode(newMode) {
       displayMode = newMode;
       const rawHash = window.location.hash.replace('#', '') || '/';
@@ -2093,7 +1976,6 @@
 
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
         document.getElementById("displayModeSelect").value = displayMode;
-        updateMushafNavigationVisibility();
 
         if (chaptersData.length === 0) await loadChapters();
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
@@ -2104,12 +1986,8 @@
         populateEveryAyahQariDropdown();
 
         resetNavControls();
-        updateMushafNavigationVisibility();
-        populateMushafJumpControls();
 
-        if (displayMode === "mushaf" && urlParams.has("jump")) {
-          await openMushafCustomJump(urlParams.get("jump"));
-        } else if (hash === "/" || hash === "") {
+        if (hash === "/" || hash === "") {
           setNavMode('surah');
           renderHome();
         } else if (hash.startsWith("/juz/")) {
