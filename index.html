@@ -958,11 +958,49 @@
       }
     }
 
-  </style>
+  
+    .settings-backdrop {
+      position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+      padding:18px; background:rgba(0,0,0,.58); backdrop-filter:blur(5px);
+    }
+    .settings-backdrop.hidden { display:none; }
+    .settings-dialog {
+      width:min(100%,380px); color:var(--text-primary); border-color:var(--accent-subtle);
+      animation:settingsPopupIn .18s ease-out;
+    }
+    @keyframes settingsPopupIn {
+      from { opacity:0; transform:translateY(8px) scale(.98); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    :root.glow-disabled .theme-card,
+    :root.glow-disabled[data-theme="oled"] .theme-header {
+      box-shadow:none !important;
+    }
+    :root.glow-disabled[data-theme="oled"] .theme-accent-text,
+    :root.glow-disabled[data-theme="oled"] .indopak-text {
+      text-shadow:none !important;
+    }
+    :root.glow-disabled .active-ayah-playing {
+      box-shadow:none !important;
+    }
+</style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
 
   <!-- Toast Notification -->
+  <div id="settingsPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)toggleSettingsPopup(false)">
+    <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <h2 id="settingsTitle" class="text-lg font-bold theme-accent-text">Settings</h2>
+        <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
+      </div>
+      <label class="flex items-center justify-between gap-5 theme-text-muted text-sm font-semibold cursor-pointer">
+        <span>Toggle glow</span>
+        <input id="glowToggle" type="checkbox" checked onchange="setGlowEnabled(this.checked)" class="h-4 w-4 accent-[var(--accent)]">
+      </label>
+    </section>
+  </div>
+
   <div id="copyToast" class="fixed bottom-20 right-4 z-50 transform translate-y-10 opacity-0 pointer-events-none theme-card border px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2.5 transition-all" style="border-color: var(--accent);">
     <span class="text-lg" id="toastIcon">📋</span>
     <span class="text-xs font-semibold" id="toastText">Copied!</span>
@@ -1006,6 +1044,10 @@
           <option value="reading-translation">🌐 Translation</option>
           <option value="mushaf">📖 Mushaf</option>
         </select>
+
+        <button type="button" onclick="toggleSettingsPopup(true)" aria-haspopup="dialog" aria-controls="settingsPopup"
+          class="theme-card theme-text-muted text-xs font-semibold border rounded-lg px-2.5 py-1.5 hover:border-[var(--accent)] transition"
+          title="Settings">⚙️ Settings</button>
       </div>
     </div>
 
@@ -1442,6 +1484,27 @@
         rangeRepeat: repeatSettings.range.isInfinite ? Infinity : Math.max(1, parseInt(document.getElementById('rangeRepeatCount').value, 10) || 1)
       };
     }
+
+
+    function setGlowEnabled(enabled) {
+      document.documentElement.classList.toggle("glow-disabled", !enabled);
+      localStorage.setItem("quranGlowEnabled", enabled ? "true" : "false");
+      const toggle = document.getElementById("glowToggle");
+      if (toggle) toggle.checked = enabled;
+    }
+
+    function toggleSettingsPopup(show) {
+      const popup = document.getElementById("settingsPopup");
+      if (!popup) return;
+      popup.classList.toggle("hidden", !show);
+      if (show) {
+        const toggle = document.getElementById("glowToggle");
+        if (toggle) toggle.checked = !document.documentElement.classList.contains("glow-disabled");
+      }
+    }
+
+    // Restore the glow preference on every visit.
+    setGlowEnabled(localStorage.getItem("quranGlowEnabled") !== "false");
 
     function applyTheme(theme) {
       currentTheme = theme;
