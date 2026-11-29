@@ -664,6 +664,87 @@
     .custom-btn-primary { background-color: var(--accent); color: var(--accent-contrast); }
     .custom-btn-primary:hover { opacity: 0.9; }
     .active-tab-btn { border-color: var(--accent) !important; background-color: var(--accent); color: var(--accent-contrast) !important; }
+
+    /* Two-page Mushaf spread */
+    .mushaf-book { width:100%; max-width:1100px; margin:0 auto; }
+    .mushaf-book-stage {
+      position:relative; display:flex; align-items:center; justify-content:center;
+      min-height:0; padding:18px 54px; perspective:2200px; touch-action:pan-y;
+    }
+    .mushaf-book-stage::before {
+      content:""; position:absolute; z-index:0; top:3%; bottom:3%; left:50%;
+      width:12px; transform:translateX(-50%);
+      background:linear-gradient(90deg,rgba(64,43,18,.22),rgba(255,255,255,.55),rgba(64,43,18,.2));
+      border-radius:50%; filter:blur(4px); pointer-events:none;
+    }
+    .mushaf-spread {
+      position:relative; z-index:1; display:flex; flex-direction:row;
+      align-items:center; justify-content:center; gap:0; width:100%;
+      transform-style:preserve-3d; transform-origin:center center;
+    }
+    .mushaf-spread-page {
+      flex:0 1 420px; width:calc((100% - 10px)/2); max-width:420px;
+      min-width:0; transform-style:preserve-3d; backface-visibility:hidden;
+    }
+    .mushaf-spread-page .mushaf-container { width:100%; max-width:none; padding:0; margin:0; }
+    .mushaf-spread-page .mushaf-page {
+      width:100%; max-width:none; min-height:0; height:auto; aspect-ratio:.707;
+      box-sizing:border-box; margin:0; padding:clamp(12px,2.4vw,28px) clamp(9px,1.8vw,22px);
+      display:grid; grid-template-rows:repeat(15,minmax(0,1fr)); overflow:visible;
+    }
+    .mushaf-spread-page .mushaf-line {
+      font-size:clamp(.58rem,1.55vw,1.05rem); line-height:1.12;
+      align-self:center; white-space:nowrap;
+    }
+    .mushaf-spread-page .mushaf-surah-name { font-size:clamp(1.05rem,2.4vw,1.8rem); }
+    .mushaf-spread-page .mushaf-basmala { font-size:clamp(.72rem,1.6vw,1.2rem); }
+    .mushaf-spread-page .mushaf-page::before { inset:10px; }
+    .mushaf-book-side-button {
+      position:absolute; z-index:5; top:50%; transform:translateY(-50%);
+      width:42px; height:52px; display:flex; align-items:center; justify-content:center;
+      border:1px solid #b89b68; border-radius:12px;
+      background:linear-gradient(145deg,#fff8e8,#ead9b8); color:#60451f;
+      font-size:1.25rem; font-weight:800; box-shadow:0 4px 12px rgba(0,0,0,.18);
+      transition:transform .18s ease,opacity .18s ease;
+    }
+    .mushaf-book-side-button:hover:not(:disabled) { transform:translateY(-50%) scale(1.06); }
+    .mushaf-book-side-button:disabled { opacity:.3; cursor:not-allowed; }
+    .mushaf-book-side-button.prev { left:3px; }
+    .mushaf-book-side-button.next { right:3px; }
+    .mushaf-spread.turning-forward { animation:mushafSpreadForward .62s cubic-bezier(.45,.05,.2,1); }
+    .mushaf-spread.turning-backward { animation:mushafSpreadBackward .62s cubic-bezier(.45,.05,.2,1); }
+    @keyframes mushafSpreadForward {
+      0% { transform:rotateY(0) translateX(0); filter:brightness(1); }
+      35% { transform:rotateY(-9deg) translateX(-10px); filter:brightness(.78); }
+      65% { transform:rotateY(7deg) translateX(8px); filter:brightness(.86); }
+      100% { transform:rotateY(0) translateX(0); filter:brightness(1); }
+    }
+    @keyframes mushafSpreadBackward {
+      0% { transform:rotateY(0) translateX(0); filter:brightness(1); }
+      35% { transform:rotateY(9deg) translateX(10px); filter:brightness(.78); }
+      65% { transform:rotateY(-7deg) translateX(-8px); filter:brightness(.86); }
+      100% { transform:rotateY(0) translateX(0); filter:brightness(1); }
+    }
+    .mushaf-book-controls { margin:10px auto 0; }
+    @media (max-width:700px) {
+      .mushaf-book-stage { padding:12px 38px; }
+      .mushaf-spread-page .mushaf-page { padding:10px 7px; }
+      .mushaf-spread-page .mushaf-line { font-size:clamp(.43rem,1.65vw,.72rem); line-height:1.08; }
+      .mushaf-spread-page .mushaf-surah-name { font-size:clamp(.8rem,2.5vw,1.2rem); }
+      .mushaf-book-side-button { width:32px; height:44px; font-size:1rem; }
+      .mushaf-book-side-button.prev { left:0; }
+      .mushaf-book-side-button.next { right:0; }
+    }
+    @media (max-width:420px) {
+      .mushaf-book-stage { padding:8px 31px; }
+      .mushaf-spread-page .mushaf-page { padding:8px 5px; }
+      .mushaf-spread-page .mushaf-line { font-size:.4rem; }
+      .mushaf-spread-page .mushaf-page::before { inset:6px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .mushaf-spread.turning-forward,.mushaf-spread.turning-backward { animation-duration:.01ms; }
+    }
+
   </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -2319,91 +2400,107 @@
       const next = document.getElementById("mushafNextButton");
       const count = document.getElementById("mushafBookPageCount");
       if (!prev || !next || !count) return;
-
-      const pageNumber = mushafBookPages[mushafBookIndex] || 1;
-      const canGoBack = mushafBookIsSinglePageRoute ? pageNumber > 1 : mushafBookIndex > 0;
-      const canGoForward = mushafBookIsSinglePageRoute
-        ? pageNumber < MAX_PAGES
-        : mushafBookIndex < mushafBookPages.length - 1;
-
-      prev.disabled = !canGoBack || mushafFlipBusy;
-      next.disabled = !canGoForward || mushafFlipBusy;
-      count.textContent = `Page ${pageNumber} • ${mushafBookIsSinglePageRoute ? MAX_PAGES : mushafBookPages.length} pages`;
+      const firstPage = mushafBookPages[mushafBookIndex] || 1;
+      const secondPage = mushafBookPages[mushafBookIndex + 1] || null;
+      prev.disabled = mushafBookIndex <= 0 || mushafFlipBusy;
+      next.disabled = mushafBookIndex + 2 >= mushafBookPages.length || mushafFlipBusy;
+      count.textContent = secondPage ? `Pages ${firstPage}–${secondPage} • ${mushafBookPages.length}` : `Page ${firstPage} • ${mushafBookPages.length}`;
     }
 
     function startMushafTouch(event) {
-      if (event.touches && event.touches.length === 1) {
-        mushafTouchStartX = event.touches[0].clientX;
-      }
+      if (event.touches && event.touches.length === 1) mushafTouchStartX = event.touches[0].clientX;
     }
 
     function endMushafTouch(event) {
       if (mushafTouchStartX === null || !event.changedTouches || !event.changedTouches.length) return;
       const distance = event.changedTouches[0].clientX - mushafTouchStartX;
       mushafTouchStartX = null;
-      if (Math.abs(distance) < 45) return;
-      // In an RTL book, swiping left advances to the next page.
-      turnMushafPage(distance < 0 ? 1 : -1);
+      if (Math.abs(distance) >= 45) turnMushafPage(distance < 0 ? 1 : -1);
+    }
+
+    function handleMushafKeydown(event) {
+      if (!document.getElementById("mushafBookStage")) return;
+      const target = event.target;
+      if (target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName))) return;
+      if (event.key === ">" || (event.key === "." && event.shiftKey)) {
+        event.preventDefault();
+        turnMushafPage(1);
+      } else if (event.key === "<" || (event.key === "," && event.shiftKey)) {
+        event.preventDefault();
+        turnMushafPage(-1);
+      }
+    }
+
+    function renderMushafSpreadMarkup() {
+      const first = mushafBookPages[mushafBookIndex];
+      const second = mushafBookPages[mushafBookIndex + 1];
+      const left = second
+        ? renderMushafPageMarkup(second)
+        : '<div class="mushaf-container"><div class="mushaf-page" aria-hidden="true" style="visibility:hidden;"></div></div>';
+      const right = first ? renderMushafPageMarkup(first) : "";
+      return `
+        <div class="mushaf-spread" id="mushafSpread">
+          <div class="mushaf-spread-page mushaf-left-page">${left}</div>
+          <div class="mushaf-spread-page mushaf-right-page">${right}</div>
+        </div>
+      `;
     }
 
     function turnMushafPage(direction) {
       if (mushafFlipBusy) return;
-
-      if (mushafBookIsSinglePageRoute) {
-        const current = mushafBookPages[mushafBookIndex] || 1;
-        const target = current + direction;
-        if (target >= 1 && target <= MAX_PAGES) navigate(`page/${target}`);
-        return;
-      }
-
-      const targetIndex = mushafBookIndex + direction;
+      const targetIndex = mushafBookIndex + (direction > 0 ? 2 : -2);
       if (targetIndex < 0 || targetIndex >= mushafBookPages.length) return;
-
-      const slot = document.getElementById("mushafBookPageSlot");
-      if (!slot) return;
+      const spread = document.getElementById("mushafSpread");
+      if (!spread) return;
 
       mushafFlipBusy = true;
-      slot.classList.remove("turning-forward", "turning-backward");
-      void slot.offsetWidth;
-      slot.classList.add(direction > 0 ? "turning-forward" : "turning-backward");
+      updateMushafBookControls();
+      spread.classList.remove("turning-forward", "turning-backward");
+      void spread.offsetWidth;
+      spread.classList.add(direction > 0 ? "turning-forward" : "turning-backward");
 
       window.setTimeout(() => {
         mushafBookIndex = targetIndex;
-        slot.innerHTML = renderMushafPageMarkup(mushafBookPages[mushafBookIndex]);
-        slot.classList.remove("turning-forward", "turning-backward");
+        const slot = document.getElementById("mushafBookPageSlot");
+        if (slot) slot.innerHTML = renderMushafSpreadMarkup();
         mushafFlipBusy = false;
         updateMushafBookControls();
-      }, 580);
+      }, 620);
     }
 
     function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null) {
       const validPages = [...new Set((pageNumbers || []).map(Number).filter(n => n >= 1 && n <= MAX_PAGES))];
       mushafBookIsSinglePageRoute = Boolean(currentPageNum);
-      mushafBookPages = mushafBookIsSinglePageRoute
-        ? [Number(currentPageNum)]
-        : (validPages.length ? validPages : [1]);
-      mushafBookIndex = 0;
+      if (mushafBookIsSinglePageRoute) {
+        mushafBookPages = Array.from({length:MAX_PAGES}, (_, i) => i + 1);
+        const requested = Math.max(1, Math.min(MAX_PAGES, Number(currentPageNum) || 1));
+        mushafBookIndex = Math.floor((requested - 1) / 2) * 2;
+      } else {
+        mushafBookPages = validPages.length ? validPages : [1];
+        mushafBookIndex = 0;
+      }
       mushafFlipBusy = false;
 
-      const initialPage = mushafBookPages[0];
-      const heading = title
-        ? `<h1 class="text-base sm:text-lg font-bold mb-3 text-center">${escapeHtml(title)}</h1>`
-        : "";
+      if (!window.mushafKeyboardHandlerAttached) {
+        document.addEventListener("keydown", handleMushafKeydown);
+        window.mushafKeyboardHandlerAttached = true;
+      }
 
+      const heading = title
+        ? `<h1 class="text-base sm:text-lg font-bold mb-2 text-center">${escapeHtml(title)}</h1>`
+        : "";
       return `
-        <section class="mushaf-book" aria-label="Interactive Quran book">
+        <section class="mushaf-book" aria-label="Two-page Quran book">
           ${heading}
           <div class="mushaf-book-stage" id="mushafBookStage" ontouchstart="startMushafTouch(event)" ontouchend="endMushafTouch(event)">
-            <div class="mushaf-book-page-slot" id="mushafBookPageSlot">
-              ${renderMushafPageMarkup(initialPage)}
-            </div>
+            <button id="mushafPrevButton" class="mushaf-book-side-button prev" onclick="turnMushafPage(-1)" aria-label="Previous spread" title="Previous spread">‹</button>
+            <div id="mushafBookPageSlot" style="width:100%;">${renderMushafSpreadMarkup()}</div>
+            <button id="mushafNextButton" class="mushaf-book-side-button next" onclick="turnMushafPage(1)" aria-label="Next spread" title="Next spread">›</button>
           </div>
           <div class="mushaf-book-controls">
-            <button id="mushafPrevButton" class="mushaf-turn-button" onclick="turnMushafPage(-1)" aria-label="Previous page" title="Previous page">❮</button>
-            <span class="mushaf-book-page-count" id="mushafBookPageCount">Page ${initialPage}</span>
-            <button id="mushafNextButton" class="mushaf-turn-button" onclick="turnMushafPage(1)" aria-label="Next page" title="Next page">❯</button>
+            <span class="mushaf-book-page-count" id="mushafBookPageCount"></span>
           </div>
-          <p class="mushaf-book-hint">Turn pages with the arrows or swipe left and right</p>
+          <p class="mushaf-book-hint">Use the side arrows, swipe, or press &lt; and &gt; to turn two pages</p>
         </section>
       `;
     }
