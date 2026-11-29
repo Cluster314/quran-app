@@ -1209,10 +1209,10 @@
           if (!marker || typeof marker.text !== "string" || !marker.text) break;
           if (marker.text === "۞") continue;
 
-          const markerTranslation = englishWbwData && englishWbwData[location];
           normalWords.push({
             text: marker.text,
-            translation: typeof markerTranslation === "string" ? markerTranslation : "",
+            // Show the ayah number as the symbol's tooltip, e.g. "(42)".
+            translation: `(${ayahNum})`,
             // Keep ayah-ending symbols as normal tooltip words. They are not
             // trailing waqf marks and should not receive the waqf positioning.
             isWaqf: false
