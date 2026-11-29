@@ -472,7 +472,11 @@
 
     .mushaf-basmala {
       text-align: center;
+      font-family: 'IndoPakQuran', 'Scheherazade New', serif !important;
+      color: #4b3217 !important;
+      text-shadow: none !important;
       font-size: clamp(1.05rem, 2.8vw, 1.8rem);
+      line-height: 1.45;
     }
 
     /* Interactive right-to-left Mushaf book */
@@ -2554,14 +2558,17 @@
             if (!page || !page.lines) return "";
             const lineEntries = Object.entries(page.lines)
               .sort((a, b) => Number(a[0]) - Number(b[0]));
+            // Arabic mode is a reading flow, not a fixed 15-row printed page.
+            // Compact the surviving lines so filtered-out verses do not leave huge gaps.
             const renderedLines = lineEntries.map(([lineNumber, line]) =>
               renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys)
-            ).filter(Boolean);
+            ).filter(Boolean).map((html, index) =>
+              html.replace(/grid-row:\\d+;/, `grid-row:${index + 1};`)
+            );
             if (!renderedLines.length) return "";
-            const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
             return `
               <section class="arabic-aligned-page" aria-label="Quran page ${pageNumber}"
-                style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));">
+                style="grid-template-rows:repeat(${renderedLines.length},auto);">
                 ${renderedLines.join("")}
               </section>
             `;
