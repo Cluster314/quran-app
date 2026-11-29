@@ -245,9 +245,9 @@
     }
 
     .arabic-aligned-page .mushaf-line {
-      /* Pages after the opening spread use a consistent 600px justified width. */
-      width: min(600px, 100%);
-      max-width: 600px;
+      /* Keep Arabic reading lines at 550px without changing the font size. */
+      width: min(550px, 100%);
+      max-width: 550px;
       min-width: 0;
       box-sizing: border-box;
       padding: 0;
@@ -266,9 +266,18 @@
       text-align-last: justify !important;
     }
 
-    /* Keep the entire opening page content horizontally centered. */
-    .arabic-aligned-page.arabic-aligned-opening-page {
+    /* Use a left-to-right grid container so RTL text cannot shift page 2. */
+    .arabic-aligned-page {
+      direction: ltr;
+      justify-self: center;
       justify-items: center;
+      align-items: start;
+    }
+
+    .arabic-aligned-page .mushaf-line,
+    .arabic-aligned-page .mushaf-surah-name,
+    .arabic-aligned-page-number {
+      justify-self: center;
     }
 
     /* Override the justified-line rule while preserving centered placement. */
@@ -283,9 +292,13 @@
       white-space: normal;
     }
 
-    /* Keep each later line on one row; JS reduces its font size if needed. */
-    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line {
+    /* Keep each Mushaf line on one row; word padding is compressed if needed. */
+    .arabic-aligned-page .mushaf-line {
       white-space: nowrap;
+    }
+
+    .arabic-aligned-page .mushaf-word {
+      padding-inline: var(--arabic-word-padding, .10em);
     }
 
     .arabic-aligned-page .mushaf-surah-name {
@@ -294,6 +307,9 @@
 
     .arabic-aligned-page-number {
       display: block;
+      grid-column: 1 / -1;
+      justify-self: center;
+      align-self: start;
       width: fit-content;
       margin: 14px auto 0;
       padding: 3px 12px;
@@ -2711,6 +2727,7 @@
       const allowedVerseKeys = new Set((verses || []).map(v => v.verse_key));
       if (!allowedVerseKeys.size) return "";
 
+      requestAnimationFrame(fitArabicAlignedWordPadding);
       return `
         <div class="arabic-aligned-flow indopak-text" dir="rtl">
           ${pages.map(pageNumber => {
@@ -2723,7 +2740,8 @@
             const renderedLines = lineEntries.map(([lineNumber, line]) =>
               renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys)
             ).filter(Boolean).map((html, index) =>
-              html.replace(/grid-row:\\d+;/, `grid-row:${index + 1};`)
+              // Renumber compacted rows so the page number always gets its own final row.
+              html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`)
             );
             if (!renderedLines.length) return "";
             return `
@@ -2736,6 +2754,21 @@
           }).join("")}
         </div>
       `;
+    }
+
+    function fitArabicAlignedWordPadding() {
+      document.querySelectorAll(".arabic-aligned-page .mushaf-line").forEach(line => {
+        const words = line.querySelectorAll(".mushaf-word");
+        if (!words.length) return;
+
+        let padding = 0.10;
+        line.style.setProperty("--arabic-word-padding", padding + "em");
+        // Reduce only the horizontal padding around words; never alter font size.
+        while (line.scrollWidth > line.clientWidth + 1 && padding > 0) {
+          padding = Math.max(0, padding - 0.01);
+          line.style.setProperty("--arabic-word-padding", padding.toFixed(2) + "em");
+        }
+      });
     }
 
     function getMushafAlignment(alignment) {
