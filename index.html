@@ -245,8 +245,7 @@
     }
 
     .arabic-aligned-page .mushaf-line {
-      /* Keep every Arabic reading line at a consistent 550px target width.
-         Justification distributes the gaps between words to fill that width. */
+      /* Pages after the opening spread use a consistent 550px justified width. */
       width: min(550px, 100%);
       max-width: 550px;
       min-width: 0;
@@ -265,6 +264,15 @@
     .arabic-aligned-page .mushaf-line.mushaf-justified {
       text-align: justify !important;
       text-align-last: justify !important;
+    }
+
+    /* Keep pages 1 and 2 in their original centered, natural-width layout. */
+    .arabic-aligned-opening-page .mushaf-line {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      text-align: center !important;
+      text-align-last: center !important;
     }
 
     .arabic-aligned-page .mushaf-surah-name {
@@ -2706,7 +2714,7 @@
             );
             if (!renderedLines.length) return "";
             return `
-              <section class="arabic-aligned-page" aria-label="Quran page ${pageNumber}"
+              <section class="arabic-aligned-page ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
                 style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                 ${renderedLines.join("")}
                 <div class="arabic-aligned-page-number" aria-label="Page ${pageNumber}">${pageNumber}</div>
