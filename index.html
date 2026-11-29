@@ -983,6 +983,18 @@
     :root.glow-disabled .active-ayah-playing {
       box-shadow:none !important;
     }
+
+    /* Arabic reading-mode word tooltips use the selected accent, not Mushaf gold. */
+    .arabic-aligned-flow .mushaf-word[data-translation]:not([data-translation=""]):hover {
+      color:var(--accent) !important;
+      background:var(--accent-glow) !important;
+    }
+    .arabic-aligned-flow .mushaf-word::after {
+      background:var(--bg-card) !important;
+      color:var(--text-main) !important;
+      border:1px solid var(--accent) !important;
+      box-shadow:0 4px 14px var(--accent-glow) !important;
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
