@@ -763,10 +763,31 @@
       .mushaf-spread.turning-forward,.mushaf-spread.turning-backward { animation-duration:.01ms; }
     }
 
-    /* Page 2 should keep each line at its natural word width, not justify it. */
+    /* Opening pages: center the complete Surah heading + ayah block vertically. */
+    .mushaf-page.mushaf-opening-page {
+      display:flex !important;
+      align-items:center;
+      justify-content:center;
+    }
+    .mushaf-opening-content {
+      display:grid;
+      width:100%;
+      align-content:center;
+      box-sizing:border-box;
+      padding:clamp(12px,2vw,22px);
+      border:3px double #ad8748;
+      outline:1px solid rgba(173,135,72,.48);
+      outline-offset:4px;
+      border-radius:7px;
+      background:linear-gradient(135deg,rgba(255,252,239,.58),rgba(231,211,171,.22));
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),0 3px 12px rgba(90,62,25,.08);
+      row-gap:clamp(2px,.35vw,5px);
+    }
+
+    /* Page 2: natural-width lines, centered horizontally rather than stretched. */
     .mushaf-page-2 .mushaf-line {
-      text-align: right !important;
-      text-align-last: right !important;
+      text-align:center !important;
+      text-align-last:center !important;
     }
 
     /* Keep both leaves of the Mushaf spread visually identical. */
@@ -2447,8 +2468,8 @@
 
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
-          <div class="mushaf-page ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""}" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
-            ${linesHtml}
+          <div class="mushaf-page ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""}" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+            ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},auto);">${linesHtml}</div>` : linesHtml}
           </div>
         </div>
       `;
