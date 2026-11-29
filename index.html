@@ -820,32 +820,31 @@
       font-family:'IndoPakQuran','Scheherazade New',serif;
     }
 
-    /* Ornamental Mushaf frame: repeating geometric gold-and-ivory pattern. */
-    .mushaf-page {
+    /* Keep Mushaf pages clean: remove decorative frames and opening-page borders. */
+    .mushaf-page,
+    .mushaf-spread-page .mushaf-page {
       padding-left:0 !important;
       padding-right:0 !important;
+      border:0 !important;
+      box-shadow:0 8px 24px rgba(0,0,0,.16) !important;
     }
-    .mushaf-page::after {
-      content:"";
-      position:absolute;
-      z-index:3;
-      pointer-events:none;
-      inset:6px;
-      border:clamp(7px,1.15vw,12px) solid transparent;
-      border-image:repeating-conic-gradient(
-        from 45deg,
-        #8b642b 0 12.5%,
-        #e8ce8d 0 25%,
-        #fff4d5 0 37.5%,
-        #b28a49 0 50%
-      ) 1 round;
-      filter:drop-shadow(0 1px 1px rgba(92,61,20,.22));
+    .mushaf-page::before,
+    .mushaf-page::after,
+    .mushaf-spread-page .mushaf-page::before {
+      content:none !important;
+      display:none !important;
     }
     .mushaf-opening-content {
-      padding-left:0 !important;
-      padding-right:0 !important;
+      width:100%;
+      padding:0 2px !important;
+      border:0 !important;
+      outline:0 !important;
+      border-radius:0 !important;
+      background:transparent !important;
+      box-shadow:none !important;
+      box-sizing:border-box;
     }
-    .mushaf-spread-page .mushaf-page {
+    .mushaf-page-2 .mushaf-line {
       padding-left:0 !important;
       padding-right:0 !important;
     }
