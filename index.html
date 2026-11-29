@@ -835,9 +835,14 @@
       display:none !important;
     }
     /* Keep the centered opening-page frames, but bring them much closer to the text. */
+    .mushaf-page,
+    .mushaf-spread-page .mushaf-page {
+      padding-left:clamp(14px,2.4vw,28px) !important;
+      padding-right:clamp(14px,2.4vw,28px) !important;
+    }
     .mushaf-opening-content {
       width:100%;
-      padding:10px 2px !important;
+      padding:10px clamp(10px,1.5vw,18px) !important;
       border:3px double #ad8748 !important;
       outline:0 !important;
       border-radius:5px !important;
