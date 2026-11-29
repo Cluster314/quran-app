@@ -266,13 +266,20 @@
       text-align-last: justify !important;
     }
 
-    /* Keep pages 1 and 2 in their original centered, natural-width layout. */
-    .arabic-aligned-opening-page .mushaf-line {
+    /* Keep pages 1 and 2 centered; override the justified-line rule too. */
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified {
       width: 100%;
       max-width: 100%;
       margin: 0;
       text-align: center !important;
       text-align-last: center !important;
+      white-space: normal;
+    }
+
+    /* Keep each later line on one row; JS reduces its font size if needed. */
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line {
+      white-space: nowrap;
     }
 
     .arabic-aligned-page .mushaf-surah-name {
@@ -2551,6 +2558,7 @@
           </div>
           ${renderAlignedArabicModeForVerses(pageVerses)}
         `;
+        requestAnimationFrame(fitArabicAlignedLines);
         initScrollObserver();
         restoreScrollPosition();
         return;
@@ -2664,6 +2672,7 @@
         contentContainer.innerHTML = renderMushafModeForPages(uniquePages, null, customHeaderTitle || "Quran");
       } else if (displayMode === "reading-arabic") {
         contentContainer.innerHTML = renderAlignedArabicModeForVerses(currentLoadedVerses);
+        requestAnimationFrame(fitArabicAlignedLines);
       }
       initScrollObserver();
       restoreScrollPosition();
@@ -2686,6 +2695,21 @@
 
     function renderMushafModeForVerses(verses) {
       return renderMushafModeForPages(getPagesForVerseRange(verses));
+    }
+
+    function fitArabicAlignedLines() {
+      document.querySelectorAll(
+        ".arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line"
+      ).forEach(line => {
+        line.style.fontSize = "";
+        const baseSize = parseFloat(getComputedStyle(line).fontSize) || 24;
+        let size = baseSize;
+        // Shrink only the lines that would otherwise overflow their 550px box.
+        while (line.scrollWidth > line.clientWidth + 1 && size > 10) {
+          size -= 0.5;
+          line.style.fontSize = size + "px";
+        }
+      });
     }
 
     function renderAlignedArabicModeForVerses(verses) {
