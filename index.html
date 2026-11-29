@@ -245,9 +245,9 @@
     }
 
     .arabic-aligned-page .mushaf-line {
-      /* Pages after the opening spread use a consistent 575px justified width. */
-      width: min(575px, 100%);
-      max-width: 575px;
+      /* Pages after the opening spread use a consistent 600px justified width. */
+      width: min(600px, 100%);
+      max-width: 600px;
       min-width: 0;
       box-sizing: border-box;
       padding: 0;
@@ -266,12 +266,18 @@
       text-align-last: justify !important;
     }
 
-    /* Keep pages 1 and 2 centered; override the justified-line rule too. */
+    /* Keep the entire opening page content horizontally centered. */
+    .arabic-aligned-page.arabic-aligned-opening-page {
+      justify-items: center;
+    }
+
+    /* Override the justified-line rule while preserving centered placement. */
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified {
       width: 100%;
       max-width: 100%;
-      margin: 0;
+      justify-self: center;
+      margin: 0 auto;
       text-align: center !important;
       text-align-last: center !important;
       white-space: normal;
