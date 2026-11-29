@@ -763,6 +763,36 @@
       .mushaf-spread.turning-forward,.mushaf-spread.turning-backward { animation-duration:.01ms; }
     }
 
+
+    /* Keep both leaves of the Mushaf spread visually identical. */
+    .mushaf-spread-page .mushaf-page {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.72), transparent 58%),
+        linear-gradient(135deg, #fff9e9 0%, #f7edda 48%, #f3e7d0 100%) !important;
+      color:#241b12;
+      border:1px solid #b89b68 !important;
+      border-radius:5px !important;
+      box-shadow:
+        0 2px 4px rgba(40,27,10,.10),
+        0 14px 36px rgba(0,0,0,.22),
+        inset 0 0 0 5px #f8f0df,
+        inset 0 0 0 6px #c9ad78,
+        inset 0 0 0 9px #f8f0df,
+        inset 0 0 0 10px rgba(167,132,75,.55) !important;
+    }
+    .mushaf-spread-page .mushaf-page::before {
+      content:"";
+      position:absolute;
+      z-index:-1;
+      inset:10px;
+      border:1px solid rgba(164,128,69,.42);
+      border-radius:2px;
+      pointer-events:none;
+    }
+    .mushaf-spread-page .mushaf-line {
+      color:#241b12;
+      font-family:'IndoPakQuran','Scheherazade New',serif;
+    }
   </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
