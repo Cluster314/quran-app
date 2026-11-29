@@ -963,6 +963,10 @@
     }
 
   
+    @media (max-width:700px) {
+      #displayModeSelect option[value="mushaf"] { display:none; }
+    }
+
     .settings-backdrop {
       position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
       padding:18px; background:rgba(0,0,0,.58); backdrop-filter:blur(5px);
@@ -2135,7 +2139,13 @@
       return pages;
     }
 
+    function isMobileDeviceLayout() {
+      return window.matchMedia("(max-width: 700px)").matches;
+    }
+
     function changeDisplayMode(newMode) {
+      // The two-page Mushaf layout is desktop-only; use Arabic reading mode on mobile.
+      if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
       displayMode = newMode;
       const rawHash = window.location.hash.replace('#', '') || '/';
       const [pathPart, queryPart] = rawHash.split('?');
@@ -2164,6 +2174,12 @@
         const urlParams = new URLSearchParams(queryPart || '');
 
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
+        if (displayMode === "mushaf" && isMobileDeviceLayout()) {
+          displayMode = "reading-arabic";
+          urlParams.set("mode", displayMode);
+          window.location.hash = `#${hash}?${urlParams.toString()}`;
+          return;
+        }
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
