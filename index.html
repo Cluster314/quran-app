@@ -763,6 +763,12 @@
       .mushaf-spread.turning-forward,.mushaf-spread.turning-backward { animation-duration:.01ms; }
     }
 
+    /* Page 2 should keep each line at its natural word width, not justify it. */
+    .mushaf-page-2 .mushaf-line {
+      text-align: right !important;
+      text-align-last: right !important;
+    }
+
     /* Keep both leaves of the Mushaf spread visually identical. */
     .mushaf-spread-page .mushaf-page {
       background:
@@ -2441,7 +2447,7 @@
 
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
-          <div class="mushaf-page" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+          <div class="mushaf-page ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""}" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
             ${linesHtml}
           </div>
         </div>
