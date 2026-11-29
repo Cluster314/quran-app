@@ -1068,6 +1068,8 @@
     let mushafBookIndex = 0;
     let mushafBookIsSinglePageRoute = false;
     let mushafFlipBusy = false;
+    let mushafTouchStartX = null;
+
 
 
     let scrollObserver = null;
@@ -2329,6 +2331,21 @@
       count.textContent = `Page ${pageNumber} • ${mushafBookIsSinglePageRoute ? MAX_PAGES : mushafBookPages.length} pages`;
     }
 
+    function startMushafTouch(event) {
+      if (event.touches && event.touches.length === 1) {
+        mushafTouchStartX = event.touches[0].clientX;
+      }
+    }
+
+    function endMushafTouch(event) {
+      if (mushafTouchStartX === null || !event.changedTouches || !event.changedTouches.length) return;
+      const distance = event.changedTouches[0].clientX - mushafTouchStartX;
+      mushafTouchStartX = null;
+      if (Math.abs(distance) < 45) return;
+      // In an RTL book, swiping left advances to the next page.
+      turnMushafPage(distance < 0 ? 1 : -1);
+    }
+
     function turnMushafPage(direction) {
       if (mushafFlipBusy) return;
 
@@ -2376,7 +2393,7 @@
       return `
         <section class="mushaf-book" aria-label="Interactive Quran book">
           ${heading}
-          <div class="mushaf-book-stage" id="mushafBookStage">
+          <div class="mushaf-book-stage" id="mushafBookStage" ontouchstart="startMushafTouch(event)" ontouchend="endMushafTouch(event)">
             <div class="mushaf-book-page-slot" id="mushafBookPageSlot">
               ${renderMushafPageMarkup(initialPage)}
             </div>
