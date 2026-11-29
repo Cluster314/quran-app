@@ -219,13 +219,17 @@
       width: 100%;
       max-width: 980px;
       margin: 0 auto;
-      padding: 8px clamp(8px, 2vw, 20px);
+      padding: 8px 0;
       color: var(--text-arabic);
+      box-sizing: border-box;
+      overflow-x: clip;
     }
 
     .arabic-aligned-page {
       display: grid;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       min-height: clamp(540px, 72vw, 760px);
       margin: 0 auto 30px;
       padding: 8px 0 22px;
@@ -235,12 +239,27 @@
       background: transparent;
       box-shadow: none;
       box-sizing: border-box;
+      overflow: hidden;
     }
 
     .arabic-aligned-page .mushaf-line {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 0;
+      margin: 0;
       color: var(--text-arabic);
       font-size: clamp(.9rem, 2.2vw, 1.55rem);
       line-height: 1.3;
+      text-align: right !important;
+      text-align-last: right !important;
+      white-space: normal;
+      overflow-wrap: normal;
+    }
+
+    .arabic-aligned-page .mushaf-line.mushaf-justified {
+      text-align: right !important;
+      text-align-last: right !important;
     }
 
     .arabic-aligned-page .mushaf-surah-name {
@@ -2507,6 +2526,10 @@
         return renderReadingArabicMode(verses);
       }
 
+      // Restrict every rendered Mushaf word to the exact verses in this route.
+      const allowedVerseKeys = new Set((verses || []).map(v => v.verse_key));
+      if (!allowedVerseKeys.size) return "";
+
       return `
         <div class="arabic-aligned-flow indopak-text" dir="rtl">
           ${pages.map(pageNumber => {
@@ -2514,14 +2537,15 @@
             if (!page || !page.lines) return "";
             const lineEntries = Object.entries(page.lines)
               .sort((a, b) => Number(a[0]) - Number(b[0]));
+            const renderedLines = lineEntries.map(([lineNumber, line]) =>
+              renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys)
+            ).filter(Boolean);
+            if (!renderedLines.length) return "";
             const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
-            const linesHtml = lineEntries
-              .map(([lineNumber, line]) => renderMushafLayoutLine(line, Number(lineNumber)))
-              .join("");
             return `
               <section class="arabic-aligned-page" aria-label="Quran page ${pageNumber}"
                 style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));">
-                ${linesHtml}
+                ${renderedLines.join("")}
               </section>
             `;
           }).join("")}
@@ -2555,13 +2579,14 @@
       return parts.length >= 2 ? `${parts[0]}:${parts[1]}` : "";
     }
 
-    function renderMushafLayoutLine(line, lineNumber) {
+    function renderMushafLayoutLine(line, lineNumber, allowedVerseKeys = null) {
       const type = String(line.type || "ayah").toLowerCase();
       const alignment = getMushafAlignment(line.alignment);
       const rowStyle = `grid-row:${lineNumber};text-align:${alignment};`;
 
       if (type === "surah_name") {
         const surahNumber = Number(line.surah_number) || 1;
+        if (allowedVerseKeys && !allowedVerseKeys.has(`${surahNumber}:1`)) return "";
         const ligature = `surah${String(surahNumber).padStart(3, "0")}`;
         return `<div class="mushaf-surah-name" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}">${ligature}</div>`;
       }
@@ -2573,7 +2598,9 @@
       const wordsHtml = data.map((wordText, index) => {
         const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
         const entry = Number.isFinite(wordId) ? indopakWordById.get(wordId) : null;
-        if (!verseKey && entry) verseKey = getMushafVerseKey(entry);
+        const wordVerseKey = getMushafVerseKey(entry);
+        if (allowedVerseKeys && (!wordVerseKey || !allowedVerseKeys.has(wordVerseKey))) return "";
+        if (!verseKey && entry) verseKey = wordVerseKey;
 
         const translation = getMushafEntryTranslation(entry);
         const safeTranslation = escapeHtml(translation);
@@ -2582,9 +2609,15 @@
           ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
           : "";
         return `<span class="mushaf-word" ${tooltipAttributes}>${safeWord}</span>`;
-      }).join(" ");
+      }).filter(Boolean).join(" ");
 
       const isBasmala = type.includes("basmala") || type.includes("bismillah");
+      if (allowedVerseKeys && isBasmala) {
+        const surahNumber = Number(line.surah_number) || 0;
+        if (!surahNumber || !allowedVerseKeys.has(`${surahNumber}:1`)) return "";
+      }
+      if (!wordsHtml) return "";
+
       const alignmentClass = alignment === "justify" ? "mushaf-justified" : "";
       return `<div class="mushaf-line ${alignmentClass} ${isBasmala ? "mushaf-basmala" : ""}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
     }
