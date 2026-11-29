@@ -268,6 +268,22 @@
       color: var(--text-arabic);
     }
 
+    .arabic-aligned-page-number {
+      display: block;
+      width: fit-content;
+      margin: 14px auto 0;
+      padding: 3px 12px;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: .8rem;
+      line-height: 1.4;
+      direction: ltr;
+      text-align: center;
+      opacity: .85;
+    }
+
     @media (max-width: 640px) {
       .arabic-aligned-page {
         min-height: 0;
@@ -2688,8 +2704,9 @@
             if (!renderedLines.length) return "";
             return `
               <section class="arabic-aligned-page" aria-label="Quran page ${pageNumber}"
-                style="grid-template-rows:repeat(${renderedLines.length},auto);">
+                style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                 ${renderedLines.join("")}
+                <div class="arabic-aligned-page-number" aria-label="Page ${pageNumber}">${pageNumber}</div>
               </section>
             `;
           }).join("")}
