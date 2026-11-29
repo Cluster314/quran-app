@@ -820,12 +820,12 @@
       font-family:'IndoPakQuran','Scheherazade New',serif;
     }
 
-    /* Keep Mushaf pages clean: remove decorative frames and opening-page borders. */
+    /* Remove the inset corner/frame decorations that crowd the Mushaf page edges. */
     .mushaf-page,
     .mushaf-spread-page .mushaf-page {
       padding-left:0 !important;
       padding-right:0 !important;
-      border:0 !important;
+      border:1px solid rgba(164,128,69,.35) !important;
       box-shadow:0 8px 24px rgba(0,0,0,.16) !important;
     }
     .mushaf-page::before,
@@ -834,14 +834,15 @@
       content:none !important;
       display:none !important;
     }
+    /* Keep the centered opening-page frames, but bring them much closer to the text. */
     .mushaf-opening-content {
       width:100%;
-      padding:0 2px !important;
-      border:0 !important;
+      padding:10px 2px !important;
+      border:3px double #ad8748 !important;
       outline:0 !important;
-      border-radius:0 !important;
-      background:transparent !important;
-      box-shadow:none !important;
+      border-radius:5px !important;
+      background:linear-gradient(135deg,rgba(255,252,239,.42),rgba(231,211,171,.14)) !important;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.55) !important;
       box-sizing:border-box;
     }
     .mushaf-page-2 .mushaf-line {
