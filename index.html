@@ -1967,7 +1967,8 @@
       }).join(" ");
 
       const isBasmala = type.includes("basmala") || type.includes("bismillah");
-      return `<div class="mushaf-line ${isBasmala ? "mushaf-basmala" : ""}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
+      const alignmentClass = alignment === "justify" ? "mushaf-justified" : "";
+      return `<div class="mushaf-line ${alignmentClass} ${isBasmala ? "mushaf-basmala" : ""}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
     }
 
     function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null) {
