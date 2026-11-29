@@ -2606,6 +2606,13 @@
         mushafBookIndex = Math.floor((requested - 1) / 2) * 2;
       } else {
         mushafBookPages = validPages.length ? validPages : [1];
+        // Keep every range aligned to the physical Mushaf spread: odd pages
+        // belong on the right and the following even page belongs on the left.
+        // If a range starts on an even page, include its preceding odd page
+        // so the first requested page is placed on the left leaf.
+        if (mushafBookPages[0] > 1 && mushafBookPages[0] % 2 === 0) {
+          mushafBookPages.unshift(mushafBookPages[0] - 1);
+        }
         mushafBookIndex = 0;
       }
       mushafFlipBusy = false;
