@@ -1111,21 +1111,6 @@
       return boundaries;
     }
 
-    function toArabicNumeral(num) {
-      if (num === undefined || num === null) return "";
-      const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-      return num.toString().split('').map(d => arabicDigits[d] || d).join('');
-    }
-
-    function getAyahMarkerSvg(ayahNum) {
-      return ` <span class="ayah-container" contenteditable="false">
-          <svg viewBox="0 0 36 36" class="ayah-svg-symbol" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 2C9.16 2 2 9.16 2 18s7.16 16 16 16 16-7.16 16-16S26.84 2 18 2zm0 30C10.27 32 4 25.73 4 18S10.27 4 18 4s14 6.27 14 14-6.27 14-14 14z"/>
-          </svg>
-          <span class="ayah-number">${toArabicNumeral(ayahNum)}</span>
-        </span> `;
-    }
-
     // Escape API/file text before inserting it into HTML.
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -1224,7 +1209,10 @@
       });
 
       return {
-        arabicHtml: renderedWordsHtml.join(" ") + getAyahMarkerSvg(ayahNum),
+        // The local IndoPak word text is kept intact, including the original
+        // ayah-ending ornament stored with the final word in the dataset.
+        // Do not append a generated SVG or substitute a custom marker.
+        arabicHtml: renderedWordsHtml.join(" "),
         plainText: normalWords.filter(item => !item.isWaqf).map(item => item.text).join(" ")
       };
     }
