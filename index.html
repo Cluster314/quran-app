@@ -1555,6 +1555,32 @@
 
     let audioObject = new Audio();
     let nextAudioObject = new Audio();
+    const wordAudioObject = new Audio();
+
+    function getWordAudioUrl(location, audioUrl = "") {
+      const relativeUrl = String(audioUrl || "").replace(/^\\/+/, "");
+      if (relativeUrl) return new URL(relativeUrl, "https://audio.qurancdn.com/").href;
+      const match = String(location || "").match(/^(\\d+):(\\d+):(\\d+)$/);
+      if (!match) return "";
+      return `https://audio.qurancdn.com/wbw/${match[1].padStart(3, "0")}_${match[2].padStart(3, "0")}_${match[3].padStart(3, "0")}.mp3`;
+    }
+
+    function playWordAudio(url) {
+      if (!url) return;
+      wordAudioObject.pause();
+      wordAudioObject.src = url;
+      wordAudioObject.currentTime = 0;
+      wordAudioObject.play().catch(error => console.warn("Word audio playback failed:", error));
+    }
+
+    if (!window.wordAudioClickHandlerAttached) {
+      document.addEventListener("click", event => {
+        const word = event.target.closest("[data-word-audio]");
+        if (!word) return;
+        playWordAudio(word.dataset.wordAudio);
+      });
+      window.wordAudioClickHandlerAttached = true;
+    }
     let currentLoadedVerses = [];
     let currentAudioIndex = 0;
     let currentAyahRepeatCount = 0;
@@ -2189,7 +2215,7 @@
           w.word_type === "waqf" ||
           /^[ۖۗۘۙۚۛۜ۝۩ٱۨ]/.test(text);
 
-        normalWords.push({ text, translation, isWaqf: isSymbolOrWaqf });
+        normalWords.push({ text, translation, isWaqf: isSymbolOrWaqf, audioUrl: getWordAudioUrl(location, w.audio_url) });
       }
 
       // In indopak-nastaleeq.json the ayah-ending symbol has its own
@@ -2225,7 +2251,7 @@
         }
 
         const safeTranslation = escapeHtml(item.translation);
-        return `<span class="${classList}" data-translation="${safeTranslation}" title="${safeTranslation}">${safeText}</span>`;
+        return `<span class="${classList}" data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}" title="${safeTranslation}">${safeText}</span>`;
       });
 
       return {
@@ -2524,7 +2550,7 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-        const res = await fetch(`${API_BASE}/verses/by_chapter/${surahId}?words=true&word_fields=text_indopak&per_page=300&word_translation_language=en`, {
+        const res = await fetch(`${API_BASE}/verses/by_chapter/${surahId}?words=true&word_fields=text_indopak,audio_url&per_page=300&word_translation_language=en`, {
           signal: controller.signal
         });
         clearTimeout(timeoutId);
@@ -3034,7 +3060,9 @@
         const tooltipAttributes = translation
           ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
           : "";
-        return `<span class="mushaf-word" ${tooltipAttributes}>${safeWord}</span>`;
+        const wordLocation = entry && (entry.location || entry.location_key) ? (entry.location || entry.location_key) : "";
+        const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
+        return `<span class="mushaf-word" data-word-audio="${wordAudioUrl}" ${tooltipAttributes}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
 
       if (!wordsHtml) return "";
