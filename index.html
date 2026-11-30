@@ -213,6 +213,12 @@
       text-align-last: justify;
     }
 
+    /* The final line of a Surah stays naturally right-aligned, never stretched. */
+    .mushaf-line.surah-ending-line {
+      text-align: right !important;
+      text-align-last: right !important;
+    }
+
     /* Arabic reading mode keeps the merged Mushaf word order and line alignment,
        but presents it as a clean reading flow rather than a physical book page. */
     .arabic-aligned-flow {
@@ -265,6 +271,11 @@
 
     .arabic-aligned-page .mushaf-line .mushaf-word {
       flex: 0 0 auto;
+    }
+
+    /* Do not stretch the final line of a Surah to the full reading width. */
+    .arabic-aligned-page .mushaf-line.surah-ending-line {
+      justify-content: flex-start;
     }
 
     .arabic-aligned-page .mushaf-line.mushaf-justified {
@@ -2952,6 +2963,7 @@
       const data = Array.isArray(line.data) ? line.data : [];
       const firstWordId = Number(line.first_word_id);
       let verseKey = "";
+      let lastWordVerseKey = "";
 
       const wordsHtml = data.map((wordText, index) => {
         const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
@@ -2959,6 +2971,7 @@
         const wordVerseKey = getMushafVerseKey(entry);
         if (allowedVerseKeys && (!wordVerseKey || !allowedVerseKeys.has(wordVerseKey))) return "";
         if (!verseKey && entry) verseKey = wordVerseKey;
+        if (entry && wordVerseKey) lastWordVerseKey = wordVerseKey;
 
         const translation = getMushafEntryTranslation(entry);
         const safeTranslation = escapeHtml(translation);
@@ -2971,7 +2984,13 @@
 
       if (!wordsHtml) return "";
 
-      const alignmentClass = alignment === "justify" ? "mushaf-justified" : "";
+      const [lastSurahId, lastAyahNumber] = lastWordVerseKey.split(":").map(Number);
+      const lastSurah = chaptersData.find(chapter => Number(chapter.id) === lastSurahId);
+      const endsSurah = Boolean(lastSurah && lastAyahNumber === Number(lastSurah.verses_count));
+      const alignmentClass = [
+        alignment === "justify" ? "mushaf-justified" : "",
+        endsSurah ? "surah-ending-line" : ""
+      ].filter(Boolean).join(" ");
       return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
     }
 
