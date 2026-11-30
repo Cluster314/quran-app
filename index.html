@@ -2189,6 +2189,7 @@
 
       const [surahId] = verseKey.split(":").map(Number);
       let fallbackWordNumber = 0;
+      let audioWordNumber = 0;
       let lastWordNumber = 0;
       const normalWords = [];
 
@@ -2216,7 +2217,18 @@
           w.word_type === "waqf" ||
           /^[ۖۗۘۙۚۛۜ۝۩ٱۨ]/.test(text);
 
-        normalWords.push({ text, translation, isWaqf: isSymbolOrWaqf, audioUrl: getWordAudioUrl(location, w.audio_url) });
+        // Older cached verses may not contain audio_url. In that case, build
+        // the fallback audio location from actual words only, not waqf marks.
+        const audioLocation = isSymbolOrWaqf
+          ? ""
+          : `${surahId}:${ayahNum}:${++audioWordNumber}`;
+
+        normalWords.push({
+          text,
+          translation,
+          isWaqf: isSymbolOrWaqf,
+          audioUrl: isSymbolOrWaqf ? "" : getWordAudioUrl(audioLocation || location, w.audio_url)
+        });
       }
 
       // In indopak-nastaleeq.json the ayah-ending symbol has its own
