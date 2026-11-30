@@ -301,7 +301,8 @@
     }
 
     .arabic-aligned-page .mushaf-word {
-      padding-inline: var(--arabic-word-padding, .10em);
+      padding-inline: 0;
+      margin-inline: var(--arabic-word-margin, .10em);
     }
 
     .arabic-aligned-page .mushaf-surah-name {
@@ -2887,12 +2888,12 @@
         const words = line.querySelectorAll(".mushaf-word");
         if (!words.length) return;
 
-        let padding = 0.10;
-        line.style.setProperty("--arabic-word-padding", padding + "em");
-        // Reduce only the horizontal padding around words; never alter font size.
-        while (line.scrollWidth > line.clientWidth + 1 && padding > 0) {
-          padding = Math.max(0, padding - 0.01);
-          line.style.setProperty("--arabic-word-padding", padding.toFixed(2) + "em");
+        let margin = 0.10;
+        line.style.setProperty("--arabic-word-margin", margin + "em");
+        // Reduce the horizontal margin between words all the way to zero if needed.
+        while (line.scrollWidth > line.clientWidth + 1 && margin > 0) {
+          margin = Math.max(0, margin - 0.01);
+          line.style.setProperty("--arabic-word-margin", margin.toFixed(2) + "em");
         }
       });
     }
@@ -2960,7 +2961,7 @@
           ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
           : "";
         return `<span class="mushaf-word" ${tooltipAttributes}>${safeWord}</span>`;
-      }).filter(Boolean).join(" ");
+      }).filter(Boolean).join("");
 
       if (!wordsHtml) return "";
 
