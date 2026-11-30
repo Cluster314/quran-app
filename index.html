@@ -2579,58 +2579,98 @@
 
       const hash = (window.location.hash.replace(/^#/, "").split("?")[0] || "/");
       const parts = hash.split("/").filter(Boolean);
-      let label = "";
-      let target = "";
-      let disabled = false;
+      let nextLabel = "";
+      let nextTarget = "";
+      let nextDisabled = false;
+      let lastLabel = "";
+      let lastTarget = "";
+      let lastDisabled = false;
 
       if (parts.length === 1 && /^\d+$/.test(parts[0])) {
         const surahId = Number(parts[0]);
+        const current = chaptersData.find(chapter => Number(chapter.id) === surahId);
+        if (!current) return;
+
         if (surahId < 114) {
-          const next = chaptersData.find(chapter => chapter.id === surahId + 1);
-          label = "Next Surah";
-          target = String(surahId + 1);
-          if (next) label = `Next Surah: ${next.name_simple}`;
+          const next = chaptersData.find(chapter => Number(chapter.id) === surahId + 1);
+          nextLabel = next ? `Next Surah: ${next.name_simple}` : "Next Surah";
+          nextTarget = String(surahId + 1);
         } else {
-          label = "End of Quran";
-          disabled = true;
+          nextLabel = "End of Quran";
+          nextDisabled = true;
+        }
+
+        if (surahId > 1) {
+          const previous = chaptersData.find(chapter => Number(chapter.id) === surahId - 1);
+          lastLabel = previous ? `Last Surah: ${previous.name_simple}` : "Last Surah";
+          lastTarget = String(surahId - 1);
+        } else {
+          lastLabel = "Beginning of Quran";
+          lastDisabled = true;
         }
       } else if (parts.length === 2 && parts[0] === "juz" && /^\d+$/.test(parts[1])) {
         const juz = Number(parts[1]);
-        label = "Next Juz";
-        if (juz < 30) target = `juz/${juz + 1}`;
-        else { label = "End of Juz"; disabled = true; }
+        nextLabel = "Next Juz";
+        if (juz < 30) nextTarget = `juz/${juz + 1}`;
+        else { nextLabel = "End of Juz"; nextDisabled = true; }
+
+        lastLabel = "Last Juz";
+        if (juz > 1) lastTarget = `juz/${juz - 1}`;
+        else { lastLabel = "Beginning of Quran"; lastDisabled = true; }
       } else if (parts.length === 2 && parts[0] === "page" && /^\d+$/.test(parts[1])) {
         const page = Number(parts[1]);
-        label = "Next Page";
-        if (page < MAX_PAGES) target = `page/${page + 1}`;
-        else { label = "End of Quran"; disabled = true; }
+        nextLabel = "Next Page";
+        if (page < MAX_PAGES) nextTarget = `page/${page + 1}`;
+        else { nextLabel = "End of Quran"; nextDisabled = true; }
+
+        lastLabel = "Last Page";
+        if (page > 1) lastTarget = `page/${page - 1}`;
+        else { lastLabel = "Beginning of Quran"; lastDisabled = true; }
       } else if (parts.length === 2 && /^\d+$/.test(parts[0]) && /^\d+$/.test(parts[1])) {
         let surahId = Number(parts[0]);
         let ayah = Number(parts[1]);
-        const currentSurah = chaptersData.find(chapter => chapter.id === surahId);
-        if (!currentSurah) return;
+        const currentSurah = chaptersData.find(chapter => Number(chapter.id) === surahId);
+        if (!currentSurah || ayah < 1 || ayah > Number(currentSurah.verses_count)) return;
+
         if (ayah < currentSurah.verses_count) {
-          target = `${surahId}/${ayah + 1}`;
+          nextTarget = `${surahId}/${ayah + 1}`;
         } else if (surahId < 114) {
-          surahId += 1;
-          target = `${surahId}/1`;
+          nextTarget = `${surahId + 1}/1`;
         } else {
-          label = "End of Quran";
-          disabled = true;
+          nextLabel = "End of Quran";
+          nextDisabled = true;
         }
-        if (!disabled) label = "Next Ayah";
+        if (!nextDisabled) nextLabel = "Next Ayah";
+
+        if (ayah > 1) {
+          lastTarget = `${surahId}/${ayah - 1}`;
+        } else if (surahId > 1) {
+          const previousSurah = chaptersData.find(chapter => Number(chapter.id) === surahId - 1);
+          if (!previousSurah) return;
+          lastTarget = `${surahId - 1}/${previousSurah.verses_count}`;
+        } else {
+          lastLabel = "Beginning of Quran";
+          lastDisabled = true;
+        }
+        if (!lastDisabled) lastLabel = "Last Ayah";
       } else {
         return;
       }
 
       const footer = document.createElement("div");
-      footer.className = "w-full flex justify-center mt-8 mb-6";
+      footer.className = "w-full flex justify-center items-center flex-wrap gap-3 mt-8 mb-6";
       footer.innerHTML = `
         <button type="button"
-          ${disabled ? "disabled" : `onclick="navigate('${target}')"`}
+          ${lastDisabled ? "disabled" : `onclick="navigate('${lastTarget}')"`}
           class="px-6 py-3 rounded-xl border font-semibold text-sm transition shadow-sm"
-          style="border-color:var(--accent);background:var(--bg-card);color:var(--accent);opacity:${disabled ? ".45" : "1"};cursor:${disabled ? "not-allowed" : "pointer"};">
-          ${label} ${disabled ? "" : "→"}
+          style="border-color:var(--accent);background:var(--bg-card);color:var(--accent);opacity:${lastDisabled ? ".45" : "1"};cursor:${lastDisabled ? "not-allowed" : "pointer"};">
+          ${lastDisabled ? "" : "← "}${lastLabel}
+        </button>
+        <button type="button"
+          ${nextDisabled ? "disabled" : `onclick="navigate('${nextTarget}')"`}
+          class="px-6 py-3 rounded-xl border font-semibold text-sm transition shadow-sm"
+          style="border-color:var(--accent);background:var(--bg-card);color:var(--accent);opacity:${nextDisabled ? ".45" : "1"};cursor:${nextDisabled ? "not-allowed" : "pointer"};">
+          ${nextLabel}${nextDisabled ? "" : " →"}
         </button>
       `;
       app.appendChild(footer);
