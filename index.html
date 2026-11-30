@@ -245,9 +245,9 @@
     }
 
     .arabic-aligned-page .mushaf-line {
-      /* Keep Arabic reading lines at 550px without changing the font size. */
-      width: min(550px, 100%);
-      max-width: 550px;
+      /* Give Arabic reading lines more room without changing the font size. */
+      width: min(600px, 100%);
+      max-width: 600px;
       min-width: 0;
       box-sizing: border-box;
       padding: 0;
@@ -2864,7 +2864,7 @@
                 .sort((a, b) => Number(a[0]) - Number(b[0]));
               // Compact the surviving lines so filtered-out verses do not leave huge gaps.
               const renderedLines = lineEntries.map(([lineNumber, line]) =>
-                renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys)
+                renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true)
               ).filter(Boolean).map((html, index) =>
                 html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`)
               );
@@ -2924,7 +2924,7 @@
       return parts.length >= 2 ? `${parts[0]}:${parts[1]}` : "";
     }
 
-    function renderMushafLayoutLine(line, lineNumber, allowedVerseKeys = null) {
+    function renderMushafLayoutLine(line, lineNumber, allowedVerseKeys = null, compactWords = false) {
       const type = String(line.type || "ayah").toLowerCase();
       const alignment = getMushafAlignment(line.alignment);
       const rowStyle = `grid-row:${lineNumber};text-align:${alignment};`;
@@ -2961,7 +2961,7 @@
           ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
           : "";
         return `<span class="mushaf-word" ${tooltipAttributes}>${safeWord}</span>`;
-      }).filter(Boolean).join("");
+      }).filter(Boolean).join(compactWords ? "" : " ");
 
       if (!wordsHtml) return "";
 
