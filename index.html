@@ -215,6 +215,12 @@
 
     /* The final line of a Surah stays naturally right-aligned, never stretched. */
     .mushaf-line.surah-ending-line {
+      width: fit-content !important;
+      max-width: 100%;
+      justify-self: end !important;
+      align-self: center;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
       text-align: right !important;
       text-align-last: right !important;
     }
@@ -275,7 +281,14 @@
 
     /* Do not stretch the final line of a Surah to the full reading width. */
     .arabic-aligned-page .mushaf-line.surah-ending-line {
+      width: fit-content !important;
+      max-width: 100%;
+      justify-self: end !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
       justify-content: flex-start;
+      text-align: right !important;
+      text-align-last: right !important;
     }
 
     .arabic-aligned-page .mushaf-line.mushaf-justified {
