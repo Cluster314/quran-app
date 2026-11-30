@@ -2975,6 +2975,27 @@
       return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
     }
 
+    function fitMushafPageLines() {
+      document.querySelectorAll(".mushaf-page .mushaf-line").forEach(line => {
+        line.style.wordSpacing = "normal";
+        line.style.fontSize = "";
+        if (line.scrollWidth <= line.clientWidth + 1) return;
+
+        // First tighten the gaps between words; only reduce the font slightly
+        // on an individual line if spacing alone cannot keep it inside the page.
+        for (let spacing = -0.02; spacing >= -0.20 && line.scrollWidth > line.clientWidth + 1; spacing -= 0.02) {
+          line.style.wordSpacing = spacing.toFixed(2) + "em";
+        }
+
+        if (line.scrollWidth > line.clientWidth + 1) {
+          const baseSize = parseFloat(getComputedStyle(line).fontSize);
+          for (let scale = 0.98; scale >= 0.90 && line.scrollWidth > line.clientWidth + 1; scale -= 0.02) {
+            line.style.fontSize = (baseSize * scale) + "px";
+          }
+        }
+      });
+    }
+
     function renderMushafPageMarkup(pageNumber) {
       const page = mushafLayoutData && mushafLayoutData[String(pageNumber)];
       if (!page || !page.lines) {
@@ -3066,6 +3087,7 @@
         mushafBookIndex = targetIndex;
         const slot = document.getElementById("mushafBookPageSlot");
         if (slot) slot.innerHTML = renderMushafSpreadMarkup();
+        requestAnimationFrame(fitMushafPageLines);
         mushafFlipBusy = false;
         updateMushafBookControls();
       }, 620);
@@ -3099,6 +3121,7 @@
       const heading = title
         ? `<h1 class="text-base sm:text-lg font-bold mb-2 text-center">${escapeHtml(title)}</h1>`
         : "";
+      requestAnimationFrame(fitMushafPageLines);
       return `
         <section class="mushaf-book" aria-label="Two-page Quran book">
           ${heading}
