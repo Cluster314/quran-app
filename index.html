@@ -17,6 +17,7 @@
 
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
@@ -1558,9 +1559,9 @@
     const wordAudioObject = new Audio();
 
     function getWordAudioUrl(location, audioUrl = "") {
-      const relativeUrl = String(audioUrl || "").replace(/^\\/+/, "");
+      const relativeUrl = String(audioUrl || "").replace(/^\/+/, "");
       if (relativeUrl) return new URL(relativeUrl, "https://audio.qurancdn.com/").href;
-      const match = String(location || "").match(/^(\\d+):(\\d+):(\\d+)$/);
+      const match = String(location || "").match(/^(\d+):(\d+):(\d+)$/);
       if (!match) return "";
       return `https://audio.qurancdn.com/wbw/${match[1].padStart(3, "0")}_${match[2].padStart(3, "0")}_${match[3].padStart(3, "0")}.mp3`;
     }
