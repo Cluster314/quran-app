@@ -292,9 +292,12 @@
       white-space: normal;
     }
 
-    /* Keep each Mushaf line on one row; word padding is compressed if needed. */
+    /* Let Arabic words wrap naturally instead of overflowing the page width. */
     .arabic-aligned-page .mushaf-line {
-      white-space: nowrap;
+      white-space: normal !important;
+      overflow-wrap: normal;
+      word-break: normal;
+      min-width: 0;
     }
 
     .arabic-aligned-page .mushaf-word {
