@@ -1083,25 +1083,33 @@
       box-shadow:0 4px 14px var(--accent-glow) !important;
     }
 
-    /* On phones, Arabic reading mode uses the original page scans. */
+    /* On phones, Arabic reading mode uses only the original scanned Mushaf pages. */
     .arabic-mobile-page-images { display: none; }
     .arabic-mobile-page-image {
       display: block;
       width: 100%;
+      max-width: 100%;
       height: auto;
       margin: 0 auto 12px;
     }
 
     @media (max-width: 640px) {
-      .arabic-aligned-text-pages,
-      .arabic-aligned-desktop-fallback { display: none !important; }
-      .arabic-mobile-page-images { display: block; }
+      .arabic-aligned-flow .arabic-aligned-text-pages,
+      .arabic-aligned-flow .arabic-aligned-desktop-fallback {
+        display: none !important;
+      }
+      .arabic-aligned-flow .arabic-mobile-page-images {
+        display: block !important;
+      }
     }
 
-    /* Mushaf words keep their original sepia ink when hovered. */
+    /* Mushaf words always retain their printed sepia ink on hover. */
     .mushaf-page .mushaf-word[data-translation]:not([data-translation=""]):hover {
       color: #21180f !important;
       background: transparent !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      filter: none !important;
     }
 </style>
 </head>
