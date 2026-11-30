@@ -1082,6 +1082,27 @@
       border:1px solid var(--accent) !important;
       box-shadow:0 4px 14px var(--accent-glow) !important;
     }
+
+    /* On phones, Arabic reading mode uses the original page scans. */
+    .arabic-mobile-page-images { display: none; }
+    .arabic-mobile-page-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0 auto 12px;
+    }
+
+    @media (max-width: 640px) {
+      .arabic-aligned-text-pages,
+      .arabic-aligned-desktop-fallback { display: none !important; }
+      .arabic-mobile-page-images { display: block; }
+    }
+
+    /* Mushaf words keep their original sepia ink when hovered. */
+    .mushaf-page .mushaf-word[data-translation]:not([data-translation=""]):hover {
+      color: #21180f !important;
+      background: transparent !important;
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -2723,8 +2744,24 @@
 
     function renderAlignedArabicModeForVerses(verses) {
       const pages = getPagesForVerseRange(verses);
-      if (!mushafLayoutData || !indopakWordById.size || !pages.length) {
-        return renderReadingArabicMode(verses);
+      if (!pages.length) return renderReadingArabicMode(verses);
+
+      const mobilePageImages = `
+        <div class="arabic-mobile-page-images" aria-label="Quran pages">
+          ${pages.map(pageNumber => `
+            <img class="arabic-mobile-page-image" src="./${pageNumber}.png"
+              alt="Quran page ${pageNumber}" loading="lazy" decoding="async">
+          `).join("")}
+        </div>
+      `;
+
+      if (!mushafLayoutData || !indopakWordById.size) {
+        return `
+          <div class="arabic-aligned-flow">
+            <div class="arabic-aligned-desktop-fallback">${renderReadingArabicMode(verses)}</div>
+            ${mobilePageImages}
+          </div>
+        `;
       }
 
       // Restrict every rendered Mushaf word to the exact verses in this route.
@@ -2734,28 +2771,29 @@
       requestAnimationFrame(fitArabicAlignedWordPadding);
       return `
         <div class="arabic-aligned-flow indopak-text" dir="rtl">
-          ${pages.map(pageNumber => {
-            const page = mushafLayoutData[String(pageNumber)];
-            if (!page || !page.lines) return "";
-            const lineEntries = Object.entries(page.lines)
-              .sort((a, b) => Number(a[0]) - Number(b[0]));
-            // Arabic mode is a reading flow, not a fixed 15-row printed page.
-            // Compact the surviving lines so filtered-out verses do not leave huge gaps.
-            const renderedLines = lineEntries.map(([lineNumber, line]) =>
-              renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys)
-            ).filter(Boolean).map((html, index) =>
-              // Renumber compacted rows so the page number always gets its own final row.
-              html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`)
-            );
-            if (!renderedLines.length) return "";
-            return `
-              <section class="arabic-aligned-page ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
-                style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
-                ${renderedLines.join("")}
-                <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}">${pageNumber}</div>
-              </section>
-            `;
-          }).join("")}
+          <div class="arabic-aligned-text-pages">
+            ${pages.map(pageNumber => {
+              const page = mushafLayoutData[String(pageNumber)];
+              if (!page || !page.lines) return "";
+              const lineEntries = Object.entries(page.lines)
+                .sort((a, b) => Number(a[0]) - Number(b[0]));
+              // Compact the surviving lines so filtered-out verses do not leave huge gaps.
+              const renderedLines = lineEntries.map(([lineNumber, line]) =>
+                renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys)
+              ).filter(Boolean).map((html, index) =>
+                html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`)
+              );
+              if (!renderedLines.length) return "";
+              return `
+                <section class="arabic-aligned-page ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
+                  style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
+                  ${renderedLines.join("")}
+                  <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}">${pageNumber}</div>
+                </section>
+              `;
+            }).join("")}
+          </div>
+          ${mobilePageImages}
         </div>
       `;
     }
