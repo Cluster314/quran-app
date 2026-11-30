@@ -2189,7 +2189,6 @@
 
       const [surahId] = verseKey.split(":").map(Number);
       let fallbackWordNumber = 0;
-      let audioWordNumber = 0;
       let lastWordNumber = 0;
       const normalWords = [];
 
@@ -2217,17 +2216,14 @@
           w.word_type === "waqf" ||
           /^[ۖۗۘۙۚۛۜ۝۩ٱۨ]/.test(text);
 
-        // Older cached verses may not contain audio_url. In that case, build
-        // the fallback audio location from actual words only, not waqf marks.
-        const audioLocation = isSymbolOrWaqf
-          ? ""
-          : `${surahId}:${ayahNum}:${++audioWordNumber}`;
-
+        // Use the same canonical position used to look up this displayed
+        // word in the local IndoPak dataset. API audio_url values can be
+        // offset around waqf tokens, so do not let them override this location.
         normalWords.push({
           text,
           translation,
           isWaqf: isSymbolOrWaqf,
-          audioUrl: isSymbolOrWaqf ? "" : getWordAudioUrl(audioLocation || location, w.audio_url)
+          audioUrl: isSymbolOrWaqf ? "" : getWordAudioUrl(location)
         });
       }
 
