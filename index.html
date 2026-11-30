@@ -2946,7 +2946,7 @@
 
       if (!mushafLayoutData || !indopakWordById.size) {
         return `
-          <div class="arabic-aligned-flow">
+          <div class="arabic-aligned-flow" translate="no">
             <div class="arabic-aligned-desktop-fallback">${renderReadingArabicMode(verses)}</div>
             ${mobilePageImages}
           </div>
@@ -2959,7 +2959,7 @@
 
       requestAnimationFrame(fitArabicAlignedWordPadding);
       return `
-        <div class="arabic-aligned-flow indopak-text" dir="rtl">
+        <div class="arabic-aligned-flow indopak-text" dir="rtl" translate="no">
           <div class="arabic-aligned-text-pages">
             ${pages.map(pageNumber => {
               const page = mushafLayoutData[String(pageNumber)];
@@ -3133,7 +3133,7 @@
 
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
-          <div class="mushaf-page ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""}" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+          <div translate="no" class="mushaf-page ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""}" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
             ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},auto);">${linesHtml}</div>` : linesHtml}
           </div>
         </div>
@@ -3182,7 +3182,7 @@
       const second = mushafBookPages[mushafBookIndex + 1];
       const left = second
         ? renderMushafPageMarkup(second)
-        : '<div class="mushaf-container"><div class="mushaf-page" aria-hidden="true" style="visibility:hidden;"></div></div>';
+        : '<div class="mushaf-container"><div translate="no" class="mushaf-page" aria-hidden="true" style="visibility:hidden;"></div></div>';
       const right = first ? renderMushafPageMarkup(first) : "";
       return `
         <div class="mushaf-spread" id="mushafSpread">
@@ -3293,7 +3293,7 @@
                     <button onclick="copyVerseText('${encodedCopyText}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">📋</button>
                   </div>
                 </div>
-                <div class="text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
+                <div translate="no" class="text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
                 ${translatedText ? `<div class="text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${escapeHtml(translatedText)}</div>` : ''}
               </div>
             `;
@@ -3320,7 +3320,7 @@
         arabicParagraph += `<span id="verse-${v.verse_key}" data-verse-key="${v.verse_key}">${processed.arabicHtml}</span> `;
       });
 
-      return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6 my-2"><div class="reading-wrapper indopak-text text-2xl sm:text-3xl leading-relaxed" style="display: block; unicode-bidi: isolate;">${arabicParagraph}</div></div>`;
+      return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6 my-2"><div translate="no" class="reading-wrapper indopak-text text-2xl sm:text-3xl leading-relaxed" style="display: block; unicode-bidi: isolate;">${arabicParagraph}</div></div>`;
     }
 
     function renderReadingTranslationMode(verses, translations) {
