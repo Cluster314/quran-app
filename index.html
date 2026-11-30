@@ -2540,6 +2540,70 @@
       return pageVerses;
     }
 
+
+    function appendNextNavigationButton() {
+      const app = document.getElementById("app");
+      if (!app) return;
+
+      const hash = (window.location.hash.replace(/^#/, "").split("?")[0] || "/");
+      const parts = hash.split("/").filter(Boolean);
+      let label = "";
+      let target = "";
+      let disabled = false;
+
+      if (parts.length === 1 && /^\\d+$/.test(parts[0])) {
+        const surahId = Number(parts[0]);
+        if (surahId < 114) {
+          const next = chaptersData.find(chapter => chapter.id === surahId + 1);
+          label = "Next Surah";
+          target = String(surahId + 1);
+          if (next) label = `Next Surah: ${next.name_simple}`;
+        } else {
+          label = "End of Quran";
+          disabled = true;
+        }
+      } else if (parts.length === 2 && parts[0] === "juz" && /^\\d+$/.test(parts[1])) {
+        const juz = Number(parts[1]);
+        label = "Next Juz";
+        if (juz < 30) target = `juz/${juz + 1}`;
+        else { label = "End of Juz"; disabled = true; }
+      } else if (parts.length === 2 && parts[0] === "page" && /^\\d+$/.test(parts[1])) {
+        const page = Number(parts[1]);
+        label = "Next Page";
+        if (page < MAX_PAGES) target = `page/${page + 1}`;
+        else { label = "End of Quran"; disabled = true; }
+      } else if (parts.length === 2 && /^\\d+$/.test(parts[0]) && /^\\d+$/.test(parts[1])) {
+        let surahId = Number(parts[0]);
+        let ayah = Number(parts[1]);
+        const currentSurah = chaptersData.find(chapter => chapter.id === surahId);
+        if (!currentSurah) return;
+        if (ayah < currentSurah.verses_count) {
+          target = `${surahId}/${ayah + 1}`;
+        } else if (surahId < 114) {
+          surahId += 1;
+          target = `${surahId}/1`;
+        } else {
+          label = "End of Quran";
+          disabled = true;
+        }
+        if (!disabled) label = "Next Ayah";
+      } else {
+        return;
+      }
+
+      const footer = document.createElement("div");
+      footer.className = "w-full flex justify-center mt-8 mb-6";
+      footer.innerHTML = `
+        <button type="button"
+          ${disabled ? "disabled" : `onclick="navigate('${target}')"`}
+          class="px-6 py-3 rounded-xl border font-semibold text-sm transition shadow-sm"
+          style="border-color:var(--accent);background:var(--bg-card);color:var(--accent);opacity:${disabled ? ".45" : "1"};cursor:${disabled ? "not-allowed" : "pointer"};">
+          ${label} ${disabled ? "" : "→"}
+        </button>
+      `;
+      app.appendChild(footer);
+    }
+
     function renderHome() {
       const app = document.getElementById("app");
       updateDiscordEmbed({ title: "The Noble Quran - Indo-Pak Reader", description: "Browse and read the Noble Quran in 15-line Indo-Pak script.", path: "" });
@@ -2578,6 +2642,7 @@
         app.innerHTML = renderMushafModeForVerses(verses);
         initScrollObserver();
         restoreScrollPosition();
+        appendNextNavigationButton();
         return;
       }
 
@@ -2592,6 +2657,7 @@
       `;
       initScrollObserver();
       restoreScrollPosition();
+      appendNextNavigationButton();
     }
 
     async function renderPage(pageNum) {
@@ -2605,6 +2671,7 @@
         app.innerHTML = renderMushafModeForPages([pageNum], pageNum);
         initScrollObserver();
         restoreScrollPosition();
+        appendNextNavigationButton();
         return;
       }
 
@@ -2618,6 +2685,7 @@
         `;
         initScrollObserver();
         restoreScrollPosition();
+        appendNextNavigationButton();
         return;
       }
 
@@ -2663,6 +2731,7 @@
       app.innerHTML = html;
       initScrollObserver();
       restoreScrollPosition();
+      appendNextNavigationButton();
     }
 
     async function renderCrossSurahRange(fromSurah, fromAyah, toSurah, toAyah, customHeaderTitle = null, isJuzView = false) {
@@ -2732,6 +2801,7 @@
       }
       initScrollObserver();
       restoreScrollPosition();
+      appendNextNavigationButton();
     }
 
     async function renderJuz(juzNumber) {
