@@ -1091,6 +1091,8 @@
       max-width: 100%;
       height: auto;
       margin: 0 auto 12px;
+      /* Keep scanned pages monochrome; invert the ink for dark themes. */
+      filter: grayscale(1) invert(var(--arabic-mobile-invert, 0%));
     }
 
     @media (max-width: 640px) {
@@ -1553,6 +1555,7 @@
       document.documentElement.style.setProperty('--mushaf-hue', `${totalHue}deg`);
       document.documentElement.style.setProperty('--mushaf-sat', activeSetting.sat);
       document.documentElement.style.setProperty('--mushaf-invert', isDarkOrOled ? '100%' : '0%');
+      document.documentElement.style.setProperty('--arabic-mobile-invert', isDarkOrOled ? '100%' : '0%');
     }
 
     function populateEveryAyahQariDropdown() {
