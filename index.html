@@ -214,8 +214,7 @@
     }
 
     /* The final line of a Surah stays naturally right-aligned, never stretched. */
-    .mushaf-line.surah-ending-line,
-    .mushaf-line.last-reading-line {
+    .mushaf-line.surah-ending-line {
       width: 100% !important;
       max-width: 100%;
       justify-self: stretch !important;
@@ -279,8 +278,7 @@
     }
 
     /* Do not stretch the final line of a Surah to the full reading width. */
-    .arabic-aligned-page .mushaf-line.surah-ending-line,
-    .arabic-aligned-page .mushaf-line.last-reading-line {
+    .arabic-aligned-page .mushaf-line.surah-ending-line {
       width: min(600px, 100%) !important;
       max-width: 600px;
       justify-self: center !important;
@@ -1565,6 +1563,7 @@
 
     let mushafBookPages = [];
     let mushafBookIndex = 0;
+    let mushafFinalReadingVerseKey = null;
     let mushafBookIsSinglePageRoute = false;
     let mushafFlipBusy = false;
     let mushafTouchStartX = null;
@@ -2828,9 +2827,10 @@
 
       if (displayMode === "mushaf") {
         const uniquePages = [...new Set(mushafPagesForRange.map(Number))].sort((a, b) => a - b);
-        contentContainer.innerHTML = renderMushafModeForPages(uniquePages, null, customHeaderTitle || "Quran");
+        const finalVerseKey = currentLoadedVerses[currentLoadedVerses.length - 1]?.verse_key || null;
+        contentContainer.innerHTML = renderMushafModeForPages(uniquePages, null, customHeaderTitle || "Quran", finalVerseKey);
       } else if (displayMode === "reading-arabic") {
-        contentContainer.innerHTML = renderAlignedArabicModeForVerses(currentLoadedVerses);
+        contentContainer.innerHTML = renderAlignedArabicModeForVerses(currentLoadedVerses, true);
       }
       initScrollObserver();
       restoreScrollPosition();
@@ -2856,7 +2856,7 @@
       return renderMushafModeForPages(getPagesForVerseRange(verses));
     }
 
-    function renderAlignedArabicModeForVerses(verses) {
+    function renderAlignedArabicModeForVerses(verses, centerFinalLine = false) {
       const pages = getPagesForVerseRange(verses);
       if (!pages.length) return renderReadingArabicMode(verses);
 
@@ -2896,7 +2896,7 @@
                 renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true)
               ).filter(Boolean).map((html, index, allLines) => {
                 const positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
-                return index === allLines.length - 1
+                return centerFinalLine && pageNumber === pages[pages.length - 1] && index === allLines.length - 1
                   ? positioned.replace('class="mushaf-line ', 'class="mushaf-line last-reading-line ')
                   : positioned;
               });
@@ -3039,12 +3039,19 @@
       const lineEntries = Object.entries(page.lines)
         .sort((a, b) => Number(a[0]) - Number(b[0]));
       const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
-      const renderedLines = lineEntries
-        .map(([lineNumber, line]) => renderMushafLayoutLine(line, Number(lineNumber)))
-        .filter(Boolean)
-        .map((html, index, allLines) => index === allLines.length - 1
+      const renderedLines = lineEntries.map(([lineNumber, line]) => {
+        const html = renderMushafLayoutLine(line, Number(lineNumber));
+        if (!html || !mushafFinalReadingVerseKey || !Array.isArray(line.data)) return html;
+        const [targetSurah, targetAyah] = mushafFinalReadingVerseKey.split(":").map(Number);
+        const firstWordId = Number(line.first_word_id);
+        const containsFinalVerse = line.data.some((wordText, index) => {
+          const entry = Number.isFinite(firstWordId) ? indopakWordById.get(firstWordId + index) : null;
+          return getMushafVerseKey(entry) === `${targetSurah}:${targetAyah}`;
+        });
+        return containsFinalVerse
           ? html.replace('class="mushaf-line ', 'class="mushaf-line last-reading-line ')
-          : html);
+          : html;
+      });
       const linesHtml = renderedLines.join("");
 
       return `
@@ -3131,7 +3138,8 @@
       }, 620);
     }
 
-    function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null) {
+    function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null, finalVerseKey = null) {
+      mushafFinalReadingVerseKey = finalVerseKey;
       const validPages = [...new Set((pageNumbers || []).map(Number).filter(n => n >= 1 && n <= MAX_PAGES))];
       mushafBookIsSinglePageRoute = Boolean(currentPageNum);
       if (mushafBookIsSinglePageRoute) {
