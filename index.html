@@ -245,7 +245,11 @@
     }
 
     .arabic-aligned-page .mushaf-line {
-      /* Give Arabic reading lines more room without changing the font size. */
+      /* Give every Arabic reading line the same available width. */
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      direction: rtl;
       width: min(600px, 100%);
       max-width: 600px;
       min-width: 0;
@@ -255,10 +259,12 @@
       color: var(--text-arabic);
       font-size: clamp(1.1rem, 2.7vw, 1.9rem);
       line-height: 1.3;
-      text-align: justify !important;
-      text-align-last: justify !important;
-      white-space: normal;
+      white-space: nowrap;
       overflow-wrap: normal;
+    }
+
+    .arabic-aligned-page .mushaf-line .mushaf-word {
+      flex: 0 0 auto;
     }
 
     .arabic-aligned-page .mushaf-line.mushaf-justified {
