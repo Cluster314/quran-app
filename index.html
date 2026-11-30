@@ -214,7 +214,8 @@
     }
 
     /* The final line of a Surah stays naturally right-aligned, never stretched. */
-    .mushaf-line.surah-ending-line {
+    .mushaf-line.surah-ending-line,
+    .mushaf-line.last-reading-line {
       width: 100% !important;
       max-width: 100%;
       justify-self: stretch !important;
@@ -278,7 +279,8 @@
     }
 
     /* Do not stretch the final line of a Surah to the full reading width. */
-    .arabic-aligned-page .mushaf-line.surah-ending-line {
+    .arabic-aligned-page .mushaf-line.surah-ending-line,
+    .arabic-aligned-page .mushaf-line.last-reading-line {
       width: min(600px, 100%) !important;
       max-width: 600px;
       justify-self: center !important;
@@ -2892,9 +2894,12 @@
               // Compact the surviving lines so filtered-out verses do not leave huge gaps.
               const renderedLines = lineEntries.map(([lineNumber, line]) =>
                 renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true)
-              ).filter(Boolean).map((html, index) =>
-                html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`)
-              );
+              ).filter(Boolean).map((html, index, allLines) => {
+                const positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
+                return index === allLines.length - 1
+                  ? positioned.replace('class="mushaf-line ', 'class="mushaf-line last-reading-line ')
+                  : positioned;
+              });
               if (!renderedLines.length) return "";
               return `
                 <section class="arabic-aligned-page ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
@@ -3034,9 +3039,13 @@
       const lineEntries = Object.entries(page.lines)
         .sort((a, b) => Number(a[0]) - Number(b[0]));
       const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
-      const linesHtml = lineEntries
+      const renderedLines = lineEntries
         .map(([lineNumber, line]) => renderMushafLayoutLine(line, Number(lineNumber)))
-        .join("");
+        .filter(Boolean)
+        .map((html, index, allLines) => index === allLines.length - 1
+          ? html.replace('class="mushaf-line ', 'class="mushaf-line last-reading-line ')
+          : html);
+      const linesHtml = renderedLines.join("");
 
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
