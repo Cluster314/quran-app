@@ -292,9 +292,9 @@
       white-space: normal;
     }
 
-    /* Let Arabic words wrap naturally instead of overflowing the page width. */
+    /* Keep each Quran line intact; JS removes word padding as needed to fit it. */
     .arabic-aligned-page .mushaf-line {
-      white-space: normal !important;
+      white-space: nowrap !important;
       overflow-wrap: normal;
       word-break: normal;
       min-width: 0;
