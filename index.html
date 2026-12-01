@@ -2750,7 +2750,7 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold">The Noble Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
-        <section class="theme-card border rounded-xl p-3 mb-5 max-w-2xl mx-auto w-full" style="border-color:var(--accent)"><div class="flex items-center justify-between mb-2"><h2 class="font-bold text-sm">🔖 My Bookmarks</h2><button onclick="openBookmarkPicker()" class="bookmark-action">Update bookmark</button></div><div id="homeBookmarks" class="space-y-2"></div></section>
+        <section class="theme-card border rounded-xl p-3 mb-5 max-w-2xl mx-auto w-full" style="border-color:var(--accent)"><div class="flex items-center justify-between mb-2"><h2 class="font-bold text-sm">🔖 My Bookmarks</h2><span class="text-xs theme-text-muted">Saved on this device</span></div><div id="homeBookmarks" class="space-y-2"></div></section>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
             <a href="#/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]">
