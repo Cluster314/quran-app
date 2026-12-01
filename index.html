@@ -2140,9 +2140,29 @@
         const rawText = data?.tafsir?.text || "";
         if (!rawText) throw new Error("Tafsir not available");
         const parsed = new DOMParser().parseFromString(rawText, "text/html");
-        const plainText = (parsed.body.innerText || parsed.body.textContent || "").trim();
-        if (!plainText) throw new Error("Tafsir not available");
-        tafsirCache[verseKey] = escapeHtml(plainText).replace(/\\r?\\n/g, "<br>") +
+        const allowedTags = new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE", "SUP", "SUB"]);
+        function cleanTafsirNode(node) {
+          if (node.nodeType === Node.TEXT_NODE) return escapeHtml(node.textContent);
+          if (node.nodeType !== Node.ELEMENT_NODE) return "";
+          const tag = node.tagName;
+          const children = Array.from(node.childNodes).map(cleanTafsirNode).join("");
+          if (!allowedTags.has(tag)) return children;
+          if (tag === "BR") return "<br>";
+          const styles = {
+            P: ' class="mb-3"',
+            H2: ' class="text-lg font-bold mt-5 mb-2"',
+            H3: ' class="text-base font-bold mt-4 mb-2"',
+            H4: ' class="font-bold mt-3 mb-1"',
+            UL: ' class="list-disc pl-6 mb-3"',
+            OL: ' class="list-decimal pl-6 mb-3"',
+            LI: ' class="mb-1"',
+            BLOCKQUOTE: ' class="border-l-4 pl-4 italic my-3"'
+          };
+          return "<" + tag.toLowerCase() + (styles[tag] || "") + ">" + children + "</" + tag.toLowerCase() + ">";
+        }
+        const formattedHtml = Array.from(parsed.body.childNodes).map(cleanTafsirNode).join("").trim();
+        if (!formattedHtml) throw new Error("Tafsir not available");
+        tafsirCache[verseKey] = formattedHtml +
           '<p class="theme-text-muted text-3xs mt-4">Source: Tafsir Ibn Kathir</p>';
         content.innerHTML = tafsirCache[verseKey];
       } catch (error) {
