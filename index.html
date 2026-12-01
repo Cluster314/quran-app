@@ -791,9 +791,10 @@
       font-family: 'IndoPakQuran', serif !important;
       direction: rtl;
       unicode-bidi: isolate;
+      text-align: right;
       font-size: 1.18em;
       line-height: 2.1;
-      display: inline-block;
+      display: inline;
       font-weight: 400;
     }
 
@@ -2166,7 +2167,7 @@
             // Wrap Arabic runs in the actual bundled IndoPak font. The Unicode
             // ranges must use real escapes (single backslashes), not literal \\u text.
             return escapeHtml(decodedText).replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g, arabic =>
-              '<span class="tafsir-indopak" dir="rtl">' + arabic + '</span>'
+              '<bdi class="tafsir-indopak" dir="rtl">' + arabic + '</bdi>'
             );
           }
           if (node.nodeType !== Node.ELEMENT_NODE) return "";
