@@ -1145,11 +1145,6 @@
       box-shadow: none !important;
       filter: none !important;
     }
-    .quran-search input { color:var(--text-main); }
-    .quran-search input::placeholder { color:var(--text-muted); opacity:.8; }
-    #quranSearchResults { max-height:65vh; overflow-y:auto; }
-    #quranMicButton { min-width:48px; }
-    #quranMicButton:focus-visible, .quran-search button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -2716,152 +2711,6 @@
       app.appendChild(footer);
     }
 
-    let quranSearchCorpusPromise = null;
-    let quranSearchRecognition = null;
-    let quranSearchListening = false;
-
-    function normalizeQuranSearchText(value) {
-      return String(value || "")
-        .normalize("NFD")
-        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
-        .replace(/ـ/g, "")
-        .replace(/[أإآٱ]/g, "ا")
-        .replace(/ى/g, "ي")
-        .replace(/ؤ/g, "و")
-        .replace(/ئ/g, "ي")
-        .replace(/ة/g, "ه")
-        .replace(/[۞۩]/g, "")
-        .replace(/[^\u0600-\u06FF\s]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    async function getQuranSearchCorpus() {
-      if (!quranSearchCorpusPromise) {
-        quranSearchCorpusPromise = fetch("https://api.alquran.cloud/v1/quran/quran-uthmani")
-          .then(response => {
-            if (!response.ok) throw new Error("Could not load Quran search data.");
-            return response.json();
-          })
-          .then(payload => {
-            if (!payload || payload.code !== 200 || !payload.data || !Array.isArray(payload.data.surahs)) {
-              throw new Error("The Quran search data was returned in an unexpected format.");
-            }
-            return payload.data.surahs.flatMap(surah => surah.ayahs.map(ayah => ({
-              surah: Number(surah.number),
-              ayah: Number(ayah.numberInSurah),
-              text: ayah.text,
-              normalized: normalizeQuranSearchText(ayah.text)
-            })));
-          })
-          .catch(error => {
-            quranSearchCorpusPromise = null;
-            throw error;
-          });
-      }
-      return quranSearchCorpusPromise;
-    }
-
-    async function searchQuran(voiceQuery = null) {
-      const input = document.getElementById("quranSearchInput");
-      const status = document.getElementById("quranSearchStatus");
-      const resultsBox = document.getElementById("quranSearchResults");
-      if (!input || !status || !resultsBox) return;
-      const query = String(voiceQuery ?? input.value).trim();
-      input.value = query;
-      if (!query) {
-        status.textContent = "Enter an Arabic word or phrase first.";
-        resultsBox.innerHTML = "";
-        return;
-      }
-      const reference = query.match(/^(\d{1,3})\s*[:：]\s*(\d{1,3})$/);
-      if (reference) {
-        const surahNumber = Number(reference[1]);
-        const ayahNumber = Number(reference[2]);
-        if (surahNumber >= 1 && surahNumber <= 114 && ayahNumber >= 1) {
-          navigate(`${surahNumber}/${ayahNumber}`);
-          return;
-        }
-      }
-      status.textContent = "Searching all 6,236 ayat…";
-      resultsBox.innerHTML = "";
-      try {
-        const corpus = await getQuranSearchCorpus();
-        const normalizedQuery = normalizeQuranSearchText(query);
-        if (!normalizedQuery) {
-          status.textContent = "Please enter Arabic words to search.";
-          return;
-        }
-        const matches = corpus.filter(item => item.normalized.includes(normalizedQuery));
-        status.textContent = matches.length
-          ? `Found ${matches.length} matching ayah${matches.length === 1 ? "" : "s"}.`
-          : "No exact phrase matches found. Try fewer words.";
-        if (!matches.length) return;
-        resultsBox.innerHTML = matches.map(item => `
-          <button type="button" onclick="navigate('${item.surah}/${item.ayah}')" class="theme-inner border rounded-xl p-3 w-full text-left hover:border-[var(--accent)] transition" style="border-color:var(--border-color);">
-            <div class="flex items-center justify-between gap-3 mb-2"><strong class="theme-accent-text text-xs">${item.surah}:${item.ayah}</strong><span class="theme-text-muted text-2xs">Open ayah →</span></div>
-            <div dir="rtl" translate="no" class="text-right text-xl leading-loose" style="font-family:'IndoPakQuran','Scheherazade New',serif;">${escapeHtml(item.text)}</div>
-          </button>
-        `).join("");
-      } catch (error) {
-        status.textContent = error.message || "Search failed. Please try again.";
-      }
-    }
-
-    function toggleQuranSearchMic() {
-      const status = document.getElementById("quranSearchStatus");
-      const button = document.getElementById("quranMicButton");
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        if (status) status.textContent = "Voice search is not supported in this browser. Try Chrome.";
-        return;
-      }
-      if (quranSearchListening && quranSearchRecognition) {
-        quranSearchRecognition.stop();
-        return;
-      }
-      quranSearchRecognition = new SpeechRecognition();
-      quranSearchRecognition.lang = "ar-SA";
-      quranSearchRecognition.continuous = false;
-      quranSearchRecognition.interimResults = true;
-      quranSearchRecognition.maxAlternatives = 3;
-      quranSearchListening = true;
-      if (button) button.textContent = "⏹️";
-      if (status) status.textContent = "Listening… recite the Quranic phrase.";
-      quranSearchRecognition.onresult = event => {
-        let finalText = "";
-        let interimText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const spoken = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalText += spoken;
-          else interimText += spoken;
-        }
-        const input = document.getElementById("quranSearchInput");
-        if (input) input.value = finalText || interimText;
-        if (status && !finalText) status.textContent = interimText ? `Hearing: ${interimText}` : "Listening…";
-        if (finalText.trim()) searchQuran(finalText.trim());
-      };
-      quranSearchRecognition.onerror = event => {
-        if (status) status.textContent = event.error === "not-allowed"
-          ? "Microphone permission was blocked. Allow microphone access in your browser."
-          : `Voice search error: ${event.error}. Tap the mic to try again.`;
-      };
-      quranSearchRecognition.onend = () => {
-        quranSearchListening = false;
-        if (button) button.textContent = "🎙️";
-        if (status && status.textContent === "Listening… recite the Quranic phrase.") {
-          status.textContent = "No speech detected. Tap the microphone and try again.";
-        }
-      };
-      try {
-        quranSearchRecognition.start();
-      } catch (error) {
-        quranSearchListening = false;
-        if (button) button.textContent = "🎙️";
-        if (status) status.textContent = "Could not start the microphone. Please try again.";
-      }
-    }
-
     function renderHome() {
       const app = document.getElementById("app");
       updateDiscordEmbed({ title: "The Noble Quran - Indo-Pak Reader", description: "Browse and read the Noble Quran in 15-line Indo-Pak script.", path: "" });
@@ -2870,19 +2719,6 @@
         <div class="mb-6 text-center max-w-2xl mx-auto py-2 space-y-1">
           <h1 class="text-2xl sm:text-3xl font-extrabold">The Noble Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
-          <section class="quran-search theme-card border rounded-2xl p-4 sm:p-5 mt-5 mb-6 text-left" aria-label="Quran search">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div><h2 class="font-bold text-base sm:text-lg">Search the Quran</h2><p class="theme-text-muted text-xs mt-1">Search Arabic words or recite a phrase to find its ayah</p></div>
-              <span class="text-xl" aria-hidden="true">🔎</span>
-            </div>
-            <div class="flex gap-2">
-              <input id="quranSearchInput" type="search" dir="auto" autocomplete="off" placeholder="اكتب كلمة أو عبارة من القرآن..." class="theme-inner border rounded-xl px-3 py-3 min-w-0 flex-1 text-sm" onkeydown="if(event.key==='Enter') searchQuran();" />
-              <button onclick="searchQuran()" class="custom-btn-primary px-4 rounded-xl font-bold text-sm">Search</button>
-              <button id="quranMicButton" onclick="toggleQuranSearchMic()" class="theme-inner border rounded-xl px-3 text-lg" style="border-color:var(--accent);" title="Search by reciting" aria-label="Search by reciting">🎙️</button>
-            </div>
-            <p id="quranSearchStatus" class="theme-text-muted text-xs mt-2" aria-live="polite">Type an Arabic phrase or tap the microphone and recite.</p>
-            <div id="quranSearchResults" class="mt-3 space-y-2"></div>
-          </section>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
