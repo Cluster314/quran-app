@@ -2142,7 +2142,11 @@
         const parsed = new DOMParser().parseFromString(rawText, "text/html");
         const allowedTags = new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE", "SUP", "SUB"]);
         function cleanTafsirNode(node) {
-          if (node.nodeType === Node.TEXT_NODE) return escapeHtml(node.textContent);
+          if (node.nodeType === Node.TEXT_NODE) {
+            return escapeHtml(node.textContent).replace(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+/g, arabic =>
+              '<span dir="rtl" style="font-family:\'IndoPakQuran\', \'Scheherazade New\', serif;">' + arabic + '</span>'
+            );
+          }
           if (node.nodeType !== Node.ELEMENT_NODE) return "";
           const tag = node.tagName;
           const children = Array.from(node.childNodes).map(cleanTafsirNode).join("");
