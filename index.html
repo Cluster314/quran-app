@@ -2095,40 +2095,65 @@
     }
 
     const tafsirCache = {};
+
+    function closeTafsirPopup() {
+      const popup = document.getElementById("tafsirPopup");
+      if (popup) popup.classList.add("hidden");
+    }
+
     async function toggleTafsir(verseKey) {
-      const suffix = verseKey.replace(":", "-");
-      const panel = document.getElementById("tafsir-" + suffix);
-      const button = document.getElementById("tafsir-btn-" + suffix);
-      if (!panel || !button) return;
-      if (!panel.classList.contains("hidden")) {
-        panel.classList.add("hidden");
-        button.setAttribute("aria-expanded", "false");
+      let popup = document.getElementById("tafsirPopup");
+      if (!popup) {
+        popup = document.createElement("div");
+        popup.id = "tafsirPopup";
+        popup.className = "hidden fixed inset-0 z-50 bg-black bg-opacity-70 flex items-center justify-center p-3 sm:p-6";
+        popup.innerHTML = `
+          <div class="theme-card border rounded-2xl shadow-2xl w-full max-w-2xl max-h-full flex flex-col" role="dialog" aria-modal="true" aria-labelledby="tafsirPopupTitle">
+            <div class="flex items-center justify-between p-4 border-b theme-inner">
+              <div>
+                <h2 id="tafsirPopupTitle" class="font-bold text-base theme-accent-text">Tafsir Ibn Kathir</h2>
+                <p id="tafsirPopupAyah" class="text-xs theme-text-muted mt-1"></p>
+              </div>
+              <button type="button" onclick="closeTafsirPopup()" class="text-xl px-3 py-1 rounded theme-inner" aria-label="Close tafsir">✕</button>
+            </div>
+            <div id="tafsirPopupContent" class="p-4 sm:p-6 overflow-y-auto text-left text-sm leading-relaxed"></div>
+          </div>`;
+        popup.addEventListener("click", event => {
+          if (event.target === popup) closeTafsirPopup();
+        });
+        document.body.appendChild(popup);
+      }
+
+      popup.classList.remove("hidden");
+      document.getElementById("tafsirPopupAyah").textContent = "Surah:Ayah " + verseKey;
+      const content = document.getElementById("tafsirPopupContent");
+      if (tafsirCache[verseKey]) {
+        content.innerHTML = tafsirCache[verseKey];
         return;
       }
-      panel.classList.remove("hidden");
-      button.setAttribute("aria-expanded", "true");
-      if (tafsirCache[verseKey]) { panel.innerHTML = tafsirCache[verseKey]; return; }
-      panel.textContent = "Loading Tafsir Ibn Kathir…";
-      button.disabled = true;
+
+      content.textContent = "Loading Tafsir Ibn Kathir…";
       try {
-        const response = await fetch("https://quran.com/api/proxy/content/api/qdc/tafsirs/169/by_ayah/" + encodeURIComponent(verseKey) + "?locale=en");
+        const response = await fetch("https://api.quran.com/api/v4/tafsirs/169/by_ayah/" + encodeURIComponent(verseKey));
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
-        const rawText = data?.tafsir?.text || data?.text || "";
+        const rawText = data?.tafsir?.text || "";
         if (!rawText) throw new Error("Tafsir not available");
         const parsed = new DOMParser().parseFromString(rawText, "text/html");
         const plainText = (parsed.body.innerText || parsed.body.textContent || "").trim();
         if (!plainText) throw new Error("Tafsir not available");
-        tafsirCache[verseKey] = escapeHtml(plainText).replace(/\r?\n/g, "<br>") +
-          '<p class="theme-text-muted text-3xs mt-3">Source: Tafsir Ibn Kathir</p>';
-        panel.innerHTML = tafsirCache[verseKey];
+        tafsirCache[verseKey] = escapeHtml(plainText).replace(/\\r?\\n/g, "<br>") +
+          '<p class="theme-text-muted text-3xs mt-4">Source: Tafsir Ibn Kathir</p>';
+        content.innerHTML = tafsirCache[verseKey];
       } catch (error) {
         console.error("Tafsir load error:", error);
-        panel.textContent = "Could not load tafsir. Please try again.";
-      } finally {
-        button.disabled = false;
+        content.textContent = "Could not load tafsir. Please try again.";
       }
     }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeTafsirPopup();
+    });
 
 
     // Both local word datasets use the same Surah:Ayah:Word location keys.
@@ -3341,7 +3366,6 @@
                 </div>
                 <div translate="no" class="text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
                 ${translatedText ? `<div class="text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${escapeHtml(translatedText)}</div>` : ''}
-                <div id="tafsir-${v.verse_key.replace(":", "-")}" class="hidden border-t theme-inner pt-3 mt-1 text-left text-xs sm:text-sm leading-relaxed"></div>
               </div>
             `;
           }).join("")}
