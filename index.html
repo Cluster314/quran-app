@@ -1145,6 +1145,9 @@
       box-shadow: none !important;
       filter: none !important;
     }
+    .bookmark-action{border:1px solid var(--accent);color:var(--accent);background:var(--bg-card);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+    .bookmark-action:hover{background:var(--accent);color:var(--accent-contrast)}
+    .bookmark-list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-inner);text-align:left}
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -1279,6 +1282,8 @@
       <p class="theme-text-muted text-xs">Initializing Quran Reader...</p>
     </div>
   </main>
+
+  <button onclick="openBookmarkPicker()" id="floatingBookmarkBtn" class="fixed left-4 bottom-4 z-40 theme-card border px-3 py-3 rounded-full shadow-2xl font-bold text-xs theme-accent-text" style="border-color:var(--accent);background:var(--bg-card);">🔖 Bookmarks</button>
 
   <!-- Floating Audio Controller Button -->
   <button onclick="toggleAudioModal(true)" id="floatingAudioBtn" class="fixed right-4 bottom-4 z-50 theme-card border px-4 py-3 rounded-full shadow-2xl flex items-center space-x-2.5 transition-all hover:scale-105" style="border-color: var(--accent); background: var(--bg-card);">
@@ -2711,6 +2716,31 @@
       app.appendChild(footer);
     }
 
+
+    const QURAN_BOOKMARKS_KEY = "quran_reader_bookmarks_v1";
+    function getQuranBookmarks(){try{const v=JSON.parse(localStorage.getItem(QURAN_BOOKMARKS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(_){return[]}}
+    function saveQuranBookmarks(v){localStorage.setItem(QURAN_BOOKMARKS_KEY,JSON.stringify(v))}
+    function getBookmarkVerseLabel(key){const [sid,ayah]=String(key).split(":").map(Number);const c=chaptersData.find(x=>Number(x.id)===sid);return `${c?c.name_simple:"Surah "+sid} • Ayah ${ayah} (${key})`}
+    function openBookmarkPicker(key=""){
+      const target=key||lastActiveVerseKey||(currentLoadedVerses&&currentLoadedVerses[0]?currentLoadedVerses[0].verse_key:"");
+      if(!target){alert("Open a Quran page or select an ayah first.");return}
+      let o=document.getElementById("bookmarkModalOverlay");
+      if(!o){o=document.createElement("div");o.id="bookmarkModalOverlay";o.className="fixed inset-0 z-50 bg-black bg-opacity-60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4";
+        o.innerHTML=`<div class="theme-card border-t sm:border rounded-t-3xl sm:rounded-2xl p-4 sm:p-6 w-full max-w-md shadow-2xl max-h-[88vh] overflow-y-auto" style="border-color:var(--accent)">
+          <div class="flex items-center justify-between border-b theme-inner pb-3 mb-4"><div><h3 class="font-extrabold text-base">Update bookmark</h3><p id="bookmarkTargetLabel" class="text-xs theme-text-muted mt-1"></p></div><button onclick="closeBookmarkPicker()" class="theme-inner border px-3 py-1 rounded-lg text-xs">✕</button></div>
+          <div class="space-y-2" id="bookmarkChoices"></div>
+          <div class="border-t theme-inner mt-4 pt-4 space-y-2"><label class="text-xs theme-text-muted font-semibold" for="newBookmarkName">Create a new bookmark</label><div class="flex gap-2"><input id="newBookmarkName" maxlength="40" placeholder="e.g. Continue reading" class="theme-inner border rounded-lg px-3 py-2 text-sm min-w-0 flex-1"><button onclick="createQuranBookmark()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold">Create</button></div></div></div>`;
+        document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o)closeBookmarkPicker()});
+      }
+      o.dataset.targetVerse=target;document.getElementById("bookmarkTargetLabel").textContent=getBookmarkVerseLabel(target);renderBookmarkChoices();o.classList.remove("hidden");
+    }
+    function renderBookmarkChoices(){const el=document.getElementById("bookmarkChoices");if(!el)return;const b=getQuranBookmarks();el.innerHTML=b.length?b.map((x,i)=>`<div class="bookmark-list-item"><div class="min-w-0"><div class="font-semibold text-sm truncate">${escapeHtml(x.name)}</div><div class="text-xs theme-text-muted">${escapeHtml(x.verseKey)}</div></div><button class="bookmark-action" onclick="moveQuranBookmark(${i})">Update</button></div>`).join(""):'<p class="text-xs theme-text-muted py-2">No bookmarks yet. Create your first one below.</p>'}
+    function moveQuranBookmark(i){const b=getQuranBookmarks();if(!b[i])return;b[i].verseKey=document.getElementById("bookmarkModalOverlay").dataset.targetVerse;b[i].updatedAt=Date.now();saveQuranBookmarks(b);closeBookmarkPicker();refreshBookmarkHomeList()}
+    function createQuranBookmark(){const input=document.getElementById("newBookmarkName"),name=input.value.trim();if(!name){input.focus();return}const b=getQuranBookmarks(),target=document.getElementById("bookmarkModalOverlay").dataset.targetVerse;b.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,verseKey:target,updatedAt:Date.now()});saveQuranBookmarks(b);closeBookmarkPicker();refreshBookmarkHomeList()}
+    function closeBookmarkPicker(){const o=document.getElementById("bookmarkModalOverlay");if(o)o.classList.add("hidden")}
+    function openSavedBookmark(key){const [s,a]=key.split(":").map(Number);navigate(`${s}/${a}`)}
+    function deleteQuranBookmark(i){const b=getQuranBookmarks();b.splice(i,1);saveQuranBookmarks(b);refreshBookmarkHomeList();renderBookmarkChoices()}
+    function refreshBookmarkHomeList(){const el=document.getElementById("homeBookmarks");if(!el)return;const b=getQuranBookmarks();el.innerHTML=b.length?b.map((x,i)=>`<div class="bookmark-list-item"><button class="min-w-0 flex-1 text-left" onclick="openSavedBookmark('${escapeHtml(x.verseKey)}')"><div class="font-semibold text-sm">${escapeHtml(x.name)}</div><div class="text-xs theme-text-muted">${escapeHtml(getBookmarkVerseLabel(x.verseKey))}</div></button><button onclick="deleteQuranBookmark(${i})" class="text-xs theme-text-muted px-2 py-1" title="Delete bookmark">✕</button></div>`).join(""):'<p class="text-xs theme-text-muted">Your saved bookmarks will appear here.</p>'}
     function renderHome() {
       const app = document.getElementById("app");
       updateDiscordEmbed({ title: "The Noble Quran - Indo-Pak Reader", description: "Browse and read the Noble Quran in 15-line Indo-Pak script.", path: "" });
@@ -2720,6 +2750,7 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold">The Noble Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
+        <section class="theme-card border rounded-xl p-3 mb-5 max-w-2xl mx-auto w-full" style="border-color:var(--accent)"><div class="flex items-center justify-between mb-2"><h2 class="font-bold text-sm">🔖 My Bookmarks</h2><button onclick="openBookmarkPicker()" class="bookmark-action">Update bookmark</button></div><div id="homeBookmarks" class="space-y-2"></div></section>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
             <a href="#/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]">
@@ -2735,6 +2766,7 @@
           `).join("")}
         </div>
       `;
+      refreshBookmarkHomeList();
     }
 
     async function renderSurah(surahId) {
@@ -3055,6 +3087,10 @@
       let verseKey = "";
       let lastWordVerseKey = "";
 
+      const lineVerseKeys = [...new Set(data.map((wordText, index) => {
+        const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
+        return getMushafVerseKey(Number.isFinite(wordId) ? indopakWordById.get(wordId) : null);
+      }).filter(key => key && (!allowedVerseKeys || allowedVerseKeys.has(key))))];
       const wordsHtml = data.map((wordText, index) => {
         const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
         const entry = Number.isFinite(wordId) ? indopakWordById.get(wordId) : null;
@@ -3083,7 +3119,8 @@
         alignment === "justify" ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : ""
       ].filter(Boolean).join(" ");
-      return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
+      const bookmarkButtons = lineVerseKeys.map(key => `<button onclick="openBookmarkPicker('${key}')" class="bookmark-action mushaf-bookmark-action" dir="ltr">🔖</button>`).join("");
+      return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}${bookmarkButtons}</div>`;
     }
 
     function fitMushafPageLines() {
@@ -3291,6 +3328,7 @@
                     <button onclick="setAudioStartVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-1.5 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);" title="Start">📍</button>
                     <button onclick="setAudioEndVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-1.5 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);" title="End">🏁</button>
                     <button onclick="copyVerseText('${encodedCopyText}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">📋</button>
+                    <button onclick="openBookmarkPicker('${v.verse_key}')" class="bookmark-action">🔖 Update bookmark</button>
                   </div>
                 </div>
                 <div translate="no" class="text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
@@ -3317,7 +3355,7 @@
         }
         const [, ayahNum] = v.verse_key.split(":").map(Number);
         const processed = processVerseWords(v.words, ayahNum, v.verse_key);
-        arabicParagraph += `<span id="verse-${v.verse_key}" data-verse-key="${v.verse_key}">${processed.arabicHtml}</span> `;
+        arabicParagraph += `<span id="verse-${v.verse_key}" data-verse-key="${v.verse_key}">${processed.arabicHtml}</span><button onclick="openBookmarkPicker('${v.verse_key}')" class="bookmark-action mx-1 align-middle" dir="ltr">🔖</button> `;
       });
 
       return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6 my-2"><div translate="no" class="reading-wrapper indopak-text text-2xl sm:text-3xl leading-relaxed" style="display: block; unicode-bidi: isolate;">${arabicParagraph}</div></div>`;
@@ -3338,7 +3376,7 @@
         }
         const [, ayahNum] = v.verse_key.split(":").map(Number);
         let translatedText = (translations && translations[ayahNum]) ? String(translations[ayahNum]) : "";
-        if (translatedText) items.push(`<p id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><strong class="theme-accent-text">[${v.verse_key}]</strong> ${escapeHtml(translatedText)}</p>`);
+        if (translatedText) items.push(`<p id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><strong class="theme-accent-text">[${v.verse_key}]</strong> ${escapeHtml(translatedText)} <button onclick="openBookmarkPicker('${v.verse_key}')" class="bookmark-action">🔖 Update bookmark</button></p>`);
       });
       return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6"><div class="text-left text-xs sm:text-sm leading-relaxed space-y-2.5">${items.join("")}</div></div>`;
     }
