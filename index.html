@@ -2119,7 +2119,7 @@
         const parsed = new DOMParser().parseFromString(rawText, "text/html");
         const plainText = (parsed.body.innerText || parsed.body.textContent || "").trim();
         if (!plainText) throw new Error("Tafsir not available");
-        tafsirCache[verseKey] = escapeHtml(plainText).replace(/\\n/g, "<br>") +
+        tafsirCache[verseKey] = escapeHtml(plainText).replace(/\r?\n/g, "<br>") +
           '<p class="theme-text-muted text-3xs mt-3">Source: Tafsir Ibn Kathir</p>';
         panel.innerHTML = tafsirCache[verseKey];
       } catch (error) {
