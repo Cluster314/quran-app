@@ -789,13 +789,14 @@
 
     #tafsirPopupContent .tafsir-indopak {
       font-family: 'IndoPakQuran', serif !important;
-      direction: rtl;
-      unicode-bidi: isolate;
+      direction: rtl !important;
+      unicode-bidi: isolate-override;
       text-align: right;
       font-size: 1.18em;
       line-height: 2.1;
-      display: inline;
+      display: inline-block;
       font-weight: 400;
+      white-space: normal;
     }
 
     :root[data-theme="oled"] .indopak-text {
