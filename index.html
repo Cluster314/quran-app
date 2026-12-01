@@ -787,6 +787,13 @@
       color: var(--text-arabic);
     }
 
+    .tafsir-indopak {
+      font-family: 'IndoPakQuran', 'Scheherazade New', serif !important;
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-size: 1.12em;
+    }
+
     :root[data-theme="oled"] .indopak-text {
       text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
     }
@@ -2143,8 +2150,9 @@
         const allowedTags = new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE", "SUP", "SUB"]);
         function cleanTafsirNode(node) {
           if (node.nodeType === Node.TEXT_NODE) {
-            return escapeHtml(node.textContent).replace(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+/g, arabic =>
-              '<span dir="rtl" style="font-family:\'IndoPakQuran\', \'Scheherazade New\', serif;">' + arabic + '</span>'
+            const decodedText = new DOMParser().parseFromString(node.textContent, "text/html").documentElement.textContent;
+            return escapeHtml(decodedText).replace(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+/g, arabic =>
+              '<span class="tafsir-indopak" dir="rtl">' + arabic + '</span>'
             );
           }
           if (node.nodeType !== Node.ELEMENT_NODE) return "";
