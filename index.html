@@ -1587,6 +1587,7 @@
     let currentAyahRepeatCount = 0;
     let currentRangeRepeatCount = 0;
     let isPlayingAudio = false;
+    let singleAyahPlayOnce = false;
 
     let mushafBookPages = [];
     let mushafBookIndex = 0;
@@ -1800,6 +1801,7 @@
 
     function playSingleVerse(verseKey) {
       stopAudioPlayback();
+      singleAyahPlayOnce = true;
       currentLoadedVerses = [{ verse_key: verseKey }];
       currentAudioIndex = 0;
       currentAyahRepeatCount = 0;
@@ -1809,6 +1811,7 @@
     }
 
     function playSelectedAudioRange() {
+      singleAyahPlayOnce = false;
       const fromS = parseInt(document.getElementById("audioStartSurahSelect").value);
       const fromA = parseInt(document.getElementById("audioStartAyahInput").value) || 1;
       const toS = parseInt(document.getElementById("audioEndSurahSelect").value) || fromS;
@@ -1892,6 +1895,11 @@
     }
 
     audioObject.onended = () => {
+      if (singleAyahPlayOnce) {
+        singleAyahPlayOnce = false;
+        stopAudioPlayback();
+        return;
+      }
       const item = currentLoadedVerses[currentAudioIndex];
       if (item && item.isBismillah) {
         currentAudioIndex++;
@@ -1948,6 +1956,7 @@
     }
 
     function stopAudioPlayback() {
+      singleAyahPlayOnce = false;
       audioObject.pause();
       audioObject.currentTime = 0;
       isPlayingAudio = false;
