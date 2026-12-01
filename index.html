@@ -787,11 +787,14 @@
       color: var(--text-arabic);
     }
 
-    .tafsir-indopak {
-      font-family: 'IndoPakQuran', 'Scheherazade New', serif !important;
+    #tafsirPopupContent .tafsir-indopak {
+      font-family: 'IndoPakQuran', serif !important;
       direction: rtl;
       unicode-bidi: isolate;
-      font-size: 1.12em;
+      font-size: 1.18em;
+      line-height: 2.1;
+      display: inline-block;
+      font-weight: 400;
     }
 
     :root[data-theme="oled"] .indopak-text {
@@ -2150,8 +2153,19 @@
         const allowedTags = new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE", "SUP", "SUB"]);
         function cleanTafsirNode(node) {
           if (node.nodeType === Node.TEXT_NODE) {
-            const decodedText = new DOMParser().parseFromString(node.textContent, "text/html").documentElement.textContent;
-            return escapeHtml(decodedText).replace(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+/g, arabic =>
+            // Some tafsir passages are double-HTML-encoded (for example, &amp;#39;).
+            // Decode repeatedly so apostrophes and quotation marks display normally.
+            let decodedText = node.textContent;
+            for (let i = 0; i < 3; i++) {
+              const decoder = document.createElement("textarea");
+              decoder.innerHTML = decodedText;
+              const nextText = decoder.value;
+              if (nextText === decodedText) break;
+              decodedText = nextText;
+            }
+            // Wrap Arabic runs in the actual bundled IndoPak font. The Unicode
+            // ranges must use real escapes (single backslashes), not literal \\u text.
+            return escapeHtml(decodedText).replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g, arabic =>
               '<span class="tafsir-indopak" dir="rtl">' + arabic + '</span>'
             );
           }
