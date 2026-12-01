@@ -1148,6 +1148,8 @@
     .bookmark-action{border:1px solid var(--accent);color:var(--accent);background:var(--bg-card);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap}
     .bookmark-action:hover{background:var(--accent);color:var(--accent-contrast)}
     .bookmark-list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-inner);text-align:left}
+    .arabic-mobile-bookmark-list{display:none}
+    @media(max-width:640px){.arabic-mobile-bookmark-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px auto 18px;max-width:100%}}
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -2973,6 +2975,9 @@
             <img class="arabic-mobile-page-image" src="./${pageNumber}.png"
               alt="Quran page ${pageNumber}" loading="lazy" decoding="async">
           `).join("")}
+          <div class="arabic-mobile-bookmark-list">
+            ${verses.map(v => `<button onclick="openBookmarkPicker('${v.verse_key}')" class="bookmark-action">🔖 ${v.verse_key}</button>`).join("")}
+          </div>
         </div>
       `;
 
