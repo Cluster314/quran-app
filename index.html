@@ -1139,7 +1139,9 @@
       filter: grayscale(1) invert(var(--arabic-mobile-invert, 0%));
     }
 
-    @media (max-width: 640px) {
+    /* Use scanned Mushaf page images on phones in both portrait and landscape.
+       Landscape phones can be wider than 640px, so detect compact touch screens too. */
+    @media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
       .arabic-aligned-flow .arabic-aligned-text-pages,
       .arabic-aligned-flow .arabic-aligned-desktop-fallback {
         display: none !important;
