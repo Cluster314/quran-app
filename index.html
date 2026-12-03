@@ -1132,19 +1132,28 @@
     .arabic-mobile-page-images { display: none !important; }
 
     @media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+      .arabic-aligned-flow {
+        width: min(100%, calc(100vw - 12px));
+        max-width: min(520px, calc(100vw - 12px));
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 0;
+        padding-right: 0;
+      }
       .arabic-aligned-flow .arabic-aligned-text-pages {
         display: block !important;
+        width: 100%;
       }
       .arabic-aligned-flow .arabic-aligned-desktop-fallback {
         display: none !important;
       }
       .arabic-aligned-page {
-        width: min(100%, 520px);
-        max-width: 520px;
+        width: 100%;
+        max-width: 100%;
         margin-left: auto;
         margin-right: auto;
-        padding-left: 2px;
-        padding-right: 2px;
+        padding-left: 0;
+        padding-right: 0;
       }
       .arabic-aligned-page .mushaf-line {
         width: 100%;
