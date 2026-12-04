@@ -244,7 +244,7 @@
       aspect-ratio: 11 / 14;
       height: auto;
       min-height: 0;
-      align-content: start;
+      align-content: space-between;
       row-gap: .85rem;
       margin: 0 auto 30px;
       padding: 8px 0 22px;
@@ -361,7 +361,7 @@
     @media (max-width: 640px) {
       .arabic-aligned-page {
         min-height: 0;
-        align-content: start;
+        align-content: space-between;
         row-gap: .65rem;
         margin-bottom: 22px;
       }
@@ -1976,6 +1976,22 @@
       }
 
       if (audioRangeList.length === 0) return;
+
+      // If audio is already playing, keep the current recitation uninterrupted.
+      // Only replace the queued range when the ayah currently being recited is
+      // also present in the newly selected range.
+      const currentItem = currentLoadedVerses && currentLoadedVerses[currentAudioIndex];
+      if (isPlayingAudio && currentItem && !currentItem.isBismillah) {
+        const matchingIndex = audioRangeList.findIndex(item => !item.isBismillah && item.verse_key === currentItem.verse_key);
+        if (matchingIndex === -1) return;
+        currentLoadedVerses = audioRangeList;
+        currentAudioIndex = matchingIndex;
+        currentRangeRepeatCount = 0;
+        singleAyahPlayOnce = false;
+        toggleAudioModal(true);
+        return;
+      }
+
       stopAudioPlayback();
       currentLoadedVerses = audioRangeList;
       currentAudioIndex = 0;
@@ -2120,15 +2136,17 @@
       }
     }
 
-    function highlightPlayingAyah(verseKey) {
+    function highlightPlayingAyah(verseKey, shouldScroll = true) {
       document.querySelectorAll(".active-ayah-playing").forEach(el => el.classList.remove("active-ayah-playing", "active-ayah-playing-filled", "active-ayah-playing-mushaf", "active-ayah-playing-wbw"));
       if (!verseKey) return;
       const matchingWords = [...document.querySelectorAll("[data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === verseKey);
       const verseContainer = document.getElementById(`verse-${verseKey}`);
-      const targets = matchingWords.length ? matchingWords : (verseContainer ? [verseContainer] : []);
       const useFullHighlight = displayMode === "reading-arabic" || displayMode === "mushaf";
       const useMushafSepia = displayMode === "mushaf";
       const useWbwOutline = displayMode === "verse";
+      const targets = useWbwOutline
+        ? (verseContainer ? [verseContainer] : matchingWords.slice(0, 1))
+        : (matchingWords.length ? matchingWords : (verseContainer ? [verseContainer] : []));
       targets.forEach(el => {
         el.classList.add("active-ayah-playing");
         if (useFullHighlight) el.classList.add("active-ayah-playing-filled");
@@ -2136,7 +2154,7 @@
         if (useWbwOutline) el.classList.add("active-ayah-playing-wbw");
       });
       const firstTarget = targets[0] || verseContainer;
-      if (firstTarget) firstTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (shouldScroll && firstTarget) firstTarget.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     function initScrollObserver() {
@@ -2649,6 +2667,10 @@
               await renderSurah(id);
             }
           } else { renderHome(); }
+        }
+        const activeAudioItem = currentLoadedVerses && currentLoadedVerses[currentAudioIndex];
+        if (activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
+          highlightPlayingAyah(activeAudioItem.verse_key, false);
         }
       } catch (err) {
         console.error("Routing error:", err);
