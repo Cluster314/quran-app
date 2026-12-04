@@ -2086,6 +2086,18 @@
 
     async function showAyahActionPanel(verseKey) {
       if (displayMode !== "reading-arabic" && displayMode !== "mushaf") return;
+
+      // The ayah action panel lives outside the fullscreen Mushaf element.
+      // Exit fullscreen first so the panel can be seen and interacted with.
+      const mushafBook = document.querySelector(".mushaf-book");
+      if (displayMode === "mushaf" && mushafBook && document.fullscreenElement === mushafBook) {
+        try {
+          await document.exitFullscreen();
+        } catch (error) {
+          console.warn("Could not exit Mushaf fullscreen before opening ayah actions:", error);
+        }
+      }
+
       const requestId = ++ayahActionRequestId;
       const [surahId, ayahNum] = verseKey.split(":").map(Number);
       const panel = document.getElementById("ayahActionPanel");
