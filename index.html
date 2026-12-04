@@ -414,6 +414,13 @@
       transform: translateX(-50%) translateY(-4px);
     }
 
+    .ayah-number-symbol { cursor: pointer !important; border-radius: 5px; }
+    .ayah-number-symbol:hover, .ayah-number-symbol:focus-visible { color: var(--accent) !important; background: var(--accent-glow); outline: 1px solid var(--accent); outline-offset: 2px; }
+    .active-ayah-playing { background: var(--accent-glow) !important; color: var(--accent) !important; border-radius: 4px; box-shadow: 0 0 0 1px var(--accent-subtle); }
+    .ayah-action-button { border: 1px solid var(--accent); color: var(--accent); background: var(--bg-inner); border-radius: 8px; padding: 7px 11px; font-size: .78rem; font-weight: 600; }
+    .ayah-action-button:hover { background: var(--accent); color: var(--accent-contrast); }
+    #ayahActionPanel { position: fixed; z-index: 10020; left: 0; right: 0; bottom: 0; max-height: min(48vh, 420px); overflow-y: auto; padding: 14px max(14px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -12px 36px rgba(0,0,0,.28); }
+
     .surah-name-font {
       font-family: 'SurahNameV2', serif !important;
       direction: ltr;
@@ -1209,6 +1216,7 @@
     </section>
   </div>
 
+  <div id="ayahActionPanel" class="hidden" role="dialog" aria-label="Ayah actions"></div>
   <div id="copyToast" class="fixed bottom-20 right-4 z-50 transform translate-y-10 opacity-0 pointer-events-none theme-card border px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2.5 transition-all" style="border-color: var(--accent);">
     <span class="text-lg" id="toastIcon">📋</span>
     <span class="text-xs font-semibold" id="toastText">Copied!</span>
@@ -1622,9 +1630,22 @@
 
     if (!window.wordAudioClickHandlerAttached) {
       document.addEventListener("click", event => {
+        const marker = event.target.closest("[data-ayah-marker]");
+        if (marker) {
+          event.preventDefault();
+          event.stopPropagation();
+          showAyahActionPanel(marker.dataset.ayahMarker);
+          return;
+        }
         const word = event.target.closest("[data-word-audio]");
-        if (!word) return;
-        playWordAudio(word.dataset.wordAudio);
+        if (word) playWordAudio(word.dataset.wordAudio);
+      });
+      document.addEventListener("keydown", event => {
+        const marker = event.target.closest("[data-ayah-marker]");
+        if (marker && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          showAyahActionPanel(marker.dataset.ayahMarker);
+        }
       });
       window.wordAudioClickHandlerAttached = true;
     }
@@ -1804,9 +1825,45 @@
 
     function copyVerseText(encodedText) {
       const text = decodeURIComponent(encodedText);
-      navigator.clipboard.writeText(text).then(() => {
-        showToast("Verse copied!", "📋");
-      }).catch(err => console.error("Copy failed: ", err));
+      navigator.clipboard.writeText(text).then(() => showToast("Verse copied!", "📋")).catch(err => console.error("Copy failed: ", err));
+    }
+
+    let ayahActionRequestId = 0;
+    function closeAyahActionPanel() {
+      const panel = document.getElementById("ayahActionPanel");
+      if (panel) panel.classList.add("hidden");
+    }
+
+    async function showAyahActionPanel(verseKey) {
+      const requestId = ++ayahActionRequestId;
+      const [surahId, ayahNum] = verseKey.split(":").map(Number);
+      const panel = document.getElementById("ayahActionPanel");
+      if (!panel) return;
+      panel.classList.remove("hidden");
+      panel.innerHTML = `<div class="flex items-center justify-between mb-3"><strong class="theme-accent-text">${escapeHtml(verseKey)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div><div class="text-center text-xl indopak-text" dir="rtl">Loading ayah…</div>`;
+      try {
+        const [chapterVerses, translations] = await Promise.all([fetchChapterVerses(surahId), fetchSurahTranslation(surahId)]);
+        if (requestId !== ayahActionRequestId) return;
+        const verse = chapterVerses.find(item => item.verse_key === verseKey);
+        if (!verse) throw new Error("Ayah could not be loaded.");
+        const processed = processVerseWords(verse.words, ayahNum, verseKey);
+        const translatedText = translations && translations[ayahNum] ? String(translations[ayahNum]) : "Translation unavailable.";
+        const copyText = encodeURIComponent(`${processed.plainText}\\n\\n${translatedText}`);
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-3 mb-3"><strong class="theme-accent-text">${escapeHtml(verseKey)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div>
+          <div translate="no" class="text-center text-xl sm:text-2xl leading-loose indopak-text" dir="rtl">${processed.arabicHtml}</div>
+          <p class="text-left text-sm leading-relaxed border-t theme-inner pt-3 mt-3">${escapeHtml(translatedText)}</p>
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+            <button type="button" onclick="playSingleVerse('${verseKey}')" class="ayah-action-button">▶ Play</button>
+            <button type="button" onclick="setAudioStartVerse('${verseKey}')" class="ayah-action-button">📍 Start range</button>
+            <button type="button" onclick="setAudioEndVerse('${verseKey}')" class="ayah-action-button">🏁 End range</button>
+            <button type="button" onclick="copyVerseText('${copyText}')" class="ayah-action-button">📋 Copy</button>
+            <button type="button" onclick="toggleTafsir('${verseKey}')" class="ayah-action-button">📖 Tafsir</button>
+          </div>`;
+      } catch (error) {
+        if (requestId !== ayahActionRequestId) return;
+        panel.innerHTML = `<div class="flex items-center justify-between mb-2"><strong class="theme-accent-text">${escapeHtml(verseKey)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div><p class="text-sm text-red-500">${escapeHtml(error.message || "Could not load this ayah.")}</p>`;
+      }
     }
 
     function setAudioStartVerse(verseKey) {
@@ -2029,13 +2086,13 @@
 
     function highlightPlayingAyah(verseKey) {
       document.querySelectorAll(".active-ayah-playing").forEach(el => el.classList.remove("active-ayah-playing"));
-      if (verseKey) {
-        const el = document.getElementById(`verse-${verseKey}`);
-        if (el) {
-          el.classList.add("active-ayah-playing");
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
+      if (!verseKey) return;
+      const matchingWords = [...document.querySelectorAll("[data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === verseKey);
+      const verseContainer = document.getElementById(`verse-${verseKey}`);
+      const targets = matchingWords.length ? matchingWords : (verseContainer ? [verseContainer] : []);
+      targets.forEach(el => el.classList.add("active-ayah-playing"));
+      const firstTarget = targets[0] || verseContainer;
+      if (firstTarget) firstTarget.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     function initScrollObserver() {
@@ -2390,29 +2447,19 @@
           if (!marker || typeof marker.text !== "string" || !marker.text) break;
           if (marker.text === "۞") continue;
 
-          normalWords.push({
-            text: marker.text,
-            // Show the ayah number as the symbol's tooltip, e.g. "(42)".
-            translation: `(${ayahNum})`,
-            // Keep ayah-ending symbols as normal tooltip words. They are not
-            // trailing waqf marks and should not receive the waqf positioning.
-            isWaqf: false
-          });
+          normalWords.push({ text: marker.text, translation: `(${ayahNum})`, isWaqf: false, isAyahEnd: true });
         }
       }
 
       const lastIndex = normalWords.length - 1;
       const renderedWordsHtml = normalWords.map((item, idx) => {
         const isTrailingWaqf = item.isWaqf && idx === lastIndex;
-        const classList = `word-tooltip ${isTrailingWaqf ? "trailing-waqf" : ""}`;
+        const classList = `word-tooltip ${isTrailingWaqf ? "trailing-waqf" : ""} ${item.isAyahEnd ? "ayah-number-symbol" : ""}`;
         const safeText = escapeHtml(item.text);
-
-        if (item.isWaqf) {
-          return `<span class="${classList}" data-translation="" title="">${safeText}</span>`;
-        }
-
+        const markerAttributes = item.isAyahEnd ? `data-ayah-marker="${verseKey}" role="button" tabindex="0" aria-label="Open Ayah ${verseKey} actions"` : "";
+        if (item.isWaqf) return `<span class="${classList}" data-translation="" title="">${safeText}</span>`;
         const safeTranslation = escapeHtml(item.translation);
-        return `<span class="${classList}" data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}" title="${safeTranslation}">${safeText}</span>`;
+        return `<span class="${classList}" ${markerAttributes} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}" title="${safeTranslation}">${safeText}</span>`;
       });
 
       return {
@@ -3223,7 +3270,9 @@
           : "";
         const wordLocation = entry && (entry.location || entry.location_key) ? (entry.location || entry.location_key) : "";
         const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
-        return `<span class="mushaf-word" data-word-audio="${wordAudioUrl}" ${tooltipAttributes}>${safeWord}</span>`;
+        const isAyahEnd = /^[۟۝]/u.test(String(wordText));
+        const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
+        return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""}" data-verse-key="${wordVerseKey}" data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
 
       if (!wordsHtml) return "";
