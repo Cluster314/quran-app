@@ -280,6 +280,33 @@
       flex: 0 0 auto;
     }
 
+    /* The Arabic words live inside this wrapper, so distribute the words
+       themselves across the full reading width (not just the wrapper). */
+    .arabic-aligned-page .mushaf-line-content {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      direction: rtl;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
+      width: fit-content;
+      max-width: 100%;
+      justify-content: center;
+      margin-inline: auto;
+    }
+
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
+      width: fit-content;
+      max-width: 100%;
+      justify-content: center;
+      margin-inline: auto;
+    }
+
     /* Do not stretch the final line of a Surah to the full reading width. */
     .arabic-aligned-page .mushaf-line.surah-ending-line {
       width: min(600px, 100%) !important;
