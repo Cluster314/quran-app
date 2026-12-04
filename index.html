@@ -473,15 +473,26 @@
     }
 
     .mushaf-basmala-line {
-      align-self: center;
-      justify-self: stretch;
-      direction: rtl;
-      font-family: 'font-indopak', serif;
-      font-size: clamp(1rem, 2.3vw, 1.65rem);
-      line-height: 1.35;
-      text-align: center;
-      white-space: nowrap;
-      color: var(--text-arabic);
+      display:block;
+      align-self:center;
+      justify-self:stretch;
+      min-height:1.5em;
+      direction:rtl;
+      font-family:'IndoPakQuran',serif;
+      font-size:clamp(1.15rem,2.8vw,1.9rem);
+      line-height:1.5;
+      text-align:center;
+      white-space:nowrap;
+      color:#21180f;
+      visibility:visible;
+      opacity:1;
+    }
+
+    .mushaf-line.para-start-line {
+      position:relative;
+      border-radius:4px;
+      background:linear-gradient(90deg,rgba(190,151,83,.12),rgba(190,151,83,.25),rgba(190,151,83,.12));
+      box-shadow:inset 0 1px 0 rgba(155,112,43,.35),inset 0 -1px 0 rgba(155,112,43,.35);
     }
 
     @media (max-width: 640px) {
@@ -3462,6 +3473,13 @@
       return parts.length >= 2 ? `${parts[0]}:${parts[1]}` : "";
     }
 
+    // First ayah of each Juz (Para), used to mark the opening line in Mushaf mode.
+    const MUSHAF_PARA_STARTS = new Set([
+      "1:1","2:142","2:253","3:93","4:24","4:148","5:82","6:111","7:88","8:41",
+      "9:93","11:6","12:53","15:1","17:1","18:75","21:1","23:1","25:21","27:56",
+      "29:46","33:31","36:28","39:32","41:47","46:1","51:31","58:1","67:1","78:1"
+    ]);
+
     function renderMushafLayoutLine(line, lineNumber, allowedVerseKeys = null, compactWords = false) {
       const type = String(line.type || "ayah").toLowerCase();
       const alignment = getMushafAlignment(line.alignment);
@@ -3509,10 +3527,19 @@
 
       const [lastSurahId, lastAyahNumber] = lastWordVerseKey.split(":").map(Number);
       const lastSurah = chaptersData.find(chapter => Number(chapter.id) === lastSurahId);
-      const endsSurah = Boolean(lastSurah && lastAyahNumber === Number(lastSurah.verses_count));
+      const endsSurah = Boolean(
+        lastSurah &&
+        lastAyahNumber === Number(lastSurah.verses_count) &&
+        /^[۟۝]/u.test(String(data[data.length - 1] || ""))
+      );
+      const startsPara = data.some((wordText, index) => {
+        const entry = Number.isFinite(firstWordId) ? indopakWordById.get(firstWordId + index) : null;
+        return MUSHAF_PARA_STARTS.has(getMushafVerseKey(entry));
+      });
       const alignmentClass = [
         alignment === "justify" ? "mushaf-justified" : "",
-        endsSurah ? "surah-ending-line" : ""
+        endsSurah ? "surah-ending-line" : "",
+        startsPara ? "para-start-line" : ""
       ].filter(Boolean).join(" ");
       return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
     }
