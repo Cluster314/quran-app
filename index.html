@@ -888,6 +888,17 @@
       border-radius: 0 !important;
       box-shadow: none !important;
     }
+    .active-ayah-playing-wbw {
+      background: transparent !important;
+      color: inherit !important;
+      outline: 2px solid var(--accent) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 0 35px var(--accent-glow) !important;
+    }
+    .active-ayah-playing-wbw .word-tooltip {
+      background: transparent !important;
+      color: inherit !important;
+    }
     .custom-btn-primary { background-color: var(--accent); color: var(--accent-contrast); }
     .custom-btn-primary:hover { opacity: 0.9; }
     .active-tab-btn { border-color: var(--accent) !important; background-color: var(--accent); color: var(--accent-contrast) !important; }
@@ -2110,17 +2121,19 @@
     }
 
     function highlightPlayingAyah(verseKey) {
-      document.querySelectorAll(".active-ayah-playing").forEach(el => el.classList.remove("active-ayah-playing", "active-ayah-playing-filled", "active-ayah-playing-mushaf"));
+      document.querySelectorAll(".active-ayah-playing").forEach(el => el.classList.remove("active-ayah-playing", "active-ayah-playing-filled", "active-ayah-playing-mushaf", "active-ayah-playing-wbw"));
       if (!verseKey) return;
       const matchingWords = [...document.querySelectorAll("[data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === verseKey);
       const verseContainer = document.getElementById(`verse-${verseKey}`);
       const targets = matchingWords.length ? matchingWords : (verseContainer ? [verseContainer] : []);
       const useFullHighlight = displayMode === "reading-arabic" || displayMode === "mushaf";
       const useMushafSepia = displayMode === "mushaf";
+      const useWbwOutline = displayMode === "verse";
       targets.forEach(el => {
         el.classList.add("active-ayah-playing");
         if (useFullHighlight) el.classList.add("active-ayah-playing-filled");
         if (useMushafSepia) el.classList.add("active-ayah-playing-mushaf");
+        if (useWbwOutline) el.classList.add("active-ayah-playing-wbw");
       });
       const firstTarget = targets[0] || verseContainer;
       if (firstTarget) firstTarget.scrollIntoView({ behavior: "smooth", block: "center" });
