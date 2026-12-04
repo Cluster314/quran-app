@@ -1273,26 +1273,90 @@
       height:100vh;
       max-width:none;
       margin:0;
-      padding:14px 20px;
+      padding:10px 14px 6px;
       background:var(--bg);
       display:flex;
       flex-direction:column;
-      justify-content:center;
-      overflow:auto;
+      justify-content:stretch;
+      overflow:hidden;
+      perspective:none;
     }
     .mushaf-book:fullscreen .mushaf-book-stage {
-      flex:1;
+      position:relative;
+      flex:1 1 auto;
+      width:100%;
+      height:calc(100vh - 68px);
       min-height:0;
+      box-sizing:border-box;
       display:flex;
-      align-items:center;
+      align-items:stretch;
+      padding:0 58px;
+    }
+    .mushaf-book:fullscreen .mushaf-book-stage::before {
+      display:none !important;
+      content:none !important;
     }
     .mushaf-book:fullscreen #mushafBookPageSlot {
+      width:100% !important;
+      height:100%;
       max-height:100%;
+      min-height:0;
+    }
+    .mushaf-book:fullscreen .mushaf-spread {
+      width:100%;
+      height:100%;
+      align-items:stretch;
+      justify-content:center;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page {
+      flex:1 1 50%;
+      width:50%;
+      max-width:none;
+      height:100%;
+      min-height:0;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-container {
+      width:100%;
+      height:100%;
     }
     .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page {
-      max-height:calc(100vh - 130px);
+      width:100%;
+      height:100%;
+      max-height:none;
+      min-height:0;
+      aspect-ratio:auto;
     }
-    .mushaf-book:fullscreen .mushaf-book-hint { margin-bottom:4px; }
+    .mushaf-book:fullscreen .mushaf-book-controls {
+      flex:0 0 42px;
+      width:100%;
+      min-height:42px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+    }
+    .mushaf-book:fullscreen .mushaf-book-page-count {
+      display:inline-flex;
+      align-items:center;
+      min-height:38px;
+    }
+    .mushaf-book:fullscreen .mushaf-fullscreen-button {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:38px;
+      line-height:1;
+      white-space:nowrap;
+    }
+    .mushaf-book:fullscreen .mushaf-book-hint {
+      display:none;
+    }
+    @media (max-width:640px) {
+      .mushaf-book:fullscreen { padding:6px 4px; }
+      .mushaf-book:fullscreen .mushaf-book-stage { padding:0 34px; }
+      .mushaf-book:fullscreen .mushaf-book-side-button { width:30px; }
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
