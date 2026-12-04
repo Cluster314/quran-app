@@ -258,9 +258,9 @@
     }
 
     .arabic-aligned-page .mushaf-line {
-      /* Center the complete Arabic line instead of pinning its words to the right. */
+      /* Spread words across the available reading width while keeping the line centered. */
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: baseline;
       direction: rtl;
       width: min(600px, 100%);
@@ -292,9 +292,9 @@
     }
 
     .arabic-aligned-page .mushaf-line.mushaf-justified {
-      text-align: center !important;
-      text-align-last: center !important;
-      justify-content: center !important;
+      text-align: justify !important;
+      text-align-last: justify !important;
+      justify-content: space-between !important;
     }
 
     /* Use a left-to-right grid container so RTL text cannot shift page 2. */
