@@ -1073,8 +1073,22 @@
       #displayModeSelect option[value="mushaf"] { display:none; }
     }
 
+    /* Keep every modal above the high stacking layer used by Arabic-mode tooltips. */
+    #settingsPopup,
+    #audioModalOverlay,
+    #tafsirPopup {
+      position: fixed !important;
+      z-index: 10000 !important;
+      pointer-events: auto !important;
+    }
+    #settingsPopup *,
+    #audioModalOverlay *,
+    #tafsirPopup * {
+      pointer-events: auto;
+    }
+
     .settings-backdrop {
-      position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+      position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center;
       padding:18px; background:rgba(0,0,0,.58); backdrop-filter:blur(5px);
     }
     .settings-backdrop.hidden { display:none; }
