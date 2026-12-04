@@ -1062,6 +1062,30 @@
       font-family:'IndoPakQuran','Scheherazade New',serif;
     }
 
+    /* Subtle horizontal rules between the 15 Mushaf lines, inside a clear page frame. */
+    .mushaf-spread-page .mushaf-page {
+      border:2px solid #ad8748 !important;
+    }
+    .mushaf-spread-page .mushaf-page::after {
+      content:"" !important;
+      display:block !important;
+      position:absolute;
+      inset:30px 14px;
+      z-index:0;
+      pointer-events:none;
+      background:repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(100% / 15 - 1px),
+        rgba(153,116,57,.24) calc(100% / 15 - 1px),
+        rgba(153,116,57,.24) calc(100% / 15)
+      );
+    }
+    .mushaf-spread-page .mushaf-page > * {
+      position:relative;
+      z-index:1;
+    }
+
     /* Remove the inset corner/frame decorations that crowd the Mushaf page edges. */
     .mushaf-page,
     .mushaf-spread-page .mushaf-page {
