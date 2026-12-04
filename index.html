@@ -1848,7 +1848,7 @@
         if (!verse) throw new Error("Ayah could not be loaded.");
         const processed = processVerseWords(verse.words, ayahNum, verseKey);
         const translatedText = translations && translations[ayahNum] ? String(translations[ayahNum]) : "Translation unavailable.";
-        const copyText = encodeURIComponent(`${processed.plainText}\\n\\n${translatedText}`);
+        const copyText = encodeURIComponent(\${processed.plainText}\n\n\${translatedText});
         panel.innerHTML = `
           <div class="flex items-center justify-between gap-3 mb-3"><strong class="theme-accent-text">${escapeHtml(verseKey)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div>
           <div translate="no" class="text-center text-xl sm:text-2xl leading-loose indopak-text" dir="rtl">${processed.arabicHtml}</div>
@@ -3284,7 +3284,7 @@
         alignment === "justify" ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : ""
       ].filter(Boolean).join(" ");
-      return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
+      return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
     }
 
     function fitMushafPageLines() {
