@@ -509,6 +509,13 @@
       box-shadow:none;
     }
 
+    /* The full-height highlight row changes the line box; nudge its inline
+       word glyphs down slightly so their baseline matches neighboring lines. */
+    .mushaf-page .mushaf-line.juz-start-line .mushaf-word {
+      position:relative;
+      top:.08em;
+    }
+
     .mushaf-page .mushaf-line.juz-start-line::before {
       content:"";
       position:absolute;
