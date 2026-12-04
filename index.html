@@ -3498,7 +3498,7 @@
       const rowStyle = `grid-row:${lineNumber};text-align:${alignment};`;
 
       // Keep the Surah name and Basmala on their own Mushaf rows.
-      if (type.includes("basmala") || type.includes("bismillah")) {
+      if (type.includes("basmal") || type.includes("bismillah")) {
         return `<div class="mushaf-basmala-line" style="grid-row:${lineNumber};" dir="rtl">${BISMILLAH_ARABIC}</div>`;
       }
 
