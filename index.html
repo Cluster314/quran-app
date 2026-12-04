@@ -472,6 +472,18 @@
       color: var(--text-arabic);
     }
 
+    .mushaf-basmala-line {
+      align-self: center;
+      justify-self: stretch;
+      direction: rtl;
+      font-family: 'font-indopak', serif;
+      font-size: clamp(1rem, 2.3vw, 1.65rem);
+      line-height: 1.35;
+      text-align: center;
+      white-space: nowrap;
+      color: var(--text-arabic);
+    }
+
     @media (max-width: 640px) {
       .mushaf-page { min-height: 650px; }
     }
@@ -3455,18 +3467,16 @@
       const alignment = getMushafAlignment(line.alignment);
       const rowStyle = `grid-row:${lineNumber};text-align:${alignment};`;
 
-      // Basmala is rendered inside the Surah heading below so it is never
-      // lost when the layout JSON omits a Surah number on its Basmala row.
-      if (type.includes("basmala") || type.includes("bismillah")) return "";
+      // Keep the Surah name and Basmala on their own Mushaf rows.
+      if (type.includes("basmala") || type.includes("bismillah")) {
+        return `<div class="mushaf-basmala-line" style="grid-row:${lineNumber};" dir="rtl">${BISMILLAH_ARABIC}</div>`;
+      }
 
       if (type === "surah_name") {
         const surahNumber = Number(line.surah_number) || 1;
         if (allowedVerseKeys && !allowedVerseKeys.has(`${surahNumber}:1`)) return "";
         const ligature = `surah${String(surahNumber).padStart(3, "0")}`;
-        const basmala = surahNumber !== 1 && surahNumber !== 9
-          ? `<span class="mushaf-basmala">${BISMILLAH_ARABIC}</span>`
-          : "";
-        return `<div class="mushaf-surah-name" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}"><span class="mushaf-surah-ligature">${ligature}</span>${basmala}</div>`;
+        return `<div class="mushaf-surah-name" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}"><span class="mushaf-surah-ligature">${ligature}</span></div>`;
       }
 
       const data = Array.isArray(line.data) ? line.data : [];
