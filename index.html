@@ -1257,6 +1257,42 @@
       filter: none !important;
     }
 
+    .mushaf-fullscreen-button {
+      min-height:38px;
+      padding:8px 14px;
+      border:1px solid #b89b68;
+      border-radius:999px;
+      background:linear-gradient(145deg,#fff8e8,#ead9b8);
+      color:#60451f;
+      font:600 .78rem 'Inter',sans-serif;
+      cursor:pointer;
+    }
+    .mushaf-book:fullscreen {
+      box-sizing:border-box;
+      width:100vw;
+      height:100vh;
+      max-width:none;
+      margin:0;
+      padding:14px 20px;
+      background:var(--bg);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      overflow:auto;
+    }
+    .mushaf-book:fullscreen .mushaf-book-stage {
+      flex:1;
+      min-height:0;
+      display:flex;
+      align-items:center;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot {
+      max-height:100%;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page {
+      max-height:calc(100vh - 130px);
+    }
+    .mushaf-book:fullscreen .mushaf-book-hint { margin-bottom:4px; }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -3439,6 +3475,35 @@
       `;
     }
 
+    async function toggleMushafFullscreen() {
+      const book = document.querySelector(".mushaf-book");
+      if (!book) return;
+      try {
+        if (document.fullscreenElement === book) {
+          await document.exitFullscreen();
+        } else if (book.requestFullscreen) {
+          await book.requestFullscreen();
+        }
+      } catch (error) {
+        console.warn("Mushaf fullscreen could not be changed:", error);
+      }
+    }
+
+    function updateMushafFullscreenButton() {
+      const button = document.getElementById("mushafFullscreenButton");
+      const book = document.querySelector(".mushaf-book");
+      if (!button || !book) return;
+      const active = document.fullscreenElement === book;
+      button.textContent = active ? "⛶ Exit fullscreen" : "⛶ Fullscreen";
+      button.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+      button.title = active ? "Exit fullscreen" : "Enter fullscreen";
+    }
+
+    if (!window.mushafFullscreenListenerAttached) {
+      document.addEventListener("fullscreenchange", updateMushafFullscreenButton);
+      window.mushafFullscreenListenerAttached = true;
+    }
+
     function updateMushafBookControls() {
       const prev = document.getElementById("mushafPrevButton");
       const next = document.getElementById("mushafNextButton");
@@ -3554,6 +3619,7 @@
           </div>
           <div class="mushaf-book-controls">
             <span class="mushaf-book-page-count" id="mushafBookPageCount"></span>
+            <button type="button" class="mushaf-fullscreen-button" id="mushafFullscreenButton" onclick="toggleMushafFullscreen()" aria-label="Enter fullscreen" title="Enter fullscreen">⛶ Fullscreen</button>
           </div>
           <p class="mushaf-book-hint">Use the side arrows, swipe, or press &lt; and &gt; to turn two pages</p>
         </section>
