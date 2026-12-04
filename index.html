@@ -509,13 +509,6 @@
       box-shadow:none;
     }
 
-    /* The full-height highlight row changes the line box; nudge its inline
-       word glyphs down slightly so their baseline matches neighboring lines. */
-    .mushaf-page .mushaf-line.juz-start-line .mushaf-word {
-      position:relative;
-      top:.08em;
-    }
-
     .mushaf-page .mushaf-line.juz-start-line::before {
       content:"";
       position:absolute;
@@ -527,9 +520,21 @@
       pointer-events:none;
     }
 
-    .mushaf-page .mushaf-line.juz-start-line > * {
+    .mushaf-page .mushaf-line.juz-start-line {
+      display:grid;
+      align-content:center;
+    }
+
+    .mushaf-page .mushaf-line.juz-start-line .mushaf-line-content {
+      display:block;
       position:relative;
       z-index:1;
+      width:100%;
+      min-width:0;
+      direction:rtl;
+      unicode-bidi:isolate;
+      line-height:1.22;
+      align-self:center;
     }
 
     @media (max-width: 640px) {
@@ -3581,7 +3586,7 @@
         endsSurah ? "surah-ending-line" : "",
         startsJuz ? "juz-start-line" : ""
       ].filter(Boolean).join(" ");
-      return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}>${wordsHtml}</div>`;
+      return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}</span></div>`;
     }
 
     function fitMushafPageLines() {
