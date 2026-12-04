@@ -1680,6 +1680,7 @@
       window.wordAudioClickHandlerAttached = true;
     }
     let currentLoadedVerses = [];
+    let currentAudioVerses = [];
     let currentAudioIndex = 0;
     let currentAyahRepeatCount = 0;
     let currentRangeRepeatCount = 0;
@@ -1941,7 +1942,7 @@
     function playSingleVerse(verseKey) {
       stopAudioPlayback();
       singleAyahPlayOnce = true;
-      currentLoadedVerses = [{ verse_key: verseKey }];
+      currentAudioVerses = [{ verse_key: verseKey }];
       currentAudioIndex = 0;
       currentAyahRepeatCount = 0;
       currentRangeRepeatCount = 0;
@@ -1980,11 +1981,11 @@
       // If audio is already playing, keep the current recitation uninterrupted.
       // Only replace the queued range when the ayah currently being recited is
       // also present in the newly selected range.
-      const currentItem = currentLoadedVerses && currentLoadedVerses[currentAudioIndex];
+      const currentItem = currentAudioVerses && currentAudioVerses[currentAudioIndex];
       if (isPlayingAudio && currentItem && !currentItem.isBismillah) {
         const matchingIndex = audioRangeList.findIndex(item => !item.isBismillah && item.verse_key === currentItem.verse_key);
         if (matchingIndex === -1) return;
-        currentLoadedVerses = audioRangeList;
+        currentAudioVerses = audioRangeList;
         currentAudioIndex = matchingIndex;
         currentRangeRepeatCount = 0;
         singleAyahPlayOnce = false;
@@ -1993,7 +1994,7 @@
       }
 
       stopAudioPlayback();
-      currentLoadedVerses = audioRangeList;
+      currentAudioVerses = audioRangeList;
       currentAudioIndex = 0;
       currentAyahRepeatCount = 0;
       currentRangeRepeatCount = 0;
@@ -2002,13 +2003,13 @@
     }
 
     async function playAudioIndex(index) {
-      if (!currentLoadedVerses || index < 0 || index >= currentLoadedVerses.length) {
+      if (!currentAudioVerses || index < 0 || index >= currentAudioVerses.length) {
         handleRangeEnd();
         return;
       }
 
       currentAudioIndex = index;
-      const item = currentLoadedVerses[index];
+      const item = currentAudioVerses[index];
       const verseKey = item.verse_key;
       
       if (!item.isBismillah) {
@@ -2028,8 +2029,8 @@
       const speedSelect = document.getElementById("playbackSpeedSelect");
       const currentSpeed = parseFloat(speedSelect ? speedSelect.value : 1.0) || 1.0;
 
-      if (index + 1 < currentLoadedVerses.length) {
-        const nextItem = currentLoadedVerses[index + 1];
+      if (index + 1 < currentAudioVerses.length) {
+        const nextItem = currentAudioVerses[index + 1];
         const nextVerseKey = nextItem.isBismillah ? "1:1" : nextItem.verse_key;
         nextAudioObject.src = getEveryAyahUrl(nextVerseKey, selectedEveryAyahQari);
         nextAudioObject.playbackRate = currentSpeed;
@@ -2054,10 +2055,10 @@
         stopAudioPlayback();
         return;
       }
-      const item = currentLoadedVerses[currentAudioIndex];
+      const item = currentAudioVerses[currentAudioIndex];
       if (item && item.isBismillah) {
         currentAudioIndex++;
-        if (currentAudioIndex < currentLoadedVerses.length) {
+        if (currentAudioIndex < currentAudioVerses.length) {
           playAudioIndex(currentAudioIndex);
         } else {
           handleRangeEnd();
@@ -2072,7 +2073,7 @@
       } else {
         currentAyahRepeatCount = 0;
         currentAudioIndex++;
-        if (currentAudioIndex < currentLoadedVerses.length) {
+        if (currentAudioIndex < currentAudioVerses.length) {
           playAudioIndex(currentAudioIndex);
         } else {
           handleRangeEnd();
@@ -2097,7 +2098,7 @@
       if (!isPlayingAudio) {
         audioObject.play();
         isPlayingAudio = true;
-        updatePlayerUI(true, `Playing ${currentLoadedVerses[currentAudioIndex]?.verse_key || ""}`, "");
+        updatePlayerUI(true, `Playing ${currentAudioVerses[currentAudioIndex]?.verse_key || ""}`, "");
       }
     }
 
@@ -2105,7 +2106,7 @@
       if (isPlayingAudio) {
         audioObject.pause();
         isPlayingAudio = false;
-        updatePlayerUI(false, "Paused", currentLoadedVerses[currentAudioIndex]?.verse_key || "");
+        updatePlayerUI(false, "Paused", currentAudioVerses[currentAudioIndex]?.verse_key || "");
       }
     }
 
@@ -2668,7 +2669,7 @@
             }
           } else { renderHome(); }
         }
-        const activeAudioItem = currentLoadedVerses && currentLoadedVerses[currentAudioIndex];
+        const activeAudioItem = currentAudioVerses && currentAudioVerses[currentAudioIndex];
         if (activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
           highlightPlayingAyah(activeAudioItem.verse_key, false);
         }
