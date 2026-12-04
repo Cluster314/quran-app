@@ -2529,10 +2529,22 @@
 
       content.textContent = "Loading Tafsir Ibn Kathir…";
       try {
-        const response = await fetch("https://api.quran.com/api/v4/tafsirs/169/by_ayah/" + encodeURIComponent(verseKey));
+        const tafsirFields = "group_verse_key_from,group_verse_key_to,verse_key";
+        const response = await fetch(
+          "https://api.quran.com/api/v4/tafsirs/169/by_ayah/" +
+          encodeURIComponent(verseKey) + "?fields=" + encodeURIComponent(tafsirFields)
+        );
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
-        const rawText = data?.tafsir?.text || "";
+        const tafsirRecord = data?.tafsir || {};
+        const rawText = tafsirRecord.text || "";
+        const groupFrom = tafsirRecord.group_verse_key_from;
+        const groupTo = tafsirRecord.group_verse_key_to;
+        const isGroupedTafsir = Boolean(groupFrom && groupTo && groupFrom !== groupTo);
+        const coverageNotice = isGroupedTafsir
+          ? '<div class="mb-4 rounded-lg border theme-inner px-3 py-2 text-xs"><strong class="theme-accent-text">This tafsir covers a group of ayat:</strong><div class="mt-1 font-semibold">' +
+            escapeHtml(groupFrom) + " – " + escapeHtml(groupTo) + '</div></div>'
+          : "";
         if (!rawText) throw new Error("Tafsir not available");
         const parsed = new DOMParser().parseFromString(rawText, "text/html");
         const allowedTags = new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE", "SUP", "SUB"]);
@@ -2573,7 +2585,7 @@
         }
         const formattedHtml = Array.from(parsed.body.childNodes).map(cleanTafsirNode).join("").trim();
         if (!formattedHtml) throw new Error("Tafsir not available");
-        tafsirCache[verseKey] = formattedHtml +
+        tafsirCache[verseKey] = coverageNotice + formattedHtml +
           '<p class="theme-text-muted text-3xs mt-4">Source: Tafsir Ibn Kathir</p>';
         content.innerHTML = tafsirCache[verseKey];
       } catch (error) {
