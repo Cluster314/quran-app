@@ -1368,6 +1368,17 @@
       .mushaf-book:fullscreen .mushaf-book-stage { padding:0 30px; }
       .mushaf-book:fullscreen .mushaf-book-side-button { width:28px; }
     }
+
+    /* Preserve word boundaries in Mushaf translation tooltips. */
+    .mushaf-spread-page .mushaf-word::after,
+    .mushaf-spread-page .mushaf-word[title]::after {
+      white-space:pre !important;
+      word-spacing:normal !important;
+      letter-spacing:normal !important;
+      text-indent:0 !important;
+      direction:ltr !important;
+      unicode-bidi:plaintext !important;
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
