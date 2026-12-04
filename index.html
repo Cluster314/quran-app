@@ -1256,6 +1256,38 @@
       box-shadow: none !important;
       filter: none !important;
     }
+
+    /* Final Mushaf page framing and row separators (kept after legacy overrides). */
+    .mushaf-spread-page .mushaf-page {
+      position:relative !important;
+      border:3px solid #ad8748 !important;
+      outline:1px solid rgba(91,62,25,.38) !important;
+      outline-offset:2px !important;
+      box-shadow:
+        0 2px 4px rgba(40,27,10,.10),
+        0 14px 36px rgba(0,0,0,.22),
+        inset 0 0 0 5px #f8f0df,
+        inset 0 0 0 6px #c9ad78 !important;
+    }
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
+      content:"" !important;
+      display:block !important;
+      position:absolute !important;
+      inset:clamp(28px,4vw,42px) 14px !important;
+      z-index:0 !important;
+      pointer-events:none !important;
+      background:repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(100% / 15 - 1px),
+        rgba(153,116,57,.30) calc(100% / 15 - 1px),
+        rgba(153,116,57,.30) calc(100% / 15)
+      ) !important;
+    }
+    .mushaf-spread-page .mushaf-opening-content > .mushaf-line {
+      border-bottom:1px solid rgba(153,116,57,.22);
+      padding-bottom:2px;
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -3413,7 +3445,7 @@
 
       const lineEntries = Object.entries(page.lines)
         .sort((a, b) => Number(a[0]) - Number(b[0]));
-      const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 15);
+      const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 0) || lineEntries.length;
       const renderedLines = lineEntries.map(([lineNumber, line]) => {
         const html = renderMushafLayoutLine(line, Number(lineNumber));
         if (!html || !mushafFinalReadingVerseKey || !Array.isArray(line.data)) return html;
