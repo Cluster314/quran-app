@@ -496,8 +496,8 @@
 
     .mushaf-page .mushaf-line.juz-start-line {
       position:relative;
-      display:flex;
-      align-items:center;
+      display:grid;
+      align-content:center;
       box-sizing:border-box;
       width:100% !important;
       min-width:0;
@@ -974,7 +974,7 @@
       display:grid; grid-template-rows:repeat(15,minmax(0,1fr)); overflow:visible;
     }
     .mushaf-spread-page .mushaf-line {
-      font-size:clamp(.58rem,1.55vw,1.05rem); line-height:1.12;
+      font-size:clamp(.62rem,1.68vw,1.12rem); line-height:1.12;
       align-self:center; white-space:nowrap;
     }
     .mushaf-spread-page .mushaf-surah-name { font-size:clamp(1.05rem,2.4vw,1.8rem); }
@@ -1028,7 +1028,7 @@
     @media (max-width:700px) {
       .mushaf-book-stage { padding:12px 38px; }
       .mushaf-spread-page .mushaf-page { padding:10px 7px; }
-      .mushaf-spread-page .mushaf-line { font-size:clamp(.43rem,1.65vw,.72rem); line-height:1.08; }
+      .mushaf-spread-page .mushaf-line { font-size:clamp(.46rem,1.8vw,.76rem); line-height:1.08; }
       .mushaf-spread-page .mushaf-surah-name { font-size:clamp(.8rem,2.5vw,1.2rem); }
       .mushaf-book-side-button { width:32px; height:44px; font-size:1rem; }
       .mushaf-book-side-button.prev { right:0; left:auto; }
@@ -1037,7 +1037,7 @@
     @media (max-width:420px) {
       .mushaf-book-stage { padding:8px 31px; }
       .mushaf-spread-page .mushaf-page { padding:8px 5px; }
-      .mushaf-spread-page .mushaf-line { font-size:.4rem; }
+       .mushaf-spread-page .mushaf-line { font-size:.43rem; }
       .mushaf-spread-page .mushaf-page::before { inset:6px; }
     }
     @media (prefers-reduced-motion:reduce) {
