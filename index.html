@@ -3099,7 +3099,7 @@
       if (translationCache[surahId]) return translationCache[surahId];
 
       const cached = await quranCache.get("translations", surahId);
-      if (cached && Object.values(cached).some(value => value && typeof value === "object" && ("text" in value || "foot_notes" in value))) {
+      if (cached && cached.__footnotes_loaded === true) {
         translationCache[surahId] = cached;
         return cached;
       }
@@ -3118,6 +3118,7 @@
           };
         });
         if (!Object.keys(map).length) throw new Error("No translation rows returned.");
+        map.__footnotes_loaded = true;
         translationCache[surahId] = map;
         await quranCache.set("translations", surahId, map);
         return map;
