@@ -446,6 +446,45 @@
       transform: translateX(-50%) translateY(-4px);
     }
 
+    .translation-footnote-marker {
+      display: inline-block;
+      margin: 0 2px;
+      padding: 0 3px;
+      border-radius: 4px;
+      color: var(--accent);
+      background: var(--accent-glow);
+      font-size: .72em;
+      font-weight: 700;
+      vertical-align: super;
+      line-height: 1;
+    }
+    .translation-footnotes {
+      margin-top: .65rem;
+      padding: .65rem .75rem;
+      border-left: 2px solid var(--accent);
+      border-radius: 0 7px 7px 0;
+      background: var(--bg-inner);
+      color: var(--text-muted);
+      font-size: .9em;
+    }
+    .translation-footnotes-title {
+      margin-bottom: .35rem;
+      color: var(--text-main);
+      font-size: .82em;
+      font-weight: 700;
+    }
+    .translation-footnote {
+      display: flex;
+      gap: .45rem;
+      align-items: flex-start;
+      margin-top: .25rem;
+    }
+    .translation-footnote sup {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
     .ayah-number-symbol { cursor: pointer !important; border-radius: 5px; }
     .ayah-number-symbol:hover, .ayah-number-symbol:focus-visible { color: var(--accent) !important; background: var(--accent-glow); outline: 1px solid var(--accent); outline-offset: 2px; }
     .active-ayah-playing { background: transparent !important; color: inherit !important; border-radius: 0 !important; box-shadow: 0 0 0 1px var(--accent-subtle); }
@@ -2138,13 +2177,14 @@
         const verse = chapterVerses.find(item => item.verse_key === verseKey);
         if (!verse) throw new Error("Ayah could not be loaded.");
         const processed = processVerseWords(verse.words, ayahNum, verseKey);
-        const translatedText = translations && translations[ayahNum] ? String(translations[ayahNum]) : "Translation unavailable.";
+        const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
+        const translatedText = getTranslationText(translationValue) || "Translation unavailable.";
         const copyText = encodeURIComponent(`${processed.plainText}\n\n${translatedText}`);
         panel.innerHTML = `
           <div class="ayah-action-dialog">
             <div class="flex items-center justify-between gap-3 mb-3"><strong class="theme-accent-text">${escapeHtml(verseKey)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div>
             <div translate="no" class="text-center text-xl sm:text-2xl leading-loose indopak-text" dir="rtl">${processed.arabicHtml}</div>
-            <p class="text-left text-sm leading-relaxed border-t theme-inner pt-3 mt-3">${escapeHtml(translatedText)}</p>
+            <div class="text-left text-sm leading-relaxed border-t theme-inner pt-3 mt-3">${translationValue ? renderTranslationDetails(translationValue) : escapeHtml(translatedText)}</div>
             <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
               <button type="button" onclick="playSingleVerse('${verseKey}')" class="ayah-action-button">▶ Play</button>
               <button type="button" onclick="setAudioStartVerse('${verseKey}')" class="ayah-action-button">📍 Start range</button>
@@ -3054,36 +3094,91 @@
       navigate(`${sId}/${aNum}`);
     }
 
-    /* CACHED TRANSLATION FETCH */
+    /* CACHED TRANSLATION FETCH — includes Clear Quran footnotes */
     async function fetchSurahTranslation(surahId) {
       if (translationCache[surahId]) return translationCache[surahId];
-      
+
       const cached = await quranCache.get("translations", surahId);
-      if (cached) {
+      if (cached && Object.values(cached).some(value => value && typeof value === "object" && ("text" in value || "foot_notes" in value))) {
         translationCache[surahId] = cached;
         return cached;
       }
 
       try {
-        const res = await fetch(`${TRANSLATION_BASE}/${surahId}.json`);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
+        const response = await fetch(API_BASE + "/quran/translations/131?fields=verse_key&foot_notes=true&chapter_number=" + surahId + "&per_page=300");
+        if (!response.ok) throw new Error("Translation API HTTP " + response.status);
+        const data = await response.json();
         const map = {};
-        if (Array.isArray(data)) {
-          data.forEach(item => {
-            if (Array.isArray(item) && item.length >= 2 && typeof item[0] === 'number') {
-              map[item[0]] = Array.isArray(item[1]) ? item[1].join(' ') : String(item[1]);
-            } else if (typeof item === 'object' && item !== null) {
-              const num = item.ayah || item.verse || item.id;
-              const text = item.text || item.translation;
-              if (num && text) map[num] = String(text);
-            }
-          });
-        }
+        (data.translations || []).forEach(item => {
+          const verseNumber = Number(item.verse_number || String(item.verse_key || "").split(":")[1]);
+          if (!verseNumber || !item.text) return;
+          map[verseNumber] = {
+            text: String(item.text),
+            foot_notes: item.foot_notes && typeof item.foot_notes === "object" ? item.foot_notes : {}
+          };
+        });
+        if (!Object.keys(map).length) throw new Error("No translation rows returned.");
         translationCache[surahId] = map;
         await quranCache.set("translations", surahId, map);
         return map;
-      } catch (err) { return {}; }
+      } catch (apiError) {
+        console.warn("Footnote-enabled translation unavailable for Surah " + surahId + "; using the saved translation.", apiError);
+        if (cached) {
+          translationCache[surahId] = cached;
+          return cached;
+        }
+
+        try {
+          const res = await fetch(TRANSLATION_BASE + "/" + surahId + ".json");
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          const map = {};
+          if (Array.isArray(data)) {
+            data.forEach(item => {
+              if (Array.isArray(item) && item.length >= 2 && typeof item[0] === "number") {
+                map[item[0]] = { text: Array.isArray(item[1]) ? item[1].join(" ") : String(item[1]), foot_notes: {} };
+              } else if (typeof item === "object" && item !== null) {
+                const num = item.ayah || item.verse || item.id;
+                const text = item.text || item.translation;
+                if (num && text) map[num] = { text: String(text), foot_notes: {} };
+              }
+            });
+          }
+          translationCache[surahId] = map;
+          await quranCache.set("translations", surahId, map);
+          return map;
+        } catch (fallbackError) {
+          return {};
+        }
+      }
+    }
+
+    function getTranslationText(value) {
+      if (value && typeof value === "object") return String(value.text || value.translation || "");
+      return value == null ? "" : String(value);
+    }
+
+    function renderTranslationDetails(value) {
+      const text = getTranslationText(value);
+      if (!text) return "";
+      const footnotes = value && typeof value === "object" && value.foot_notes && typeof value.foot_notes === "object"
+        ? value.foot_notes
+        : {};
+
+      const markers = [];
+      const tokenized = text.replace(/<sup\b[^>]*foot_note=["']([^"']+)["'][^>]*>([\s\S]*?)<\/sup>/gi, (match, id, label) => {
+        const token = "__QURAN_FOOTNOTE_" + markers.length + "__";
+        markers.push({ token, html: '<sup class="translation-footnote-marker">' + escapeHtml(label.replace(/<[^>]*>/g, "")) + "</sup>" });
+        return token;
+      });
+      let safeText = escapeHtml(tokenized);
+      markers.forEach(marker => { safeText = safeText.replace(marker.token, marker.html); });
+
+      const entries = Object.entries(footnotes);
+      const footnotesHtml = entries.length
+        ? '<div class="translation-footnotes"><div class="translation-footnotes-title">Footnotes</div>' + entries.map(([id, note]) => '<div class="translation-footnote"><sup>' + escapeHtml(id) + '</sup><span>' + escapeHtml(String(note)) + "</span></div>").join("") + "</div>"
+        : "";
+      return '<div class="translation-text">' + safeText + "</div>" + footnotesHtml;
     }
 
     /* CACHED SURAH VERSES FETCH WITH TIMEOUT & RETRY */
@@ -3861,7 +3956,9 @@
 
             const [, ayahNum] = v.verse_key.split(":").map(Number);
             const processed = processVerseWords(v.words, ayahNum, v.verse_key);
-            let translatedText = (translations && translations[ayahNum]) ? String(translations[ayahNum]) : "";
+            const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
+            const translatedText = getTranslationText(translationValue);
+            const translationHtml = renderTranslationDetails(translationValue);
             
             const fullTextToCopy = `${processed.plainText}\n\n${translatedText}`;
             const encodedCopyText = encodeURIComponent(fullTextToCopy);
@@ -3880,7 +3977,7 @@
                   </div>
                 </div>
                 <div translate="no" class="text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
-                ${translatedText ? `<div class="text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${escapeHtml(translatedText)}</div>` : ''}
+                ${translatedText ? `<div class="text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>` : ''}
               </div>
             `;
           }).join("")}
@@ -3923,8 +4020,9 @@
           `);
         }
         const [, ayahNum] = v.verse_key.split(":").map(Number);
-        let translatedText = (translations && translations[ayahNum]) ? String(translations[ayahNum]) : "";
-        if (translatedText) items.push(`<p id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><strong class="theme-accent-text">[${v.verse_key}]</strong> ${escapeHtml(translatedText)}</p>`);
+        const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
+        const translatedText = getTranslationText(translationValue);
+        if (translatedText) items.push(`<div id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><p><strong class="theme-accent-text">[${v.verse_key}]</strong> ${renderTranslationDetails(translationValue)}</p></div>`);
       });
       return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6"><div class="text-left text-xs sm:text-sm leading-relaxed space-y-2.5">${items.join("")}</div></div>`;
     }
