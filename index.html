@@ -2845,87 +2845,71 @@
 
       const [surahId] = verseKey.split(":").map(Number);
       const arabicWordData = getSelectedArabicWordData();
-      let fallbackWordNumber = 0;
+      let localWordNumber = 0;
       let lastWordNumber = 0;
       const normalWords = [];
 
       for (const w of words) {
-        // The API's end token is not used: the local IndoPak dataset stores
-        // the actual ayah-ending ornament as its own numbered word entry.
-        if (w.char_type_name === "end") continue;
+        const charType = String(w.char_type_name || "").toLowerCase();
 
-        fallbackWordNumber++;
-        const wordNumber = Number(w.position) || fallbackWordNumber;
-        lastWordNumber = Math.max(lastWordNumber, wordNumber);
-        const location = `${surahId}:${ayahNum}:${wordNumber}`;
-        const fallbackLocation = `${surahId}:${ayahNum}:${fallbackWordNumber}`;
-        const localArabicWord = (arabicWordData && arabicWordData[location]) ||
-          (arabicWordData && arabicWordData[fallbackLocation]);
-        // Quran.com word positions can differ from the canonical local word
-        // numbering around waqf/symbol tokens. Try the API position first,
-        // then the sequential local position used by the Mushaf renderer.
-        const localEnglishWord = (englishWbwData && englishWbwData[location]) ||
-          (englishWbwData && englishWbwData[fallbackLocation]);
+        // The local script stores waqf signs together with their Arabic word.
+        // Quran.com's API can return those signs as separate tokens, so they
+        // must not advance the local word number or shift later translations.
+        if (charType === "end" || charType === "waqf" ||
+            charType === "symbol" || charType === "rub_el_hizb" ||
+            w.word_type === "waqf") continue;
+
+        localWordNumber++;
+        lastWordNumber = localWordNumber;
+        const location = `${surahId}:${ayahNum}:${localWordNumber}`;
+        const localArabicWord = arabicWordData && arabicWordData[location];
+        const localEnglishWord = englishWbwData && englishWbwData[location];
 
         let text = (localArabicWord && localArabicWord.text) ||
-          (w.char_type_name === "end" ? "" : (w.text_indopak || w.text || ""));
-        if (text === "۞" || w.char_type_name === "rub_el_hizb") continue;
+          (w.text_indopak || w.text || "");
+        if (!text || text === "۞") continue;
 
-        const localEnglishTranslation = typeof localEnglishWord === "string"
+        const translation = typeof localEnglishWord === "string"
           ? localEnglishWord
-          : (localEnglishWord && (localEnglishWord.text || localEnglishWord.translation)) || "";
-        const translation = localEnglishTranslation ||
-          ((w.translation && w.translation.text) ? w.translation.text : "");
+          : (localEnglishWord && (localEnglishWord.text || localEnglishWord.translation)) ||
+            ((w.translation && w.translation.text) ? w.translation.text : "");
 
-        const isSymbolOrWaqf =
-          w.char_type_name === "waqf" ||
-          w.char_type_name === "symbol" ||
-          w.word_type === "waqf" ||
-          /^[ۖۗۘۙۚۛۜ۝۩ٱۨ]/.test(text);
-
-        // Use the same canonical position used to look up this displayed
-        // word in the local IndoPak dataset. API audio_url values can be
-        // offset around waqf tokens, so do not let them override this location.
         normalWords.push({
           text,
           translation,
-          isWaqf: isSymbolOrWaqf,
-          audioUrl: isSymbolOrWaqf ? "" : getWordAudioUrl(location)
+          isWaqf: false,
+          audioUrl: getWordAudioUrl(location)
         });
       }
 
-      // In indopak-nastaleeq.json the ayah-ending symbol has its own
-      // location number immediately after the final Arabic word.
-      // Read that entry directly instead of generating a substitute marker.
+      // The local script stores the ayah-ending marker immediately after the
+      // final word. Use it directly so its numbering stays consistent too.
       if (arabicWordData) {
-        const prefix = `${surahId}:${ayahNum}:`;
-        for (let position = lastWordNumber + 1; position <= lastWordNumber + 3; position++) {
-          const location = `${prefix}${position}`;
-          const marker = arabicWordData[location];
-          if (!marker || typeof marker.text !== "string" || !marker.text) break;
-          if (marker.text === "۞") continue;
-
-          normalWords.push({ text: marker.text, translation: `(${ayahNum})`, isWaqf: false, isAyahEnd: true });
+        const markerLocation = `${surahId}:${ayahNum}:${lastWordNumber + 1}`;
+        const marker = arabicWordData[markerLocation];
+        if (marker && typeof marker.text === "string" && marker.text) {
+          normalWords.push({
+            text: marker.text,
+            translation: `(${ayahNum})`,
+            isWaqf: false,
+            isAyahEnd: true
+          });
         }
       }
 
-      const lastIndex = normalWords.length - 1;
-      const renderedWordsHtml = normalWords.map((item, idx) => {
-        const isTrailingWaqf = item.isWaqf && idx === lastIndex;
-        const classList = `word-tooltip ${isTrailingWaqf ? "trailing-waqf" : ""} ${item.isAyahEnd ? "ayah-number-symbol" : ""}`;
+      const renderedWordsHtml = normalWords.map(item => {
+        const classList = `word-tooltip ${item.isAyahEnd ? "ayah-number-symbol" : ""}`;
         const safeText = escapeHtml(item.text);
-        const markerAttributes = item.isAyahEnd ? `data-ayah-marker="${verseKey}" role="button" tabindex="0" aria-label="Open Ayah ${verseKey} actions"` : "";
-        if (item.isWaqf) return `<span class="${classList}" data-translation="" title="">${safeText}</span>`;
+        const markerAttributes = item.isAyahEnd
+          ? `data-ayah-marker="${verseKey}" role="button" tabindex="0" aria-label="Open Ayah ${verseKey} actions"`
+          : "";
         const safeTranslation = escapeHtml(item.translation);
         return `<span class="${classList}" ${markerAttributes} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}" title="${safeTranslation}">${safeText}</span>`;
       });
 
       return {
-        // The local IndoPak word text is kept intact, including the original
-        // ayah-ending ornament stored with the final word in the dataset.
-        // Do not append a generated SVG or substitute a custom marker.
         arabicHtml: renderedWordsHtml.join(" "),
-        plainText: normalWords.filter(item => !item.isWaqf).map(item => item.text).join(" ")
+        plainText: normalWords.filter(item => !item.isAyahEnd).map(item => item.text).join(" ")
       };
     }
 
