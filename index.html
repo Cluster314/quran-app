@@ -2135,9 +2135,9 @@
       showToast("Quran font updated!", "Aa");
     }
 
-    function restoreQuranFont() {
+    async function restoreQuranFont() {
       const savedFont = localStorage.getItem("quran_font") || "indopak";
-      changeQuranFont(savedFont, false);
+      await changeQuranFont(savedFont, false);
     }
 
     function toggleSettingsPopup(show) {
@@ -4244,10 +4244,10 @@
       `;
     }
 
-    window.addEventListener("load", () => {
+    window.addEventListener("load", async () => {
       applyTheme(currentTheme);
       applyAccentColor(currentAccent);
-      restoreQuranFont();
+      await restoreQuranFont();
       initTotalTimeTracker();
       document.getElementById("displayModeSelect").value = displayMode;
       if (!window.location.hash) window.location.hash = "#/";
