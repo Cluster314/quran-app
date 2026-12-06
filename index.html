@@ -2858,14 +2858,23 @@
         const wordNumber = Number(w.position) || fallbackWordNumber;
         lastWordNumber = Math.max(lastWordNumber, wordNumber);
         const location = `${surahId}:${ayahNum}:${wordNumber}`;
-        const localArabicWord = arabicWordData && arabicWordData[location];
-        const localEnglishWord = englishWbwData && englishWbwData[location];
+        const fallbackLocation = `${surahId}:${ayahNum}:${fallbackWordNumber}`;
+        const localArabicWord = (arabicWordData && arabicWordData[location]) ||
+          (arabicWordData && arabicWordData[fallbackLocation]);
+        // Quran.com word positions can differ from the canonical local word
+        // numbering around waqf/symbol tokens. Try the API position first,
+        // then the sequential local position used by the Mushaf renderer.
+        const localEnglishWord = (englishWbwData && englishWbwData[location]) ||
+          (englishWbwData && englishWbwData[fallbackLocation]);
 
         let text = (localArabicWord && localArabicWord.text) ||
           (w.char_type_name === "end" ? "" : (w.text_indopak || w.text || ""));
         if (text === "۞" || w.char_type_name === "rub_el_hizb") continue;
 
-        const translation = (typeof localEnglishWord === "string" && localEnglishWord) ||
+        const localEnglishTranslation = typeof localEnglishWord === "string"
+          ? localEnglishWord
+          : (localEnglishWord && (localEnglishWord.text || localEnglishWord.translation)) || "";
+        const translation = localEnglishTranslation ||
           ((w.translation && w.translation.text) ? w.translation.text : "");
 
         const isSymbolOrWaqf =
