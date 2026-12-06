@@ -449,37 +449,40 @@
     .translation-footnote-marker {
       display: inline-block;
       margin: 0 2px;
-      padding: 0 3px;
-      border-radius: 4px;
+      padding: 1px 5px;
+      border: 1px solid var(--accent);
+      border-radius: 5px;
       color: var(--accent);
       background: var(--accent-glow);
+      font: inherit;
       font-size: .72em;
       font-weight: 700;
       vertical-align: super;
-      line-height: 1;
+      line-height: 1.35;
+      cursor: pointer;
     }
-    .translation-footnotes {
-      margin-top: .65rem;
+    .translation-footnote-marker:hover,
+    .translation-footnote-marker:focus-visible {
+      color: var(--accent-contrast);
+      background: var(--accent);
+      outline: 2px solid var(--accent-subtle);
+      outline-offset: 2px;
+    }
+    .translation-footnote-popup {
+      display: flex;
+      gap: .55rem;
+      align-items: flex-start;
+      margin-top: .55rem;
       padding: .65rem .75rem;
-      border-left: 2px solid var(--accent);
+      border-left: 3px solid var(--accent);
       border-radius: 0 7px 7px 0;
       background: var(--bg-inner);
-      color: var(--text-muted);
-      font-size: .9em;
-    }
-    .translation-footnotes-title {
-      margin-bottom: .35rem;
       color: var(--text-main);
-      font-size: .82em;
-      font-weight: 700;
+      font-size: .9em;
+      line-height: 1.6;
     }
-    .translation-footnote {
-      display: flex;
-      gap: .45rem;
-      align-items: flex-start;
-      margin-top: .25rem;
-    }
-    .translation-footnote sup {
+    .translation-footnote-popup[hidden] { display: none !important; }
+    .translation-footnote-popup-number {
       flex: 0 0 auto;
       color: var(--accent);
       font-weight: 700;
@@ -2184,7 +2187,7 @@
           <div class="ayah-action-dialog">
             <div class="flex items-center justify-between gap-3 mb-3"><strong class="theme-accent-text">${escapeHtml(verseKey)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div>
             <div translate="no" class="text-center text-xl sm:text-2xl leading-loose indopak-text" dir="rtl">${processed.arabicHtml}</div>
-            <div class="text-left text-sm leading-relaxed border-t theme-inner pt-3 mt-3">${translationValue ? renderTranslationDetails(translationValue) : escapeHtml(translatedText)}</div>
+            <div class="text-left text-sm leading-relaxed border-t theme-inner pt-3 mt-3">${translationValue ? renderTranslationDetails(translationValue, verseKey) : escapeHtml(translatedText)}</div>
             <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
               <button type="button" onclick="playSingleVerse('${verseKey}')" class="ayah-action-button">▶ Play</button>
               <button type="button" onclick="setAudioStartVerse('${verseKey}')" class="ayah-action-button">📍 Start range</button>
@@ -3094,8 +3097,57 @@
       navigate(`${sId}/${aNum}`);
     }
 
-    /* CACHED TRANSLATION FETCH — includes Clear Quran footnotes */
+    let clearQuranFootnotesData = null;
+    let clearQuranFootnotesPromise = null;
+
+    async function loadClearQuranFootnotes() {
+      if (clearQuranFootnotesData) return clearQuranFootnotesData;
+      if (!clearQuranFootnotesPromise) {
+        clearQuranFootnotesPromise = fetch("clear-quran-footnotes.json")
+          .then(response => {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.json();
+          })
+          .then(data => {
+            clearQuranFootnotesData = data && typeof data === "object" ? data : {};
+            return clearQuranFootnotesData;
+          })
+          .catch(error => {
+            console.warn("Clear Quran footnotes could not be loaded:", error);
+            clearQuranFootnotesData = {};
+            return clearQuranFootnotesData;
+          });
+      }
+      return clearQuranFootnotesPromise;
+    }
+
+    function toggleTranslationFootnote(verseKey, footnoteId) {
+      const panelId = "translation-footnote-panel-" + verseKey.replace(/[^0-9-]/g, "-");
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+
+      const notes = clearQuranFootnotesData && clearQuranFootnotesData[verseKey];
+      const note = Array.isArray(notes)
+        ? notes.find(item => String(item.id) === String(footnoteId))
+        : null;
+      if (!note) return;
+
+      if (!panel.hidden && panel.dataset.openNote === String(footnoteId)) {
+        panel.hidden = true;
+        panel.dataset.openNote = "";
+        return;
+      }
+
+      panel.innerHTML = '<span class="translation-footnote-popup-number">' +
+        escapeHtml(String(note.id)) +
+        '.</span><span>' + escapeHtml(String(note.text || "")) + '</span>';
+      panel.dataset.openNote = String(footnoteId);
+      panel.hidden = false;
+    }
+
+    /* CACHED TRANSLATION FETCH — includes local Clear Quran footnotes */
     async function fetchSurahTranslation(surahId) {
+      await loadClearQuranFootnotes();
       if (translationCache[surahId]) return translationCache[surahId];
 
       const cached = await quranCache.get("translations", surahId);
@@ -3159,12 +3211,9 @@
       return value == null ? "" : String(value);
     }
 
-    function renderTranslationDetails(value) {
+    function renderTranslationDetails(value, verseKey = "") {
       const text = getTranslationText(value);
       if (!text) return "";
-      const footnotes = value && typeof value === "object" && value.foot_notes && typeof value.foot_notes === "object"
-        ? value.foot_notes
-        : {};
 
       const markers = [];
       const tokenized = text.replace(/<sup\b[^>]*foot_note=["']([^"']+)["'][^>]*>([\s\S]*?)<\/sup>/gi, (match, id, label) => {
@@ -3175,11 +3224,22 @@
       let safeText = escapeHtml(tokenized);
       markers.forEach(marker => { safeText = safeText.replace(marker.token, marker.html); });
 
-      const entries = Object.entries(footnotes);
-      const footnotesHtml = entries.length
-        ? '<div class="translation-footnotes"><div class="translation-footnotes-title">Footnotes</div>' + entries.map(([id, note]) => '<div class="translation-footnote"><sup>' + escapeHtml(id) + '</sup><span>' + escapeHtml(String(note)) + "</span></div>").join("") + "</div>"
+      const localNotes = verseKey && clearQuranFootnotesData && Array.isArray(clearQuranFootnotesData[verseKey])
+        ? clearQuranFootnotesData[verseKey]
+        : [];
+      const noteButtons = localNotes.map(note =>
+        '<button type="button" class="translation-footnote-marker" onclick="toggleTranslationFootnote(\'' +
+        verseKey + '\',' + Number(note.id) + ')" aria-label="Show footnote ' +
+        Number(note.id) + '" title="Show footnote ' + Number(note.id) + '">' +
+        escapeHtml(String(note.id)) + '</button>'
+      ).join("");
+
+      const panelId = "translation-footnote-panel-" + verseKey.replace(/[^0-9-]/g, "-");
+      const panel = localNotes.length
+        ? '<div id="' + panelId + '" class="translation-footnote-popup" hidden></div>'
         : "";
-      return '<div class="translation-text">' + safeText + "</div>" + footnotesHtml;
+      return '<div class="translation-text">' + safeText +
+        (noteButtons ? ' ' + noteButtons : "") + '</div>' + panel;
     }
 
     /* CACHED SURAH VERSES FETCH WITH TIMEOUT & RETRY */
@@ -3959,7 +4019,7 @@
             const processed = processVerseWords(v.words, ayahNum, v.verse_key);
             const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
             const translatedText = getTranslationText(translationValue);
-            const translationHtml = renderTranslationDetails(translationValue);
+            const translationHtml = renderTranslationDetails(translationValue, v.verse_key);
             
             const fullTextToCopy = `${processed.plainText}\n\n${translatedText}`;
             const encodedCopyText = encodeURIComponent(fullTextToCopy);
@@ -4023,7 +4083,7 @@
         const [, ayahNum] = v.verse_key.split(":").map(Number);
         const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
         const translatedText = getTranslationText(translationValue);
-        if (translatedText) items.push(`<div id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><p><strong class="theme-accent-text">[${v.verse_key}]</strong> ${renderTranslationDetails(translationValue)}</p></div>`);
+        if (translatedText) items.push(`<div id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><p><strong class="theme-accent-text">[${v.verse_key}]</strong> ${renderTranslationDetails(translationValue, v.verse_key)}</p></div>`);
       });
       return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6"><div class="text-left text-xs sm:text-sm leading-relaxed space-y-2.5">${items.join("")}</div></div>`;
     }
