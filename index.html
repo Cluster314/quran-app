@@ -3231,8 +3231,8 @@
         positionedNotes.forEach(note => {
           const position = Math.max(cursor, Math.min(sourceText.length, Number(note.position)));
           safeText += escapeHtml(sourceText.slice(cursor, position));
-          safeText += '<button type="button" class="translation-footnote-marker" onclick="toggleTranslationFootnote(\\'' +
-            verseKey + '\\',' + Number(note.id) + ')" aria-label="Show footnote ' +
+          safeText += '<button type="button" class="translation-footnote-marker" onclick="toggleTranslationFootnote(\'' +
+            verseKey + '\',' + Number(note.id) + ')" aria-label="Show footnote ' +
             Number(note.id) + '" title="Show footnote ' + Number(note.id) + '">' +
             escapeHtml(String(note.id)) + '</button>';
           cursor = position;
@@ -3240,7 +3240,7 @@
         safeText += escapeHtml(sourceText.slice(cursor));
       } else {
         const markers = [];
-        const tokenized = text.replace(/<sup\\b[^>]*foot_note=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/sup>/gi, (match, id, label) => {
+        const tokenized = text.replace(/<sup\b[^>]*foot_note=["']([^"']+)["'][^>]*>([\s\S]*?)<\/sup>/gi, (match, id, label) => {
           const token = "__QURAN_FOOTNOTE_" + markers.length + "__";
           markers.push({ token, html: '<sup class="translation-footnote-marker">' + escapeHtml(label.replace(/<[^>]*>/g, "")) + "</sup>" });
           return token;
