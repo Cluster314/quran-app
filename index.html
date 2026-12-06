@@ -41,7 +41,7 @@
 
     @font-face {
       font-family: 'King Fahad Complex V1';
-      src: url('https://github.com/Cluster314/quran-app/releases/download/qpc-v1-font/QPC.V1.Font.ttf') format('truetype');
+      src: local('King Fahad Complex V1');
       font-display: swap;
     }
 
@@ -2751,7 +2751,9 @@
     let englishWbwData = null;
     let wordDataPromise = null;
 
-    const KING_FAHAD_V1_SCRIPT_URL = "https://github.com/Cluster314/quran-app/releases/download/qpc-v1-font/qpc-v1-glyph-codes-wbw.json";
+    const KING_FAHAD_V1_SCRIPT_URL = "https://api.github.com/repos/Cluster314/quran-app/releases/assets/842636858";
+    const KING_FAHAD_V1_FONT_URL = "https://api.github.com/repos/Cluster314/quran-app/releases/assets/842636408";
+    let kingFahadV1FontPromise = null;
 
     async function loadKingFahadV1WordData() {
       if (kingFahadV1WordData) return true;
@@ -2759,17 +2761,21 @@
 
       kingFahadV1WordDataPromise = (async () => {
         try {
-          const response = await fetch(KING_FAHAD_V1_SCRIPT_URL);
-          if (!response.ok) throw new Error(`King Fahad Complex V1 script: HTTP ${response.status}`);
-          const data = await response.json();
+          const assetHeaders = { Accept: "application/octet-stream" };
+          const [scriptResponse, fontResponse] = await Promise.all([
+            fetch(KING_FAHAD_V1_SCRIPT_URL, { headers: assetHeaders }),
+            loadKingFahadV1Font(assetHeaders)
+          ]);
+          if (!scriptResponse.ok) throw new Error(`King Fahad Complex V1 script: HTTP ${scriptResponse.status}`);
+          const data = await scriptResponse.json();
           if (!data || typeof data !== "object" || !data["1:1:1"] || typeof data["1:1:1"].text !== "string") {
             throw new Error("King Fahad Complex V1 script has an unexpected format.");
           }
           kingFahadV1WordData = data;
-          console.info("Loaded King Fahad Complex V1 glyph-code script.");
+          console.info("Loaded King Fahad Complex V1 glyph-code script and font.");
           return true;
         } catch (error) {
-          console.error("King Fahad Complex V1 script could not be loaded.", error);
+          console.error("King Fahad Complex V1 assets could not be loaded.", error);
           return false;
         } finally {
           kingFahadV1WordDataPromise = null;
@@ -2777,6 +2783,27 @@
       })();
 
       return kingFahadV1WordDataPromise;
+    }
+
+    async function loadKingFahadV1Font(headers) {
+      if (document.fonts.check('16px "King Fahad Complex V1"')) return true;
+      if (kingFahadV1FontPromise) return kingFahadV1FontPromise;
+
+      kingFahadV1FontPromise = (async () => {
+        const response = await fetch(KING_FAHAD_V1_FONT_URL, { headers });
+        if (!response.ok) throw new Error(`King Fahad Complex V1 font: HTTP ${response.status}`);
+        const fontBytes = await response.arrayBuffer();
+        const fontFace = new FontFace("King Fahad Complex V1", fontBytes);
+        await fontFace.load();
+        document.fonts.add(fontFace);
+        return true;
+      })();
+
+      try {
+        return await kingFahadV1FontPromise;
+      } finally {
+        kingFahadV1FontPromise = null;
+      }
     }
 
     function getSelectedArabicWordData() {
