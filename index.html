@@ -2754,6 +2754,7 @@
     const KING_FAHAD_V1_SCRIPT_URL = "https://api.github.com/repos/Cluster314/quran-app/releases/assets/842636858";
     const KING_FAHAD_V1_FONT_URL = "https://api.github.com/repos/Cluster314/quran-app/releases/assets/842636408";
     let kingFahadV1FontPromise = null;
+    let kingFahadV1FontLoaded = false;
 
     async function loadKingFahadV1WordData() {
       if (kingFahadV1WordData) return true;
@@ -2786,7 +2787,7 @@
     }
 
     async function loadKingFahadV1Font(headers) {
-      if (document.fonts.check('16px "King Fahad Complex V1"')) return true;
+      if (kingFahadV1FontLoaded) return true;
       if (kingFahadV1FontPromise) return kingFahadV1FontPromise;
 
       kingFahadV1FontPromise = (async () => {
@@ -2796,6 +2797,7 @@
         const fontFace = new FontFace("King Fahad Complex V1", fontBytes);
         await fontFace.load();
         document.fonts.add(fontFace);
+        kingFahadV1FontLoaded = true;
         return true;
       })();
 
