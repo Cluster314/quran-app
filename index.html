@@ -2101,7 +2101,7 @@
       qpc: "'QPC Uthmani Hafs', serif"
     };
 
-    function changeQuranFont(fontKey) {
+    async function changeQuranFont(fontKey, refresh = true) {
       if (!Object.prototype.hasOwnProperty.call(QURAN_FONT_OPTIONS, fontKey)) {
         fontKey = "indopak";
       }
@@ -2110,12 +2110,17 @@
       localStorage.setItem("quran_font", fontKey);
       const select = document.getElementById("quranFontSelect");
       if (select) select.value = fontKey;
+
+      if (refresh) {
+        const currentPath = window.location.hash.replace("#", "").split("?")[0];
+        if (currentPath && currentPath !== "/") await router();
+      }
       showToast("Quran font updated!", "Aa");
     }
 
     function restoreQuranFont() {
       const savedFont = localStorage.getItem("quran_font") || "indopak";
-      changeQuranFont(savedFont);
+      changeQuranFont(savedFont, false);
     }
 
     function toggleSettingsPopup(show) {
@@ -2723,42 +2728,58 @@
 
     // Both local word datasets use the same Surah:Ayah:Word location keys.
     let indopakWordData = null;
+    let qpcWordData = null;
     let englishWbwData = null;
     let wordDataPromise = null;
+
+    function getSelectedArabicWordData() {
+      return localStorage.getItem("quran_font") === "qpc" ? qpcWordData : indopakWordData;
+    }
+
+    function isAyahEndWord(text) {
+      const value = String(text || "");
+      return /^[۟۝]/u.test(value) || /^[٠-٩۰-۹]+$/u.test(value);
+    }
     let mushafLayoutData = null;
     let mushafLayoutPromise = null;
     let indopakWordById = new Map();
 
     async function loadWordData() {
-      if (indopakWordData && englishWbwData) return true;
+      if (indopakWordData && qpcWordData && englishWbwData) return true;
       if (wordDataPromise) return wordDataPromise;
 
       wordDataPromise = (async () => {
         try {
-          const [arabicResponse, englishResponse] = await Promise.all([
+          const [indopakResponse, qpcResponse, englishResponse] = await Promise.all([
             fetch("./indopak-nastaleeq.json"),
+            fetch("./qpc-hafs-word-by-word.json"),
             fetch("./english-wbw-translation.json")
           ]);
-          if (!arabicResponse.ok) throw new Error(`IndoPak data: HTTP ${arabicResponse.status}`);
+          if (!indopakResponse.ok) throw new Error(`IndoPak data: HTTP ${indopakResponse.status}`);
+          if (!qpcResponse.ok) throw new Error(`QPC Uthmani data: HTTP ${qpcResponse.status}`);
           if (!englishResponse.ok) throw new Error(`English WBW data: HTTP ${englishResponse.status}`);
 
-          const [arabicData, englishData] = await Promise.all([
-            arabicResponse.json(),
+          const [indopakData, qpcData, englishData] = await Promise.all([
+            indopakResponse.json(),
+            qpcResponse.json(),
             englishResponse.json()
           ]);
 
-          if (!arabicData || typeof arabicData !== "object" ||
+          if (!indopakData || typeof indopakData !== "object" ||
+              !qpcData || typeof qpcData !== "object" ||
               !englishData || typeof englishData !== "object") {
             throw new Error("Word data files have an unexpected format.");
           }
 
-          indopakWordData = arabicData;
+          indopakWordData = indopakData;
+          qpcWordData = qpcData;
           englishWbwData = englishData;
-          console.info("Loaded local IndoPak and English word-by-word datasets.");
+          console.info("Loaded separate IndoPak, QPC Uthmani, and English word-by-word datasets.");
           return true;
         } catch (error) {
           console.warn("Local word datasets could not be loaded; using Quran.com API word data instead.", error);
           indopakWordData = null;
+          qpcWordData = null;
           englishWbwData = null;
           return false;
         } finally {
@@ -2823,6 +2844,7 @@
       if (!words || !words.length) return { arabicHtml: "", plainText: "" };
 
       const [surahId] = verseKey.split(":").map(Number);
+      const arabicWordData = getSelectedArabicWordData();
       let fallbackWordNumber = 0;
       let lastWordNumber = 0;
       const normalWords = [];
@@ -2836,10 +2858,11 @@
         const wordNumber = Number(w.position) || fallbackWordNumber;
         lastWordNumber = Math.max(lastWordNumber, wordNumber);
         const location = `${surahId}:${ayahNum}:${wordNumber}`;
-        const localArabicWord = indopakWordData && indopakWordData[location];
+        const localArabicWord = arabicWordData && arabicWordData[location];
         const localEnglishWord = englishWbwData && englishWbwData[location];
 
-        let text = (localArabicWord && localArabicWord.text) || w.text_indopak || w.text || "";
+        let text = (localArabicWord && localArabicWord.text) ||
+          (w.char_type_name === "end" ? "" : (w.text_indopak || w.text || ""));
         if (text === "۞" || w.char_type_name === "rub_el_hizb") continue;
 
         const translation = (typeof localEnglishWord === "string" && localEnglishWord) ||
@@ -2865,11 +2888,11 @@
       // In indopak-nastaleeq.json the ayah-ending symbol has its own
       // location number immediately after the final Arabic word.
       // Read that entry directly instead of generating a substitute marker.
-      if (indopakWordData) {
+      if (arabicWordData) {
         const prefix = `${surahId}:${ayahNum}:`;
         for (let position = lastWordNumber + 1; position <= lastWordNumber + 3; position++) {
           const location = `${prefix}${position}`;
-          const marker = indopakWordData[location];
+          const marker = arabicWordData[location];
           if (!marker || typeof marker.text !== "string" || !marker.text) break;
           if (marker.text === "۞") continue;
 
@@ -3816,6 +3839,8 @@
       const firstWordId = Number(line.first_word_id);
       let verseKey = "";
       let lastWordVerseKey = "";
+      let lastWordText = "";
+      const arabicWordData = getSelectedArabicWordData();
 
       const wordsHtml = data.map((wordText, index) => {
         const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
@@ -3825,15 +3850,20 @@
         if (!verseKey && entry) verseKey = wordVerseKey;
         if (entry && wordVerseKey) lastWordVerseKey = wordVerseKey;
 
+        const location = entry && (entry.location || entry.location_key) ? (entry.location || entry.location_key) : "";
+        const selectedEntry = arabicWordData && location ? arabicWordData[location] : null;
+        const displayedWordText = selectedEntry && selectedEntry.text ? selectedEntry.text : wordText;
+        lastWordText = displayedWordText;
+
         const translation = getMushafEntryTranslation(entry);
         const safeTranslation = escapeHtml(translation);
-        const safeWord = escapeHtml(wordText);
+        const safeWord = escapeHtml(displayedWordText);
         const tooltipAttributes = translation
           ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
           : "";
-        const wordLocation = entry && (entry.location || entry.location_key) ? (entry.location || entry.location_key) : "";
+        const wordLocation = location;
         const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
-        const isAyahEnd = /^[۟۝]/u.test(String(wordText));
+        const isAyahEnd = isAyahEndWord(displayedWordText);
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
         return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""}" data-verse-key="${wordVerseKey}" data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
@@ -3845,7 +3875,7 @@
       const endsSurah = Boolean(
         lastSurah &&
         lastAyahNumber === Number(lastSurah.verses_count) &&
-        /^[۟۝]/u.test(String(data[data.length - 1] || ""))
+        isAyahEndWord(lastWordText)
       );
       // Mark only the line containing the first word of a Juz's opening ayah.
       // Checking word === 1 prevents the same ayah being highlighted again if it
