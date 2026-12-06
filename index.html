@@ -1549,9 +1549,6 @@
         <select id="quranFontSelect" onchange="changeQuranFont(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
           <option value="indopak">Indo-Pak Nastaleeq</option>
           <option value="qpc">QPC Uthmani Hafs</option>
-          <option value="amiri">Amiri</option>
-          <option value="noto-naskh">Noto Naskh Arabic</option>
-          <option value="scheherazade">Scheherazade New</option>
         </select>
       </label>
       <label class="flex items-center justify-between gap-5 theme-text-muted text-sm font-semibold cursor-pointer">
@@ -2100,15 +2097,15 @@
 
 
     const QURAN_FONT_OPTIONS = {
-      indopak: "'IndoPakQuran', 'Scheherazade New', serif",
-      qpc: "'QPC Uthmani Hafs', serif",
-      amiri: "'Amiri', serif",
-      "noto-naskh": "'Noto Naskh Arabic', serif",
-      scheherazade: "'Scheherazade New', serif"
+      indopak: "'IndoPakQuran', serif",
+      qpc: "'QPC Uthmani Hafs', serif"
     };
 
     function changeQuranFont(fontKey) {
-      const fontFamily = QURAN_FONT_OPTIONS[fontKey] || QURAN_FONT_OPTIONS.indopak;
+      if (!Object.prototype.hasOwnProperty.call(QURAN_FONT_OPTIONS, fontKey)) {
+        fontKey = "indopak";
+      }
+      const fontFamily = QURAN_FONT_OPTIONS[fontKey];
       document.documentElement.style.setProperty("--quran-font-family", fontFamily);
       localStorage.setItem("quran_font", fontKey);
       const select = document.getElementById("quranFontSelect");
