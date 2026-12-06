@@ -3215,31 +3215,45 @@
       const text = getTranslationText(value);
       if (!text) return "";
 
-      const markers = [];
-      const tokenized = text.replace(/<sup\b[^>]*foot_note=["']([^"']+)["'][^>]*>([\s\S]*?)<\/sup>/gi, (match, id, label) => {
-        const token = "__QURAN_FOOTNOTE_" + markers.length + "__";
-        markers.push({ token, html: '<sup class="translation-footnote-marker">' + escapeHtml(label.replace(/<[^>]*>/g, "")) + "</sup>" });
-        return token;
-      });
-      let safeText = escapeHtml(tokenized);
-      markers.forEach(marker => { safeText = safeText.replace(marker.token, marker.html); });
-
       const localNotes = verseKey && clearQuranFootnotesData && Array.isArray(clearQuranFootnotesData[verseKey])
         ? clearQuranFootnotesData[verseKey]
         : [];
-      const noteButtons = localNotes.map(note =>
-        '<button type="button" class="translation-footnote-marker" onclick="toggleTranslationFootnote(\'' +
-        verseKey + '\',' + Number(note.id) + ')" aria-label="Show footnote ' +
-        Number(note.id) + '" title="Show footnote ' + Number(note.id) + '">' +
-        escapeHtml(String(note.id)) + '</button>'
-      ).join("");
+
+      let safeText = "";
+      if (localNotes.length && typeof localNotes[0].source_text === "string") {
+        const sourceText = localNotes[0].source_text;
+        const positionedNotes = localNotes
+          .filter(note => Number.isFinite(Number(note.position)))
+          .slice()
+          .sort((a, b) => Number(a.position) - Number(b.position));
+
+        let cursor = 0;
+        positionedNotes.forEach(note => {
+          const position = Math.max(cursor, Math.min(sourceText.length, Number(note.position)));
+          safeText += escapeHtml(sourceText.slice(cursor, position));
+          safeText += '<button type="button" class="translation-footnote-marker" onclick="toggleTranslationFootnote(\\'' +
+            verseKey + '\\',' + Number(note.id) + ')" aria-label="Show footnote ' +
+            Number(note.id) + '" title="Show footnote ' + Number(note.id) + '">' +
+            escapeHtml(String(note.id)) + '</button>';
+          cursor = position;
+        });
+        safeText += escapeHtml(sourceText.slice(cursor));
+      } else {
+        const markers = [];
+        const tokenized = text.replace(/<sup\\b[^>]*foot_note=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/sup>/gi, (match, id, label) => {
+          const token = "__QURAN_FOOTNOTE_" + markers.length + "__";
+          markers.push({ token, html: '<sup class="translation-footnote-marker">' + escapeHtml(label.replace(/<[^>]*>/g, "")) + "</sup>" });
+          return token;
+        });
+        safeText = escapeHtml(tokenized);
+        markers.forEach(marker => { safeText = safeText.replace(marker.token, marker.html); });
+      }
 
       const panelId = "translation-footnote-panel-" + verseKey.replace(/[^0-9-]/g, "-");
       const panel = localNotes.length
         ? '<div id="' + panelId + '" class="translation-footnote-popup" hidden></div>'
         : "";
-      return '<div class="translation-text">' + safeText +
-        (noteButtons ? ' ' + noteButtons : "") + '</div>' + panel;
+      return '<div class="translation-text">' + safeText + '</div>' + panel;
     }
 
     /* CACHED SURAH VERSES FETCH WITH TIMEOUT & RETRY */
