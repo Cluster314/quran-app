@@ -1514,7 +1514,20 @@
       direction:ltr !important;
       unicode-bidi:plaintext !important;
     }
-</style>
+
+    /* User-selectable Quran text font. Surah-name lettering stays independent. */
+    :root {
+      --quran-font-family: 'IndoPakQuran', 'Scheherazade New', serif;
+    }
+    .indopak-text,
+    .mushaf-line,
+    .mushaf-basmala,
+    .mushaf-page .mushaf-basmala-line,
+    #tafsirPopupContent .tafsir-indopak {
+      font-family: var(--quran-font-family) !important;
+    }
+
+  </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
 
@@ -1525,6 +1538,16 @@
         <h2 id="settingsTitle" class="text-lg font-bold theme-accent-text">Settings</h2>
         <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
       </div>
+      <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-5">
+        <span>Quran font</span>
+        <select id="quranFontSelect" onchange="changeQuranFont(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
+          <option value="indopak">Indo-Pak Nastaleeq</option>
+          <option value="qpc">QPC Uthmani Hafs</option>
+          <option value="amiri">Amiri</option>
+          <option value="noto-naskh">Noto Naskh Arabic</option>
+          <option value="scheherazade">Scheherazade New</option>
+        </select>
+      </label>
       <label class="flex items-center justify-between gap-5 theme-text-muted text-sm font-semibold cursor-pointer">
         <span>Toggle glow</span>
         <input id="glowToggle" type="checkbox" checked onchange="setGlowEnabled(this.checked)" class="h-4 w-4 accent-[var(--accent)]">
@@ -2069,6 +2092,29 @@
       if (toggle) toggle.checked = enabled;
     }
 
+
+    const QURAN_FONT_OPTIONS = {
+      indopak: "'IndoPakQuran', 'Scheherazade New', serif",
+      qpc: "'QPC Uthmani Hafs', serif",
+      amiri: "'Amiri', serif",
+      "noto-naskh": "'Noto Naskh Arabic', serif",
+      scheherazade: "'Scheherazade New', serif"
+    };
+
+    function changeQuranFont(fontKey) {
+      const fontFamily = QURAN_FONT_OPTIONS[fontKey] || QURAN_FONT_OPTIONS.indopak;
+      document.documentElement.style.setProperty("--quran-font-family", fontFamily);
+      localStorage.setItem("quran_font", fontKey);
+      const select = document.getElementById("quranFontSelect");
+      if (select) select.value = fontKey;
+      showToast("Quran font updated!", "Aa");
+    }
+
+    function restoreQuranFont() {
+      const savedFont = localStorage.getItem("quran_font") || "indopak";
+      changeQuranFont(savedFont);
+    }
+
     function toggleSettingsPopup(show) {
       const popup = document.getElementById("settingsPopup");
       if (!popup) return;
@@ -2077,6 +2123,8 @@
       if (show) {
         const toggle = document.getElementById("glowToggle");
         if (toggle) toggle.checked = !document.documentElement.classList.contains("glow-disabled");
+        const fontSelect = document.getElementById("quranFontSelect");
+        if (fontSelect) fontSelect.value = localStorage.getItem("quran_font") || "indopak";
       }
     }
 
@@ -4123,6 +4171,7 @@
     window.addEventListener("load", () => {
       applyTheme(currentTheme);
       applyAccentColor(currentAccent);
+      restoreQuranFont();
       initTotalTimeTracker();
       document.getElementById("displayModeSelect").value = displayMode;
       if (!window.location.hash) window.location.hash = "#/";
