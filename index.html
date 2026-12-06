@@ -40,12 +40,6 @@
     }
 
     @font-face {
-      font-family: 'King Fahad Complex V1';
-      src: url('QPC%20V1%20Font.ttf') format('truetype');
-      font-display: swap;
-    }
-
-    @font-face {
       font-family: 'SurahNameV2';
       src: url('surah-name-v2.ttf') format('truetype');
       font-display: swap;
@@ -1555,7 +1549,6 @@
         <select id="quranFontSelect" onchange="changeQuranFont(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
           <option value="indopak">Indo-Pak Nastaleeq</option>
           <option value="qpc">QPC Uthmani Hafs</option>
-          <option value="king-fahad-v1">King Fahad Complex V1</option>
         </select>
       </label>
       <label class="flex items-center justify-between gap-5 theme-text-muted text-sm font-semibold cursor-pointer">
@@ -2106,20 +2099,11 @@
     const QURAN_FONT_OPTIONS = {
       indopak: "'IndoPakQuran', serif",
       qpc: "'QPC Uthmani Hafs', serif",
-      "king-fahad-v1": "'King Fahad Complex V1', serif"
     };
 
     async function changeQuranFont(fontKey, refresh = true) {
       if (!Object.prototype.hasOwnProperty.call(QURAN_FONT_OPTIONS, fontKey)) {
         fontKey = "indopak";
-      }
-
-      if (fontKey === "king-fahad-v1") {
-        const loaded = await loadKingFahadV1WordData();
-        if (!loaded) {
-          fontKey = "indopak";
-          showToast("King Fahad Complex V1 script could not be loaded.", "⚠️");
-        }
       }
 
       const fontFamily = QURAN_FONT_OPTIONS[fontKey];
@@ -2746,53 +2730,12 @@
     // Both local word datasets use the same Surah:Ayah:Word location keys.
     let indopakWordData = null;
     let qpcWordData = null;
-    let kingFahadV1WordData = null;
-    let kingFahadV1WordDataPromise = null;
     let englishWbwData = null;
     let wordDataPromise = null;
-
-    const KING_FAHAD_V1_SCRIPT_URL = "./qpc-v1-glyph-codes-wbw.json";
-
-    async function loadKingFahadV1WordData() {
-      if (kingFahadV1WordData) return true;
-      if (kingFahadV1WordDataPromise) return kingFahadV1WordDataPromise;
-
-      kingFahadV1WordDataPromise = (async () => {
-        try {
-          const response = await fetch(KING_FAHAD_V1_SCRIPT_URL);
-          if (!response.ok) {
-            throw new Error(`King Fahad Complex V1 script: HTTP ${response.status}`);
-          }
-
-          const data = await response.json();
-          if (!data || typeof data !== "object" ||
-              !data["1:1:1"] || typeof data["1:1:1"].text !== "string") {
-            throw new Error("King Fahad Complex V1 script has an unexpected format.");
-          }
-
-          await document.fonts.load('16px "King Fahad Complex V1"');
-          if (!document.fonts.check('16px "King Fahad Complex V1"')) {
-            throw new Error("King Fahad Complex V1 font could not be loaded.");
-          }
-
-          kingFahadV1WordData = data;
-          console.info("Loaded King Fahad Complex V1 glyph-code script and font.");
-          return true;
-        } catch (error) {
-          console.error("King Fahad Complex V1 assets could not be loaded.", error);
-          return false;
-        } finally {
-          kingFahadV1WordDataPromise = null;
-        }
-      })();
-
-      return kingFahadV1WordDataPromise;
-    }
 
     function getSelectedArabicWordData() {
       const selectedFont = localStorage.getItem("quran_font");
       if (selectedFont === "qpc") return qpcWordData;
-      if (selectedFont === "king-fahad-v1") return kingFahadV1WordData;
       return indopakWordData;
     }
 
