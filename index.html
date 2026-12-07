@@ -3120,7 +3120,10 @@
         if (displayMode === "mushaf" && isMobileDeviceLayout()) {
           displayMode = "reading-arabic";
           urlParams.set("mode", displayMode);
-          window.location.hash = `#${hash}?${urlParams.toString()}`;
+          const mobilePath = hash.startsWith("/mushaf/")
+            ? "/page/" + (Number(hash.match(/^\\/mushaf\\/(\\d+)-/)?.[1]) || 1)
+            : hash;
+          window.location.hash = `#${mobilePath}?${urlParams.toString()}`;
           return;
         }
         document.getElementById("displayModeSelect").value = displayMode;
