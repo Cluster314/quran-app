@@ -262,9 +262,14 @@
     }
     .mushaf-line-content .mushaf-word { display:inline-block; }
     .mushaf-word.juz-start-word {
-      border-radius:3px;
-      background:rgba(190,151,83,.28);
-      box-shadow:0 0 0 2px rgba(190,151,83,.28);
+      position:relative;
+      z-index:2;
+      border-radius:4px;
+      padding:0 .12em;
+      background:rgba(190,151,83,.22);
+      box-shadow:none;
+      -webkit-box-decoration-break:clone;
+      box-decoration-break:clone;
     }
 
 
@@ -636,11 +641,10 @@
     .mushaf-page .mushaf-line.juz-start-line::before {
       content:"";
       position:absolute;
-      inset:0;
+      inset:2px 0;
       z-index:0;
-      border-radius:4px;
-      background:linear-gradient(90deg,rgba(190,151,83,.12),rgba(190,151,83,.25),rgba(190,151,83,.12));
-      box-shadow:inset 0 1px 0 rgba(155,112,43,.35),inset 0 -1px 0 rgba(155,112,43,.35);
+      border-radius:5px;
+      background:linear-gradient(90deg,rgba(190,151,83,.08),rgba(190,151,83,.17),rgba(190,151,83,.08));
       pointer-events:none;
     }
 
@@ -1583,16 +1587,17 @@
 
       .mushaf-page { position:relative; }
     .mushaf-meta-header {
-      position:absolute; top:clamp(7px,1.15vw,13px); left:clamp(12px,2.3vw,22px); right:clamp(12px,2.3vw,22px);
-      display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:4px;
-      color:#725b37; font-size:clamp(.42rem,.82vw,.68rem); line-height:1.1; z-index:3; direction:ltr; pointer-events:none;
+      position:absolute; top:clamp(9px,1.25vw,15px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px);
+      display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px;
+      color:#725b37; font-size:clamp(.48rem,.86vw,.72rem); line-height:1.2; z-index:3; direction:ltr; pointer-events:none;
     }
-    .mushaf-meta-surah { justify-self:start; font-family:'SurahNameV2',serif; white-space:nowrap; }
-    .mushaf-meta-number { justify-self:center; direction:rtl; font-size:1.12em; }
+    .mushaf-meta-surah { justify-self:start; align-self:center; font-family:'SurahNameV2',serif; white-space:nowrap; line-height:1.2; }
+    .mushaf-meta-number { justify-self:center; align-self:center; direction:rtl; font-size:1.12em; line-height:1.2; }
     .mushaf-meta-number.indopak { font-family:var(--quran-font-family),'Inter',sans-serif; }
     .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs','Inter',sans-serif; }
-    .mushaf-meta-juz { justify-self:end; direction:ltr; font-family:'QuranCommon',serif; font-size:1.35em; white-space:nowrap; }
-    .mushaf-meta-footer { position:absolute; bottom:clamp(7px,1.05vw,12px); left:0; right:0; display:flex; justify-content:center; z-index:3; color:#725b37; font-size:clamp(.42rem,.82vw,.68rem); line-height:1; pointer-events:none; }
+    .mushaf-meta-juz { justify-self:end; align-self:center; direction:ltr; font-family:'QuranCommon',serif; font-size:1.25em; white-space:nowrap; line-height:1.2; }
+    .mushaf-meta-footer { position:absolute; bottom:clamp(9px,1.15vw,14px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; z-index:3; color:#725b37; font-size:clamp(.48rem,.86vw,.72rem); line-height:1.2; pointer-events:none; }
+    .mushaf-meta-footer .mushaf-meta-number { grid-column:2; }
     .mushaf-spread-page .mushaf-page { padding-top:clamp(30px,4vw,42px) !important; padding-bottom:clamp(23px,3vw,32px) !important; }
     .mushaf-opening-content { margin-top:10px; margin-bottom:10px; }
     .mushaf-page .quran-common-basmala { font-family:'QuranCommon',serif !important; }
@@ -3013,16 +3018,59 @@
     }
 
     function changeDisplayMode(newMode) {
-      // The two-page Mushaf layout is desktop-only; use Arabic reading mode on mobile.
       if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
       closeAyahActionPanel();
+      const rawHash = window.location.hash.replace(/^#/, "") || "/";
+      const [pathPart, queryPart] = rawHash.split("?");
+      const params = new URLSearchParams(queryPart || "");
+
+      if (newMode === "mushaf") {
+        let page = 1;
+        const activeVerse = lastActiveVerseKey || localStorage.getItem(`last_verse_${pathPart}`);
+        if (activeVerse && REVERSE_PAGE_LOOKUP[activeVerse]) {
+          page = Number(REVERSE_PAGE_LOOKUP[activeVerse]);
+        } else if (pathPart.startsWith("/page/")) {
+          page = Number(pathPart.split("/")[2]) || 1;
+        } else if (pathPart.startsWith("/juz/")) {
+          const juz = Number(pathPart.split("/")[2]);
+          const start = juzMappings[String(juz)];
+          if (start) page = findClosestPageForVerse(`${start.surah}:${start.ayah}`);
+        } else if (/^\/(\d+)$/.test(pathPart)) {
+          page = getMushafFirstPageForVerse(pathPart.slice(1) + ":1");
+        } else if (/^\/(\d+)\/(\d+)$/.test(pathPart)) {
+          page = getMushafFirstPageForVerse(pathPart.slice(1).replace("/", ":"));
+        } else if (pathPart.startsWith("/") && pathPart.includes("-")) {
+          const start = pathPart.slice(1).split("-")[0].split(":").map(Number);
+          if (start.length === 2) page = findClosestPageForVerse(start.join(":"));
+        } else if (currentLoadedVerses && currentLoadedVerses.length) {
+          page = Number(REVERSE_PAGE_LOOKUP[currentLoadedVerses[0].verse_key]) || 1;
+        }
+        page = Math.max(1, Math.min(MAX_PAGES, page));
+        const first = Math.floor((page - 1) / 2) * 2 + 1;
+        displayMode = "mushaf";
+        document.body.classList.add("mushaf-mode-active");
+        window.location.hash = `#/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`;
+        return;
+      }
+
+      if (pathPart.startsWith("/mushaf/")) {
+        const match = pathPart.match(/^\/mushaf\/(\d+)-(\d+)$/);
+        const page = match ? Number(match[1]) : 1;
+        displayMode = newMode;
+        document.body.classList.remove("mushaf-mode-active");
+        params.delete("mode");
+        if (newMode !== "verse") params.set("mode", newMode);
+        const query = params.toString();
+        window.location.hash = `#/page/${page}${query ? "?" + query : ""}`;
+        return;
+      }
+
       displayMode = newMode;
       document.body.classList.toggle("mushaf-mode-active", displayMode === "mushaf");
-      const rawHash = window.location.hash.replace('#', '') || '/';
-      const [pathPart, queryPart] = rawHash.split('?');
-      const params = new URLSearchParams(queryPart || '');
-      params.set('mode', newMode);
-      window.location.hash = `#${pathPart}?${params.toString()}`;
+      params.delete("mode");
+      if (newMode !== "verse") params.set("mode", newMode);
+      const query = params.toString();
+      window.location.hash = `#${pathPart}${query ? "?" + query : ""}`;
     }
 
     function navigate(path) {
@@ -3074,6 +3122,17 @@
             document.getElementById("juzSelect").value = juzId;
             await renderJuz(juzId);
           } else { render404(); }
+        } else if (/^\/mushaf\/\d+-\d+$/.test(hash)) {
+          setNavMode("page");
+          const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
+          const firstPage = Number(match[1]);
+          const secondPage = Number(match[2]);
+          if (firstPage % 2 === 1 && secondPage === firstPage + 1 && firstPage >= 1 && secondPage <= MAX_PAGES) {
+            app.innerHTML = renderMushafModeForPages([firstPage, secondPage], firstPage);
+            updateMushafBookControls();
+          } else {
+            render404();
+          }
         } else if (hash.startsWith("/page/")) {
           setNavMode('page');
           const pageNum = parseInt(hash.split("/")[2]);
@@ -4213,6 +4272,10 @@
         requestAnimationFrame(fitMushafPageLines);
         mushafFlipBusy = false;
         updateMushafBookControls();
+        const firstPage = mushafBookPages[mushafBookIndex] || 1;
+        const secondPage = mushafBookPages[mushafBookIndex + 1] || Math.min(firstPage + 1, MAX_PAGES);
+        const route = `#/mushaf/${firstPage}-${secondPage}`;
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + route);
       }, 620);
     }
 
