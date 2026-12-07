@@ -2650,26 +2650,27 @@
     }
 
     function getJuzBoundariesFromPageMap() {
-      let boundaries = {};
-      for (let j = 1; j <= 30; j++) {
-        let startPage = 2 + (j - 1) * 20;
-        let endPage = j === 30 ? MAX_PAGES : (startPage + 19);
-        
-        let startVerseKey = getVerseKeyForPage(startPage);
-        let endTargetPage = Math.min(endPage + 1, MAX_PAGES);
-        let nextStartVerseKey = getVerseKeyForPage(endTargetPage);
-        let [toS, toA] = nextStartVerseKey.split(":").map(Number);
-        
-        if (toA > 1) {
-          toA -= 1;
-        } else {
-          toS -= 1;
-          toA = chaptersData.find(c => c.id === toS)?.verses_count || 1;
-        }
-        if (j === 30) { toS = 114; toA = 6; }
+      const boundaries = {};
+      for (let juz = 1; juz <= 30; juz++) {
+        const start = juzMappings[String(juz)];
+        if (!start) continue;
 
-        let [fromS, fromA] = startVerseKey.split(":").map(Number);
-        boundaries[j] = [fromS, fromA, toS, toA];
+        const fromS = Number(start.surah);
+        const fromA = Number(start.ayah);
+        let toS = 114;
+        let toA = 6;
+
+        const nextStart = juzMappings[String(juz + 1)];
+        if (nextStart) {
+          toS = Number(nextStart.surah);
+          toA = Number(nextStart.ayah) - 1;
+          if (toA < 1) {
+            toS -= 1;
+            toA = chaptersData.find(chapter => Number(chapter.id) === toS)?.verses_count || 1;
+          }
+        }
+
+        boundaries[juz] = [fromS, fromA, toS, toA];
       }
       return boundaries;
     }
@@ -3874,12 +3875,33 @@
       return parts.length >= 2 ? `${parts[0]}:${parts[1]}` : "";
     }
 
-    // First ayah of each Juz (Para), used to mark the opening line in Mushaf mode.
-    const MUSHAF_PARA_STARTS = new Set([
-      "1:1","2:142","2:253","3:93","4:24","4:148","5:82","6:111","7:88","8:41",
-      "9:93","11:6","12:53","15:1","17:1","18:75","21:1","23:1","25:21","27:56",
-      "29:46","33:31","36:28","39:32","41:47","46:1","51:31","58:1","67:1","78:1"
-    ]);
+    // Juz starting points are loaded from juz_mappings.json.
+    let juzMappings = {};
+    let MUSHAF_PARA_STARTS = new Set();
+
+    async function loadJuzMappings() {
+      try {
+        const response = await fetch("./juz_mappings.json");
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const mappings = await response.json();
+        if (!mappings || Object.keys(mappings).length !== 30) {
+          throw new Error("Expected starting-ayah mappings for all 30 Juz.");
+        }
+        juzMappings = mappings;
+        MUSHAF_PARA_STARTS = new Set(
+          Object.keys(mappings)
+            .sort((a, b) => Number(a) - Number(b))
+            .map(juz => {
+              const start = mappings[juz];
+              return Number(start.surah) + ":" + Number(start.ayah);
+            })
+        );
+        return true;
+      } catch (error) {
+        console.error("Could not load Juz mappings:", error);
+        return false;
+      }
+    }
 
     function renderMushafLayoutLine(line, lineNumber, allowedVerseKeys = null, compactWords = false) {
       const type = String(line.type || "ayah").toLowerCase();
@@ -4370,6 +4392,7 @@
       applyTheme(currentTheme);
       applyAccentColor(currentAccent);
       await restoreQuranFont();
+      await loadJuzMappings();
       initTotalTimeTracker();
       document.getElementById("displayModeSelect").value = displayMode;
       if (!window.location.hash) window.location.hash = "#/";
