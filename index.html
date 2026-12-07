@@ -201,6 +201,17 @@
     }
     .word-tooltip:hover::after { opacity: 1; transform: translateX(-50%) translateY(-4px); }
 
+    body.mushaf-mode-active #mainNavigationTabs,
+    body.mushaf-mode-active #mainNavigationControls { display:none !important; }
+    .mushaf-jump-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.55rem; margin:0 auto 10px; max-width:760px; }
+    .mushaf-jump-field { display:flex; align-items:center; gap:.35rem; color:var(--text-muted); font-size:.72rem; }
+    .mushaf-jump-field select { max-width:min(42vw,250px); min-width:100px; padding:5px 8px; border:1px solid var(--border-color); border-radius:7px; background:var(--bg-inner); color:var(--text-main); font-size:.72rem; }
+    @media(max-width:640px) {
+      .mushaf-jump-controls { gap:.4rem; }
+      .mushaf-jump-field { width:100%; justify-content:space-between; }
+      .mushaf-jump-field select { flex:1; max-width:none; }
+    }
+
     .mushaf-page {
       width: 100%;
       max-width: 760px;
