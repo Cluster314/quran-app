@@ -3121,7 +3121,7 @@
           displayMode = "reading-arabic";
           urlParams.set("mode", displayMode);
           const mobilePath = hash.startsWith("/mushaf/")
-            ? "/page/" + (Number(hash.match(/^\\/mushaf\\/(\\d+)-/)?.[1]) || 1)
+            ? "/page/" + (Number(hash.match(/^\/mushaf\/(\d+)-/)?.[1]) || 1)
             : hash;
           window.location.hash = `#${mobilePath}?${urlParams.toString()}`;
           return;
