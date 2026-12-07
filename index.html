@@ -3093,6 +3093,7 @@
         const urlParams = new URLSearchParams(queryPart || '');
 
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
+        if (hash.startsWith("/mushaf/")) displayMode = "mushaf";
         document.body.classList.toggle("mushaf-mode-active", displayMode === "mushaf");
         if (displayMode === "mushaf" && isMobileDeviceLayout()) {
           displayMode = "reading-arabic";
@@ -3981,6 +3982,7 @@
 
       const data = Array.isArray(line.data) ? line.data : [];
       const firstWordId = Number(line.first_word_id);
+      const firstLineEntry = Number.isFinite(firstWordId) ? indopakWordById.get(firstWordId) : null;
       let verseKey = "";
       let lastWordVerseKey = "";
       let lastWordText = "";
@@ -4022,10 +4024,12 @@
         lastAyahNumber === Number(lastSurah.verses_count) &&
         isAyahEndWord(lastWordText)
       );
-      // Mark only the line containing the first word of a Juz's opening ayah.
-      // Checking word === 1 prevents the same ayah being highlighted again if it
-      // continues onto another Mushaf line.
-      const startsJuz = false;
+      // Highlight the line and the first word where each Juz begins.
+      const startsJuz = Boolean(
+        firstLineEntry &&
+        Number(firstLineEntry.word) === 1 &&
+        MUSHAF_PARA_STARTS.has(getMushafVerseKey(firstLineEntry))
+      );
       const alignmentClass = [
         alignment === "justify" ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : "",
