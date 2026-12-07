@@ -1557,9 +1557,9 @@
     }
     .mushaf-meta-surah { justify-self:start; font-family:'SurahNameV2',serif; white-space:nowrap; }
     .mushaf-meta-number { justify-self:center; direction:rtl; font-size:1.12em; }
-    .mushaf-meta-number.indopak { font-family:'IndoPakQuran',serif; }
-    .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs',serif; }
-    .mushaf-meta-juz { justify-self:end; direction:rtl; font-family:'QuranCommon',serif; white-space:nowrap; }
+    .mushaf-meta-number.indopak { font-family:var(--quran-font-family),'Inter',sans-serif; }
+    .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs','Inter',sans-serif; }
+    .mushaf-meta-juz { justify-self:end; direction:ltr; font-family:'QuranCommon',serif; font-size:1.35em; white-space:nowrap; }
     .mushaf-meta-footer { position:absolute; bottom:clamp(7px,1.05vw,12px); left:0; right:0; display:flex; justify-content:center; z-index:3; color:#725b37; font-size:clamp(.42rem,.82vw,.68rem); line-height:1; pointer-events:none; }
     .mushaf-spread-page .mushaf-page { padding-top:clamp(30px,4vw,42px) !important; padding-bottom:clamp(23px,3vw,32px) !important; }
     .mushaf-opening-content { margin-top:10px; margin-bottom:10px; }
@@ -3911,7 +3911,8 @@
       // continues onto another Mushaf line.
       const startsJuz = data.some((wordText, index) => {
         const entry = Number.isFinite(firstWordId) ? indopakWordById.get(firstWordId + index) : null;
-        return MUSHAF_PARA_STARTS.has(getMushafVerseKey(entry)) && Number(entry && entry.word) === 1;
+        const key = getMushafVerseKey(entry);
+        return Boolean(key && MUSHAF_PARA_STARTS.has(key) && Number(entry && entry.word) === 1);
       });
       const alignmentClass = [
         alignment === "justify" ? "mushaf-justified" : "",
@@ -3954,7 +3955,7 @@
       const entries = Object.entries(page.lines || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
       let openingVerse = "1:1";
       for (const [, line] of entries) {
-        if (!Array.isArray(line.data) || !line.data.length) continue;
+        if (String(line.type || "").toLowerCase() !== "ayah") continue;
         const firstId = Number(line.first_word_id);
         const entry = Number.isFinite(firstId) ? indopakWordById.get(firstId) : null;
         const key = getMushafVerseKey(entry);
@@ -3962,11 +3963,19 @@
       }
       const surahNumber = Number(openingVerse.split(":")[0]) || 1;
       let juzNumber = 1;
-      MUSHAF_PARA_STARTS.forEach((start, index) => { if (compareMushafVerseKeys(start, openingVerse) <= 0) juzNumber = index + 1; });
+      [...MUSHAF_PARA_STARTS].forEach((start, index) => {
+        if (compareMushafVerseKeys(start, openingVerse) <= 0) juzNumber = index + 1;
+      });
       let manzilNumber = 1;
-      MUSHAF_MANZIL_STARTS.forEach((start, index) => { if (compareMushafVerseKeys(start, openingVerse) <= 0) manzilNumber = index + 1; });
+      MUSHAF_MANZIL_STARTS.forEach((start, index) => {
+        if (compareMushafVerseKeys(start, openingVerse) <= 0) manzilNumber = index + 1;
+      });
       const selectedFont = localStorage.getItem("quran_font") === "qpc" ? "qpc" : "indopak";
-      return { surahLigature: "surah" + String(surahNumber).padStart(3, "0"), juzNumber, manzilNumber, selectedFont };
+      return {
+        surahLigature: "surah" + String(surahNumber).padStart(3, "0"),
+        juzLigature: "j" + String(juzNumber).padStart(3, "0"),
+        juzNumber, manzilNumber, selectedFont
+      };
     }
     function renderMushafPageMarkup(pageNumber) {
       const page = mushafLayoutData && mushafLayoutData[String(pageNumber)];
@@ -3999,7 +4008,7 @@
             <div class="mushaf-meta-header" aria-label="Page information">
               <span class="mushaf-meta-surah">${metadata.surahLigature}</span>
               <span class="mushaf-meta-number ${metadata.selectedFont}">${pageNumber}</span>
-              <span class="mushaf-meta-juz">j${String(metadata.juzNumber).padStart(3, "0")}</span>
+              <span class="mushaf-meta-juz">${metadata.juzLigature}</span>
             </div>
             ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},auto);">${linesHtml}</div>` : linesHtml}
             <div class="mushaf-meta-footer"><span class="mushaf-meta-number ${metadata.selectedFont}">${metadata.manzilNumber}</span></div>
@@ -4035,6 +4044,52 @@
     if (!window.mushafFullscreenListenerAttached) {
       document.addEventListener("fullscreenchange", updateMushafFullscreenButton);
       window.mushafFullscreenListenerAttached = true;
+    }
+
+    function getMushafFirstPageForVerse(verseKey) {
+      if (!mushafLayoutData) return 1;
+      for (let pageNo = 1; pageNo <= MAX_PAGES; pageNo++) {
+        const page = mushafLayoutData[String(pageNo)];
+        if (!page || !page.lines) continue;
+        for (const line of Object.values(page.lines)) {
+          if (String(line.type || "").toLowerCase() !== "ayah") continue;
+          const firstId = Number(line.first_word_id);
+          const data = Array.isArray(line.data) ? line.data : [];
+          for (let i = 0; i < data.length; i++) {
+            const entry = Number.isFinite(firstId) ? indopakWordById.get(firstId + i) : null;
+            if (getMushafVerseKey(entry) === String(verseKey)) return pageNo;
+          }
+        }
+      }
+      return 1;
+    }
+
+    function populateMushafJumpControls() {
+      const surahSelect = document.getElementById("mushafJumpSurah");
+      const juzSelect = document.getElementById("mushafJumpJuz");
+      const pageSelect = document.getElementById("mushafJumpPage");
+      if (!surahSelect || !juzSelect || !pageSelect || !mushafLayoutData) return;
+      const spreadLabel = page => {
+        const first = Math.floor((Number(page) - 1) / 2) * 2 + 1;
+        return first + (first + 1 <= MAX_PAGES ? "-" + (first + 1) : "");
+      };
+      surahSelect.innerHTML = '<option value="">Choose Surah...</option>' + chaptersData.map(ch => {
+        const page = getMushafFirstPageForVerse(ch.id + ":1");
+        return '<option value="' + page + '">Surah ' + escapeHtml(ch.name_simple) + ' (pages ' + spreadLabel(page) + ')</option>';
+      }).join("");
+      juzSelect.innerHTML = '<option value="">Choose Juz...</option>' + [...MUSHAF_PARA_STARTS].map((verse,index) => {
+        const page = getMushafFirstPageForVerse(verse);
+        return '<option value="' + page + '">Juz ' + (index + 1) + ' (pages ' + spreadLabel(page) + ')</option>';
+      }).join("");
+      pageSelect.innerHTML = '<option value="">Choose Page...</option>';
+      for (let page = 1; page <= MAX_PAGES; page += 2) {
+        pageSelect.innerHTML += '<option value="' + page + '">Pages ' + spreadLabel(page) + '</option>';
+      }
+    }
+
+    function jumpToMushaf(value) {
+      const page = Number(value);
+      if (page >= 1 && page <= MAX_PAGES) navigate("page/" + page);
     }
 
     function updateMushafBookControls() {
@@ -4146,15 +4201,16 @@
         <section class="mushaf-book" aria-label="Two-page Quran book">
           ${heading}
           <div class="mushaf-book-stage" id="mushafBookStage" ontouchstart="startMushafTouch(event)" ontouchend="endMushafTouch(event)">
-            <button id="mushafPrevButton" class="mushaf-book-side-button prev" onclick="turnMushafPage(-1)" aria-label="Previous spread" title="Previous spread">›</button>
             <div id="mushafBookPageSlot" style="width:100%;">${renderMushafSpreadMarkup()}</div>
-            <button id="mushafNextButton" class="mushaf-book-side-button next" onclick="turnMushafPage(1)" aria-label="Next spread" title="Next spread">‹</button>
           </div>
-          <div class="mushaf-book-controls">
-            <span class="mushaf-book-page-count" id="mushafBookPageCount"></span>
+          <div class="mushaf-jump-controls theme-card border rounded-xl p-2 sm:p-3">
+            <span class="font-semibold theme-accent-text text-xs">Jump to</span>
+            <label class="mushaf-jump-field"><span>Surah</span><select id="mushafJumpSurah" onchange="jumpToMushaf(this.value)"><option value="">Choose Surah...</option></select></label>
+            <label class="mushaf-jump-field"><span>Juz</span><select id="mushafJumpJuz" onchange="jumpToMushaf(this.value)"><option value="">Choose Juz...</option></select></label>
+            <label class="mushaf-jump-field"><span>Page</span><select id="mushafJumpPage" onchange="jumpToMushaf(this.value)"><option value="">Choose Page...</option></select></label>
             <button type="button" class="mushaf-fullscreen-button" id="mushafFullscreenButton" onclick="toggleMushafFullscreen()" aria-label="Enter fullscreen" title="Enter fullscreen">⛶ Fullscreen</button>
           </div>
-          <p class="mushaf-book-hint">Use the side arrows, swipe, or press &lt; and &gt; to turn two pages</p>
+          <div class="mushaf-book-controls"><span class="mushaf-book-page-count" id="mushafBookPageCount"></span></div>
         </section>
       `;
     }
