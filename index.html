@@ -235,6 +235,27 @@
       text-align: justify;
       text-align-last: justify;
     }
+    .mushaf-line-content {
+      display:block;
+      width:100%;
+      min-width:0;
+      direction:rtl;
+      text-align:justify;
+      text-align-last:justify;
+      unicode-bidi:isolate;
+    }
+    .mushaf-line:not(.mushaf-justified) .mushaf-line-content,
+    .mushaf-line.surah-ending-line .mushaf-line-content {
+      text-align:center;
+      text-align-last:center;
+    }
+    .mushaf-line-content .mushaf-word { display:inline-block; }
+    .mushaf-word.juz-start-word {
+      border-radius:3px;
+      background:rgba(190,151,83,.28);
+      box-shadow:0 0 0 2px rgba(190,151,83,.28);
+    }
+
 
     /* The final line of a Surah stays naturally right-aligned, never stretched. */
     .mushaf-line.surah-ending-line {
@@ -3893,8 +3914,9 @@
         const wordLocation = location;
         const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
         const isAyahEnd = isAyahEndWord(displayedWordText);
+        const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
-        return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""}" data-verse-key="${wordVerseKey}" data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes}>${safeWord}</span>`;
+        return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
 
       if (!wordsHtml) return "";
@@ -3909,11 +3931,7 @@
       // Mark only the line containing the first word of a Juz's opening ayah.
       // Checking word === 1 prevents the same ayah being highlighted again if it
       // continues onto another Mushaf line.
-      const startsJuz = data.some((wordText, index) => {
-        const entry = Number.isFinite(firstWordId) ? indopakWordById.get(firstWordId + index) : null;
-        const key = getMushafVerseKey(entry);
-        return Boolean(key && MUSHAF_PARA_STARTS.has(key) && Number(entry && entry.word) === 1);
-      });
+      const startsJuz = false;
       const alignmentClass = [
         alignment === "justify" ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : "",
