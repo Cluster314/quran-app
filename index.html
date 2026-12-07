@@ -3086,9 +3086,9 @@
         } else if (pathPart.startsWith("/juz/")) {
           const start = juzMappings[String(Number(pathPart.split("/")[2]))];
           if (start) page = findClosestPageForVerse(`${start.surah}:${start.ayah}`);
-        } else if (/^\\/(\\d+)$/.test(pathPart)) {
+        } else if (/^\/(\d+)$/.test(pathPart)) {
           page = getMushafFirstPageForVerse(pathPart.slice(1) + ":1");
-        } else if (/^\\/(\\d+)\\/(\\d+)$/.test(pathPart)) {
+        } else if (/^\/(\d+)\/(\d+)$/.test(pathPart)) {
           page = getMushafFirstPageForVerse(pathPart.slice(1).replace("/", ":"));
         } else if (pathPart.startsWith("/") && pathPart.includes("-")) {
           const start = pathPart.slice(1).split("-")[0].split(":").map(Number);
