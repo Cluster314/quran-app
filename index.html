@@ -113,6 +113,16 @@
       border-bottom-width: 2px;
       backdrop-filter: blur(12px); 
     }
+
+    /* Holding Alt temporarily pins the top bar over the page. */
+    body.alt-header-reveal > header {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      z-index: 10000 !important;
+    }
     
     :root[data-theme="oled"] .theme-header {
       box-shadow: 0 4px 30px var(--accent-glow);
@@ -4196,6 +4206,26 @@
         </div>
       `;
     }
+
+    let altHeaderRevealActive = false;
+
+    function setAltHeaderReveal(active) {
+      if (altHeaderRevealActive === active) return;
+      altHeaderRevealActive = active;
+      document.body.classList.toggle("alt-header-reveal", active);
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Alt" && !event.repeat) {
+        setAltHeaderReveal(true);
+      }
+    });
+
+    document.addEventListener("keyup", event => {
+      if (event.key === "Alt") setAltHeaderReveal(false);
+    });
+
+    window.addEventListener("blur", () => setAltHeaderReveal(false));
 
     window.addEventListener("load", async () => {
       applyTheme(currentTheme);
