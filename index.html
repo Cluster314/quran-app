@@ -4113,14 +4113,10 @@
     }
 
     function updateMushafBookControls() {
-      const prev = document.getElementById("mushafPrevButton");
-      const next = document.getElementById("mushafNextButton");
       const count = document.getElementById("mushafBookPageCount");
-      if (!prev || !next || !count) return;
+      if (!count) return;
       const firstPage = mushafBookPages[mushafBookIndex] || 1;
       const secondPage = mushafBookPages[mushafBookIndex + 1] || null;
-      prev.disabled = mushafBookIndex <= 0 || mushafFlipBusy;
-      next.disabled = mushafBookIndex + 2 >= mushafBookPages.length || mushafFlipBusy;
       count.textContent = secondPage ? `Pages ${firstPage}–${secondPage} • ${mushafBookPages.length}` : `Page ${firstPage} • ${mushafBookPages.length}`;
     }
 
@@ -4216,7 +4212,7 @@
       const heading = title
         ? `<h1 class="text-base sm:text-lg font-bold mb-2 text-center">${escapeHtml(title)}</h1>`
         : "";
-      requestAnimationFrame(fitMushafPageLines);
+      requestAnimationFrame(() => { fitMushafPageLines(); populateMushafJumpControls(); });
       return `
         <section class="mushaf-book" aria-label="Two-page Quran book">
           ${heading}
