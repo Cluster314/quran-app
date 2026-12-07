@@ -45,6 +45,12 @@
       font-display: swap;
     }
 
+    @font-face {
+      font-family: 'QuranCommon';
+      src: url('quran-common.ttf') format('truetype');
+      font-display: swap;
+    }
+
     :root[data-theme="dark"] {
       --bg-body: #0f172a;
       --bg-header: rgba(15, 23, 42, 0.95);
@@ -1543,6 +1549,23 @@
       font-family: var(--quran-font-family) !important;
     }
 
+      .mushaf-page { position:relative; }
+    .mushaf-meta-header {
+      position:absolute; top:clamp(7px,1.15vw,13px); left:clamp(12px,2.3vw,22px); right:clamp(12px,2.3vw,22px);
+      display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:4px;
+      color:#725b37; font-size:clamp(.42rem,.82vw,.68rem); line-height:1.1; z-index:3; direction:ltr; pointer-events:none;
+    }
+    .mushaf-meta-surah { justify-self:start; font-family:'SurahNameV2',serif; white-space:nowrap; }
+    .mushaf-meta-number { justify-self:center; direction:rtl; font-size:1.12em; }
+    .mushaf-meta-number.indopak { font-family:'IndoPakQuran',serif; }
+    .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs',serif; }
+    .mushaf-meta-juz { justify-self:end; direction:rtl; font-family:'QuranCommon',serif; white-space:nowrap; }
+    .mushaf-meta-footer { position:absolute; bottom:clamp(7px,1.05vw,12px); left:0; right:0; display:flex; justify-content:center; z-index:3; color:#725b37; font-size:clamp(.42rem,.82vw,.68rem); line-height:1; pointer-events:none; }
+    .mushaf-spread-page .mushaf-page { padding-top:clamp(30px,4vw,42px) !important; padding-bottom:clamp(23px,3vw,32px) !important; }
+    .mushaf-opening-content { margin-top:10px; margin-bottom:10px; }
+    .mushaf-page .quran-common-basmala { font-family:'QuranCommon',serif !important; }
+    .mushaf-page .mushaf-basmala-line.quran-common-bismillah { font-family:'QuranCommon',serif !important; }
+    @media (max-width:700px) { .mushaf-meta-header { left:8px; right:8px; font-size:clamp(.34rem,1vw,.52rem); } .mushaf-meta-footer { font-size:clamp(.34rem,1vw,.52rem); } }
   </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -3831,7 +3854,7 @@
 
       // Keep the Surah name and Basmala on their own Mushaf rows.
       if (type.includes("basmal") || type.includes("bismillah")) {
-        return `<div class="mushaf-basmala-line" style="grid-row:${lineNumber};" dir="rtl">${BISMILLAH_ARABIC}</div>`;
+        return `<div class="mushaf-basmala-line quran-common-bismillah" style="grid-row:${lineNumber};" dir="rtl">${BISMILLAH_ARABIC}</div>`;
       }
 
       if (type === "surah_name") {
@@ -3919,12 +3942,39 @@
       });
     }
 
+    const MUSHAF_MANZIL_STARTS = ["1:1","5:1","10:1","17:1","26:1","37:1","50:1"];
+
+    function compareMushafVerseKeys(a, b) {
+      const aa = String(a || "1:1").split(":").map(Number);
+      const bb = String(b || "1:1").split(":").map(Number);
+      return aa[0] - bb[0] || aa[1] - bb[1];
+    }
+
+    function getMushafPageMetadata(page) {
+      const entries = Object.entries(page.lines || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+      let openingVerse = "1:1";
+      for (const [, line] of entries) {
+        if (!Array.isArray(line.data) || !line.data.length) continue;
+        const firstId = Number(line.first_word_id);
+        const entry = Number.isFinite(firstId) ? indopakWordById.get(firstId) : null;
+        const key = getMushafVerseKey(entry);
+        if (key) { openingVerse = key; break; }
+      }
+      const surahNumber = Number(openingVerse.split(":")[0]) || 1;
+      let juzNumber = 1;
+      MUSHAF_PARA_STARTS.forEach((start, index) => { if (compareMushafVerseKeys(start, openingVerse) <= 0) juzNumber = index + 1; });
+      let manzilNumber = 1;
+      MUSHAF_MANZIL_STARTS.forEach((start, index) => { if (compareMushafVerseKeys(start, openingVerse) <= 0) manzilNumber = index + 1; });
+      const selectedFont = localStorage.getItem("quran_font") === "qpc" ? "qpc" : "indopak";
+      return { surahLigature: "surah" + String(surahNumber).padStart(3, "0"), juzNumber, manzilNumber, selectedFont };
+    }
     function renderMushafPageMarkup(pageNumber) {
       const page = mushafLayoutData && mushafLayoutData[String(pageNumber)];
       if (!page || !page.lines) {
         return `<div class="mushaf-page flex items-center justify-center"><p class="text-sm" style="color:#8b342b;">Mushaf layout data for page ${pageNumber} is missing.</p></div>`;
       }
 
+      const metadata = getMushafPageMetadata(page);
       const lineEntries = Object.entries(page.lines)
         .sort((a, b) => Number(a[0]) - Number(b[0]));
       const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 0) || lineEntries.length;
@@ -3946,7 +3996,13 @@
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
           <div translate="no" class="mushaf-page ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""}" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+            <div class="mushaf-meta-header" aria-label="Page information">
+              <span class="mushaf-meta-surah">${metadata.surahLigature}</span>
+              <span class="mushaf-meta-number ${metadata.selectedFont}">${pageNumber}</span>
+              <span class="mushaf-meta-juz">j${String(metadata.juzNumber).padStart(3, "0")}</span>
+            </div>
             ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},auto);">${linesHtml}</div>` : linesHtml}
+            <div class="mushaf-meta-footer"><span class="mushaf-meta-number ${metadata.selectedFont}">${metadata.manzilNumber}</span></div>
           </div>
         </div>
       `;
