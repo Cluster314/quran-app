@@ -1664,7 +1664,7 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex items-center space-x-1.5 text-3xs sm:text-xs overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
+    <div id="mainNavigationTabs" class="flex items-center space-x-1.5 text-3xs sm:text-xs overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
       <button onclick="setNavMode('surah')" id="tabSurah" class="px-2.5 py-1 rounded-md border active-tab-btn font-semibold whitespace-nowrap transition shrink-0">Surah</button>
       <button onclick="setNavMode('juz')" id="tabJuz" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Juz</button>
       <button onclick="setNavMode('page')" id="tabPage" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Page</button>
@@ -1672,7 +1672,7 @@
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
     </div>
 
-    <div class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
+    <div id="mainNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
       <div id="controlsSurah" class="flex items-center space-x-2 w-full justify-center">
         <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Surah:</span>
         <select id="surahSelect" onchange="if(this.value) navigate(this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
@@ -3005,6 +3005,7 @@
       if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
       closeAyahActionPanel();
       displayMode = newMode;
+      document.body.classList.toggle("mushaf-mode-active", displayMode === "mushaf");
       const rawHash = window.location.hash.replace('#', '') || '/';
       const [pathPart, queryPart] = rawHash.split('?');
       const params = new URLSearchParams(queryPart || '');
@@ -3032,6 +3033,7 @@
         const urlParams = new URLSearchParams(queryPart || '');
 
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
+        document.body.classList.toggle("mushaf-mode-active", displayMode === "mushaf");
         if (displayMode === "mushaf" && isMobileDeviceLayout()) {
           displayMode = "reading-arabic";
           urlParams.set("mode", displayMode);
