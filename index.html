@@ -1670,7 +1670,6 @@
           <option value="verse">🔢 Verse</option>
           <option value="reading-arabic">📜 Arabic</option>
           <option value="reading-translation">🌐 Translation</option>
-          <option value="mushaf">📖 Mushaf</option>
         </select>
 
         <button type="button" onclick="toggleSettingsPopup(true)" aria-haspopup="dialog" aria-controls="settingsPopup"
@@ -3115,23 +3114,21 @@
         const urlParams = new URLSearchParams(queryPart || '');
 
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
-        if (hash.startsWith("/mushaf/")) displayMode = "mushaf";
-        document.body.classList.toggle("mushaf-mode-active", displayMode === "mushaf");
-        if (displayMode === "mushaf" && isMobileDeviceLayout()) {
-          displayMode = "reading-arabic";
-          urlParams.set("mode", displayMode);
-          const mobilePath = hash.startsWith("/mushaf/")
-            ? "/page/" + (Number(hash.match(/^\/mushaf\/(\d+)-/)?.[1]) || 1)
-            : hash;
-          window.location.hash = `#${mobilePath}?${urlParams.toString()}`;
+        if (displayMode === "mushaf" || hash.startsWith("/mushaf/")) {
+          const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
+          const page = match ? Number(match[1]) : 1;
+          displayMode = "verse";
+          urlParams.delete("mode");
+          window.location.hash = `#/page/${Math.max(1, Math.min(MAX_PAGES, page))}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
           return;
         }
+        document.body.classList.remove("mushaf-mode-active");
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
-          if (displayMode === "mushaf" || displayMode === "reading-arabic") await loadMushafData();
+          if (displayMode === "reading-arabic") await loadMushafData();
           else await loadWordData();
         }
         populateEveryAyahQariDropdown();
