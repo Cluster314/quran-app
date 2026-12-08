@@ -3114,12 +3114,18 @@
         const urlParams = new URLSearchParams(queryPart || '');
 
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
-        if (displayMode === "mushaf" || hash.startsWith("/mushaf/")) {
+        if (hash.startsWith("/mushaf/")) {
           const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
           const page = match ? Number(match[1]) : 1;
           displayMode = "verse";
           urlParams.delete("mode");
           window.location.hash = `#/page/${Math.max(1, Math.min(MAX_PAGES, page))}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
+          return;
+        }
+        if (displayMode === "mushaf") {
+          displayMode = "verse";
+          urlParams.delete("mode");
+          window.location.hash = `#${hash}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
           return;
         }
         document.body.classList.remove("mushaf-mode-active");
