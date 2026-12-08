@@ -4533,13 +4533,13 @@
     }
 
     document.addEventListener("keydown", event => {
-      if (event.code === "ControlLeft" && !event.repeat) {
+      if (event.code === "ControlRight" && !event.repeat) {
         setAltHeaderReveal(true);
       }
     });
 
     document.addEventListener("keyup", event => {
-      if (event.code === "ControlLeft") setAltHeaderReveal(false);
+      if (event.code === "ControlRight") setAltHeaderReveal(false);
     });
 
     window.addEventListener("blur", () => setAltHeaderReveal(false));
