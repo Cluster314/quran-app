@@ -1678,6 +1678,10 @@
       </div>
     </div>
 
+    <div id="scrollProgressTrack" aria-label="Page reading progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:3px;width:100%;background:var(--border-color);overflow:hidden;border-radius:999px;">
+      <div id="scrollProgressBar" style="height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .08s linear;"></div>
+    </div>
+
     <!-- Navigation Tabs -->
     <div id="mainNavigationTabs" class="flex items-center space-x-1.5 text-3xs sm:text-xs overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
       <button onclick="setNavMode('surah')" id="tabSurah" class="px-2.5 py-1 rounded-md border active-tab-btn font-semibold whitespace-nowrap transition shrink-0">Surah</button>
@@ -2601,14 +2605,66 @@
       document.querySelectorAll('[data-verse-key]').forEach(el => scrollObserver.observe(el));
     }
 
+    let scrollProgressFrame = 0;
+    let restoringExactScroll = false;
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+    function updateScrollProgress() {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const percent = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+      const bar = document.getElementById("scrollProgressBar");
+      const track = document.getElementById("scrollProgressTrack");
+      if (bar) bar.style.width = percent + "%";
+      if (track) track.setAttribute("aria-valuenow", String(Math.round(percent)));
+    }
+
+    function saveExactScrollPosition() {
+      if (restoringExactScroll) return;
+      const currentPath = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      try { localStorage.setItem(`scroll_position_${currentPath}`, String(Math.max(0, window.scrollY))); } catch (error) {}
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!scrollProgressFrame) {
+        scrollProgressFrame = requestAnimationFrame(() => {
+          scrollProgressFrame = 0;
+          updateScrollProgress();
+          saveExactScrollPosition();
+        });
+      }
+    }, { passive: true });
+    window.addEventListener("resize", updateScrollProgress);
+    window.addEventListener("beforeunload", saveExactScrollPosition);
+
     function restoreScrollPosition() {
-      const currentPath = window.location.hash.replace('#', '').split('?')[0];
+      const currentPath = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      let exactPosition = null;
+      try {
+        const saved = localStorage.getItem(`scroll_position_${currentPath}`);
+        if (saved !== null && Number.isFinite(Number(saved))) exactPosition = Math.max(0, Number(saved));
+      } catch (error) {}
+
+      if (exactPosition !== null) {
+        restoringExactScroll = true;
+        const restore = () => {
+          window.scrollTo({ top: exactPosition, left: 0, behavior: "instant" });
+          updateScrollProgress();
+          requestAnimationFrame(() => { restoringExactScroll = false; });
+        };
+        setTimeout(restore, 120);
+        setTimeout(() => { if (Math.abs(window.scrollY - exactPosition) > 2) restore(); }, 400);
+        return;
+      }
+
       const targetVerseKey = lastActiveVerseKey || localStorage.getItem(`last_verse_${currentPath}`);
       if (targetVerseKey) {
         setTimeout(() => {
           const targetEl = document.querySelector(`[data-verse-key="${targetVerseKey}"]`);
-          if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 100);
+          if (targetEl) targetEl.scrollIntoView({ behavior: "instant", block: "start" });
+          updateScrollProgress();
+        }, 120);
+      } else {
+        setTimeout(updateScrollProgress, 120);
       }
     }
 
