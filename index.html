@@ -120,7 +120,7 @@
       backdrop-filter: blur(12px); 
     }
 
-    /* Holding Alt temporarily pins the top bar over the page. */
+    /* Holding Left Ctrl reveals the navbar as an overlay without moving page content. */
     body.alt-header-reveal > header {
       position: fixed !important;
       top: 0 !important;
@@ -1634,6 +1634,7 @@
     <span class="text-xs font-semibold" id="toastText">Copied!</span>
   </div>
 
+  <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
   <header class="sticky top-0 z-40 theme-header border-b px-2 sm:px-6 py-2 flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
       <a href="#/" onclick="navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
@@ -4524,17 +4525,21 @@
     function setAltHeaderReveal(active) {
       if (altHeaderRevealActive === active) return;
       altHeaderRevealActive = active;
+      const header = document.querySelector("body > header");
+      const spacer = document.getElementById("headerRevealSpacer");
+      if (active && header && spacer) spacer.style.height = header.offsetHeight + "px";
+      if (!active && spacer) spacer.style.height = "0px";
       document.body.classList.toggle("alt-header-reveal", active);
     }
 
     document.addEventListener("keydown", event => {
-      if (event.key === "Alt" && !event.repeat) {
+      if (event.code === "ControlLeft" && !event.repeat) {
         setAltHeaderReveal(true);
       }
     });
 
     document.addEventListener("keyup", event => {
-      if (event.key === "Alt") setAltHeaderReveal(false);
+      if (event.code === "ControlLeft") setAltHeaderReveal(false);
     });
 
     window.addEventListener("blur", () => setAltHeaderReveal(false));
