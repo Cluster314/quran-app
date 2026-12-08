@@ -1678,10 +1678,6 @@
       </div>
     </div>
 
-    <div id="scrollProgressTrack" aria-label="Page reading progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:3px;width:100%;background:var(--border-color);overflow:hidden;border-radius:999px;">
-      <div id="scrollProgressBar" style="height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .08s linear;"></div>
-    </div>
-
     <!-- Navigation Tabs -->
     <div id="mainNavigationTabs" class="flex items-center space-x-1.5 text-3xs sm:text-xs overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
       <button onclick="setNavMode('surah')" id="tabSurah" class="px-2.5 py-1 rounded-md border active-tab-btn font-semibold whitespace-nowrap transition shrink-0">Surah</button>
@@ -1739,6 +1735,10 @@
         </div>
         <button onclick="applySingleAyahNavigate()" class="custom-btn-primary text-3xs sm:text-2xs px-2.5 py-1 rounded font-bold transition">Go</button>
       </div>
+    </div>
+
+    <div id="scrollProgressTrack" aria-label="Page reading progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:7px;width:100%;background:rgba(128,128,128,.28);border:1px solid rgba(128,128,128,.32);overflow:hidden;border-radius:999px;box-shadow:inset 0 1px 2px rgba(0,0,0,.18);">
+      <div id="scrollProgressBar" style="height:100%;width:0%;background:var(--accent);border-radius:999px;box-shadow:0 0 7px var(--accent);transition:width .08s linear;"></div>
     </div>
   </header>
 
