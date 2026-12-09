@@ -3145,6 +3145,14 @@
         }
         const info = surahInfoCache[String(surahId)];
         content.innerHTML = info && info.text ? info.text : '<p>Information is not available for this Surah.</p>';
+
+        content.querySelectorAll("a[href]").forEach(anchor => {
+          const href = anchor.getAttribute("href") || "";
+          const match = href.match(/^\/?(\d+)\/(\d+)\/?(?:([?#].*))?$/);
+          if (match) {
+            anchor.setAttribute("href", `#/${match[1]}/${match[2]}${match[3] || ""}`);
+          }
+        });
       } catch (error) {
         console.error("Surah info error:", error);
         content.innerHTML = '<p>Could not load surah information. Please check your connection and try again.</p>';
