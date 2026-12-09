@@ -13,7 +13,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - Translation reading
 - Selectable 15-line or 13-line Indo-Pak page layouts in Settings
 - Surah names rendered with the local `surah_names.ttf` V4 color font using all 114 Unicode glyphs
-- Basmala displayed beneath applicable Surah headings
+- Basmala rendered with the selected Quran font and not duplicated in Arabic reading mode
 - Word-by-word translation tooltips in supported reading modes
 
 ### Navigation
@@ -50,7 +50,8 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
   - Sunset Orange
   - Amethyst Purple
 - Persistent theme, accent, Quran font, and page-layout preferences
-- Settings popup with a glow on/off toggle
+- Theme, accent color, Quran layout, Quran font, glow, and total app time grouped in Settings
+- Borderless, accent-colored emoji Settings button
 - Glow preference saved between visits
 - Arabic word tooltips styled with the selected accent
 
