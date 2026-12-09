@@ -267,7 +267,7 @@
       text-align-last:center;
     }
     .mushaf-line-content .mushaf-word { display:inline-block; }
-    .mushaf-word.juz-start-word {
+    .mushaf-page .mushaf-word.juz-start-word {
       position:relative;
       z-index:2;
       border-radius:4px;
@@ -276,6 +276,18 @@
       box-shadow:none;
       -webkit-box-decoration-break:clone;
       box-decoration-break:clone;
+    }
+
+    .arabic-aligned-page .mushaf-line.juz-start-line {
+      position:relative;
+      isolation:isolate;
+      border-radius:5px;
+      background:linear-gradient(90deg,rgba(190,151,83,.08),rgba(190,151,83,.19),rgba(190,151,83,.08));
+    }
+
+    .arabic-aligned-page .mushaf-line.juz-start-line .mushaf-line-content {
+      position:relative;
+      z-index:1;
     }
 
 
@@ -302,12 +314,12 @@
     }
 
     .arabic-aligned-page.layout-13-line {
-      row-gap: .68rem;
+      row-gap: .95rem;
       max-width: 540px;
     }
     @media (max-width:640px) {
       .arabic-aligned-page.layout-13-line {
-        row-gap: .5rem;
+        row-gap: .78rem;
       }
     }
 
@@ -468,6 +480,7 @@
     .arabic-aligned-page .quran-common-surah-header-name {
       position: relative;
       z-index: 1;
+      transform: translateY(-3px);
       font-family: 'V4SurahNameColor', serif;
       font-size: 2rem;
       line-height: 1.2;
@@ -3460,6 +3473,7 @@
           setNavMode('surah');
           renderHome();
         } else if (hash.startsWith("/juz/")) {
+          await loadJuzMappings();
           setNavMode('juz');
           const juzId = parseInt(hash.split("/")[2]);
           if (juzId >= 1 && juzId <= 30) {
@@ -4289,7 +4303,7 @@
 
     async function loadJuzMappings() {
       try {
-        const response = await fetch("./juz_mappings.json");
+        const response = await fetch("./juz_mappings.json?v=2", { cache: "no-store" });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const mappings = await response.json();
         if (!mappings || Object.keys(mappings).length !== 30) {
@@ -4374,12 +4388,15 @@
         lastAyahNumber === Number(lastSurah.verses_count) &&
         isAyahEndWord(lastWordText)
       );
-      // Highlight the line and the first word where each Juz begins.
-      const startsJuz = Boolean(
-        firstLineEntry &&
-        Number(firstLineEntry.word) === 1 &&
-        MUSHAF_PARA_STARTS.has(getMushafVerseKey(firstLineEntry))
-      );
+      // Highlight the complete layout line containing the first word of a Juz.
+      const startsJuz = data.some((wordText, index) => {
+        const entry = Number.isFinite(firstWordId) ? indopakWordById.get(firstWordId + index) : null;
+        return Boolean(
+          entry &&
+          Number(entry.word) === 1 &&
+          MUSHAF_PARA_STARTS.has(getMushafVerseKey(entry))
+        );
+      });
       const alignmentClass = [
         alignment === "justify" ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : "",
