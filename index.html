@@ -1868,34 +1868,39 @@
     margin-top:-22px;
   }
   .qul-reflective-slate{
-    --tilt-x:0deg;--tilt-y:0deg;--shine-x:50%;--shine-y:50%;--light-angle:135deg;
+    --tilt-x:0deg;--tilt-y:0deg;--shine-x:50%;--shine-y:50%;
+    --light-angle:135deg;--light-power:.45;
     position:relative;width:100%;height:100%;
     border-radius:clamp(28px,5vw,54px);
-    overflow:visible;
-    isolation:isolate;
-    transform:perspective(850px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    overflow:visible;isolation:isolate;
+    transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
     transform-style:preserve-3d;
     background:
-      linear-gradient(var(--light-angle),rgba(255,255,255,.9) 0%,rgba(231,255,247,.58) 19%,rgba(155,224,202,.18) 43%,rgba(5,28,20,.18) 74%,rgba(255,255,255,.3) 100%),
-      radial-gradient(ellipse 125% 115% at var(--shine-x) var(--shine-y),rgba(255,255,255,.92) 0%,rgba(235,255,248,.64) 24%,rgba(145,220,192,.3) 52%,rgba(18,62,47,.1) 78%,transparent 100%),
-      linear-gradient(145deg,#d7f4e9 0%,#739f8e 25%,#254b3d 58%,#102b20 78%,#9dc9b7 100%);
-    box-shadow:0 38px 76px rgba(0,0,0,.5),0 16px 30px rgba(0,0,0,.35),0 0 54px rgba(0,230,168,.14),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -5px 12px rgba(0,0,0,.32);
-    will-change:transform,background;
+      linear-gradient(var(--light-angle),
+        rgba(255,255,255,calc(var(--light-power) * .95)) 0%,
+        rgba(244,255,250,calc(var(--light-power) * .72)) 19%,
+        rgba(188,239,220,calc(var(--light-power) * .32)) 39%,
+        rgba(25,62,48,.08) 66%,rgba(0,0,0,.28) 100%),
+      linear-gradient(145deg,#a9c9bd 0%,#557c6c 24%,#244537 52%,#10281e 78%,#668d7d 100%);
+    box-shadow:0 38px 72px rgba(0,0,0,.5),0 15px 26px rgba(0,0,0,.34);
+    will-change:transform;
   }
   .qul-reflective-slate:before{
     content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
-    transform:translate3d(0,13px,-30px);
-    background:
-      linear-gradient(var(--light-angle),rgba(235,255,248,.82),#557d6e 18%,#1a392d 48%,#071a12 74%,#8bb5a3);
-    box-shadow:0 15px 24px rgba(0,0,0,.42),0 3px 5px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.45);
+    transform:translate3d(0,22px,-2px);
+    background:linear-gradient(180deg,#78998b 0%,#294638 22%,#0b1b14 65%,#4e7161 100%);
+    box-shadow:0 18px 22px rgba(0,0,0,.42);
   }
   .qul-reflective-slate:after{
     content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:
-      linear-gradient(var(--light-angle),rgba(255,255,255,.48) 0%,rgba(255,255,255,.2) 28%,transparent 58%,rgba(0,0,0,.24) 100%),
-      radial-gradient(ellipse 145% 125% at var(--shine-x) var(--shine-y),rgba(255,255,255,.72),rgba(238,255,249,.28) 38%,rgba(255,255,255,.04) 72%,transparent 100%);
-    mix-blend-mode:screen;
-    border-radius:inherit;
+      linear-gradient(var(--light-angle),
+        rgba(255,255,255,calc(var(--light-power) * .88)) 0%,
+        rgba(255,255,255,calc(var(--light-power) * .48)) 17%,
+        rgba(225,255,243,calc(var(--light-power) * .18)) 37%,transparent 63%),
+      radial-gradient(ellipse 115% 100% at var(--shine-x) var(--shine-y),
+        rgba(255,255,255,.2),rgba(218,255,241,.08) 42%,transparent 75%);
+    border-radius:inherit;mix-blend-mode:screen;
   }
   .qul-slate-reflection,.qul-slate-glint,.qul-slate-edge{display:none !important;}
   @media(max-width:900px){.qul-slate-stage{width:min(64%,360px);}}
@@ -5079,9 +5084,10 @@
         const dy = Math.max(-1, Math.min(1, (event.clientY - centerY) / (window.innerHeight / 2)));
         targetY = dx * 48;
         targetX = -dy * 48;
-        targetShineX = 50 + dx * 50;
-        targetShineY = 50 + dy * 50;
+        targetShineX = 50 - dx * 42;
+        targetShineY = 50 - dy * 42;
         slate.style.setProperty("--light-angle", (Math.atan2(dy, dx) * 180 / Math.PI + 90).toFixed(1) + "deg");
+        slate.style.setProperty("--light-power", (0.2 + Math.max(0, 1 - Math.hypot(dx, dy) * .42) * .8).toFixed(2));
       };
       window.addEventListener("pointermove", move, {passive:true});
       window.addEventListener("pointerdown", move, {passive:true});
