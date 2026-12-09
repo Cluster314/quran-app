@@ -282,7 +282,7 @@
       position:relative;
       isolation:isolate;
       border-radius:5px;
-      background:linear-gradient(90deg,rgba(190,151,83,.08),rgba(190,151,83,.19),rgba(190,151,83,.08));
+      background:var(--accent-glow);
     }
 
     .arabic-aligned-page .mushaf-line.juz-start-line .mushaf-line-content {
@@ -480,7 +480,7 @@
     .arabic-aligned-page .quran-common-surah-header-name {
       position: relative;
       z-index: 1;
-      transform: translateY(-3px);
+      transform: translateY(-5px);
       font-family: 'V4SurahNameColor', serif;
       font-size: 2rem;
       line-height: 1.2;
@@ -644,7 +644,7 @@
     @media (max-width: 640px) { #ayahActionPanel { padding: 12px; } #ayahActionPanel .ayah-action-dialog { max-height: calc(100dvh - 24px); padding: 14px; } }
 
     .surah-name-font {
-      font-family: 'SurahNameV2', serif !important;
+      font-family: 'V4SurahNameColor', serif !important;
       direction: ltr;
       white-space: nowrap;
     }
@@ -719,7 +719,7 @@
       inset:2px 0;
       z-index:0;
       border-radius:5px;
-      background:linear-gradient(90deg,rgba(190,151,83,.08),rgba(190,151,83,.17),rgba(190,151,83,.08));
+      background:var(--accent-glow);
       pointer-events:none;
     }
 
@@ -3977,6 +3977,13 @@
       app.appendChild(footer);
     }
 
+    const SURAH_NAME_GLYPHS = [0xFC45, 0xFC46, 0xFC47, 0xFC4A, 0xFC4B, 0xFC4E, 0xFC4F, 0xFC51, 0xFC52, 0xFC53, 0xFC55, 0xFC56, 0xFC58, 0xFC5A, 0xFC5B, 0xFC5C, 0xFC5D, 0xFC5E, 0xFC61, 0xFC62, 0xFC64, 0xFB51, 0xFB52, 0xFB54, 0xFB55, 0xFB57, 0xFB58, 0xFB5A, 0xFB5B, 0xFB5D, 0xFB5E, 0xFB60, 0xFB61, 0xFB63, 0xFB64, 0xFB66, 0xFB67, 0xFB69, 0xFB6A, 0xFB6C, 0xFB6D, 0xFB6F, 0xFB70, 0xFB72, 0xFB73, 0xFB75, 0xFB76, 0xFB78, 0xFB79, 0xFB7B, 0xFB7C, 0xFB7E, 0xFB7F, 0xFB81, 0xFB82, 0xFB84, 0xFB85, 0xFB87, 0xFB88, 0xFB8A, 0xFB8B, 0xFB8D, 0xFB8E, 0xFB90, 0xFB91, 0xFB93, 0xFB94, 0xFB96, 0xFB97, 0xFB99, 0xFB9A, 0xFB9C, 0xFB9D, 0xFB9F, 0xFBA0, 0xFBA2, 0xFBA3, 0xFBA5, 0xFBA6, 0xFBA8, 0xFBA9, 0xFBAB, 0xFBAC, 0xFBAE, 0xFBAF, 0xFBB1, 0xFBB2, 0xFBB4, 0xFBB5, 0xFBB7, 0xFBB8, 0xFBBA, 0xFBBB, 0xFBBD, 0xFBBE, 0xFBC0, 0xFBC1, 0xFBD3, 0xFBD4, 0xFBD6, 0xFBD7, 0xFBD9, 0xFBDA, 0xFBDC, 0xFBDD, 0xFBDF, 0xFBE0, 0xFBE2, 0xFBE3, 0xFBE5, 0xFBE6, 0xFBE8, 0xFBE9, 0xFBEB];
+
+    function getSurahNameGlyph(surahNumber) {
+      const codePoint = SURAH_NAME_GLYPHS[Number(surahNumber) - 1];
+      return codePoint ? String.fromCodePoint(codePoint) : "";
+    }
+
     function renderHome() {
       const app = document.getElementById("app");
       updateDiscordEmbed({ title: "The Noble Quran - Indo-Pak Reader", description: "Browse and read the Noble Quran in 15-line Indo-Pak script.", path: "" });
@@ -3996,7 +4003,7 @@
                   <div class="text-3xs theme-text-muted">${c.verses_count} Verses</div>
                 </div>
               </div>
-              <div class="surah-name-font text-base sm:text-lg shrink-0 text-right" aria-label="${escapeHtml(c.name_simple)}">surah${String(c.id).padStart(3, "0")}</div>
+              <div class="surah-name-font text-base sm:text-lg shrink-0 text-right" aria-label="${escapeHtml(c.name_simple)}">${getSurahNameGlyph(c.id)}</div>
             </a>
           `).join("")}
         </div>
@@ -4339,8 +4346,7 @@
         const surahNumber = Number(line.surah_number) || 1;
         if (allowedVerseKeys && !allowedVerseKeys.has(`${surahNumber}:1`)) return "";
         const surahMeta = chaptersData.find(chapter => Number(chapter.id) === surahNumber);
-        const surahNameGlyphs = [0xFC45, 0xFC46, 0xFC47, 0xFC4A, 0xFC4B, 0xFC4E, 0xFC4F, 0xFC51, 0xFC52, 0xFC53, 0xFC55, 0xFC56, 0xFC58, 0xFC5A, 0xFC5B, 0xFC5C, 0xFC5D, 0xFC5E, 0xFC61, 0xFC62, 0xFC64, 0xFB51, 0xFB52, 0xFB54, 0xFB55, 0xFB57, 0xFB58, 0xFB5A, 0xFB5B, 0xFB5D, 0xFB5E, 0xFB60, 0xFB61, 0xFB63, 0xFB64, 0xFB66, 0xFB67, 0xFB69, 0xFB6A, 0xFB6C, 0xFB6D, 0xFB6F, 0xFB70, 0xFB72, 0xFB73, 0xFB75, 0xFB76, 0xFB78, 0xFB79, 0xFB7B, 0xFB7C, 0xFB7E, 0xFB7F, 0xFB81, 0xFB82, 0xFB84, 0xFB85, 0xFB87, 0xFB88, 0xFB8A, 0xFB8B, 0xFB8D, 0xFB8E, 0xFB90, 0xFB91, 0xFB93, 0xFB94, 0xFB96, 0xFB97, 0xFB99, 0xFB9A, 0xFB9C, 0xFB9D, 0xFB9F, 0xFBA0, 0xFBA2, 0xFBA3, 0xFBA5, 0xFBA6, 0xFBA8, 0xFBA9, 0xFBAB, 0xFBAC, 0xFBAE, 0xFBAF, 0xFBB1, 0xFBB2, 0xFBB4, 0xFBB5, 0xFBB7, 0xFBB8, 0xFBBA, 0xFBBB, 0xFBBD, 0xFBBE, 0xFBC0, 0xFBC1, 0xFBD3, 0xFBD4, 0xFBD6, 0xFBD7, 0xFBD9, 0xFBDA, 0xFBDC, 0xFBDD, 0xFBDF, 0xFBE0, 0xFBE2, 0xFBE3, 0xFBE5, 0xFBE6, 0xFBE8, 0xFBE9, 0xFBEB];
-        const surahName = surahNameGlyphs[surahNumber - 1] ? String.fromCodePoint(surahNameGlyphs[surahNumber - 1]) : "";
+        const surahName = getSurahNameGlyph(surahNumber);
         return `<div class="quran-common-surah-header" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}"><span class="quran-common-surah-header-frame" aria-hidden="true">header</span><span class="quran-common-surah-header-name">${surahName}</span></div>`;
       }
 
