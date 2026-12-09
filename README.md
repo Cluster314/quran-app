@@ -26,7 +26,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - URL hash-based navigation and direct links to Quran locations
 
 ### Audio Player
-- Listen to Mishari Rashid al-Afasy recitation
+- Listen to 40+ Qaris
 - Play, pause, and stop recitation
 - Play individual Ayahs or selected Ayah ranges
 - Sticky bottom audio player
