@@ -11,7 +11,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - Verse-by-verse reading
 - Arabic-only reading with aligned Quran text
 - Translation reading
-- Desktop-only Mushaf mode with a two-page, page-style layout
+- Selectable 15-line or 13-line Indo-Pak page layouts in Settings
 - Surah names rendered with a dedicated Quranic Surah-name font
 - Basmala displayed beneath applicable Surah headings
 - Word-by-word translation tooltips in supported reading modes
@@ -49,7 +49,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
   - Emerald Green
   - Sunset Orange
   - Amethyst Purple
-- Persistent theme and accent preferences
+- Persistent theme, accent, Quran font, and page-layout preferences
 - Settings popup with a glow on/off toggle
 - Glow preference saved between visits
 - Arabic word tooltips styled with the selected accent
@@ -63,7 +63,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 ### Responsive Experience
 - Mobile-friendly navigation and audio controls
 - Responsive reading layouts
-- Mushaf mode is available on desktop-sized screens; on mobile, selecting or opening a Mushaf link switches to Arabic reading mode
+- 13-line and 15-line page-aligned Arabic reading layouts
 - Arabic typography optimized with dedicated fonts
 
 ## Data and Integrations
@@ -71,7 +71,8 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - Quran translation data
 - Word-by-word translation data
 - Indo-Pak Quran word data
-- 15-line Mushaf page-layout data
+- 15-line Indo-Pak page-layout data (610 pages)
+- 13-line Qudratullah Indo-Pak page-layout data (849 pages)
 - Quran page mapping data
 - Recitation audio streaming
 - Browser local storage for preferences and reading-time tracking
