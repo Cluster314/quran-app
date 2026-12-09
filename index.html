@@ -1188,12 +1188,11 @@
 
     .arabic-aligned-flow .mushaf-word[data-translation]:not([data-translation=""]):hover,
     .arabic-aligned-flow .mushaf-word.active-ayah-playing.active-ayah-playing-filled {
-      padding: .08em .14em !important;
-      margin-inline: -.14em;
+      padding: 0 !important;
+      margin-inline: var(--arabic-word-margin, .10em) !important;
       box-sizing: border-box;
       border-radius: .28em !important;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
+      box-shadow: 0 0 0 .14em var(--accent-glow) !important;
     }
     .custom-btn-primary { background-color: var(--accent); color: var(--accent-contrast); }
     .custom-btn-primary:hover { opacity: 0.9; }
