@@ -297,7 +297,7 @@
 
     .arabic-aligned-page.layout-13-line {
       row-gap: .48rem;
-      max-width: 720px;
+      max-width: 640px;
     }
     @media (max-width:640px) {
       .arabic-aligned-page.layout-13-line {
@@ -434,6 +434,52 @@
 
     .arabic-aligned-page .mushaf-surah-name {
       color: var(--text-arabic);
+    }
+
+    .arabic-aligned-page .quran-common-surah-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(600px, 100%);
+      height: 2.8em;
+      margin: 0 auto;
+      direction: rtl;
+      white-space: nowrap;
+    }
+
+    .arabic-aligned-page .quran-common-surah-header-frame {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'QuranCommon', serif;
+      font-size: 3.6rem;
+      line-height: 1;
+    }
+
+    .arabic-aligned-page .quran-common-surah-header-name {
+      position: relative;
+      z-index: 1;
+      font-family: 'IndoPakQuran', 'Scheherazade New', serif;
+      font-size: 1.2rem;
+      line-height: 1.2;
+    }
+
+    .arabic-aligned-page .mushaf-basmala-line.quran-common-bismillah {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(600px, 100%);
+      min-width: 0;
+      margin: 0 auto;
+      direction: rtl;
+      font-family: 'QuranCommon', serif !important;
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      line-height: 1.25;
+      text-align: center;
+      white-space: nowrap;
     }
 
     .arabic-aligned-page-number {
@@ -4266,14 +4312,15 @@
 
       // Keep the Surah name and Basmala on their own Mushaf rows.
       if (type.includes("basmal") || type.includes("bismillah")) {
-        return `<div class="mushaf-basmala-line quran-common-bismillah" style="grid-row:${lineNumber};" dir="rtl">${BISMILLAH_ARABIC}</div>`;
+        return `<div class="mushaf-basmala-line quran-common-bismillah" style="grid-row:${lineNumber};" dir="rtl">﷽</div>`;
       }
 
       if (type === "surah_name") {
         const surahNumber = Number(line.surah_number) || 1;
         if (allowedVerseKeys && !allowedVerseKeys.has(`${surahNumber}:1`)) return "";
-        const ligature = `surah${String(surahNumber).padStart(3, "0")}`;
-        return `<div class="mushaf-surah-name" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}"><span class="mushaf-surah-ligature">${ligature}</span></div>`;
+        const surahMeta = chaptersData.find(chapter => Number(chapter.id) === surahNumber);
+        const surahName = escapeHtml(surahMeta?.name_arabic || surahMeta?.name_simple || `Surah ${surahNumber}`);
+        return `<div class="quran-common-surah-header" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}"><span class="quran-common-surah-header-frame" aria-hidden="true">header</span><span class="quran-common-surah-header-name">${surahName}</span></div>`;
       }
 
       const data = Array.isArray(line.data) ? line.data : [];
