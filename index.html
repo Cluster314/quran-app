@@ -1874,40 +1874,16 @@
     overflow:hidden;
     transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
     transform-style:preserve-3d;
-    transition:transform .18s cubic-bezier(.2,.75,.25,1),box-shadow .25s ease;
+    transition:box-shadow .25s ease;
     background:
-      radial-gradient(ellipse at var(--shine-x) var(--shine-y),rgba(255,255,255,.94) 0%,rgba(190,255,238,.52) 5%,rgba(0,230,168,.18) 18%,transparent 42%),
-      linear-gradient(135deg,#e8fff8 0%,#7bdcc0 9%,#174e40 25%,#071b16 43%,#b3f6e4 53%,#174b3e 66%,#071711 83%,#b7f7e4 100%);
-    border:1px solid rgba(235,255,248,.75);
-    box-shadow:
-      0 34px 70px rgba(0,0,0,.45),
-      0 0 45px rgba(0,230,168,.17),
-      inset 0 2px 4px rgba(255,255,255,.85),
-      inset 0 -8px 22px rgba(0,0,0,.55);
-    will-change:transform;
+      radial-gradient(ellipse at var(--shine-x) var(--shine-y),rgba(255,255,255,.96) 0%,rgba(220,255,246,.68) 7%,rgba(95,224,187,.3) 22%,transparent 53%),
+      radial-gradient(ellipse at 25% 18%,rgba(255,255,255,.55),transparent 42%),
+      linear-gradient(145deg,#b8f5e1 0%,#397f6a 28%,#0a2119 62%,#6dc9a9 100%);
+    border:0;
+    box-shadow:0 34px 70px rgba(0,0,0,.45),0 0 55px rgba(0,230,168,.2);
+    will-change:transform,background;
   }
-  .qul-reflective-slate:before{
-    content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
-    background:
-      linear-gradient(118deg,transparent 0 25%,rgba(255,255,255,.72) 33%,rgba(255,255,255,.05) 42%,transparent 49%),
-      linear-gradient(300deg,transparent 0 55%,rgba(0,0,0,.42) 100%);
-    mix-blend-mode:screen;opacity:.75;
-  }
-  .qul-slate-reflection{
-    position:absolute;inset:-45%;
-    background:linear-gradient(112deg,transparent 39%,rgba(255,255,255,.72) 45%,rgba(255,255,255,.12) 49%,transparent 56%);
-    transform:translate3d(calc((var(--shine-x) - 50%) * .5),calc((var(--shine-y) - 50%) * .5),20px) rotate(-18deg);
-    filter:blur(1px);pointer-events:none;mix-blend-mode:screen;
-  }
-  .qul-slate-glint{
-    position:absolute;width:35%;height:18%;left:8%;top:7%;
-    border-radius:50%;background:rgba(255,255,255,.52);
-    filter:blur(24px);transform:rotate(-35deg);pointer-events:none;
-  }
-  .qul-slate-edge{
-    position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 32px rgba(255,255,255,.1);
-  }
+  .qul-reflective-slate:before,.qul-slate-reflection,.qul-slate-glint,.qul-slate-edge{display:none !important;}
   @media(max-width:900px){.qul-slate-stage{width:min(64%,360px);}}
   @media(max-width:520px){.qul-slate-stage{width:min(70%,290px);}}
 
@@ -5082,34 +5058,32 @@
       let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
       let targetShineX = 50, targetShineY = 50;
       const move = event => {
-        const rect = stage.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-        targetY = (x - .5) * 34;
-        targetX = (.5 - y) * 34;
-        targetShineX = x * 100;
-        targetShineY = y * 100;
+        const rect = slate.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dx = Math.max(-1, Math.min(1, (event.clientX - centerX) / (window.innerWidth / 2)));
+        const dy = Math.max(-1, Math.min(1, (event.clientY - centerY) / (window.innerHeight / 2)));
+        targetY = dx * 30;
+        targetX = -dy * 30;
+        targetShineX = 50 + dx * 48;
+        targetShineY = 50 + dy * 48;
       };
-      const reset = () => { targetX = 0; targetY = 0; targetShineX = 50; targetShineY = 50; };
-      stage.addEventListener("pointermove", move);
-      stage.addEventListener("pointerleave", reset);
-      stage.addEventListener("pointerdown", move);
+      window.addEventListener("pointermove", move, {passive:true});
+      window.addEventListener("pointerdown", move, {passive:true});
       const animate = () => {
-        currentX += (targetX - currentX) * .12;
-        currentY += (targetY - currentY) * .12;
+        currentX += (targetX - currentX) * .1;
+        currentY += (targetY - currentY) * .1;
         const shineX = parseFloat(slate.style.getPropertyValue("--shine-x")) || 50;
         const shineY = parseFloat(slate.style.getPropertyValue("--shine-y")) || 50;
         slate.style.setProperty("--tilt-x", currentX.toFixed(2) + "deg");
         slate.style.setProperty("--tilt-y", currentY.toFixed(2) + "deg");
-        slate.style.setProperty("--shine-x", (shineX + (targetShineX - shineX) * .16).toFixed(2) + "%");
-        slate.style.setProperty("--shine-y", (shineY + (targetShineY - shineY) * .16).toFixed(2) + "%");
+        slate.style.setProperty("--shine-x", (shineX + (targetShineX - shineX) * .12).toFixed(2) + "%");
+        slate.style.setProperty("--shine-y", (shineY + (targetShineY - shineY) * .12).toFixed(2) + "%");
         frame = requestAnimationFrame(animate);
       };
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(animate);
-      window.addEventListener("beforeunload", () => {
-        cancelAnimationFrame(frame);
-      }, {once:true});
+      window.addEventListener("beforeunload", () => cancelAnimationFrame(frame), {once:true});
     }
 
     function showLoading(msg) {
