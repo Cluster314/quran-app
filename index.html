@@ -1179,6 +1179,20 @@
       border-radius: 4px !important;
       box-shadow: none !important;
     }
+
+    .arabic-aligned-page .mushaf-line.juz-start-line {
+      padding: .12em .2em !important;
+      box-sizing: border-box;
+    }
+
+    .arabic-aligned-flow .mushaf-word[data-translation]:not([data-translation=""]):hover,
+    .arabic-aligned-flow .mushaf-word.active-ayah-playing.active-ayah-playing-filled {
+      padding: .08em .14em !important;
+      margin-inline: .06em;
+      border-radius: .28em !important;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
     .custom-btn-primary { background-color: var(--accent); color: var(--accent-contrast); }
     .custom-btn-primary:hover { opacity: 0.9; }
     .active-tab-btn { border-color: var(--accent) !important; background-color: var(--accent); color: var(--accent-contrast) !important; }
