@@ -666,10 +666,11 @@
 
     .mushaf-surah-ligature { font-family: 'SurahNameV2', serif; }
 
+    .font-indopak,
     .mushaf-basmala {
       display: block;
       direction: rtl;
-      font-family: 'font-indopak', serif;
+      font-family: var(--quran-font-family, 'IndoPakQuran', 'Scheherazade New', serif) !important;
       font-size: .58em;
       line-height: 1.5;
       text-align: center;
@@ -1426,9 +1427,18 @@
     }
     .settings-backdrop.hidden { display:none; }
     .settings-dialog {
-      width:min(100%,380px); color:var(--text-primary); border-color:var(--accent-subtle);
+      width:min(100%,420px); max-height:min(88vh,760px); overflow-y:auto;
+      color:var(--text-primary); border-color:var(--accent-subtle);
       animation:settingsPopupIn .18s ease-out;
     }
+    .settings-icon-button {
+      border:0 !important; outline:0; background:transparent !important;
+      box-shadow:none !important; padding:3px 5px; font-size:1.35rem;
+      line-height:1; color:var(--accent) !important; cursor:pointer;
+      transition:transform .18s ease, filter .18s ease;
+    }
+    .settings-icon-button:hover { transform:rotate(18deg) scale(1.08); filter:drop-shadow(0 0 7px var(--accent-glow)); }
+    .settings-icon-button:focus-visible { outline:2px solid var(--accent) !important; outline-offset:4px; border-radius:6px; }
     @keyframes settingsPopupIn {
       from { opacity:0; transform:translateY(8px) scale(.98); }
       to { opacity:1; transform:translateY(0) scale(1); }
@@ -1891,6 +1901,29 @@
         <h2 id="settingsTitle" class="text-lg font-bold theme-accent-text">Settings</h2>
         <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
       </div>
+      <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-2">
+        <span>Theme</span>
+        <select id="themeSelect" onchange="changeTheme(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
+          <option value="dark">🌙 Dark</option>
+          <option value="light">☀️ Light</option>
+          <option value="sepia">📜 Sepia</option>
+          <option value="oled">🖤 OLED</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
+        <span>Accent color</span>
+        <select id="accentSelect" onchange="changeAccentColor(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
+          <option value="#40bfff">💎 Diamond Blue</option>
+          <option value="#fbbf24">🪙 Gold</option>
+          <option value="#10b981">🌿 Emerald Green</option>
+          <option value="#f97316">🌅 Sunset Orange</option>
+          <option value="#a855f7">🔮 Amethyst Purple</option>
+        </select>
+      </label>
+      <div id="timeTrackerBadge" class="theme-inner border rounded-lg px-3 py-2 mt-4 flex items-center justify-between gap-3 theme-text-muted text-sm" title="Total Time Spent on App" style="border-color:var(--border-color);">
+        <span class="font-semibold">⏳ Total time spent on app</span>
+        <span id="timeTrackerText" class="font-bold theme-accent-text tabular-nums">0m 0s</span>
+      </div>
       <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-5">
         <span>Quran page layout</span>
         <select id="pageLayoutSelect" onchange="changePageLayout(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
@@ -1931,25 +1964,7 @@
           <span>↗</span><span>quran.com</span>
         </a>
 
-        <div id="timeTrackerBadge" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-2 py-1 flex items-center space-x-1" title="Total Time Spent on App">
-          <span>⏳</span>
-          <span id="timeTrackerText">0m 0s</span>
-        </div>
 
-        <select id="accentSelect" onchange="changeAccentColor(this.value)" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-1.5 py-1 focus:outline-none">
-          <option value="#40bfff">💎 Diamond Blue</option>
-          <option value="#fbbf24">🪙 Gold</option>
-          <option value="#10b981">🌿 Emerald Green</option>
-          <option value="#f97316">🌅 Sunset Orange</option>
-          <option value="#a855f7">🔮 Amethyst Purple</option>
-        </select>
-
-        <select id="themeSelect" onchange="changeTheme(this.value)" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-1.5 py-1 focus:outline-none">
-          <option value="dark">🌙 Dark</option>
-          <option value="light">☀️ Light</option>
-          <option value="sepia">📜 Sepia</option>
-          <option value="oled">🖤 OLED</option>
-        </select>
 
         <select id="displayModeSelect" onchange="changeDisplayMode(this.value)" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-1.5 py-1 focus:outline-none">
           <option value="verse">🔢 Verse</option>
@@ -1958,8 +1973,7 @@
         </select>
 
         <button type="button" onclick="toggleSettingsPopup(true)" aria-haspopup="dialog" aria-controls="settingsPopup"
-          class="theme-card theme-text-muted text-xs font-semibold border rounded-lg px-2.5 py-1.5 hover:border-[var(--accent)] transition"
-          title="Settings">⚙️ Settings</button>
+          class="settings-icon-button" title="Settings" aria-label="Settings">⚙️</button>
       </div>
     </div>
 
@@ -2533,6 +2547,11 @@
         if (fontSelect) fontSelect.value = localStorage.getItem("quran_font") || "indopak";
         const layoutSelect = document.getElementById("pageLayoutSelect");
         if (layoutSelect) layoutSelect.value = pageLayout;
+        const themeSelect = document.getElementById("themeSelect");
+        if (themeSelect) themeSelect.value = currentTheme;
+        const accentSelect = document.getElementById("accentSelect");
+        if (accentSelect) accentSelect.value = currentAccent;
+        updateTimeTrackerDisplay();
       }
     }
 
@@ -4246,8 +4265,8 @@
         <div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center relative">
           <h1 class="text-2xl sm:text-3xl font-extrabold">${surahMeta.name_simple}</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">${surahMeta.translated_name.name} • ${surahMeta.verses_count} Verses</p>
-          <div class="surah-name-font text-2xl sm:text-3xl pt-1" aria-label="${escapeHtml(surahMeta.name_simple)}">surah${String(surahId).padStart(3, "0")}</div>
-          ${surahId !== 1 && surahId !== 9 ? `<div class="mt-4 font-indopak text-xl sm:text-2xl theme-accent-text border-t theme-inner pt-3 w-full max-w-sm mx-auto" dir="rtl">${BISMILLAH_ARABIC}</div>` : ''}
+          ${displayMode !== "reading-arabic" ? `<div class="surah-name-font text-2xl sm:text-3xl pt-1" aria-label="${escapeHtml(surahMeta.name_simple)}">${getSurahNameGlyph(surahId)}</div>` : ""}
+          ${displayMode !== "reading-arabic" && surahId !== 1 && surahId !== 9 ? `<div class="mt-4 font-indopak text-xl sm:text-2xl theme-accent-text border-t theme-inner pt-3 w-full max-w-sm mx-auto" dir="rtl">${BISMILLAH_ARABIC}</div>` : ''}
         </div>
         ${renderContent(verses, translations)}
       `;
