@@ -1182,13 +1182,15 @@
 
     .arabic-aligned-page .mushaf-line.juz-start-line {
       padding: .12em .2em !important;
+      margin: -.12em -.2em !important;
       box-sizing: border-box;
     }
 
     .arabic-aligned-flow .mushaf-word[data-translation]:not([data-translation=""]):hover,
     .arabic-aligned-flow .mushaf-word.active-ayah-playing.active-ayah-playing-filled {
       padding: .08em .14em !important;
-      margin-inline: .06em;
+      margin-inline: -.14em;
+      box-sizing: border-box;
       border-radius: .28em !important;
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
