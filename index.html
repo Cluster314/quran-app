@@ -143,17 +143,18 @@
     .theme-card { 
       background-color: var(--bg-card); 
       border-color: var(--accent-subtle); 
-      box-shadow: var(--card-glow);
-      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+      box-shadow: none;
+      transition: border-color 0.18s ease;
     }
 
     .theme-card:hover {
       border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent-subtle);
     }
 
     :root[data-theme="oled"] .theme-card {
       border-color: var(--accent);
-      box-shadow: 0 0 20px var(--accent-glow), inset 0 0 10px var(--accent-glow);
+      box-shadow: none;
     }
 
     .theme-inner { background-color: var(--bg-inner); border-color: var(--accent-subtle); }
@@ -1093,10 +1094,6 @@
       display: inline-block;
       font-weight: 400;
       white-space: normal;
-    }
-
-    :root[data-theme="oled"] .indopak-text {
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
     }
 
     .ayah-container {
