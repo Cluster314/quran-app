@@ -1871,19 +1871,33 @@
     --tilt-x:0deg;--tilt-y:0deg;--shine-x:50%;--shine-y:50%;
     position:relative;width:100%;height:100%;
     border-radius:clamp(28px,5vw,54px);
-    overflow:hidden;
+    overflow:visible;
+    isolation:isolate;
     transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
     transform-style:preserve-3d;
-    transition:box-shadow .25s ease;
     background:
-      radial-gradient(ellipse at var(--shine-x) var(--shine-y),rgba(255,255,255,.96) 0%,rgba(220,255,246,.68) 7%,rgba(95,224,187,.3) 22%,transparent 53%),
-      radial-gradient(ellipse at 25% 18%,rgba(255,255,255,.55),transparent 42%),
-      linear-gradient(145deg,#b8f5e1 0%,#397f6a 28%,#0a2119 62%,#6dc9a9 100%);
-    border:0;
-    box-shadow:0 34px 70px rgba(0,0,0,.45),0 0 55px rgba(0,230,168,.2);
-    will-change:transform,background;
+      radial-gradient(ellipse at var(--shine-x) var(--shine-y),rgba(255,255,255,.78) 0%,rgba(230,255,247,.36) 13%,rgba(125,220,190,.12) 32%,transparent 58%),
+      radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.25),transparent 45%),
+      linear-gradient(135deg,#a8d9c9 0%,#477d6d 24%,#183d31 53%,#0b211a 76%,#6a9f8d 100%);
+    box-shadow:0 36px 75px rgba(0,0,0,.48),0 12px 28px rgba(0,0,0,.32),0 0 48px rgba(0,230,168,.12);
+    will-change:transform;
   }
-  .qul-reflective-slate:before,.qul-slate-reflection,.qul-slate-glint,.qul-slate-edge{display:none !important;}
+  .qul-reflective-slate:before{
+    content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
+    transform:translateZ(-22px);
+    background:
+      linear-gradient(90deg,#142e26 0%,#668f80 12%,#203d33 30%,#0a1b15 62%,#789b8e 100%);
+    box-shadow:0 14px 24px rgba(0,0,0,.38),inset 0 1px 2px rgba(255,255,255,.28);
+  }
+  .qul-reflective-slate:after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:
+      radial-gradient(ellipse 48% 35% at var(--shine-x) var(--shine-y),rgba(255,255,255,.44),rgba(226,255,246,.16) 38%,transparent 76%),
+      radial-gradient(ellipse 75% 52% at 15% 5%,rgba(255,255,255,.18),transparent 70%),
+      linear-gradient(145deg,rgba(255,255,255,.12),transparent 34%,rgba(0,0,0,.12) 82%,rgba(255,255,255,.08));
+    mix-blend-mode:screen;
+  }
+  .qul-slate-reflection,.qul-slate-glint,.qul-slate-edge{display:none !important;}
   @media(max-width:900px){.qul-slate-stage{width:min(64%,360px);}}
   @media(max-width:520px){.qul-slate-stage{width:min(70%,290px);}}
 
@@ -5063,10 +5077,10 @@
         const centerY = rect.top + rect.height / 2;
         const dx = Math.max(-1, Math.min(1, (event.clientX - centerX) / (window.innerWidth / 2)));
         const dy = Math.max(-1, Math.min(1, (event.clientY - centerY) / (window.innerHeight / 2)));
-        targetY = dx * 30;
-        targetX = -dy * 30;
-        targetShineX = 50 + dx * 48;
-        targetShineY = 50 + dy * 48;
+        targetY = dx * 24;
+        targetX = -dy * 24;
+        targetShineX = 50 - dx * 24;
+        targetShineY = 50 - dy * 24;
       };
       window.addEventListener("pointermove", move, {passive:true});
       window.addEventListener("pointerdown", move, {passive:true});
