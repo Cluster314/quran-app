@@ -4201,6 +4201,14 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold">The Noble Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
+        <a href="#/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
+          <div class="min-w-0 text-left">
+            <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
+            <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">A thank-you to QUL</div>
+            <div class="theme-text-muted text-xs mt-1">Discover the people and resources that helped make this project possible.</div>
+          </div>
+          <span class="theme-accent-text text-xl flex-shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
             <a href="#/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]">
