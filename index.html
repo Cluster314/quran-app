@@ -2041,6 +2041,8 @@
     let REVERSE_PAGE_LOOKUP = {};
     const INDOPAK_13_LINE_PAGE_COUNT = 849;
     let INDOPAK_13_LINE_PAGE_STARTS = {};
+    let INDOPAK_13_LINE_PAGE_ENDS = {};
+    let INDOPAK_13_LINE_VERSE_PAGE_RANGES = {};
     let REVERSE_13_LINE_PAGE_LOOKUP = {};
     let pageLayout = localStorage.getItem("quran_page_layout") === "13" ? "13" : "15";
     let MAX_PAGES = pageLayout === "13" ? INDOPAK_13_LINE_PAGE_COUNT : 610;
@@ -3055,10 +3057,14 @@
 
           const normalized = {};
           const pageStarts = {};
+          const pageEnds = {};
+          const versePageRanges = {};
           const reverseLookup = {};
 
           source.pages.forEach(page => {
             const lines = {};
+            let firstPageWordId = Infinity;
+            let lastPageWordId = -Infinity;
             (page.lines || []).forEach(line => {
               const type = String(line.line_type || "ayah").toLowerCase();
               const firstWordId = Number(line.first_word_id);
@@ -3071,6 +3077,22 @@
                     indopakWordById.get(firstWordId + index)?.text || "")
                 : [];
 
+              if (hasWordRange) {
+                firstPageWordId = Math.min(firstPageWordId, firstWordId);
+                lastPageWordId = Math.max(lastPageWordId, lastWordId);
+                for (let wordId = firstWordId; wordId <= lastWordId; wordId++) {
+                  const entry = indopakWordById.get(wordId);
+                  const verseKey = getMushafVerseKey(entry);
+                  if (!verseKey) continue;
+                  if (!versePageRanges[verseKey]) {
+                    versePageRanges[verseKey] = { first: Number(page.page_number), last: Number(page.page_number) };
+                  } else {
+                    versePageRanges[verseKey].first = Math.min(versePageRanges[verseKey].first, Number(page.page_number));
+                    versePageRanges[verseKey].last = Math.max(versePageRanges[verseKey].last, Number(page.page_number));
+                  }
+                }
+              }
+
               lines[String(line.line_number)] = {
                 type,
                 alignment: Number(line.is_centered) === 1 ? "centered" : "justified",
@@ -3082,6 +3104,11 @@
 
             const pageNumber = Number(page.page_number);
             normalized[String(pageNumber)] = { lines };
+            if (Number.isFinite(firstPageWordId) && Number.isFinite(lastPageWordId)) {
+              const lastEntry = indopakWordById.get(lastPageWordId);
+              const lastVerseKey = getMushafVerseKey(lastEntry);
+              if (lastVerseKey) pageEnds[pageNumber] = lastVerseKey.split(":").map(Number);
+            }
 
             const firstAyahLine = (page.lines || []).find(line =>
               String(line.line_type || "").toLowerCase() === "ayah" &&
@@ -3103,6 +3130,8 @@
 
           mushafLayoutData13 = normalized;
           INDOPAK_13_LINE_PAGE_STARTS = pageStarts;
+          INDOPAK_13_LINE_PAGE_ENDS = pageEnds;
+          INDOPAK_13_LINE_VERSE_PAGE_RANGES = versePageRanges;
           REVERSE_13_LINE_PAGE_LOOKUP = reverseLookup;
           if (pageLayout === "13") {
             mushafLayoutData = normalized;
@@ -3233,9 +3262,11 @@
       if (!verses || verses.length === 0) return [];
       const firstVerseKey = verses[0].verse_key;
       const lastVerseKey = verses[verses.length - 1].verse_key;
+      const firstRange = pageLayout === "13" ? INDOPAK_13_LINE_VERSE_PAGE_RANGES[firstVerseKey] : null;
+      const lastRange = pageLayout === "13" ? INDOPAK_13_LINE_VERSE_PAGE_RANGES[lastVerseKey] : null;
       const reverseLookup = getActiveReversePageLookup();
-      const startPage = reverseLookup[firstVerseKey] || findClosestPageForVerse(firstVerseKey);
-      const endPage = reverseLookup[lastVerseKey] || findClosestPageForVerse(lastVerseKey);
+      const startPage = (firstRange && firstRange.first) || reverseLookup[firstVerseKey] || findClosestPageForVerse(firstVerseKey);
+      const endPage = (lastRange && lastRange.last) || reverseLookup[lastVerseKey] || findClosestPageForVerse(lastVerseKey);
 
       const pages = [];
       const minP = Math.min(startPage, endPage);
@@ -3747,7 +3778,11 @@
       const nextStart = pageStarts[pageNum + 1];
       let fromS = start[0], fromA = start[1], toS, toA;
 
-      if (nextStart) {
+      if (pageLayout === "13") {
+        const end = INDOPAK_13_LINE_PAGE_ENDS[pageNum] || [114, 6];
+        toS = end[0];
+        toA = end[1];
+      } else if (nextStart) {
         if (nextStart[1] > 1) { toS = nextStart[0]; toA = nextStart[1] - 1; }
         else { toS = nextStart[0] - 1; toA = chaptersData.find(c => c.id === toS)?.verses_count || 1; }
       } else { toS = 114; toA = 6; }
@@ -3953,7 +3988,7 @@
             <h1 class="text-xl sm:text-2xl font-extrabold">Page ${pageNum}</h1>
             <p class="theme-accent-text font-medium text-3xs sm:text-2xs mt-0.5">Page ${pageNum} of ${MAX_PAGES}</p>
           </div>
-          ${renderAlignedArabicModeForVerses(pageVerses)}
+          ${renderAlignedArabicModeForVerses(pageVerses, false, pageLayout === "13" ? [pageNum] : null)}
         `;
         initScrollObserver();
         restoreScrollPosition();
@@ -4096,8 +4131,8 @@
       return renderMushafModeForPages(getPagesForVerseRange(verses));
     }
 
-    function renderAlignedArabicModeForVerses(verses, centerFinalLine = false) {
-      const pages = getPagesForVerseRange(verses);
+    function renderAlignedArabicModeForVerses(verses, centerFinalLine = false, pageOverride = null) {
+      const pages = Array.isArray(pageOverride) && pageOverride.length ? pageOverride : getPagesForVerseRange(verses);
       if (!pages.length) return renderReadingArabicMode(verses);
 
       const mobilePageImages = pageLayout === "13" ? "" : `
