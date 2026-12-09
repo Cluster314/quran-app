@@ -295,6 +295,16 @@
       overflow-x: clip;
     }
 
+    .arabic-aligned-page.layout-13-line {
+      row-gap: .48rem;
+      max-width: 720px;
+    }
+    @media (max-width:640px) {
+      .arabic-aligned-page.layout-13-line {
+        row-gap: .34rem;
+      }
+    }
+
     .arabic-aligned-page {
       display: grid;
       width: 100%;
@@ -1615,6 +1625,13 @@
         <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
       </div>
       <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-5">
+        <span>Quran page layout</span>
+        <select id="pageLayoutSelect" onchange="changePageLayout(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
+          <option value="15">15 lines (standard)</option>
+          <option value="13">13 lines (Qudratullah)</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-5">
         <span>Quran font</span>
         <select id="quranFontSelect" onchange="changeQuranFont(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
           <option value="indopak">Indo-Pak Nastaleeq</option>
@@ -2022,7 +2039,11 @@
 
     let INDOPAK_15_LINE_PAGE_STARTS = {};
     let REVERSE_PAGE_LOOKUP = {};
-    let MAX_PAGES = 610;
+    const INDOPAK_13_LINE_PAGE_COUNT = 849;
+    let INDOPAK_13_LINE_PAGE_STARTS = {};
+    let REVERSE_13_LINE_PAGE_LOOKUP = {};
+    let pageLayout = localStorage.getItem("quran_page_layout") === "13" ? "13" : "15";
+    let MAX_PAGES = pageLayout === "13" ? INDOPAK_13_LINE_PAGE_COUNT : 610;
 
     let audioObject = new Audio();
     let nextAudioObject = new Audio();
@@ -2193,6 +2214,39 @@
       showToast("Quran font updated!", "Aa");
     }
 
+
+    async function changePageLayout(layoutKey, refresh = true) {
+      pageLayout = layoutKey === "13" ? "13" : "15";
+      localStorage.setItem("quran_page_layout", pageLayout);
+
+      const select = document.getElementById("pageLayoutSelect");
+      if (select) select.value = pageLayout;
+
+      try {
+        if (pageLayout === "13") {
+          await load13LineLayoutData();
+          mushafLayoutData = mushafLayoutData13;
+          MAX_PAGES = INDOPAK_13_LINE_PAGE_COUNT;
+        } else {
+          if (mushafLayoutData15) mushafLayoutData = mushafLayoutData15;
+          MAX_PAGES = Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length || 610;
+        }
+        populateDropdowns();
+
+        const currentPath = window.location.hash.replace("#", "").split("?")[0];
+        if (refresh && currentPath && currentPath !== "/") await router();
+        showToast(pageLayout + "-line page layout selected.", "📄");
+      } catch (error) {
+        pageLayout = "15";
+        localStorage.setItem("quran_page_layout", "15");
+        if (select) select.value = "15";
+        if (mushafLayoutData15) mushafLayoutData = mushafLayoutData15;
+        MAX_PAGES = Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length || 610;
+        populateDropdowns();
+        showToast("The 13-line layout could not be loaded.", "⚠️");
+      }
+    }
+
     async function restoreQuranFont() {
       const savedFont = localStorage.getItem("quran_font") || "indopak";
       await changeQuranFont(savedFont, false);
@@ -2208,6 +2262,8 @@
         if (toggle) toggle.checked = !document.documentElement.classList.contains("glow-disabled");
         const fontSelect = document.getElementById("quranFontSelect");
         if (fontSelect) fontSelect.value = localStorage.getItem("quran_font") || "indopak";
+        const layoutSelect = document.getElementById("pageLayoutSelect");
+        if (layoutSelect) layoutSelect.value = pageLayout;
       }
     }
 
@@ -2693,11 +2749,12 @@
 
         INDOPAK_15_LINE_PAGE_STARTS = map;
         REVERSE_PAGE_LOOKUP = revMap;
-        if (totalPages > 0) MAX_PAGES = totalPages;
+        if (totalPages > 0) MAX_PAGES = pageLayout === "13" ? INDOPAK_13_LINE_PAGE_COUNT : totalPages;
         populateDropdowns();
       } catch (err) {
         INDOPAK_15_LINE_PAGE_STARTS = { 1: [1, 1] };
         REVERSE_PAGE_LOOKUP = { "1:1": 1 };
+        MAX_PAGES = pageLayout === "13" ? INDOPAK_13_LINE_PAGE_COUNT : 610;
         populateDropdowns();
       }
     }
@@ -2871,6 +2928,9 @@
       return /^[۟۝]/u.test(value) || /^[٠-٩۰-۹]+$/u.test(value);
     }
     let mushafLayoutData = null;
+    let mushafLayoutData15 = null;
+    let mushafLayoutData13 = null;
+    let mushafLayout13Promise = null;
     let mushafLayoutPromise = null;
     let indopakWordById = new Map();
 
@@ -2954,8 +3014,9 @@
           }
 
           indopakWordById = idLookup;
-          mushafLayoutData = layout;
-          console.info(`Loaded ${Object.keys(layout).length} Mushaf pages and ${idLookup.size} IndoPak word IDs.`);
+          mushafLayoutData15 = layout;
+          if (pageLayout !== "13") mushafLayoutData = layout;
+          console.info(`Loaded ${Object.keys(layout).length} 15-line pages and ${idLookup.size} IndoPak word IDs.`);
           return true;
         } catch (error) {
           console.error("Mushaf text data could not be loaded.", error);
@@ -2968,6 +3029,110 @@
       })();
 
       return mushafLayoutPromise;
+    }
+
+
+    async function load13LineLayoutData() {
+      if (mushafLayoutData13) {
+        if (pageLayout === "13") mushafLayoutData = mushafLayoutData13;
+        return true;
+      }
+      if (mushafLayout13Promise) return mushafLayout13Promise;
+
+      mushafLayout13Promise = (async () => {
+        try {
+          const wordsLoaded = await loadMushafData();
+          if (!wordsLoaded || !indopakWordById.size) {
+            throw new Error("The IndoPak word data could not be loaded.");
+          }
+
+          const response = await fetch("./indopak-13-lines-layout-qudratullah.json");
+          if (!response.ok) throw new Error(`13-line layout: HTTP ${response.status}`);
+          const source = await response.json();
+          if (!source || !Array.isArray(source.pages) || source.pages.length !== INDOPAK_13_LINE_PAGE_COUNT) {
+            throw new Error("The 13-line layout data has an unexpected format.");
+          }
+
+          const normalized = {};
+          const pageStarts = {};
+          const reverseLookup = {};
+
+          source.pages.forEach(page => {
+            const lines = {};
+            (page.lines || []).forEach(line => {
+              const type = String(line.line_type || "ayah").toLowerCase();
+              const firstWordId = Number(line.first_word_id);
+              const lastWordId = Number(line.last_word_id);
+              const hasWordRange = type === "ayah" &&
+                Number.isFinite(firstWordId) && Number.isFinite(lastWordId) &&
+                lastWordId >= firstWordId;
+              const data = hasWordRange
+                ? Array.from({ length: lastWordId - firstWordId + 1 }, (_, index) =>
+                    indopakWordById.get(firstWordId + index)?.text || "")
+                : [];
+
+              lines[String(line.line_number)] = {
+                type,
+                alignment: Number(line.is_centered) === 1 ? "centered" : "justified",
+                first_word_id: hasWordRange ? firstWordId : "",
+                data,
+                surah_number: line.surah_number
+              };
+            });
+
+            const pageNumber = Number(page.page_number);
+            normalized[String(pageNumber)] = { lines };
+
+            const firstAyahLine = (page.lines || []).find(line =>
+              String(line.line_type || "").toLowerCase() === "ayah" &&
+              Number.isFinite(Number(line.first_word_id))
+            );
+            if (firstAyahLine) {
+              const entry = indopakWordById.get(Number(firstAyahLine.first_word_id));
+              const verseKey = getMushafVerseKey(entry);
+              if (verseKey) {
+                pageStarts[pageNumber] = verseKey.split(":").map(Number);
+                reverseLookup[verseKey] = pageNumber;
+              }
+            }
+          });
+
+          if (Object.keys(pageStarts).length !== INDOPAK_13_LINE_PAGE_COUNT) {
+            throw new Error("The 13-line layout is missing one or more page starting verses.");
+          }
+
+          mushafLayoutData13 = normalized;
+          INDOPAK_13_LINE_PAGE_STARTS = pageStarts;
+          REVERSE_13_LINE_PAGE_LOOKUP = reverseLookup;
+          if (pageLayout === "13") {
+            mushafLayoutData = normalized;
+            MAX_PAGES = INDOPAK_13_LINE_PAGE_COUNT;
+          }
+          console.info("Loaded 849 pages of the 13-line Indo-Pak layout.");
+          return true;
+        } catch (error) {
+          console.error("13-line layout could not be loaded.", error);
+          throw error;
+        } finally {
+          mushafLayout13Promise = null;
+        }
+      })();
+
+      return mushafLayout13Promise;
+    }
+
+    async function loadSelectedPageLayout() {
+      if (pageLayout === "13") {
+        await load13LineLayoutData();
+        mushafLayoutData = mushafLayoutData13;
+        MAX_PAGES = INDOPAK_13_LINE_PAGE_COUNT;
+      } else {
+        await loadMushafData();
+        mushafLayoutData = mushafLayoutData15;
+        MAX_PAGES = Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length || 610;
+      }
+      populateDropdowns();
+      return true;
     }
 
     function processVerseWords(words, ayahNum, verseKey) {
@@ -3043,11 +3208,20 @@
       };
     }
 
+    function getActivePageStarts() {
+      return pageLayout === "13" ? INDOPAK_13_LINE_PAGE_STARTS : INDOPAK_15_LINE_PAGE_STARTS;
+    }
+
+    function getActiveReversePageLookup() {
+      return pageLayout === "13" ? REVERSE_13_LINE_PAGE_LOOKUP : REVERSE_PAGE_LOOKUP;
+    }
+
     function findClosestPageForVerse(verseKey) {
       const [sId, aNum] = verseKey.split(':').map(Number);
+      const pageStarts = getActivePageStarts();
       let bestPage = 1;
       for (let p = 1; p <= MAX_PAGES; p++) {
-        const start = INDOPAK_15_LINE_PAGE_STARTS[p];
+        const start = pageStarts[p];
         if (start && (start[0] < sId || (start[0] === sId && start[1] <= aNum))) {
           bestPage = p;
         }
@@ -3059,8 +3233,9 @@
       if (!verses || verses.length === 0) return [];
       const firstVerseKey = verses[0].verse_key;
       const lastVerseKey = verses[verses.length - 1].verse_key;
-      const startPage = REVERSE_PAGE_LOOKUP[firstVerseKey] || findClosestPageForVerse(firstVerseKey);
-      const endPage = REVERSE_PAGE_LOOKUP[lastVerseKey] || findClosestPageForVerse(lastVerseKey);
+      const reverseLookup = getActiveReversePageLookup();
+      const startPage = reverseLookup[firstVerseKey] || findClosestPageForVerse(firstVerseKey);
+      const endPage = reverseLookup[lastVerseKey] || findClosestPageForVerse(lastVerseKey);
 
       const pages = [];
       const minP = Math.min(startPage, endPage);
@@ -3191,7 +3366,7 @@
         if (chaptersData.length === 0) await loadChapters();
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
-          if (displayMode === "reading-arabic") await loadMushafData();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
           else await loadWordData();
         }
         populateEveryAyahQariDropdown();
@@ -3567,8 +3742,9 @@
     }
 
     async function fetchPageVerses(pageNum) {
-      const start = INDOPAK_15_LINE_PAGE_STARTS[pageNum] || [1, 1];
-      const nextStart = INDOPAK_15_LINE_PAGE_STARTS[pageNum + 1];
+      const pageStarts = getActivePageStarts();
+      const start = pageStarts[pageNum] || [1, 1];
+      const nextStart = pageStarts[pageNum + 1];
       let fromS = start[0], fromA = start[1], toS, toA;
 
       if (nextStart) {
@@ -3924,7 +4100,7 @@
       const pages = getPagesForVerseRange(verses);
       if (!pages.length) return renderReadingArabicMode(verses);
 
-      const mobilePageImages = `
+      const mobilePageImages = pageLayout === "13" ? "" : `
         <div class="arabic-mobile-page-images" aria-label="Quran pages">
           ${pages.map(pageNumber => `
             <img class="arabic-mobile-page-image" src="./${pageNumber}.png"
@@ -3966,7 +4142,7 @@
               });
               if (!renderedLines.length) return "";
               return `
-                <section class="arabic-aligned-page ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
+                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
                   style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                   ${renderedLines.join("")}
                   <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}">${pageNumber}</div>
@@ -4551,6 +4727,8 @@
       await loadJuzMappings();
       initTotalTimeTracker();
       document.getElementById("displayModeSelect").value = displayMode;
+      const pageLayoutSelect = document.getElementById("pageLayoutSelect");
+      if (pageLayoutSelect) pageLayoutSelect.value = pageLayout;
       if (!window.location.hash) window.location.hash = "#/";
       else router();
     });
