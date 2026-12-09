@@ -12,7 +12,7 @@
   <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="The Noble Quran - Indo-Pak Reader" />
-  <meta property="og:description" content="Read and listen to the Noble Quran in 15-line Indo-Pak script with translations and word tooltips." />
+  <meta property="og:description" content="Read and listen to the Noble Quran in 15-line or 13-line Indo-Pak layouts with translations and word tooltips." />
   <meta name="theme-color" content="#40bfff" id="metaThemeColor" />
 
   <link rel="manifest" href="manifest.json">
@@ -3119,7 +3119,7 @@
               const verseKey = getMushafVerseKey(entry);
               if (verseKey) {
                 pageStarts[pageNumber] = verseKey.split(":").map(Number);
-                reverseLookup[verseKey] = pageNumber;
+                if (!reverseLookup[verseKey]) reverseLookup[verseKey] = pageNumber;
               }
             }
           });
