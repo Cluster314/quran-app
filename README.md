@@ -72,7 +72,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - Word-by-word translation data
 - Indo-Pak Quran word data
 - 15-line Indo-Pak page-layout data (610 pages)
-- 13-line Qudratullah Indo-Pak page-layout data (849 pages)
+- 13-line Indo-Pak page-layout data (849 pages)
 - Quran page mapping data
 - Recitation audio streaming
 - Browser local storage for preferences and reading-time tracking
