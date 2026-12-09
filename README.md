@@ -12,7 +12,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - Arabic-only reading with aligned Quran text
 - Translation reading
 - Selectable 15-line or 13-line Indo-Pak page layouts in Settings
-- Surah names rendered with a dedicated Quranic Surah-name font
+- Surah names rendered with the local `surah_names.ttf` V4 color font using all 114 Unicode glyphs
 - Basmala displayed beneath applicable Surah headings
 - Word-by-word translation tooltips in supported reading modes
 
@@ -81,7 +81,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - HTML, CSS, and JavaScript
 - Tailwind CSS
 - Quran.com data and API services
-- Custom Indo-Pak and Surah-name fonts
+- Custom Indo-Pak and Surah-name fonts (`surah_names.ttf` and `quran-common.ttf`)
 
 ## Live App
 
