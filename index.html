@@ -5134,7 +5134,7 @@
           const dx = Math.max(-1.35,Math.min(1.35,(event.clientX-cx)/(window.innerWidth/2)));
           const dy = Math.max(-1.35,Math.min(1.35,(event.clientY-cy)/(window.innerHeight/2)));
           targetY = dx * .92;
-          targetX = -dy * .92;
+          targetX = dy * .92;
         };
         window.addEventListener("pointermove",move,{passive:true});
         window.addEventListener("pointerdown",move,{passive:true});
