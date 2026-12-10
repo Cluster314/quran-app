@@ -5415,73 +5415,49 @@
         environmentCanvas.width = 2048;
         environmentCanvas.height = 1024;
         const environmentContext = environmentCanvas.getContext("2d");
-        const environmentBase = environmentContext.createLinearGradient(0,0,0,1024);
-        environmentBase.addColorStop(0,"#073321");
-        environmentBase.addColorStop(.18,"#0b5637");
-        environmentBase.addColorStop(.5,"#16764b");
-        environmentBase.addColorStop(.82,"#062116");
-        environmentBase.addColorStop(1,"#020a07");
-        environmentContext.fillStyle = environmentBase;
-        environmentContext.fillRect(0,0,2048,1024);
-
-        const drawLiquidRibbon = (center, amplitude, thickness, cycles, phase, colors, highlight) => {
-          const points = [];
-          const count = 1024;
-          for (let i = 0; i <= count; i++) {
-            const x = i / count * 2048;
-            const u = i / count * Math.PI * 2 * cycles + phase;
-            const wave = Math.sin(u) * amplitude + Math.sin(u * 2 - phase * .7) * amplitude * .22 + Math.sin(u * .5 + phase) * amplitude * .13;
-            points.push({x,y:center + wave});
-          }
-          environmentContext.beginPath();
-          points.forEach((p,i) => i ? environmentContext.lineTo(p.x,p.y-thickness/2) : environmentContext.moveTo(p.x,p.y-thickness/2));
-          for (let i = points.length - 1; i >= 0; i--) {
-            const p = points[i];
-            environmentContext.lineTo(p.x,p.y+thickness/2);
-          }
-          environmentContext.closePath();
-          const fill = environmentContext.createLinearGradient(0,center-thickness/2,0,center+thickness/2);
-          colors.forEach((stop) => fill.addColorStop(stop[0],stop[1]));
-          environmentContext.fillStyle = fill;
-          environmentContext.fill();
-
-          environmentContext.beginPath();
-          points.forEach((p,i) => i ? environmentContext.lineTo(p.x,p.y-thickness*.34) : environmentContext.moveTo(p.x,p.y-thickness*.34));
-          const shine = environmentContext.createLinearGradient(0,center-thickness/2,0,center+thickness/2);
-          shine.addColorStop(0,"rgba(226,255,239,0)");
-          shine.addColorStop(.28,highlight);
-          shine.addColorStop(.52,"rgba(255,255,255,.92)");
-          shine.addColorStop(.72,"rgba(133,255,195,.18)");
-          shine.addColorStop(1,"rgba(226,255,239,0)");
-          environmentContext.strokeStyle = shine;
-          environmentContext.lineWidth = Math.max(3,thickness*.035);
-          environmentContext.shadowColor = "rgba(133,255,195,.65)";
-          environmentContext.shadowBlur = 28;
-          environmentContext.stroke();
-          environmentContext.shadowBlur = 0;
+        const environmentCanvas = document.createElement("canvas");
+        environmentCanvas.width = 2048;
+        environmentCanvas.height = 1024;
+        const environmentContext = environmentCanvas.getContext("2d");
+        const environmentImage = environmentContext.createImageData(2048,1024);
+        const sphereColors = [
+          [5,22,15],
+          [18,53,40],
+          [54,91,77],
+          [116,157,139],
+          [176,211,194],
+          [222,255,239]
+        ];
+        const smoothstep = (a,b,v) => {
+          const t = Math.max(0,Math.min(1,(v-a)/(b-a)));
+          return t*t*(3-2*t);
         };
-
-        drawLiquidRibbon(365,112,210,2,.4,[
-          [0,"#0b5636"],[.2,"#0d7547"],[.38,"#8af0b8"],[.46,"#e8fff1"],[.53,"#1b9a5d"],[.78,"#06442a"],[1,"#0a482d"]
-        ],"rgba(226,255,239,.85)");
-        drawLiquidRibbon(575,92,165,3,2.2,[
-          [0,"#0a482d"],[.22,"#075332"],[.4,"#39c77d"],[.48,"#d4ffe4"],[.55,"#087543"],[.8,"#04351f"],[1,"#08452b"]
-        ],"rgba(202,255,221,.8)");
-        drawLiquidRibbon(465,205,95,1,4.1,[
-          [0,"#0a4b30"],[.3,"#0a5a37"],[.48,"#a2f7c4"],[.56,"#f1fff6"],[.65,"#087b49"],[1,"#08442a"]
-        ],"rgba(255,255,255,.9)");
-        drawLiquidRibbon(700,48,58,4,1.3,[
-          [0,"#0a4b30"],[.35,"#087044"],[.5,"#c8ffe0"],[.62,"#0b5836"],[1,"#08442a"]
-        ],"rgba(220,255,235,.72)");
-
-        const softDepth = environmentContext.createLinearGradient(0,0,0,1024);
-        softDepth.addColorStop(0,"rgba(0,18,10,.12)");
-        softDepth.addColorStop(.22,"rgba(0,18,10,0)");
-        softDepth.addColorStop(.78,"rgba(0,18,10,0)");
-        softDepth.addColorStop(1,"rgba(0,18,10,.12)");
-        environmentContext.fillStyle = softDepth;
-        environmentContext.fillRect(0,0,2048,1024);
-
+        for (let y = 0; y < 1024; y++) {
+          const v = y / 1024;
+          const latitude = (v-.5)*Math.PI;
+          for (let x = 0; x < 2048; x++) {
+            const u = x / 2048;
+            const longitude = u * Math.PI * 2;
+            const broad = .5 + .5 * Math.cos(longitude + .65);
+            const vertical = .5 + .5 * Math.cos(latitude*1.65 - .35);
+            let tone = .12 + broad*.27 + vertical*.19;
+            const glow1 = Math.exp(-((((u-.16+.5+1)%1-.5)*2.5)**2 + ((v-.27)*2.2)**2));
+            const glow2 = Math.exp(-((((u-.63+.5+1)%1-.5)*2.1)**2 + ((v-.61)*2.0)**2));
+            const glow3 = Math.exp(-((((u-.88+.5+1)%1-.5)*2.4)**2 + ((v-.38)*2.4)**2));
+            tone = Math.min(1,tone + glow1*.3 + glow2*.24 + glow3*.17);
+            const scaled = tone * (sphereColors.length-1);
+            const segment = Math.min(sphereColors.length-2,Math.floor(scaled));
+            const blend = smoothstep(0,1,scaled-segment);
+            const a = sphereColors[segment];
+            const b = sphereColors[segment+1];
+            const index = (y*2048+x)*4;
+            environmentImage.data[index] = a[0] + (b[0]-a[0])*blend;
+            environmentImage.data[index+1] = a[1] + (b[1]-a[1])*blend;
+            environmentImage.data[index+2] = a[2] + (b[2]-a[2])*blend;
+            environmentImage.data[index+3] = 255;
+          }
+        }
+        environmentContext.putImageData(environmentImage,0,0);
         const env = new THREE.CanvasTexture(environmentCanvas);
         env.mapping = THREE.EquirectangularReflectionMapping;
         env.colorSpace = THREE.SRGBColorSpace;
