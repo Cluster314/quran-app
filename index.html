@@ -5429,6 +5429,20 @@
           glow.addColorStop(1,"rgba(134,232,192,0)");
           ctx.fillStyle = glow;
           ctx.fillRect(0,0,512,512);
+          if (index === 4) {
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "600 43px Georgia, serif";
+            ctx.shadowColor = "rgba(178,255,220,.98)";
+            ctx.shadowBlur = 30;
+            ctx.fillStyle = "rgba(235,255,246,.98)";
+            ctx.fillText("Jazakallah",256,256);
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = "rgba(255,255,255,.9)";
+            ctx.fillText("Jazakallah",256,256);
+            ctx.restore();
+          }
           if (index === 0 || index === 2) {
             ctx.shadowColor = "rgba(255,255,255,.9)";
             ctx.shadowBlur = 42;
