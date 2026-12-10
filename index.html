@@ -4457,9 +4457,31 @@
     }
 
     function removeBookmark(verseKey) {
+      if (!window.confirm("Delete this bookmarked ayah?")) return;
       saveBookmarks(getBookmarks().filter(item => item.key !== verseKey));
       renderBookmarksPage();
-      showToast("Bookmark removed", "🗑️");
+      showToast("Bookmark deleted", "🗑️");
+    }
+
+    function deleteAllBookmarks() {
+      const bookmarks = getBookmarks();
+      if (!bookmarks.length) return;
+      if (!window.confirm("Delete all " + bookmarks.length + " bookmarks from every collection? This cannot be undone.")) return;
+      saveBookmarks([]);
+      renderBookmarksPage();
+      showToast("All bookmarks deleted", "🗑️");
+    }
+
+    function deleteBookmarkCollection(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      if (!getBookmarkGroups().includes(name)) return;
+      const count = getBookmarks().filter(item => item.group === name).length;
+      if (!window.confirm('Delete the "' + name + '" collection and its ' + count + ' bookmarked ayah' + (count === 1 ? '' : 's') + '? This cannot be undone.')) return;
+      saveBookmarkGroups(getBookmarkGroups().filter(group => group !== name));
+      saveBookmarks(getBookmarks().filter(item => item.group !== name));
+      if (activeBookmarkGroup === name) activeBookmarkGroup = "All Bookmarks";
+      renderBookmarksPage();
+      showToast("Collection deleted", "🗑️");
     }
 
     function editBookmark(verseKey) {
@@ -4518,15 +4540,17 @@
       const groupButtons = ["All Bookmarks"].concat(groups).map(group => {
         const count = group === "All Bookmarks" ? bookmarks.length : bookmarks.filter(item => item.group === group).length;
         const active = activeBookmarkGroup === group;
-        return '<button type="button" onclick="activeBookmarkGroup = decodeURIComponent(\'' + encodeURIComponent(group) + '\');renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ' + (active ? 'theme-accent-text' : 'theme-text-muted theme-card') + '" style="border-color:' + (active ? 'var(--accent)' : 'var(--border-color)') + '">' + escapeHtml(group) + ' <span class="opacity-60">(' + count + ')</span></button>';
+        const selectButton = '<button type="button" onclick="activeBookmarkGroup = decodeURIComponent(\\'' + encodeURIComponent(group) + '\\');renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ' + (active ? 'theme-accent-text' : 'theme-text-muted theme-card') + '" style="border-color:' + (active ? 'var(--accent)' : 'var(--border-color)') + '">' + escapeHtml(group) + ' <span class="opacity-60">(' + count + ')</span></button>';
+        const deleteButton = group === "All Bookmarks" ? "" : '<button type="button" onclick="deleteBookmarkCollection(\\'' + encodeURIComponent(group) + '\\')" class="px-2 py-2 rounded-lg border text-xs theme-text-muted" style="border-color:var(--border-color)" title="Delete collection" aria-label="Delete collection">🗑</button>';
+        return '<div class="inline-flex items-center gap-1">' + selectButton + deleteButton + '</div>';
       }).join("");
       const cards = filtered.map(item => {
         const label = item.key.split(":");
         return '<article class="theme-card border rounded-xl p-4 space-y-2"><div class="flex items-center justify-between gap-3"><button type="button" onclick="openBookmarkedVerse(\'' + item.key + '\')" class="theme-accent-text font-bold text-sm hover:underline">' + escapeHtml(item.key) + '</button><span class="theme-text-muted text-2xs">' + escapeHtml(item.group || "Favorites") + '</span></div>' +
           (item.note ? '<p class="text-sm theme-text-muted">' + escapeHtml(item.note) + '</p>' : '') +
-          '<div class="flex flex-wrap gap-2"><button type="button" onclick="openBookmarkedVerse(\'' + item.key + '\')" class="ayah-action-button">Open ayah ↗</button><button type="button" onclick="editBookmark(\'' + item.key + '\')" class="ayah-action-button">Edit</button><button type="button" onclick="removeBookmark(\'' + item.key + '\')" class="ayah-action-button">Remove</button></div></article>';
+          '<div class="flex flex-wrap gap-2"><button type="button" onclick="openBookmarkedVerse(\'' + item.key + '\')" class="ayah-action-button">Open ayah ↗</button><button type="button" onclick="editBookmark(\'' + item.key + '\')" class="ayah-action-button">Edit</button><button type="button" onclick="removeBookmark(\'' + item.key + '\')" class="ayah-action-button">Delete</button></div></article>';
       }).join("");
-      app.innerHTML = '<section class="max-w-3xl mx-auto space-y-4"><div class="flex items-center justify-between gap-3 flex-wrap"><div><h1 class="text-2xl font-bold">🔖 Bookmarks</h1><p class="theme-text-muted text-xs mt-1">Your saved ayahs and personal notes.</p></div><button type="button" onclick="addBookmarkCollection()" class="ayah-action-button">＋ New collection</button></div><div class="flex flex-wrap gap-2">' + groupButtons + '</div>' +
+      app.innerHTML = '<section class="max-w-3xl mx-auto space-y-4"><div class="flex items-center justify-between gap-3 flex-wrap"><div><h1 class="text-2xl font-bold">🔖 Bookmarks</h1><p class="theme-text-muted text-xs mt-1">Your saved ayahs and personal notes.</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="addBookmarkCollection()" class="ayah-action-button">＋ New collection</button>' + (bookmarks.length ? '<button type="button" onclick="deleteAllBookmarks()" class="ayah-action-button">🗑 Delete all</button>' : '') + '</div></div><div class="flex flex-wrap gap-2">' + groupButtons + '</div>' +
         (cards || '<div class="theme-card border rounded-xl p-8 text-center"><div class="text-3xl mb-2">🔖</div><p class="font-semibold">No bookmarks here yet</p><p class="theme-text-muted text-xs mt-1">Save an ayah while reading and it will appear here.</p></div>') + '</section>';
       window.scrollTo(0,0);
     }
