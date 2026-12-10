@@ -5471,17 +5471,6 @@
         const slate = new THREE.Mesh(geometry,mirror);
         scene.add(slate);
 
-        const positionAttribute = geometry.getAttribute("position");
-        const uvAttribute = geometry.getAttribute("uv");
-        for (let i = 0; i < positionAttribute.count; i++) {
-          uvAttribute.setXY(
-            i,
-            (positionAttribute.getX(i) + w/2) / w,
-            (positionAttribute.getY(i) + h/2) / h
-          );
-        }
-        uvAttribute.needsUpdate = true;
-
         const engravingCanvas = document.createElement("canvas");
         engravingCanvas.width = 1024;
         engravingCanvas.height = 1024;
@@ -5490,26 +5479,34 @@
         engravingCtx.fillRect(0,0,1024,1024);
         engravingCtx.textAlign = "center";
         engravingCtx.textBaseline = "middle";
-        engravingCtx.font = 'italic 600 150px "Palatino Linotype", "Book Antiqua", Georgia, serif';
-        engravingCtx.lineJoin = "round";
-        engravingCtx.lineCap = "round";
-        engravingCtx.shadowColor = "rgba(0,0,0,.95)";
-        engravingCtx.shadowBlur = 0;
-        engravingCtx.shadowOffsetX = 0;
-        engravingCtx.shadowOffsetY = 0;
-        engravingCtx.strokeStyle = "#777777";
-        engravingCtx.lineWidth = 13;
-        engravingCtx.strokeText("Jazakallah",512,512);
-        engravingCtx.fillStyle = "#171717";
+        engravingCtx.font = 'bold 158px Georgia, "Times New Roman", serif';
+        engravingCtx.lineJoin = "miter";
+        engravingCtx.lineCap = "square";
+        engravingCtx.fillStyle = "#000000";
         engravingCtx.fillText("Jazakallah",512,512);
-        const engravingBump = new THREE.CanvasTexture(engravingCanvas);
-        engravingBump.colorSpace = THREE.NoColorSpace;
-        engravingBump.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        engravingBump.wrapS = THREE.ClampToEdgeWrapping;
-        engravingBump.wrapT = THREE.ClampToEdgeWrapping;
-        mirror.bumpMap = engravingBump;
-        mirror.bumpScale = .16;
-        mirror.needsUpdate = true;
+
+        const engravingPixels = engravingCtx.getImageData(0,0,1024,1024).data;
+        const cutWidth = 3.02;
+        const cutSegments = 320;
+        const cutGeometry = new THREE.PlaneGeometry(cutWidth,cutWidth,cutSegments,cutSegments);
+        const cutPositions = cutGeometry.getAttribute("position");
+        const cutUvs = cutGeometry.getAttribute("uv");
+        const cutDepth = .145;
+        for (let i = 0; i < cutPositions.count; i++) {
+          const u = cutUvs.getX(i);
+          const v = cutUvs.getY(i);
+          const px = Math.max(0,Math.min(1023,Math.round(u*1023)));
+          const py = Math.max(0,Math.min(1023,Math.round((1-v)*1023)));
+          const pixelIndex = (py*1024+px)*4;
+          const darkness = 1 - engravingPixels[pixelIndex]/255;
+          const depth = darkness > .72 ? cutDepth : darkness > .12 ? cutDepth*((darkness-.12)/.60) : 0;
+          cutPositions.setZ(i,-depth);
+        }
+        cutGeometry.computeVertexNormals();
+        const cutSurface = new THREE.Mesh(cutGeometry,mirror);
+        cutSurface.position.set(0,0,.212);
+        slate.add(cutSurface);
+
 
         scene.add(new THREE.AmbientLight(0xffffff,.42));
         const key = new THREE.DirectionalLight(0xffffff,3.2);
@@ -5554,7 +5551,7 @@
             renderer.dispose();
             geometry.dispose();
             mirror.dispose();
-            engravingBump.dispose();
+            cutGeometry.dispose();
             env.dispose();
             return;
           }
