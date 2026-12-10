@@ -5688,7 +5688,7 @@
       cloudUnsubscribe = onSnapshot(stateRef, snapshot => {
         if (!snapshot.exists() || applyingCloudData) return;
         const remote = snapshot.data().data || {};
-        const combined = mergeLocalAndCloud(collectLocalData(), remote);
+        const combined = mergeLocalAndCloud(remote, collectLocalData());
         applyingCloudData = true;
         try { Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value)); }
         finally { applyingCloudData = false; }
@@ -5877,11 +5877,14 @@
       errorEl.textContent = "";
       try {
         if (!googleSetupUser) throw new Error("Please sign in with Google again.");
-        const reserved = await reserveUsername(username, googleSetupUser);
         const email = googleSetupUser.email;
         if (!email) throw new Error("Your Google account does not provide an email address.");
-        const credential = EmailAuthProvider.credential(email, password);
-        await linkWithCredential(googleSetupUser, credential);
+        const alreadyHasPassword = googleSetupUser.providerData.some(provider => provider.providerId === "password");
+        if (!alreadyHasPassword) {
+          const credential = EmailAuthProvider.credential(email, password);
+          await linkWithCredential(googleSetupUser, credential);
+        }
+        const reserved = await reserveUsername(username, googleSetupUser);
         const displayName = googleSetupUser.displayName || reserved;
         await saveProfile(googleSetupUser, { username: reserved, displayName });
         currentUserProfile = { username: reserved, displayName };
