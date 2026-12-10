@@ -5413,8 +5413,9 @@
 
         const makeEnvironmentFace = (index) => {
           const c = document.createElement("canvas");
-          c.width = c.height = 512;
+          c.width = c.height = 1024;
           const ctx = c.getContext("2d");
+          ctx.scale(2,2);
           const base = ctx.createLinearGradient(0,0,512,512);
           base.addColorStop(0,index % 2 ? "#d7fff0" : "#9bbcaf");
           base.addColorStop(.32,"#365b4d");
@@ -5440,6 +5441,9 @@
         };
         const env = new THREE.CubeTexture([0,1,2,3,4,5].map(makeEnvironmentFace));
         env.colorSpace = THREE.SRGBColorSpace;
+        env.generateMipmaps = true;
+        env.minFilter = THREE.LinearMipmapLinearFilter;
+        env.magFilter = THREE.LinearFilter;
         env.needsUpdate = true;
         scene.environment = env;
 
