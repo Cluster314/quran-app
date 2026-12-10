@@ -1,6 +1,6 @@
-# The Noble Quran — Indo-Pak Reader
+# Mishkat Quran
 
-[**Open the Quran App**](https://cluster314.github.io/quran-app/)
+[**Open Mishkat Quran**](https://cluster314.github.io/quran-app/)
 
 A browser-based Quran reader built around the Indo-Pak Arabic script, with multiple reading modes, translations, recitation audio, memorization tools, and customizable themes.
 
