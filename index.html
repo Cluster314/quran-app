@@ -1892,7 +1892,7 @@
   }
   .qul-thanks-art:before{width:76%;left:12%;top:12%;border-color:rgba(0,230,168,.055);}
   .qul-thanks-art:after{width:94%;left:3%;top:3%;border-color:rgba(0,230,168,.025);}
-  .qul-bloom-stage{
+  .qul-slate-stage{
     width:min(66%,390px);
     aspect-ratio:1;
     display:grid;place-items:center;
@@ -1900,18 +1900,18 @@
     transform-style:preserve-3d;
     margin-top:-22px;
   }
-  .qul-bloom-stage{
+  .qul-slate-stage{
     width:min(76%,470px);aspect-ratio:1;display:grid;place-items:center;
     perspective:1200px;transform-style:preserve-3d;margin-top:-22px;
   }
-  #qulBloomCanvas{
+  #qulSlateCanvas{
     display:block;width:100%;height:100%;outline:none;
     touch-action:pan-y;
   }
-  @media(max-width:900px){.qul-bloom-stage{width:min(72%,410px);}}
-  @media(max-width:520px){.qul-bloom-stage{width:min(78%,330px);}}
-  @media(max-width:900px){.qul-bloom-stage{width:min(64%,360px);}}
-  @media(max-width:520px){.qul-bloom-stage{width:min(70%,290px);}}
+  @media(max-width:900px){.qul-slate-stage{width:min(72%,410px);}}
+  @media(max-width:520px){.qul-slate-stage{width:min(78%,330px);}}
+  @media(max-width:900px){.qul-slate-stage{width:min(64%,360px);}}
+  @media(max-width:520px){.qul-slate-stage{width:min(70%,290px);}}
     .verse-mode-basmala-glyph {
       font-family: 'QuranCommon', serif !important;
       font-size: clamp(2rem, 4vw, 2.65rem);
@@ -5378,11 +5378,11 @@
               <p>You can explore their work at <a class="qul-thanks-link" href="https://qul.tarteel.ai/" target="_blank" rel="noopener noreferrer">Quranic Universal Library</a>.</p>
               <div class="qul-thanks-signoff">With gratitude and du'a,<br><strong>The Developer</strong></div>
             </article>
-            <div class="qul-thanks-art" aria-label="Interactive three-dimensional flower sculpture">
-              <div class="qul-bloom-stage" id="qulBloomStage" aria-label="Interactive three-dimensional glowing flower">
-                <canvas id="qulBloomCanvas" aria-label="A luminous three-dimensional flower made of unfolding petals"></canvas>
+            <div class="qul-thanks-art" aria-label="Interactive abstract winding sculpture">
+              <div class="qul-slate-stage" id="qulSlateStage" aria-label="Interactive three-dimensional reflective metal slate">
+                <canvas id="qulSlateCanvas" aria-label="A real 3D reflective rounded metal slate that rotates toward your pointer"></canvas>
               </div>
-              <div class="qul-thanks-art-caption"><span>Move your pointer</span> · watch it bloom</div>
+              <div class="qul-thanks-art-caption"><span>Move your pointer</span> · watch the reflection</div>
             </div>
           </div>
           <div class="qul-thanks-footer">Made with gratitude · #00E6A8</div>
@@ -5393,112 +5393,152 @@
     }
 
     async function startQulWindAnimation() {
-      const stage=document.getElementById("qulBloomStage");
-      const canvas=document.getElementById("qulBloomCanvas");
-      if(!stage||!canvas||canvas.dataset.started==="true") return;
-      canvas.dataset.started="true";
+      const stage = document.getElementById("qulSlateStage");
+      const canvas = document.getElementById("qulSlateCanvas");
+      if (!stage || !canvas || canvas.dataset.started === "true") return;
+      canvas.dataset.started = "true";
       try {
-        const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
-        if(!canvas.isConnected) return;
-        const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-        renderer.outputColorSpace=THREE.SRGBColorSpace;
-        renderer.toneMapping=THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure=1.25;
-        const scene=new THREE.Scene();
-        const camera=new THREE.PerspectiveCamera(34,1,.1,100);
-        camera.position.set(0,0,7.8);
-        const flower=new THREE.Group();
-        scene.add(flower);
+        const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+        if (!canvas.isConnected) return;
 
-        const shape=new THREE.Shape();
-        shape.moveTo(-.92,0);
-        shape.bezierCurveTo(-.62,.24,.48,.31,.94,0);
-        shape.bezierCurveTo(.48,-.31,-.62,-.24,-.92,0);
-        const geometry=new THREE.ExtrudeGeometry(shape,{depth:.13,steps:1,bevelEnabled:true,bevelSegments:5,bevelSize:.055,bevelThickness:.055,curveSegments:24});
+        const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(34,1,.1,100);
+        camera.position.set(0,0,8.2);
+
+        const makeEnvironmentFace = (index) => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 512;
+          const ctx = c.getContext("2d");
+          const base = ctx.createLinearGradient(0,0,512,512);
+          base.addColorStop(0,index % 2 ? "#d7fff0" : "#9bbcaf");
+          base.addColorStop(.32,"#365b4d");
+          base.addColorStop(.68,"#07150f");
+          base.addColorStop(1,index % 2 ? "#8ce5c2" : "#1b4938");
+          ctx.fillStyle = base;
+          ctx.fillRect(0,0,512,512);
+          const glow = ctx.createRadialGradient(index % 2 ? 115 : 395,115,5,index % 2 ? 115 : 395,115,360);
+          glow.addColorStop(0,"rgba(255,255,255,.98)");
+          glow.addColorStop(.18,"rgba(232,255,246,.82)");
+          glow.addColorStop(.48,"rgba(134,232,192,.25)");
+          glow.addColorStop(1,"rgba(134,232,192,0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0,0,512,512);
+          if (index === 0 || index === 2) {
+            ctx.shadowColor = "rgba(255,255,255,.9)";
+            ctx.shadowBlur = 42;
+            ctx.fillStyle = "rgba(255,255,255,.92)";
+            ctx.fillRect(index === 0 ? 42 : 320,36,150,300);
+            ctx.shadowBlur = 0;
+          }
+          return c;
+        };
+        const env = new THREE.CubeTexture([0,1,2,3,4,5].map(makeEnvironmentFace));
+        env.colorSpace = THREE.SRGBColorSpace;
+        env.needsUpdate = true;
+        scene.environment = env;
+
+        const shape = new THREE.Shape();
+        const w = 3.15, h = 3.15, r = .42;
+        shape.moveTo(-w/2+r,-h/2);
+        shape.lineTo(w/2-r,-h/2);
+        shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);
+        shape.lineTo(w/2,h/2-r);
+        shape.quadraticCurveTo(w/2,h/2,w/2-r,h/2);
+        shape.lineTo(-w/2+r,h/2);
+        shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);
+        shape.lineTo(-w/2,-h/2+r);
+        shape.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+
+        const geometry = new THREE.ExtrudeGeometry(shape,{
+          depth:.42,steps:1,bevelEnabled:true,bevelSegments:8,
+          bevelSize:.095,bevelThickness:.095,curveSegments:18
+        });
         geometry.center();
         geometry.computeVertexNormals();
-        const colors=[
-          [0xeaffd8,0x315c24],[0xbaffd9,0x176c43],[0xffe8ee,0x6a354b],
-          [0x8dffc5,0x08794b],[0xd9ff9c,0x547d18]
-        ];
-        const petals=[];
-        const addPetal=(angle,index,inner)=>{
-          const c=colors[(index+(inner?2:0))%colors.length];
-          const material=new THREE.MeshPhysicalMaterial({color:c[0],emissive:c[1],emissiveIntensity:.16,metalness:.18,roughness:.22,clearcoat:1,clearcoatRoughness:.13});
-          const mesh=new THREE.Mesh(geometry,material);
-          const radius=inner?.83:1.42;
-          mesh.position.set(Math.cos(angle)*radius,Math.sin(angle)*radius,inner?.28:0);
-          mesh.rotation.z=angle+Math.PI/2;
-          mesh.rotation.x=(inner?.22:-.18)+Math.sin(index*1.7)*.16;
-          mesh.rotation.y=(inner?-.2:.12)+Math.cos(index*1.3)*.13;
-          const scale=inner?.76:.96;
-          mesh.scale.set(scale,scale,inner?.9:1);
-          flower.add(mesh);
-          petals.push({mesh,phase:index*.72+(inner?1.1:0),baseZ:mesh.position.z,scale});
-        };
-        for(let i=0;i<13;i++) addPetal(i/13*Math.PI*2,i,false);
-        for(let i=0;i<9;i++) addPetal(i/9*Math.PI*2+.22,i,true);
 
-        const coreGeometry=new THREE.SphereGeometry(.34,48,32);
-        const coreMaterial=new THREE.MeshPhysicalMaterial({color:0x9dffd0,emissive:0x0b9b5e,emissiveIntensity:.75,metalness:.25,roughness:.2,clearcoat:1});
-        const core=new THREE.Mesh(coreGeometry,coreMaterial);
-        core.position.z=.55;
-        core.scale.set(1,.82,.72);
-        flower.add(core);
-        const sparkles=new THREE.Group();
-        const sparkleMaterial=new THREE.MeshBasicMaterial({color:0xc8ffdf});
-        for(let i=0;i<18;i++){
-          const dot=new THREE.Mesh(new THREE.SphereGeometry(.018+(i%3)*.009,10,8),sparkleMaterial);
-          const a=i*2.399,radius=2.05+(i%4)*.13;
-          dot.position.set(Math.cos(a)*radius,Math.sin(a)*radius,(i%5-2)*.12);
-          sparkles.add(dot);
-        }
-        flower.add(sparkles);
-        scene.add(new THREE.AmbientLight(0xffffff,.8));
-        const key=new THREE.DirectionalLight(0xffffff,3.3); key.position.set(-4,5,7); scene.add(key);
-        const fill=new THREE.PointLight(0x7dffc0,22,10); fill.position.set(3,-2,4); scene.add(fill);
-        const rim=new THREE.DirectionalLight(0x6affb2,2.5); rim.position.set(4,2,-4); scene.add(rim);
+        const mirror = new THREE.MeshPhysicalMaterial({
+          color:0xc4e8d8,metalness:1,roughness:.055,
+          envMap:env,envMapIntensity:2.15,
+          clearcoat:1,clearcoatRoughness:.035,
+          reflectivity:1
+        });
+        const slate = new THREE.Mesh(geometry,mirror);
+        scene.add(slate);
 
-        let targetX=0,targetY=0,currentX=0,currentY=0;
-        const move=e=>{
-          const rect=stage.getBoundingClientRect();
-          targetY=Math.max(-.8,Math.min(.8,(e.clientX-(rect.left+rect.width/2))/(rect.width/2)))*.72;
-          targetX=Math.max(-.8,Math.min(.8,(e.clientY-(rect.top+rect.height/2))/(rect.height/2)))*.62;
+        scene.add(new THREE.AmbientLight(0xffffff,.42));
+        const key = new THREE.DirectionalLight(0xffffff,3.2);
+        key.position.set(-4,5,7);
+        scene.add(key);
+        const rim = new THREE.DirectionalLight(0x79ffc5,2.1);
+        rim.position.set(5,-3,-4);
+        scene.add(rim);
+
+        let targetX = 0,targetY = 0,currentX = 0,currentY = 0;
+        const move = event => {
+          const rect = stage.getBoundingClientRect();
+          const cx = rect.left + rect.width/2;
+          const cy = rect.top + rect.height/2;
+          const dx = Math.max(-1.35,Math.min(1.35,(event.clientX-cx)/(window.innerWidth/2)));
+          const dy = Math.max(-1.35,Math.min(1.35,(event.clientY-cy)/(window.innerHeight/2)));
+          targetY = dx * .92;
+          targetX = dy * .92;
         };
-        stage.addEventListener("pointermove",move,{passive:true});
-        const resize=()=>{
-          const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
-          renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+        window.addEventListener("pointermove",move,{passive:true});
+        window.addEventListener("pointerdown",move,{passive:true});
+
+        const resize = () => {
+          const width = Math.max(1,stage.clientWidth);
+          const height = Math.max(1,stage.clientHeight);
+          renderer.setSize(width,height,false);
+          camera.aspect = width/height;
+          camera.updateProjectionMatrix();
         };
-        const observer=new ResizeObserver(resize); observer.observe(stage); resize();
-        const clock=new THREE.Clock();
-        let raf=0;
-        const render=()=>{
-          if(!canvas.isConnected){
-            cancelAnimationFrame(raf); observer.disconnect(); stage.removeEventListener("pointermove",move);
-            renderer.dispose(); geometry.dispose(); coreGeometry.dispose(); coreMaterial.dispose(); sparkleMaterial.dispose();
-            petals.forEach(p=>p.mesh.material.dispose());
+        const observer = new ResizeObserver(resize);
+        observer.observe(stage);
+        resize();
+
+        const clock = new THREE.Clock();
+        let raf = 0;
+        const render = () => {
+          if (!canvas.isConnected) {
+            cancelAnimationFrame(raf);
+            observer.disconnect();
+            window.removeEventListener("pointermove",move);
+            window.removeEventListener("pointerdown",move);
+            renderer.dispose();
+            geometry.dispose();
+            mirror.dispose();
+            env.dispose();
             return;
           }
-          const t=clock.getElapsedTime();
-          currentX+=(targetX-currentX)*.055; currentY+=(targetY-currentY)*.055;
-          flower.rotation.x=currentX+Math.sin(t*.42)*.045;
-          flower.rotation.y=currentY+Math.cos(t*.34)*.07;
-          flower.rotation.z=Math.sin(t*.22)*.035;
-          petals.forEach(p=>{
-            p.mesh.position.z=p.baseZ+Math.sin(t*1.15+p.phase)*.045;
-            p.mesh.scale.x=p.scale*(1+Math.sin(t*.8+p.phase)*.025);
-          });
-          core.scale.set(1+Math.sin(t*1.3)*.035,.82+Math.sin(t*1.3)*.025,.72);
-          sparkles.rotation.z=-t*.055;
+          const t = clock.getElapsedTime();
+          currentX += (targetX-currentX)*.075;
+          currentY += (targetY-currentY)*.075;
+          slate.rotation.x = currentX + Math.sin(t*.32)*.035;
+          slate.rotation.y = currentY + Math.cos(t*.27)*.045;
+          slate.rotation.z = Math.sin(t*.2)*.018;
           renderer.render(scene,camera);
-          raf=requestAnimationFrame(render);
+          raf = requestAnimationFrame(render);
         };
         render();
-      } catch(error) {
-        console.error("QUL 3D flower could not start:",error);
-        canvas.dataset.started="error";
+      } catch (error) {
+        console.error("QUL 3D mirror could not start:",error);
+        canvas.dataset.started = "error";
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#0a2119";
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.fillStyle = "#a8e8ce";
+          ctx.font = "14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("3D mirror could not load",canvas.width/2,canvas.height/2);
+        }
       }
     }
 
