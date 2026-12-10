@@ -5411,35 +5411,49 @@
         const camera = new THREE.PerspectiveCamera(34,1,.1,100);
         camera.position.set(0,0,8.2);
 
-        const makeEnvironmentFace = (index) => {
-          const c = document.createElement("canvas");
-          c.width = c.height = 512;
-          const ctx = c.getContext("2d");
-          const base = ctx.createLinearGradient(0,0,512,512);
-          base.addColorStop(0,index % 2 ? "#d7fff0" : "#9bbcaf");
-          base.addColorStop(.32,"#365b4d");
-          base.addColorStop(.68,"#07150f");
-          base.addColorStop(1,index % 2 ? "#8ce5c2" : "#1b4938");
-          ctx.fillStyle = base;
-          ctx.fillRect(0,0,512,512);
-          const glow = ctx.createRadialGradient(index % 2 ? 115 : 395,115,5,index % 2 ? 115 : 395,115,360);
-          glow.addColorStop(0,"rgba(255,255,255,.98)");
-          glow.addColorStop(.18,"rgba(232,255,246,.82)");
-          glow.addColorStop(.48,"rgba(134,232,192,.25)");
-          glow.addColorStop(1,"rgba(134,232,192,0)");
-          ctx.fillStyle = glow;
-          ctx.fillRect(0,0,512,512);
-          if (index === 0 || index === 2) {
-            ctx.shadowColor = "rgba(255,255,255,.9)";
-            ctx.shadowBlur = 42;
-            ctx.fillStyle = "rgba(255,255,255,.92)";
-            ctx.fillRect(index === 0 ? 42 : 320,36,150,300);
-            ctx.shadowBlur = 0;
+        const environmentCanvas = document.createElement("canvas");
+        environmentCanvas.width = 1024;
+        environmentCanvas.height = 512;
+        const environmentContext = environmentCanvas.getContext("2d");
+        const environmentImage = environmentContext.createImageData(1024,512);
+        const environmentColors = [
+          [4,18,12],
+          [8,62,41],
+          [18,119,78],
+          [94,205,151],
+          [224,255,239]
+        ];
+        for (let y = 0; y < 512; y++) {
+          const v = y / 512;
+          for (let x = 0; x < 1024; x++) {
+            const u = x / 1024;
+            const waveA = Math.sin((u*2.0 + Math.sin(v*6.283)*.095)*6.283);
+            const waveB = Math.sin((u*3.0 - v*.72 + Math.sin(v*12.566)*.045)*6.283);
+            const waveC = Math.sin((u*1.0 + v*.38)*6.283);
+            const flow = waveA*.34 + waveB*.2 + waveC*.16 + Math.sin(v*6.283)*.12;
+            const sheen = Math.pow(Math.max(0,1-Math.abs(flow-.34)*5.2),5);
+            const glowA = Math.exp(-((((u-.19+.5+1)%1-.5)*2.4)**2 + ((v-.25)*3.0)**2));
+            const glowB = Math.exp(-((((u-.76+.5+1)%1-.5)*2.1)**2 + ((v-.72)*2.7)**2));
+            let level = Math.max(0,Math.min(1,(flow+.68)/1.42));
+            level = Math.min(1,level + sheen*.56 + (glowA*.32 + glowB*.25));
+            const scaled = level*4;
+            const segment = Math.min(3,Math.floor(scaled));
+            const blend = Math.max(0,Math.min(1,scaled-segment));
+            const a = environmentColors[segment];
+            const b = environmentColors[segment+1];
+            const index = (y*1024+x)*4;
+            environmentImage.data[index] = a[0] + (b[0]-a[0])*blend;
+            environmentImage.data[index+1] = a[1] + (b[1]-a[1])*blend;
+            environmentImage.data[index+2] = a[2] + (b[2]-a[2])*blend;
+            environmentImage.data[index+3] = 255;
           }
-          return c;
-        };
-        const env = new THREE.CubeTexture([0,1,2,3,4,5].map(makeEnvironmentFace));
+        }
+        environmentContext.putImageData(environmentImage,0,0);
+        const env = new THREE.CanvasTexture(environmentCanvas);
+        env.mapping = THREE.EquirectangularReflectionMapping;
         env.colorSpace = THREE.SRGBColorSpace;
+        env.wrapS = THREE.RepeatWrapping;
+        env.wrapT = THREE.ClampToEdgeWrapping;
         env.needsUpdate = true;
         scene.environment = env;
 
