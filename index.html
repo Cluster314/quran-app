@@ -4435,7 +4435,7 @@
       const groupButtons = ["All Bookmarks"].concat(groups).map(group => {
         const count = group === "All Bookmarks" ? bookmarks.length : bookmarks.filter(item => item.group === group).length;
         const active = activeBookmarkGroup === group;
-        return '<button type="button" onclick="activeBookmarkGroup = ' + encodeURIComponent(group) + ';renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ' + (active ? 'theme-accent-text' : 'theme-text-muted theme-card') + '" style="border-color:' + (active ? 'var(--accent)' : 'var(--border-color)') + '">' + escapeHtml(group) + ' <span class="opacity-60">(' + count + ')</span></button>';
+        return '<button type="button" onclick="activeBookmarkGroup = decodeURIComponent(\'' + encodeURIComponent(group) + '\');renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ' + (active ? 'theme-accent-text' : 'theme-text-muted theme-card') + '" style="border-color:' + (active ? 'var(--accent)' : 'var(--border-color)') + '">' + escapeHtml(group) + ' <span class="opacity-60">(' + count + ')</span></button>';
       }).join("");
       const cards = filtered.map(item => {
         const label = item.key.split(":");
