@@ -2009,6 +2009,25 @@
           <label class="block text-xs font-semibold theme-text-muted">Display name<input id="settingsAccountDisplayName" maxlength="40" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm"></label>
           <button type="button" onclick="saveMishkatDisplayName()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold">Save display name</button>
           <button type="button" onclick="openAccountPopup()" class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Account options</button>
+
+        <div id="accountDangerZone" class="border border-red-500/40 rounded-xl p-3 space-y-2 mt-3">
+          <h4 class="text-sm font-bold text-red-400">Danger Zone</h4>
+          <p class="text-xs theme-text-muted">Deleting your account permanently removes your Mishkat account and its cloud data. Your current device's local data will remain available in guest mode.</p>
+          <button id="deleteAccountStart" type="button" onclick="beginMishkatAccountDeletion()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Delete Account</button>
+          <div id="deleteAccountUsernameStep" class="hidden space-y-2">
+            <label class="block text-xs font-semibold theme-text-muted">Type your username to continue
+              <input id="deleteAccountUsername" autocomplete="off" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your username">
+            </label>
+            <button type="button" onclick="continueMishkatAccountDeletion()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Continue</button>
+          </div>
+          <div id="deleteAccountReauthStep" class="hidden space-y-2">
+            <p id="deleteAccountReauthDescription" class="text-xs theme-text-muted">Please sign in again to confirm it's you.</p>
+            <input id="deleteAccountPassword" type="password" autocomplete="current-password" class="hidden w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your Mishkat password">
+            <p id="deleteAccountError" class="text-xs text-red-400" role="alert"></p>
+            <button type="button" onclick="reauthenticateAndDeleteMishkatAccount()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Reauthenticate and delete</button>
+            <button type="button" onclick="cancelMishkatAccountDeletion()" class="theme-inner border rounded-lg px-3 py-2 text-xs">Cancel</button>
+          </div>
+        </div>
         </div>
       </section>
 
@@ -5584,10 +5603,10 @@
     import {
       getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
       signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup,
-      signOut, updateProfile, EmailAuthProvider, linkWithCredential
+      signOut, updateProfile, EmailAuthProvider, linkWithCredential, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, runTransaction, onSnapshot, serverTimestamp
+      getFirestore, doc, getDoc, setDoc, runTransaction, onSnapshot, serverTimestamp, deleteDoc
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -5902,6 +5921,79 @@
       closeAccountPopup();
       showToast("Signed out. Your local data is still here.", "👋");
     }
+
+
+    function beginMishkatAccountDeletion() {
+      document.getElementById("deleteAccountUsernameStep").classList.remove("hidden");
+      document.getElementById("deleteAccountReauthStep").classList.add("hidden");
+      document.getElementById("deleteAccountUsername").value = "";
+      document.getElementById("deleteAccountError").textContent = "";
+    }
+
+    function continueMishkatAccountDeletion() {
+      const typed = document.getElementById("deleteAccountUsername").value.trim().toLowerCase();
+      const actual = String(currentUserProfile?.username || "").toLowerCase();
+      if (!actual || typed !== actual) {
+        showToast("That username doesn't match.", "⚠️");
+        return;
+      }
+      const user = auth.currentUser;
+      if (!user) return;
+      const hasPassword = user.providerData.some(provider => provider.providerId === "password");
+      document.getElementById("deleteAccountUsernameStep").classList.add("hidden");
+      document.getElementById("deleteAccountReauthStep").classList.remove("hidden");
+      document.getElementById("deleteAccountPassword").classList.toggle("hidden", !hasPassword);
+      document.getElementById("deleteAccountReauthDescription").textContent = hasPassword
+        ? "Enter your Mishkat password to verify your identity."
+        : "You'll be asked to sign in with Google again to verify your identity.";
+    }
+
+    function cancelMishkatAccountDeletion() {
+      document.getElementById("deleteAccountUsernameStep").classList.add("hidden");
+      document.getElementById("deleteAccountReauthStep").classList.add("hidden");
+      document.getElementById("deleteAccountPassword").value = "";
+    }
+
+    async function reauthenticateAndDeleteMishkatAccount() {
+      const user = auth.currentUser;
+      const errorEl = document.getElementById("deleteAccountError");
+      errorEl.textContent = "";
+      if (!user || !currentUserProfile?.username) return;
+      try {
+        const hasPassword = user.providerData.some(provider => provider.providerId === "password");
+        if (hasPassword) {
+          const password = document.getElementById("deleteAccountPassword").value;
+          if (!password) throw new Error("Enter your Mishkat password.");
+          const credential = EmailAuthProvider.credential(user.email, password);
+          await reauthenticateWithCredential(user, credential);
+        } else {
+          await reauthenticateWithPopup(user, googleProvider);
+        }
+
+        const usernameRef = doc(db, "usernames", currentUserProfile.username.toLowerCase());
+        const usernameSnap = await getDoc(usernameRef);
+        if (usernameSnap.exists() && usernameSnap.data().uid === user.uid) {
+          await deleteDoc(usernameRef);
+        }
+        await deleteDoc(doc(db, "users", user.uid, "appData", "state"));
+        await deleteDoc(doc(db, "users", user.uid));
+        if (cloudUnsubscribe) cloudUnsubscribe();
+        cloudUnsubscribe = null;
+        currentUserProfile = null;
+        await deleteUser(user);
+        cancelMishkatAccountDeletion();
+        closeAccountPopup();
+        toggleSettingsPopup(false);
+        showToast("Account deleted. You're now using Mishkat as a guest.", "✓");
+      } catch (error) {
+        errorEl.textContent = friendlyAuthError(error);
+      }
+    }
+
+    window.beginMishkatAccountDeletion = beginMishkatAccountDeletion;
+    window.continueMishkatAccountDeletion = continueMishkatAccountDeletion;
+    window.reauthenticateAndDeleteMishkatAccount = reauthenticateAndDeleteMishkatAccount;
+    window.cancelMishkatAccountDeletion = cancelMishkatAccountDeletion;
 
     function friendlyAuthError(error) {
       const messages = {
