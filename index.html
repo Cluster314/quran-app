@@ -4540,8 +4540,8 @@
       const groupButtons = ["All Bookmarks"].concat(groups).map(group => {
         const count = group === "All Bookmarks" ? bookmarks.length : bookmarks.filter(item => item.group === group).length;
         const active = activeBookmarkGroup === group;
-        const selectButton = '<button type="button" onclick="activeBookmarkGroup = decodeURIComponent(\\'' + encodeURIComponent(group) + '\\');renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ' + (active ? 'theme-accent-text' : 'theme-text-muted theme-card') + '" style="border-color:' + (active ? 'var(--accent)' : 'var(--border-color)') + '">' + escapeHtml(group) + ' <span class="opacity-60">(' + count + ')</span></button>';
-        const deleteButton = group === "All Bookmarks" ? "" : '<button type="button" onclick="deleteBookmarkCollection(\\'' + encodeURIComponent(group) + '\\')" class="px-2 py-2 rounded-lg border text-xs theme-text-muted" style="border-color:var(--border-color)" title="Delete collection" aria-label="Delete collection">🗑</button>';
+        const selectButton = `<button type="button" onclick="activeBookmarkGroup = decodeURIComponent('${encodeURIComponent(group)}');renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ${active ? 'theme-accent-text' : 'theme-text-muted theme-card'}" style="border-color:${active ? 'var(--accent)' : 'var(--border-color)'}">${escapeHtml(group)} <span class="opacity-60">(${count})</span></button>`;
+        const deleteButton = group === "All Bookmarks" ? "" : `<button type="button" onclick="deleteBookmarkCollection(decodeURIComponent('${encodeURIComponent(group)}'))" class="px-2 py-2 rounded-lg border text-xs theme-text-muted" style="border-color:var(--border-color)" title="Delete collection" aria-label="Delete collection">🗑</button>`;
         return '<div class="inline-flex items-center gap-1">' + selectButton + deleteButton + '</div>';
       }).join("");
       const cards = filtered.map(item => {
