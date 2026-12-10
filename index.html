@@ -5480,10 +5480,11 @@
         engravingCtx.textAlign = "center";
         engravingCtx.textBaseline = "middle";
         engravingCtx.font = 'bold 170px "Segoe Script", "Brush Script MT", "Lucida Handwriting", cursive';
-        engravingCtx.lineJoin = "miter";
-        engravingCtx.lineCap = "square";
-        engravingCtx.fillStyle = "#000000";
-        engravingCtx.fillText("Jazakallah",512,512);
+        engravingCtx.lineJoin = "round";
+        engravingCtx.lineCap = "round";
+        engravingCtx.strokeStyle = "#000000";
+        engravingCtx.lineWidth = 22;
+        engravingCtx.strokeText("Jazakallah",512,512);
 
         const engravingPixels = engravingCtx.getImageData(0,0,1024,1024).data;
         const cutWidth = 3.02;
