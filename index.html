@@ -639,6 +639,7 @@
     }
     .ayah-action-button { border: 1px solid var(--accent); color: var(--accent); background: var(--bg-inner); border-radius: 8px; padding: 7px 11px; font-size: .78rem; font-weight: 600; }
     .ayah-action-button:hover { background: var(--accent); color: var(--accent-contrast); }
+    .bookmark-open-highlight { outline: 2px solid var(--accent) !important; box-shadow: 0 0 0 5px var(--accent-glow) !important; transition: outline .2s ease, box-shadow .2s ease; }
     #ayahActionPanel { position: fixed; z-index: 10020; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: hidden; background: rgba(0,0,0,.58); color: var(--text-main); box-sizing: border-box; }
     #ayahActionPanel.hidden { display: none !important; }
     #ayahActionPanel .ayah-action-dialog { width: min(640px, 100%); max-height: min(82vh, 680px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 18px 55px rgba(0,0,0,.38); box-sizing: border-box; }
@@ -2032,6 +2033,7 @@
       <button onclick="setNavMode('page')" id="tabPage" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Page</button>
       <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
+      <button onclick="navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
     </div>
 
     <div id="mainNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
@@ -2715,6 +2717,7 @@
               <button type="button" onclick="setAudioStartVerse('${verseKey}')" class="ayah-action-button">📍 Start range</button>
               <button type="button" onclick="setAudioEndVerse('${verseKey}')" class="ayah-action-button">🏁 End range</button>
               <button type="button" onclick="copyVerseText('${copyText}')" class="ayah-action-button">📋 Copy</button>
+              <button type="button" onclick="saveBookmark('${verseKey}')" class="ayah-action-button">🔖 Bookmark</button>
               <button type="button" onclick="toggleTafsir('${verseKey}')" class="ayah-action-button">📖 Tafsir</button>
             </div>
           </div>`;
@@ -3771,6 +3774,10 @@
           renderQulThanksPage();
           return;
         }
+        if (hash === "/bookmarks" || hash === "/bookmarks/") {
+          renderBookmarksPage();
+          return;
+        }
 
 
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
@@ -4314,6 +4321,131 @@
     function getSurahNameGlyph(surahNumber) {
       const codePoint = SURAH_NAME_GLYPHS[Number(surahNumber) - 1];
       return codePoint ? String.fromCodePoint(codePoint) : "";
+    }
+
+
+    const BOOKMARKS_STORAGE_KEY = "quran_bookmarks_v1";
+    const BOOKMARK_GROUPS_KEY = "quran_bookmark_groups_v1";
+    let activeBookmarkGroup = "All Bookmarks";
+
+    function getBookmarks() {
+      try {
+        const value = JSON.parse(localStorage.getItem(BOOKMARKS_STORAGE_KEY) || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveBookmarks(items) {
+      localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function getBookmarkGroups() {
+      try {
+        const value = JSON.parse(localStorage.getItem(BOOKMARK_GROUPS_KEY) || '["Favorites","Reflection","Memorize Later"]');
+        return Array.isArray(value) ? value : ["Favorites","Reflection","Memorize Later"];
+      } catch (error) {
+        return ["Favorites","Reflection","Memorize Later"];
+      }
+    }
+
+    function saveBookmarkGroups(groups) {
+      localStorage.setItem(BOOKMARK_GROUPS_KEY, JSON.stringify(groups));
+    }
+
+    function saveBookmark(verseKey) {
+      const existing = getBookmarks();
+      if (existing.some(item => item.key === verseKey)) {
+        showToast("Already bookmarked", "🔖");
+        return;
+      }
+      const groups = getBookmarkGroups();
+      const group = window.prompt("Save to which collection?\\n" + groups.join(", "), "Favorites");
+      if (group === null) return;
+      const selectedGroup = group.trim() || "Favorites";
+      if (!groups.includes(selectedGroup)) {
+        groups.push(selectedGroup);
+        saveBookmarkGroups(groups);
+      }
+      existing.push({key:verseKey,group:selectedGroup,note:"",date:Date.now()});
+      saveBookmarks(existing);
+      showToast("Ayah bookmarked!", "🔖");
+    }
+
+    function removeBookmark(verseKey) {
+      saveBookmarks(getBookmarks().filter(item => item.key !== verseKey));
+      renderBookmarksPage();
+      showToast("Bookmark removed", "🗑️");
+    }
+
+    function editBookmark(verseKey) {
+      const item = getBookmarks().find(entry => entry.key === verseKey);
+      if (!item) return;
+      const groups = getBookmarkGroups();
+      const group = window.prompt("Collection name:", item.group || "Favorites");
+      if (group === null) return;
+      const note = window.prompt("Note for " + verseKey + " (leave blank for none):", item.note || "");
+      if (note === null) return;
+      const nextGroup = group.trim() || "Favorites";
+      if (!groups.includes(nextGroup)) {
+        groups.push(nextGroup);
+        saveBookmarkGroups(groups);
+      }
+      item.group = nextGroup;
+      item.note = note.trim();
+      saveBookmarks(getBookmarks());
+      renderBookmarksPage();
+    }
+
+    function addBookmarkCollection() {
+      const name = window.prompt("Name your new collection:");
+      if (!name || !name.trim()) return;
+      const groups = getBookmarkGroups();
+      const cleanName = name.trim();
+      if (cleanName === "All Bookmarks" || groups.includes(cleanName)) {
+        showToast("That collection already exists", "ℹ️");
+        return;
+      }
+      groups.push(cleanName);
+      saveBookmarkGroups(groups);
+      activeBookmarkGroup = cleanName;
+      renderBookmarksPage();
+    }
+
+    function openBookmarkedVerse(verseKey) {
+      const [surah, ayah] = verseKey.split(":").map(Number);
+      closeAyahActionPanel();
+      navigate(surah + "/" + ayah);
+      window.setTimeout(() => {
+        const target = document.getElementById("verse-" + verseKey);
+        if (target) {
+          target.scrollIntoView({behavior:"smooth",block:"center"});
+          target.classList.add("bookmark-open-highlight");
+          window.setTimeout(() => target.classList.remove("bookmark-open-highlight"), 1800);
+        }
+      }, 650);
+    }
+
+    function renderBookmarksPage() {
+      const app = document.getElementById("app");
+      const bookmarks = getBookmarks();
+      const groups = getBookmarkGroups();
+      const filtered = activeBookmarkGroup === "All Bookmarks" ? bookmarks : bookmarks.filter(item => item.group === activeBookmarkGroup);
+      const groupButtons = ["All Bookmarks"].concat(groups).map(group => {
+        const count = group === "All Bookmarks" ? bookmarks.length : bookmarks.filter(item => item.group === group).length;
+        const active = activeBookmarkGroup === group;
+        return '<button type="button" onclick="activeBookmarkGroup = ' + JSON.stringify(group).replace(/</g,"\\\\u003c") + ';renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ' + (active ? 'theme-accent-text' : 'theme-text-muted theme-card') + '" style="border-color:' + (active ? 'var(--accent)' : 'var(--border-color)') + '">' + escapeHtml(group) + ' <span class="opacity-60">(' + count + ')</span></button>';
+      }).join("");
+      const cards = filtered.map(item => {
+        const label = item.key.split(":");
+        return '<article class="theme-card border rounded-xl p-4 space-y-2"><div class="flex items-center justify-between gap-3"><button type="button" onclick="openBookmarkedVerse(\\'' + item.key + '\\')" class="theme-accent-text font-bold text-sm hover:underline">' + escapeHtml(item.key) + '</button><span class="theme-text-muted text-2xs">' + escapeHtml(item.group || "Favorites") + '</span></div>' +
+          (item.note ? '<p class="text-sm theme-text-muted">' + escapeHtml(item.note) + '</p>' : '') +
+          '<div class="flex flex-wrap gap-2"><button type="button" onclick="openBookmarkedVerse(\\'' + item.key + '\\')" class="ayah-action-button">Open ayah ↗</button><button type="button" onclick="editBookmark(\\'' + item.key + '\\')" class="ayah-action-button">Edit</button><button type="button" onclick="removeBookmark(\\'' + item.key + '\\')" class="ayah-action-button">Remove</button></div></article>';
+      }).join("");
+      app.innerHTML = '<section class="max-w-3xl mx-auto space-y-4"><div class="flex items-center justify-between gap-3 flex-wrap"><div><h1 class="text-2xl font-bold">🔖 Bookmarks</h1><p class="theme-text-muted text-xs mt-1">Your saved ayahs and personal notes.</p></div><button type="button" onclick="addBookmarkCollection()" class="ayah-action-button">＋ New collection</button></div><div class="flex flex-wrap gap-2">' + groupButtons + '</div>' +
+        (cards || '<div class="theme-card border rounded-xl p-8 text-center"><div class="text-3xl mb-2">🔖</div><p class="font-semibold">No bookmarks here yet</p><p class="theme-text-muted text-xs mt-1">Save an ayah while reading and it will appear here.</p></div>') + '</section>';
+      window.scrollTo(0,0);
     }
 
     function renderHome() {
@@ -5081,6 +5213,7 @@
                     <button onclick="setAudioStartVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-1.5 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);" title="Start">📍</button>
                     <button onclick="setAudioEndVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-1.5 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);" title="End">🏁</button>
                     <button onclick="copyVerseText('${encodedCopyText}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">📋</button>
+                    <button onclick="saveBookmark('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">🔖 Save</button>
                     <button id="tafsir-btn-${v.verse_key.replace(":", "-")}" onclick="toggleTafsir('${v.verse_key}')" aria-expanded="false" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">📖 Tafsir</button>
                   </div>
                 </div>
