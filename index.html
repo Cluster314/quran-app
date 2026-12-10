@@ -5475,45 +5475,23 @@
         engravingCanvas.width = 1200;
         engravingCanvas.height = 300;
         const engravingCtx = engravingCanvas.getContext("2d");
+        engravingCtx.fillStyle = "#ffffff";
+        engravingCtx.fillRect(0,0,1200,300);
         engravingCtx.textAlign = "center";
         engravingCtx.textBaseline = "middle";
         engravingCtx.font = 'italic 600 174px "Palatino Linotype", "Book Antiqua", Georgia, serif';
         engravingCtx.lineJoin = "round";
-        engravingCtx.shadowColor = "rgba(0,18,12,.9)";
-        engravingCtx.shadowBlur = 3;
-        engravingCtx.shadowOffsetY = 5;
-        engravingCtx.fillStyle = "rgba(7,31,22,.78)";
-        engravingCtx.fillText("Jazakallah",600,151);
-        engravingCtx.shadowColor = "rgba(255,255,255,.95)";
-        engravingCtx.shadowBlur = 1;
-        engravingCtx.shadowOffsetY = -2;
-        engravingCtx.fillStyle = "rgba(222,255,239,.78)";
-        engravingCtx.fillText("Jazakallah",600,146);
-        engravingCtx.shadowColor = "transparent";
-        engravingCtx.shadowOffsetY = 0;
-        engravingCtx.shadowBlur = 0;
-        engravingCtx.strokeStyle = "rgba(34,79,60,.42)";
-        engravingCtx.lineWidth = 1.4;
-        engravingCtx.strokeText("Jazakallah",600,149);
-        const engravingTexture = new THREE.CanvasTexture(engravingCanvas);
-        engravingTexture.colorSpace = THREE.SRGBColorSpace;
-        const engravingMaterial = new THREE.MeshPhysicalMaterial({
-          map:engravingTexture,
-          transparent:true,
-          metalness:.92,
-          roughness:.28,
-          clearcoat:.8,
-          clearcoatRoughness:.18,
-          depthWrite:false,
-          polygonOffset:true,
-          polygonOffsetFactor:-1
-        });
-        const engraving = new THREE.Mesh(
-          new THREE.PlaneGeometry(2.72,.68),
-          engravingMaterial
-        );
-        engraving.position.set(0,0,.315);
-        slate.add(engraving);
+        engravingCtx.strokeStyle = "#b8b8b8";
+        engravingCtx.lineWidth = 15;
+        engravingCtx.strokeText("Jazakallah",600,150);
+        engravingCtx.fillStyle = "#424242";
+        engravingCtx.fillText("Jazakallah",600,150);
+        const engravingBump = new THREE.CanvasTexture(engravingCanvas);
+        engravingBump.colorSpace = THREE.NoColorSpace;
+        engravingBump.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        mirror.bumpMap = engravingBump;
+        mirror.bumpScale = .052;
+        mirror.needsUpdate = true;
 
         scene.add(new THREE.AmbientLight(0xffffff,.42));
         const key = new THREE.DirectionalLight(0xffffff,3.2);
@@ -5558,9 +5536,7 @@
             renderer.dispose();
             geometry.dispose();
             mirror.dispose();
-            engraving.geometry.dispose();
-            engravingMaterial.dispose();
-            engravingTexture.dispose();
+            engravingBump.dispose();
             env.dispose();
             return;
           }
