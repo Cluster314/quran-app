@@ -5412,43 +5412,77 @@
         camera.position.set(0,0,8.2);
 
         const environmentCanvas = document.createElement("canvas");
-        environmentCanvas.width = 1024;
-        environmentCanvas.height = 512;
+        environmentCanvas.width = 2048;
+        environmentCanvas.height = 1024;
         const environmentContext = environmentCanvas.getContext("2d");
-        const environmentImage = environmentContext.createImageData(1024,512);
-        const environmentColors = [
-          [4,18,12],
-          [8,62,41],
-          [18,119,78],
-          [94,205,151],
-          [224,255,239]
-        ];
-        for (let y = 0; y < 512; y++) {
-          const v = y / 512;
-          for (let x = 0; x < 1024; x++) {
-            const u = x / 1024;
-            const waveA = Math.sin((u*2.0 + Math.sin(v*6.283)*.095)*6.283);
-            const waveB = Math.sin((u*3.0 - v*.72 + Math.sin(v*12.566)*.045)*6.283);
-            const waveC = Math.sin((u*1.0 + v*.38)*6.283);
-            const flow = waveA*.34 + waveB*.2 + waveC*.16 + Math.sin(v*6.283)*.12;
-            const sheen = Math.pow(Math.max(0,1-Math.abs(flow-.34)*5.2),5);
-            const glowA = Math.exp(-((((u-.19+.5+1)%1-.5)*2.4)**2 + ((v-.25)*3.0)**2));
-            const glowB = Math.exp(-((((u-.76+.5+1)%1-.5)*2.1)**2 + ((v-.72)*2.7)**2));
-            let level = Math.max(0,Math.min(1,(flow+.68)/1.42));
-            level = Math.min(1,level + sheen*.56 + (glowA*.32 + glowB*.25));
-            const scaled = level*4;
-            const segment = Math.min(3,Math.floor(scaled));
-            const blend = Math.max(0,Math.min(1,scaled-segment));
-            const a = environmentColors[segment];
-            const b = environmentColors[segment+1];
-            const index = (y*1024+x)*4;
-            environmentImage.data[index] = a[0] + (b[0]-a[0])*blend;
-            environmentImage.data[index+1] = a[1] + (b[1]-a[1])*blend;
-            environmentImage.data[index+2] = a[2] + (b[2]-a[2])*blend;
-            environmentImage.data[index+3] = 255;
+        const environmentBase = environmentContext.createLinearGradient(0,0,0,1024);
+        environmentBase.addColorStop(0,"#020a07");
+        environmentBase.addColorStop(.18,"#062116");
+        environmentBase.addColorStop(.5,"#0b3b27");
+        environmentBase.addColorStop(.82,"#062116");
+        environmentBase.addColorStop(1,"#020a07");
+        environmentContext.fillStyle = environmentBase;
+        environmentContext.fillRect(0,0,2048,1024);
+
+        const drawLiquidRibbon = (center, amplitude, thickness, cycles, phase, colors, highlight) => {
+          const points = [];
+          const count = 1024;
+          for (let i = 0; i <= count; i++) {
+            const x = i / count * 2048;
+            const u = i / count * Math.PI * 2 * cycles + phase;
+            const wave = Math.sin(u) * amplitude + Math.sin(u * 2 - phase * .7) * amplitude * .22 + Math.sin(u * .5 + phase) * amplitude * .13;
+            points.push({x,y:center + wave});
           }
-        }
-        environmentContext.putImageData(environmentImage,0,0);
+          environmentContext.beginPath();
+          points.forEach((p,i) => i ? environmentContext.lineTo(p.x,p.y-thickness/2) : environmentContext.moveTo(p.x,p.y-thickness/2));
+          for (let i = points.length - 1; i >= 0; i--) {
+            const p = points[i];
+            environmentContext.lineTo(p.x,p.y+thickness/2);
+          }
+          environmentContext.closePath();
+          const fill = environmentContext.createLinearGradient(0,center-thickness/2,0,center+thickness/2);
+          colors.forEach((stop) => fill.addColorStop(stop[0],stop[1]));
+          environmentContext.fillStyle = fill;
+          environmentContext.fill();
+
+          environmentContext.beginPath();
+          points.forEach((p,i) => i ? environmentContext.lineTo(p.x,p.y-thickness*.34) : environmentContext.moveTo(p.x,p.y-thickness*.34));
+          const shine = environmentContext.createLinearGradient(0,center-thickness/2,0,center+thickness/2);
+          shine.addColorStop(0,"rgba(226,255,239,0)");
+          shine.addColorStop(.28,highlight);
+          shine.addColorStop(.52,"rgba(255,255,255,.92)");
+          shine.addColorStop(.72,"rgba(133,255,195,.18)");
+          shine.addColorStop(1,"rgba(226,255,239,0)");
+          environmentContext.strokeStyle = shine;
+          environmentContext.lineWidth = Math.max(3,thickness*.035);
+          environmentContext.shadowColor = "rgba(133,255,195,.65)";
+          environmentContext.shadowBlur = 18;
+          environmentContext.stroke();
+          environmentContext.shadowBlur = 0;
+        };
+
+        drawLiquidRibbon(365,112,210,2,.4,[
+          [0,"#06301e"],[.2,"#0d7547"],[.38,"#8af0b8"],[.46,"#e8fff1"],[.53,"#1b9a5d"],[.78,"#06442a"],[1,"#02150d"]
+        ],"rgba(226,255,239,.85)");
+        drawLiquidRibbon(575,92,165,3,2.2,[
+          [0,"#02150d"],[.22,"#075332"],[.4,"#39c77d"],[.48,"#d4ffe4"],[.55,"#087543"],[.8,"#04351f"],[1,"#020d08"]
+        ],"rgba(202,255,221,.8)");
+        drawLiquidRibbon(465,205,95,1,4.1,[
+          [0,"#031b11"],[.3,"#0a5a37"],[.48,"#a2f7c4"],[.56,"#f1fff6"],[.65,"#087b49"],[1,"#03190f"]
+        ],"rgba(255,255,255,.9)");
+        drawLiquidRibbon(700,48,58,4,1.3,[
+          [0,"#03180f"],[.35,"#087044"],[.5,"#c8ffe0"],[.62,"#0b5836"],[1,"#02140c"]
+        ],"rgba(220,255,235,.72)");
+
+        const edgeGlow = environmentContext.createLinearGradient(0,0,0,1024);
+        edgeGlow.addColorStop(0,"rgba(0,0,0,.72)");
+        edgeGlow.addColorStop(.2,"rgba(0,0,0,.12)");
+        edgeGlow.addColorStop(.5,"rgba(0,0,0,0)");
+        edgeGlow.addColorStop(.8,"rgba(0,0,0,.12)");
+        edgeGlow.addColorStop(1,"rgba(0,0,0,.72)");
+        environmentContext.fillStyle = edgeGlow;
+        environmentContext.fillRect(0,0,2048,1024);
+
         const env = new THREE.CanvasTexture(environmentCanvas);
         env.mapping = THREE.EquirectangularReflectionMapping;
         env.colorSpace = THREE.SRGBColorSpace;
