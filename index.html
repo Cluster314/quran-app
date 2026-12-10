@@ -5471,26 +5471,44 @@
         const slate = new THREE.Mesh(geometry,mirror);
         scene.add(slate);
 
+        const positionAttribute = geometry.getAttribute("position");
+        const uvAttribute = geometry.getAttribute("uv");
+        for (let i = 0; i < positionAttribute.count; i++) {
+          uvAttribute.setXY(
+            i,
+            (positionAttribute.getX(i) + w/2) / w,
+            (positionAttribute.getY(i) + h/2) / h
+          );
+        }
+        uvAttribute.needsUpdate = true;
+
         const engravingCanvas = document.createElement("canvas");
-        engravingCanvas.width = 1200;
-        engravingCanvas.height = 300;
+        engravingCanvas.width = 1024;
+        engravingCanvas.height = 1024;
         const engravingCtx = engravingCanvas.getContext("2d");
         engravingCtx.fillStyle = "#ffffff";
-        engravingCtx.fillRect(0,0,1200,300);
+        engravingCtx.fillRect(0,0,1024,1024);
         engravingCtx.textAlign = "center";
         engravingCtx.textBaseline = "middle";
-        engravingCtx.font = 'italic 600 174px "Palatino Linotype", "Book Antiqua", Georgia, serif';
+        engravingCtx.font = 'italic 600 150px "Palatino Linotype", "Book Antiqua", Georgia, serif';
         engravingCtx.lineJoin = "round";
-        engravingCtx.strokeStyle = "#b8b8b8";
-        engravingCtx.lineWidth = 15;
-        engravingCtx.strokeText("Jazakallah",600,150);
-        engravingCtx.fillStyle = "#424242";
-        engravingCtx.fillText("Jazakallah",600,150);
+        engravingCtx.lineCap = "round";
+        engravingCtx.shadowColor = "rgba(0,0,0,.95)";
+        engravingCtx.shadowBlur = 0;
+        engravingCtx.shadowOffsetX = 0;
+        engravingCtx.shadowOffsetY = 0;
+        engravingCtx.strokeStyle = "#777777";
+        engravingCtx.lineWidth = 13;
+        engravingCtx.strokeText("Jazakallah",512,512);
+        engravingCtx.fillStyle = "#171717";
+        engravingCtx.fillText("Jazakallah",512,512);
         const engravingBump = new THREE.CanvasTexture(engravingCanvas);
         engravingBump.colorSpace = THREE.NoColorSpace;
         engravingBump.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        engravingBump.wrapS = THREE.ClampToEdgeWrapping;
+        engravingBump.wrapT = THREE.ClampToEdgeWrapping;
         mirror.bumpMap = engravingBump;
-        mirror.bumpScale = .052;
+        mirror.bumpScale = .16;
         mirror.needsUpdate = true;
 
         scene.add(new THREE.AmbientLight(0xffffff,.42));
