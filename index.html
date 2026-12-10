@@ -5803,6 +5803,12 @@
       document.getElementById("accountLoginTab").className = !signup ? "custom-btn-primary rounded-lg py-2 text-sm font-bold" : "theme-inner border rounded-lg py-2 text-sm font-bold";
       document.getElementById("accountUsernameField").classList.toggle("hidden", !signup);
       document.getElementById("accountDisplayNameField").classList.toggle("hidden", !signup);
+      const usernameInput = document.getElementById("accountUsername");
+      const displayNameInput = document.getElementById("accountDisplayName");
+      usernameInput.disabled = !signup;
+      usernameInput.required = signup;
+      displayNameInput.disabled = !signup;
+      displayNameInput.required = signup;
       document.getElementById("accountPassword").autocomplete = signup ? "new-password" : "current-password";
       document.getElementById("accountSubmitButton").textContent = signup ? "Create account" : "Log in";
       showAuthError("");
