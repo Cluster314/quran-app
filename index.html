@@ -5806,11 +5806,13 @@
     }
 
     function scheduleCloudSync() {
-      if (!auth.currentUser || applyingCloudData) return;
+      const syncUser = auth.currentUser;
+      if (!syncUser || applyingCloudData) return;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(async () => {
         try {
-          const stateRef = doc(db, "users", auth.currentUser.uid, "appData", "state");
+          if (auth.currentUser?.uid !== syncUser.uid) return;
+          const stateRef = doc(db, "users", syncUser.uid, "appData", "state");
           const snap = await getDoc(stateRef);
           const cloud = snap.exists() && snap.data().data ? snap.data().data : {};
           const localNow = collectLocalData();
