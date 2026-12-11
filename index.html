@@ -2099,6 +2099,7 @@
         <a id="quranComLink" href="https://quran.com" target="_blank" rel="noopener noreferrer" title="Open this location on Quran.com" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1 flex items-center space-x-1 hover:border-[var(--accent)] transition">
           <span>↗</span><span>quran.com</span>
         </a>
+        <button type="button" onclick="shareMishkatRoute()" title="Share this Mishkat page" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1 hover:border-[var(--accent)] transition">↗ Share</button>
 
 
 
@@ -2590,6 +2591,45 @@
       }
     }
 
+    const MISHKAT_SHARE_BASE = "https://mishkat-previews.abdulrahmanmohammed7years.workers.dev";
+
+    function getMishkatShareUrl(route = getCurrentRoute()) {
+      const value = String(route || "/");
+      const cleanRoute = value.startsWith("/") ? value : "/" + value;
+      return MISHKAT_SHARE_BASE + cleanRoute;
+    }
+
+    async function shareMishkatRoute(route = getCurrentRoute(), label = "Mishkat") {
+      const url = getMishkatShareUrl(route);
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: label,
+            text: "Open this page in Mishkat.",
+            url
+          });
+        } else {
+          await navigator.clipboard.writeText(url);
+          showToast("Share link copied!", "🔗");
+        }
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Share link copied!", "🔗");
+        } catch (copyError) {
+          showToast("Could not copy the share link.", "⚠️");
+        }
+      }
+    }
+
+    function shareMishkatVerse(verseKey) {
+      const [surah, ayah] = String(verseKey).split(":").map(Number);
+      if (!Number.isInteger(surah) || !Number.isInteger(ayah)) return;
+      const surahName = chaptersData.find(chapter => chapter.id === surah)?.name_simple || "Quran";
+      shareMishkatRoute(`/${surah}/${ayah}`, `${surahName} ${surah}:${ayah} — Mishkat`);
+    }
+
     function updateDiscordEmbed({ title, description, path = "" }) {
       document.title = title;
     }
@@ -2821,6 +2861,7 @@
               <button type="button" onclick="setAudioStartVerse('${verseKey}')" class="ayah-action-button">📍 Start range</button>
               <button type="button" onclick="setAudioEndVerse('${verseKey}')" class="ayah-action-button">🏁 End range</button>
               <button type="button" onclick="copyVerseText('${copyText}')" class="ayah-action-button">📋 Copy</button>
+              <button type="button" onclick="shareMishkatVerse('${verseKey}')" class="ayah-action-button">↗ Share link</button>
               <button type="button" onclick="saveBookmark('${verseKey}')" class="ayah-action-button">🔖 Bookmark</button>
               <button type="button" onclick="toggleTafsir('${verseKey}')" class="ayah-action-button">📖 Tafsir</button>
             </div>
