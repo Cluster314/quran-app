@@ -5692,6 +5692,8 @@
     let cloudUnsubscribe = null;
     let syncTimer = null;
     let applyingCloudData = false;
+    const pendingCloudKeys = new Set();
+    const bookmarkSyncKeys = new Set(["quran_bookmarks_v1", "quran_bookmark_groups_v1"]);
     let googleSetupUser = null;
 
     const localDataKeys = new Set([
@@ -5761,14 +5763,19 @@
       cloudUnsubscribe = onSnapshot(stateRef, snapshot => {
         if (!snapshot.exists() || applyingCloudData) return;
         const remote = snapshot.data().data || {};
-        const combined = mergeLocalAndCloud(remote, collectLocalData());
-        if (Object.prototype.hasOwnProperty.call(remote, "quran_bookmark_groups_v1")) {
-          combined.quran_bookmark_groups_v1 = remote.quran_bookmark_groups_v1;
-          const validGroups = new Set(safeParse(remote.quran_bookmark_groups_v1, []));
-          const mergedBookmarks = safeParse(combined.quran_bookmarks_v1, []);
-          if (Array.isArray(mergedBookmarks)) {
-            combined.quran_bookmarks_v1 = JSON.stringify(mergedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+        const localNow = collectLocalData();
+        const combined = mergeLocalAndCloud(remote, localNow);
+        for (const key of bookmarkSyncKeys) {
+          if (pendingCloudKeys.has(key) && Object.prototype.hasOwnProperty.call(localNow, key)) {
+            combined[key] = localNow[key];
+          } else if (Object.prototype.hasOwnProperty.call(remote, key)) {
+            combined[key] = remote[key];
           }
+        }
+        const validGroups = new Set(safeParse(combined.quran_bookmark_groups_v1, []));
+        const syncedBookmarks = safeParse(combined.quran_bookmarks_v1, []);
+        if (Array.isArray(syncedBookmarks)) {
+          combined.quran_bookmarks_v1 = JSON.stringify(syncedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
         }
         applyingCloudData = true;
         try { Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value)); }
@@ -5786,8 +5793,24 @@
           const stateRef = doc(db, "users", auth.currentUser.uid, "appData", "state");
           const snap = await getDoc(stateRef);
           const cloud = snap.exists() && snap.data().data ? snap.data().data : {};
-          const merged = mergeLocalAndCloud(collectLocalData(), cloud);
+          const localNow = collectLocalData();
+          const merged = mergeLocalAndCloud(localNow, cloud);
+          const pendingValues = {};
+          for (const key of pendingCloudKeys) {
+            if (Object.prototype.hasOwnProperty.call(localNow, key)) {
+              merged[key] = localNow[key];
+              pendingValues[key] = localNow[key];
+            }
+          }
+          const validGroups = new Set(safeParse(merged.quran_bookmark_groups_v1, []));
+          const syncedBookmarks = safeParse(merged.quran_bookmarks_v1, []);
+          if (Array.isArray(syncedBookmarks)) {
+            merged.quran_bookmarks_v1 = JSON.stringify(syncedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+          }
           await setDoc(stateRef, { data: merged, updatedAt: serverTimestamp() }, { merge: true });
+          for (const [key, value] of Object.entries(pendingValues)) {
+            if (localStorage.getItem(key) === value) pendingCloudKeys.delete(key);
+          }
         } catch (error) {
           console.error("Mishkat cloud sync failed:", error);
         }
@@ -5802,10 +5825,12 @@
       const originalRemoveItem = localStorage.removeItem.bind(localStorage);
       localStorage.setItem = function(key, value) {
         originalSetItem(key, value);
+        if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
         if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_") || String(key).startsWith("scroll_position_")) scheduleCloudSync();
       };
       localStorage.removeItem = function(key) {
         originalRemoveItem(key);
+        if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
         if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_") || String(key).startsWith("scroll_position_")) scheduleCloudSync();
       };
     }
