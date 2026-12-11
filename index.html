@@ -3857,12 +3857,6 @@
           renderQulThanksPage();
           return;
         }
-        if (hash === "/bookmarks" || hash === "/bookmarks/") {
-          renderBookmarksPage();
-          return;
-        }
-
-
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
         if (hash.startsWith("/mushaf/")) {
           const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
@@ -3882,6 +3876,11 @@
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
+        if (hash === "/bookmarks" || hash === "/bookmarks/") {
+          resetNavControls();
+          renderBookmarksPage();
+          return;
+        }
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
           if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
