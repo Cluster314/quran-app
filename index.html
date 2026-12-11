@@ -7,7 +7,12 @@
   
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="favicon.ico" />
-  <base href="/">
+  <script>
+    const mishkatBase = location.hostname === "cluster314.github.io" ? "/quran-app/" : "/";
+    const mishkatBaseElement = document.createElement("base");
+    mishkatBaseElement.href = mishkatBase;
+    document.head.appendChild(mishkatBaseElement);
+  </script>
   <link rel="canonical" href="https://mishkat-share.pages.dev/" />
 
   <!-- Open Graph & Twitter -->
