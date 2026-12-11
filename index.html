@@ -7,7 +7,8 @@
   
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="favicon.ico" />
-  <link rel="canonical" href="https://cluster314.github.io/quran-app/" />
+  <base href="/">
+  <link rel="canonical" href="https://mishkat-share.pages.dev/" />
 
   <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website" />
@@ -2084,7 +2085,7 @@
   <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
   <header class="sticky top-0 z-40 theme-header border-b px-2 sm:px-6 py-2 flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-      <a href="#/" onclick="navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
+      <a href="/" onclick="navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
         <span>📖</span>
         <span class="truncate">Mishkat</span>
       </a>
@@ -2425,10 +2426,24 @@
       textEl.innerText = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m ${seconds}s`;
     }
 
+    function getCurrentRoute() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith("#/")) return hash.slice(1);
+      return (window.location.pathname || "/") + window.location.search;
+    }
+
+    function setCurrentRoute(route, replace = false) {
+      let next = String(route || "/").replace(/^#/, "");
+      if (!next.startsWith("/")) next = "/" + next;
+      if (replace) window.history.replaceState(null, "", next);
+      else window.history.pushState(null, "", next);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+
     function updateQuranComLink() {
       const link = document.getElementById("quranComLink");
       if (!link) return;
-      const rawHash = window.location.hash.replace(/^#/, "") || "/";
+      const rawHash = getCurrentRoute();
       const [rawPath] = rawHash.split("?");
       
       let quranComPath = "";
@@ -2623,7 +2638,7 @@
       if (select) select.value = fontKey;
 
       if (refresh) {
-        const currentPath = window.location.hash.replace("#", "").split("?")[0];
+        const currentPath = getCurrentRoute().split("?")[0];
         if (currentPath && currentPath !== "/") await router();
       }
       showToast("Quran font updated!", "Aa");
@@ -2648,7 +2663,7 @@
         }
         populateDropdowns();
 
-        const currentPath = window.location.hash.replace("#", "").split("?")[0];
+        const currentPath = getCurrentRoute().split("?")[0];
         if (refresh && currentPath && currentPath !== "/") await router();
         showToast(pageLayout + "-line page layout selected.", "📄");
       } catch (error) {
@@ -3073,7 +3088,7 @@
             const verseKey = entry.target.getAttribute('data-verse-key');
             if (verseKey) {
               lastActiveVerseKey = verseKey;
-              const currentPath = window.location.hash.replace('#', '').split('?')[0];
+              const currentPath = getCurrentRoute().split('?')[0];
               localStorage.setItem(`last_verse_${currentPath}`, verseKey);
             }
           }
@@ -3098,7 +3113,7 @@
 
     function saveExactScrollPosition() {
       if (restoringExactScroll) return;
-      const currentPath = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      const currentPath = getCurrentRoute().split("?")[0] || "/";
       try { localStorage.setItem(`scroll_position_${currentPath}`, String(Math.max(0, window.scrollY))); } catch (error) {}
     }
 
@@ -3115,7 +3130,7 @@
     window.addEventListener("beforeunload", saveExactScrollPosition);
 
     function restoreScrollPosition() {
-      const currentPath = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      const currentPath = getCurrentRoute().split("?")[0] || "/";
       let exactPosition = null;
       try {
         const saved = localStorage.getItem(`scroll_position_${currentPath}`);
@@ -3261,7 +3276,7 @@
           const href = anchor.getAttribute("href") || "";
           const rangeMatch = href.match(/^\/?(\d+)\/(\d+)-(\d+)\/?(?:([?#].*))?$/);
           if (rangeMatch) {
-            anchor.setAttribute("href", `#/${rangeMatch[1]}:${rangeMatch[2]}-${rangeMatch[3]}${rangeMatch[4] || ""}`);
+            anchor.setAttribute("href", `/${rangeMatch[1]}:${rangeMatch[2]}-${rangeMatch[3]}${rangeMatch[4] || ""}`);
             return;
           }
 
@@ -3759,7 +3774,7 @@
     function changeDisplayMode(newMode) {
       if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
       closeAyahActionPanel();
-      const rawHash = window.location.hash.replace(/^#/, "") || "/";
+      const rawHash = getCurrentRoute();
       const [pathPart, queryPart] = rawHash.split("?");
       const params = new URLSearchParams(queryPart || "");
 
@@ -3788,7 +3803,7 @@
         const first = Math.floor((page - 1) / 2) * 2 + 1;
         displayMode = "mushaf";
         document.body.classList.add("mushaf-mode-active");
-        window.location.hash = `#/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`;
+        setCurrentRoute(`/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`);
         return;
       }
 
@@ -3800,7 +3815,7 @@
         params.delete("mode");
         if (newMode !== "verse") params.set("mode", newMode);
         const query = params.toString();
-        window.location.hash = `#/page/${page}${query ? "?" + query : ""}`;
+        setCurrentRoute(`/page/${page}${query ? "?" + query : ""}`);
         return;
       }
 
@@ -3809,7 +3824,7 @@
       params.delete("mode");
       if (newMode !== "verse") params.set("mode", newMode);
       const query = params.toString();
-      window.location.hash = `#${pathPart}${query ? "?" + query : ""}`;
+      setCurrentRoute(`${pathPart}${query ? "?" + query : ""}`);
     }
 
     function navigate(path) {
@@ -3835,21 +3850,22 @@
         }
         page = Math.max(1, Math.min(MAX_PAGES, page));
         const first = Math.floor((page - 1) / 2) * 2 + 1;
-        window.location.hash = `#/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`;
+        setCurrentRoute(`/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`);
         return;
       }
 
       if (displayMode && displayMode !== 'verse') params.set('mode', displayMode);
       const queryString = params.toString();
-      window.location.hash = queryString ? `${pathPart}?${queryString}` : pathPart;
+      setCurrentRoute(queryString ? `${pathPart}?${queryString}` : pathPart);
     }
 
+    window.addEventListener("popstate", () => router());
     window.addEventListener("hashchange", () => router());
 
     async function router() {
       const app = document.getElementById("app");
       try {
-        const rawHash = window.location.hash.replace('#', '') || '/';
+        const rawHash = getCurrentRoute() || '/';
         const [hash, queryPart] = rawHash.split('?');
         const urlParams = new URLSearchParams(queryPart || '');
         document.body.classList.toggle("thanks-page", hash === "/thanks/" || hash === "/thanks");
@@ -3863,13 +3879,13 @@
           const page = match ? Number(match[1]) : 1;
           displayMode = "verse";
           urlParams.delete("mode");
-          window.location.hash = `#/page/${Math.max(1, Math.min(MAX_PAGES, page))}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
+          setCurrentRoute(`/page/${Math.max(1, Math.min(MAX_PAGES, page))}${urlParams.toString() ? "?" + urlParams.toString() : ""}`);
           return;
         }
         if (displayMode === "mushaf") {
           displayMode = "verse";
           urlParams.delete("mode");
-          window.location.hash = `#${hash}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
+          setCurrentRoute(`${hash}${urlParams.toString() ? "?" + urlParams.toString() : ""}`);
           return;
         }
         document.body.classList.remove("mushaf-mode-active");
@@ -4299,7 +4315,7 @@
       const app = document.getElementById("app");
       if (!app) return;
 
-      const hash = (window.location.hash.replace(/^#/, "").split("?")[0] || "/");
+      const hash = (getCurrentRoute().split("?")[0] || "/");
       const parts = hash.split("/").filter(Boolean);
       let nextLabel = "";
       let nextTarget = "";
@@ -4563,7 +4579,7 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold">Mishkat Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
-        <a href="#/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
+        <a href="/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
           <div class="min-w-0 text-left">
             <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
             <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">A thank-you to QUL</div>
@@ -4573,7 +4589,7 @@
         </a>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
-            <a href="#/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]">
+            <a href="/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]">
               <div class="flex items-center space-x-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg theme-inner border flex-shrink-0 flex items-center justify-center text-2xs font-bold theme-accent-text group-hover:bg-[var(--accent)] group-hover:text-[var(--accent-contrast)] transition">${c.id}</div>
                 <div class="min-w-0">
@@ -4701,7 +4717,7 @@
       const startMeta = chaptersData.find(c => c.id === fromSurah);
       const endMeta = chaptersData.find(c => c.id === toSurah);
 
-      updateDiscordEmbed({ title: customHeaderTitle || `Range: ${startMeta.name_simple}`, description: `Reading range`, path: isJuzView ? window.location.hash.replace('#/', '') : `${fromSurah}:${fromAyah}` });
+      updateDiscordEmbed({ title: customHeaderTitle || `Range: ${startMeta.name_simple}`, description: `Reading range`, path: isJuzView ? getCurrentRoute().replace(/^\//, '') : `${fromSurah}:${fromAyah}` });
       showLoading(`Loading Surah ${fromSurah} (${fromSurah}:${fromAyah} to ${toSurah}:${toAyah})...`);
 
       app.innerHTML = displayMode === "mushaf" ? `
@@ -5235,7 +5251,7 @@
         const firstPage = mushafBookPages[mushafBookIndex] || 1;
         const secondPage = mushafBookPages[mushafBookIndex + 1] || Math.min(firstPage + 1, MAX_PAGES);
         const route = `#/mushaf/${firstPage}-${secondPage}`;
-        window.history.replaceState(null, "", window.location.pathname + window.location.search + route);
+        setCurrentRoute(route, true);
       }, 620);
     }
 
@@ -5381,7 +5397,7 @@
         <div class="qul-thanks-page">
           <div class="qul-thanks-top">
             <div class="qul-thanks-brand">A note of gratitude</div>
-            <a class="qul-thanks-back" href="#/" onclick="navigate('');return false;">← Back to the Quran</a>
+            <a class="qul-thanks-back" href="/" onclick="navigate('');return false;">← Back to the Quran</a>
           </div>
           <div class="qul-thanks-layout">
             <article class="qul-thanks-letter">
@@ -5620,7 +5636,7 @@
       document.getElementById("app").innerHTML = `
         <div class="text-center py-20">
           <h1 class="text-xl font-bold text-red-500">View Not Found</h1>
-          <a href="#/" onclick="navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
+          <a href="/" onclick="navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
         </div>
       `;
     }
@@ -5653,13 +5669,12 @@
       applyTheme(currentTheme);
       applyAccentColor(currentAccent);
       await restoreQuranFont();
-      if (!["#/thanks/", "#/thanks"].includes(window.location.hash)) await loadJuzMappings();
+      if (!["/thanks/", "/thanks"].includes(getCurrentRoute().split("?")[0])) await loadJuzMappings();
       initTotalTimeTracker();
       document.getElementById("displayModeSelect").value = displayMode;
       const pageLayoutSelect = document.getElementById("pageLayoutSelect");
       if (pageLayoutSelect) pageLayoutSelect.value = pageLayout;
-      if (!window.location.hash) window.location.hash = "#/";
-      else router();
+      router();
     });
   </script>
 
