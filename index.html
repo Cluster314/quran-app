@@ -5732,6 +5732,11 @@
       } else if (Object.prototype.hasOwnProperty.call(cloud, "quran_bookmark_groups_v1")) {
         merged.quran_bookmark_groups_v1 = JSON.stringify(Array.isArray(cloudGroups) ? cloudGroups : []);
       }
+      const validGroups = new Set(safeParse(merged.quran_bookmark_groups_v1, []));
+      const mergedBookmarks = safeParse(merged.quran_bookmarks_v1, []);
+      if (Array.isArray(mergedBookmarks)) {
+        merged.quran_bookmarks_v1 = JSON.stringify(mergedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+      }
       return merged;
     }
 
@@ -5757,6 +5762,14 @@
         if (!snapshot.exists() || applyingCloudData) return;
         const remote = snapshot.data().data || {};
         const combined = mergeLocalAndCloud(remote, collectLocalData());
+        if (Object.prototype.hasOwnProperty.call(remote, "quran_bookmark_groups_v1")) {
+          combined.quran_bookmark_groups_v1 = remote.quran_bookmark_groups_v1;
+          const validGroups = new Set(safeParse(remote.quran_bookmark_groups_v1, []));
+          const mergedBookmarks = safeParse(combined.quran_bookmarks_v1, []);
+          if (Array.isArray(mergedBookmarks)) {
+            combined.quran_bookmarks_v1 = JSON.stringify(mergedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+          }
+        }
         applyingCloudData = true;
         try { Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value)); }
         finally { applyingCloudData = false; }
