@@ -2591,7 +2591,7 @@
       }
     }
 
-    const MISHKAT_SHARE_BASE = "https://mishkat-previews.abdulrahmanmohammed7years.workers.dev";
+    const MISHKAT_SHARE_BASE = location.origin;
 
     function getMishkatShareUrl(route = getCurrentRoute()) {
       const value = String(route || "/");
