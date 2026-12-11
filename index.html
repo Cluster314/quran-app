@@ -5727,8 +5727,10 @@
       }
       const localGroups = safeParse(local.quran_bookmark_groups_v1, []);
       const cloudGroups = safeParse(cloud.quran_bookmark_groups_v1, []);
-      if (Array.isArray(localGroups) && Array.isArray(cloudGroups)) {
-        merged.quran_bookmark_groups_v1 = JSON.stringify([...new Set([...cloudGroups, ...localGroups])]);
+      if (Object.prototype.hasOwnProperty.call(local, "quran_bookmark_groups_v1")) {
+        merged.quran_bookmark_groups_v1 = JSON.stringify(Array.isArray(localGroups) ? localGroups : []);
+      } else if (Object.prototype.hasOwnProperty.call(cloud, "quran_bookmark_groups_v1")) {
+        merged.quran_bookmark_groups_v1 = JSON.stringify(Array.isArray(cloudGroups) ? cloudGroups : []);
       }
       return merged;
     }
