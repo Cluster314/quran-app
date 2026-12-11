@@ -2108,16 +2108,16 @@
     <section class="search-dialog theme-card border rounded-2xl p-3 sm:p-4 shadow-2xl" role="dialog" aria-modal="true" aria-label="Search Mishkat">
       <div class="flex items-center gap-2">
         <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
-        <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search Surahs..." oninput="renderGlobalSearchResults(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-sm py-2 theme-text-muted" />
+        <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search Surahs, Juz, pages, ayahs, Arabic, or translation…" oninput="renderGlobalSearchResults(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-sm py-2 theme-text-muted" />
         <span class="search-shortcut">ESC</span>
         <button type="button" onclick="closeGlobalSearch()" class="theme-text-muted px-2 py-1" aria-label="Close search">✕</button>
       </div>
       <div class="border-t my-2" style="border-color:var(--border-color);"></div>
       <div id="globalSearchResults" class="search-results space-y-1">
-        <p class="text-xs theme-text-muted text-center py-5">Start typing to search Surahs.</p>
+        <p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>
       </div>
       <div class="flex justify-between items-center pt-2 mt-2 border-t text-3xs theme-text-muted" style="border-color:var(--border-color);">
-        <span>Search Mishkat</span><span><span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
+        <span>Search everything in Mishkat</span><span><span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
       </div>
     </section>
   </div>
@@ -2806,51 +2806,134 @@
       if (best) best.textContent = (Number(data.best) || 0) + " days";
     }
 
+    let globalSearchTimer = null;
+    let globalSearchRequest = 0;
+
     function filterHomeSurahs(query) {
-      const normalized = String(query || "").trim().toLowerCase();
-      document.querySelectorAll("#homeSurahGrid [data-surah-search]").forEach(card => {
-        card.classList.toggle("hidden", normalized && !card.dataset.surahSearch.includes(normalized));
-      });
+      const input = document.getElementById("globalSearchInput");
+      openGlobalSearch();
+      if (input) {
+        input.value = query || "";
+        renderGlobalSearchResults(input.value);
+      }
     }
 
-    function openGlobalSearch() {
+    function openGlobalSearch(initialQuery = "") {
       const popup = document.getElementById("globalSearchPopup");
       if (!popup) return;
       popup.classList.remove("hidden");
       const input = document.getElementById("globalSearchInput");
       if (input) {
-        input.value = "";
-        renderGlobalSearchResults("");
+        input.value = initialQuery;
+        renderGlobalSearchResults(initialQuery);
         setTimeout(() => input.focus(), 30);
       }
     }
 
     function closeGlobalSearch() {
       document.getElementById("globalSearchPopup")?.classList.add("hidden");
+      clearTimeout(globalSearchTimer);
+    }
+
+    function addSearchSection(title, rows) {
+      if (!rows.length) return "";
+      return '<div class="pt-2"><div class="px-2 pb-1 text-3xs font-bold uppercase tracking-wider theme-text-muted">' + title + '</div>' + rows.join("") + '</div>';
+    }
+
+    function searchResultButton(label, detail, route, icon = "↗", arabic = "") {
+      return '<button type="button" class="search-result" onclick="closeGlobalSearch();navigate(' + JSON.stringify(route) + ')">' +
+        '<span class="w-9 h-9 rounded-lg theme-inner border flex items-center justify-center text-xs font-bold theme-accent-text shrink-0">' + icon + '</span>' +
+        '<span class="min-w-0 flex-1"><span class="block text-sm font-semibold">' + escapeHtml(label) + '</span>' +
+        '<span class="block text-3xs theme-text-muted">' + escapeHtml(detail) + '</span></span>' +
+        (arabic ? '<span class="text-base theme-accent-text shrink-0" dir="rtl">' + escapeHtml(arabic) + '</span>' : '') + '</button>';
+    }
+
+    function getLocalSearchMatches(query) {
+      const q = query.trim().toLowerCase();
+      const rows = { surahs: [], juz: [], pages: [], reference: [] };
+      if (!q) return rows;
+
+      const surahs = chaptersData.filter(ch => (ch.name_simple + " " + ch.id + " " + ch.name_arabic + " " + (ch.translated_name?.name || "")).toLowerCase().includes(q)).slice(0, 6);
+      rows.surahs = surahs.map(ch => searchResultButton(ch.name_simple, 'Surah ' + ch.id + ' · ' + ch.verses_count + ' ayahs', '/' + ch.id, ch.id, ch.name_arabic));
+
+      const juzMatch = q.match(/^(?:juz|para)\s*(\d{1,2})$/) || q.match(/^(\d{1,2})\s*(?:juz|para)$/);
+      if (juzMatch) {
+        const n = Number(juzMatch[1]);
+        if (n >= 1 && n <= 30) rows.juz.push(searchResultButton('Juz ' + n, 'Open Juz ' + n, '/juz/' + n, 'J' + n));
+      } else if (/^\d{1,2}$/.test(q)) {
+        const n = Number(q);
+        if (n >= 1 && n <= 30) rows.juz.push(searchResultButton('Juz ' + n, 'Open Juz ' + n, '/juz/' + n, 'J' + n));
+      }
+      const pageMatch = q.match(/^(?:page|pg)\s*(\d{1,3})$/) || q.match(/^(\d{1,3})\s*page$/);
+      if (pageMatch) {
+        const n = Number(pageMatch[1]);
+        if (n >= 1 && n <= MAX_PAGES) rows.pages.push(searchResultButton('Page ' + n, 'Open Quran page ' + n, '/page/' + n, 'P' + n));
+      }
+      const ayahMatch = q.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
+      if (ayahMatch) {
+        const surah = Number(ayahMatch[1]), ayah = Number(ayahMatch[2]);
+        const chapter = chaptersData.find(ch => Number(ch.id) === surah);
+        if (chapter && ayah >= 1 && ayah <= chapter.verses_count) {
+          rows.reference.push(searchResultButton(chapter.name_simple + ' ' + surah + ':' + ayah, 'Open ayah ' + surah + ':' + ayah, '/' + surah + '/' + ayah, '۞', chapter.name_arabic));
+        }
+      }
+      return rows;
+    }
+
+    async function runGlobalTextSearch(query, requestId) {
+      const container = document.getElementById("globalSearchResults");
+      if (!container || query.length < 2) return;
+      try {
+        const params = new URLSearchParams({ q: query, size: "10", page: "1", language: "en" });
+        const response = await fetch(API_BASE + "/search?" + params.toString());
+        if (!response.ok) throw new Error("Search service unavailable");
+        const data = await response.json();
+        if (requestId !== globalSearchRequest || document.getElementById("globalSearchPopup")?.classList.contains("hidden")) return;
+        const results = data.search?.results || data.results || data.verses || [];
+        const verseRows = results.slice(0, 10).map(item => {
+          const key = item.verse_key || item.verseKey || item.key || "";
+          const parts = String(key).split(":").map(Number);
+          if (parts.length !== 2 || !parts.every(Number.isFinite)) return "";
+          const chapter = chaptersData.find(ch => Number(ch.id) === parts[0]);
+          const translations = Array.isArray(item.translations) ? item.translations.map(t => t.text || "").join(" ") : "";
+          const preview = item.text || item.text_uthmani || item.text_uthmani_simple || translations || "Open matching ayah";
+          return searchResultButton((chapter?.name_simple || 'Surah ' + parts[0]) + ' ' + key, preview.replace(/<[^>]*>/g, '').slice(0, 170), '/' + parts[0] + '/' + parts[1], '۞', item.text_uthmani || item.text || "");
+        }).filter(Boolean);
+        if (verseRows.length) {
+          container.insertAdjacentHTML("beforeend", addSearchSection("Quran matches", verseRows));
+        } else if (!container.querySelector(".search-result")) {
+          container.insertAdjacentHTML("beforeend", '<p class="text-xs theme-text-muted text-center py-4">No matching ayahs found.</p>');
+        }
+      } catch (error) {
+        if (requestId !== globalSearchRequest) return;
+        if (!container.querySelector(".search-result")) {
+          container.insertAdjacentHTML("beforeend", '<p class="text-xs theme-text-muted text-center py-3">Text search is temporarily unavailable. You can still search Surahs, Juz, pages, and ayah references.</p>');
+        }
+      }
     }
 
     function renderGlobalSearchResults(query) {
       const container = document.getElementById("globalSearchResults");
       if (!container) return;
-      const normalized = String(query || "").trim().toLowerCase();
-      const matches = chaptersData.filter(c => {
-        const text = (c.name_simple + " " + c.id + " " + c.name_arabic).toLowerCase();
-        return !normalized || text.includes(normalized);
-      }).slice(0, 30);
-      if (!matches.length) {
-        container.innerHTML = '<p class="text-xs theme-text-muted text-center py-5">No Surahs found.</p>';
+      clearTimeout(globalSearchTimer);
+      const requestId = ++globalSearchRequest;
+      const raw = String(query || "").trim();
+      if (!raw) {
+        container.innerHTML = '<p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>';
         return;
       }
-      container.innerHTML = matches.map(c => `
-        <button type="button" class="search-result" onclick="closeGlobalSearch();navigate('${c.id}')">
-          <span class="w-8 h-8 rounded-lg theme-inner border flex items-center justify-center text-xs font-bold theme-accent-text shrink-0">${c.id}</span>
-          <span class="min-w-0 flex-1">
-            <span class="block text-sm font-semibold">${escapeHtml(c.name_simple)}</span>
-            <span class="block text-3xs theme-text-muted">${c.verses_count} verses</span>
-          </span>
-          <span class="surah-name-font text-lg theme-accent-text">${getSurahNameGlyph(c.id)}</span>
-        </button>
-      `).join("");
+      const local = getLocalSearchMatches(raw);
+      container.innerHTML =
+        addSearchSection("Ayah reference", local.reference) +
+        addSearchSection("Surahs", local.surahs) +
+        addSearchSection("Juz", local.juz) +
+        addSearchSection("Pages", local.pages) +
+        (raw.length >= 2 ? '<div class="px-2 pt-3 pb-1 text-3xs font-bold uppercase tracking-wider theme-text-muted">Quran text & translations</div><p class="text-xs theme-text-muted px-2 pb-3">Searching Arabic and translation text…</p>' : '');
+      if (raw.length >= 2) {
+        globalSearchTimer = setTimeout(() => runGlobalTextSearch(raw, requestId), 280);
+      } else if (!container.innerHTML.trim()) {
+        container.innerHTML = '<p class="text-xs theme-text-muted text-center py-5">No matches found.</p>';
+      }
     }
 
     document.addEventListener("keydown", event => {
@@ -4761,7 +4844,7 @@
         </div>
         <div class="theme-card border rounded-xl p-3 mb-5 flex items-center gap-3" style="border-color:var(--accent-subtle);">
           <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
-          <input id="homeSurahSearch" type="search" autocomplete="off" oninput="filterHomeSurahs(this.value)" placeholder="Search Surahs..." class="w-full min-w-0 bg-transparent outline-none text-sm theme-text-muted" />
+          <input id="homeSurahSearch" type="search" autocomplete="off" onfocus="openGlobalSearch()" onclick="openGlobalSearch()" oninput="filterHomeSurahs(this.value)" placeholder="Search the Quran…" class="w-full min-w-0 bg-transparent outline-none text-sm theme-text-muted" />
           <span class="search-shortcut hidden sm:inline">Ctrl K</span>
           <button type="button" onclick="openGlobalSearch()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold shrink-0">Search</button>
         </div>
