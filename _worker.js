@@ -60,18 +60,17 @@ function isSocialCrawler(request) {
 }
 
 function replaceMeta(html, selector, replacement) {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp("<meta\\s+[^>]*(?:property|name)=[\\"']" + escaped + "[\\"'][^>]*>", "i");
+  const pattern = new RegExp("<meta\\s+[^>]*(?:property|name)=[\"']" + selector + "[\"'][^>]*>", "i");
   if (pattern.test(html)) return html.replace(pattern, replacement);
-  return html.replace("</head>", replacement + "\\n</head>");
+  return html.replace("</head>", replacement + "\n</head>");
 }
 
 function replaceTitle(html, title) {
   const safeTitle = escapeHtml(title);
-  if (/<title>[^<]*<\\/title>/i.test(html)) {
-    return html.replace(/<title>[^<]*<\\/title>/i, "<title>" + safeTitle + "</title>");
+  if (/<title>[^<]*<\/title>/i.test(html)) {
+    return html.replace(/<title>[^<]*<\/title>/i, "<title>" + safeTitle + "</title>");
   }
-  return html.replace("</head>", "<title>" + safeTitle + "</title>\\n</head>");
+  return html.replace("</head>", "<title>" + safeTitle + "</title>\n</head>");
 }
 
 export default {
