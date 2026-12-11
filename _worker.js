@@ -42,7 +42,8 @@ function getPageMetadata(pathname) {
   const knownPages = {
     "/": ["Mishkat Quran — Read & Listen", "Read, listen, and explore the Holy Quran with Mishkat."],
     "/bookmarks": ["Bookmarks | Mishkat", "Explore Quran verses saved in Mishkat."],
-    "/collections": ["Collections | Mishkat", "Explore Quran collections in Mishkat."]
+    "/collections": ["Collections | Mishkat", "Explore Quran collections in Mishkat."],
+    "/thanks": ["Mishkat — Thank You", "Thank you for supporting Mishkat. May Allah reward you."]
   };
 
   const known = knownPages[path];
@@ -86,7 +87,7 @@ export default {
     }
 
     const metadata = getPageMetadata(url.pathname);
-    const imageUrl = SHARE_IMAGE_WORKER + "/image" + (url.pathname === "/" ? "" : url.pathname);
+    const imageUrl = SHARE_IMAGE_WORKER + "/image" + (url.pathname === "/" ? "/" : url.pathname);
 
     const indexUrl = new URL("/index.html", url.origin);
     const indexRequest = new Request(indexUrl.toString(), {
