@@ -1450,6 +1450,13 @@
       pointer-events: auto;
     }
 
+    .search-backdrop { position:fixed; inset:0; z-index:11000; display:flex; align-items:flex-start; justify-content:center; padding: min(15vh,120px) 16px 20px; background:rgba(0,0,0,.62); backdrop-filter:blur(6px); }
+    .search-backdrop.hidden { display:none; }
+    .search-dialog { width:min(100%,560px); max-height:75vh; overflow:hidden; }
+    .search-results { max-height:55vh; overflow-y:auto; }
+    .search-result { display:flex; align-items:center; gap:12px; width:100%; padding:11px 12px; text-align:left; border-radius:9px; }
+    .search-result:hover, .search-result:focus-visible { background:var(--bg-inner); outline:1px solid var(--accent-subtle); }
+    .search-shortcut { font-size:.7rem; border:1px solid var(--border-color); border-radius:5px; padding:2px 6px; color:var(--text-muted); }
     .settings-backdrop {
       position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center;
       padding:18px; background:rgba(0,0,0,.58); backdrop-filter:blur(5px);
@@ -2007,6 +2014,22 @@
         <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
       </div>
 
+      <section class="theme-inner border rounded-xl p-3 mb-3" style="border-color:var(--border-color);">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm theme-accent-text">🔥 Reading streak</h3>
+            <p class="text-xs theme-text-muted mt-1">Read at least one Surah each day to keep it going.</p>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-extrabold theme-accent-text tabular-nums" id="readingStreakCount">0</div>
+            <div class="text-3xs theme-text-muted">day streak</div>
+          </div>
+        </div>
+        <div class="flex justify-between gap-3 mt-3 pt-3 border-t text-xs theme-text-muted" style="border-color:var(--border-color);">
+          <span>Best streak</span><strong id="readingStreakBest" class="theme-accent-text">0 days</strong>
+        </div>
+      </section>
+
       <section id="settingsAccountSection" class="theme-inner border rounded-xl p-3 mt-2 space-y-3">
         <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm theme-accent-text">Mishkat Account</h3><span id="accountStatusLabel" class="text-xs theme-text-muted">Guest</span></div>
         <p id="settingsAccountEmail" class="text-xs theme-text-muted">You're using Mishkat as a guest.</p>
@@ -2078,6 +2101,24 @@
         <span>Toggle glow</span>
         <input id="glowToggle" type="checkbox" checked onchange="setGlowEnabled(this.checked)" class="h-4 w-4 accent-[var(--accent)]">
       </label>
+    </section>
+  </div>
+
+  <div id="globalSearchPopup" class="search-backdrop hidden" role="presentation" onclick="if(event.target===this)closeGlobalSearch()">
+    <section class="search-dialog theme-card border rounded-2xl p-3 sm:p-4 shadow-2xl" role="dialog" aria-modal="true" aria-label="Search Mishkat">
+      <div class="flex items-center gap-2">
+        <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
+        <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search Surahs..." oninput="renderGlobalSearchResults(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-sm py-2 theme-text-muted" />
+        <span class="search-shortcut">ESC</span>
+        <button type="button" onclick="closeGlobalSearch()" class="theme-text-muted px-2 py-1" aria-label="Close search">✕</button>
+      </div>
+      <div class="border-t my-2" style="border-color:var(--border-color);"></div>
+      <div id="globalSearchResults" class="search-results space-y-1">
+        <p class="text-xs theme-text-muted text-center py-5">Start typing to search Surahs.</p>
+      </div>
+      <div class="flex justify-between items-center pt-2 mt-2 border-t text-3xs theme-text-muted" style="border-color:var(--border-color);">
+        <span>Search Mishkat</span><span><span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
+      </div>
     </section>
   </div>
 
@@ -2419,6 +2460,7 @@
         totalSecondsOnApp++;
         localStorage.setItem("quran_total_time_seconds", totalSecondsOnApp);
         updateTimeTrackerDisplay();
+        refreshReadingStreakDisplay();
       }, 1000);
       updateTimeTrackerDisplay();
     }
@@ -2727,6 +2769,97 @@
       const savedFont = localStorage.getItem("quran_font") || "indopak";
       await changeQuranFont(savedFont, false);
     }
+
+    function localDateKey(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return year + "-" + month + "-" + day;
+    }
+
+    function updateReadingStreak() {
+      const key = "mishkat_reading_streak_v1";
+      let data = {};
+      try { data = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) {}
+      const today = localDateKey();
+      if (data.lastRead !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const wasYesterday = data.lastRead === localDateKey(yesterday);
+        data.current = wasYesterday ? Math.max(0, Number(data.current) || 0) + 1 : 1;
+        data.best = Math.max(Number(data.best) || 0, data.current);
+        data.lastRead = today;
+        localStorage.setItem(key, JSON.stringify(data));
+      }
+      const count = document.getElementById("readingStreakCount");
+      const best = document.getElementById("readingStreakBest");
+      if (count) count.textContent = String(Number(data.current) || 0);
+      if (best) best.textContent = (Number(data.best) || 0) + " days";
+    }
+
+    function refreshReadingStreakDisplay() {
+      let data = {};
+      try { data = JSON.parse(localStorage.getItem("mishkat_reading_streak_v1") || "{}"); } catch (_) {}
+      const count = document.getElementById("readingStreakCount");
+      const best = document.getElementById("readingStreakBest");
+      if (count) count.textContent = String(Number(data.current) || 0);
+      if (best) best.textContent = (Number(data.best) || 0) + " days";
+    }
+
+    function filterHomeSurahs(query) {
+      const normalized = String(query || "").trim().toLowerCase();
+      document.querySelectorAll("#homeSurahGrid [data-surah-search]").forEach(card => {
+        card.classList.toggle("hidden", normalized && !card.dataset.surahSearch.includes(normalized));
+      });
+    }
+
+    function openGlobalSearch() {
+      const popup = document.getElementById("globalSearchPopup");
+      if (!popup) return;
+      popup.classList.remove("hidden");
+      const input = document.getElementById("globalSearchInput");
+      if (input) {
+        input.value = "";
+        renderGlobalSearchResults("");
+        setTimeout(() => input.focus(), 30);
+      }
+    }
+
+    function closeGlobalSearch() {
+      document.getElementById("globalSearchPopup")?.classList.add("hidden");
+    }
+
+    function renderGlobalSearchResults(query) {
+      const container = document.getElementById("globalSearchResults");
+      if (!container) return;
+      const normalized = String(query || "").trim().toLowerCase();
+      const matches = chaptersData.filter(c => {
+        const text = (c.name_simple + " " + c.id + " " + c.name_arabic).toLowerCase();
+        return !normalized || text.includes(normalized);
+      }).slice(0, 30);
+      if (!matches.length) {
+        container.innerHTML = '<p class="text-xs theme-text-muted text-center py-5">No Surahs found.</p>';
+        return;
+      }
+      container.innerHTML = matches.map(c => `
+        <button type="button" class="search-result" onclick="closeGlobalSearch();navigate('${c.id}')">
+          <span class="w-8 h-8 rounded-lg theme-inner border flex items-center justify-center text-xs font-bold theme-accent-text shrink-0">${c.id}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-semibold">${escapeHtml(c.name_simple)}</span>
+            <span class="block text-3xs theme-text-muted">${c.verses_count} verses</span>
+          </span>
+          <span class="surah-name-font text-lg theme-accent-text">${getSurahNameGlyph(c.id)}</span>
+        </button>
+      `).join("");
+    }
+
+    document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openGlobalSearch();
+      }
+      if (event.key === "Escape") closeGlobalSearch();
+    });
 
     function toggleSettingsPopup(show) {
       const popup = document.getElementById("settingsPopup");
@@ -4626,6 +4759,12 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold">Mishkat Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
+        <div class="theme-card border rounded-xl p-3 mb-5 flex items-center gap-3" style="border-color:var(--accent-subtle);">
+          <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
+          <input id="homeSurahSearch" type="search" autocomplete="off" oninput="filterHomeSurahs(this.value)" placeholder="Search Surahs..." class="w-full min-w-0 bg-transparent outline-none text-sm theme-text-muted" />
+          <span class="search-shortcut hidden sm:inline">Ctrl K</span>
+          <button type="button" onclick="openGlobalSearch()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold shrink-0">Search</button>
+        </div>
         <a href="/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
           <div class="min-w-0 text-left">
             <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
@@ -4634,9 +4773,9 @@
           </div>
           <span class="theme-accent-text text-xl flex-shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
         </a>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
+        <div id="homeSurahGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
-            <a href="/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]">
+            <a href="/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]" data-surah-search="${escapeHtml((c.name_simple + " " + c.id + " " + c.name_arabic).toLowerCase())}">
               <div class="flex items-center space-x-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg theme-inner border flex-shrink-0 flex items-center justify-center text-2xs font-bold theme-accent-text group-hover:bg-[var(--accent)] group-hover:text-[var(--accent-contrast)] transition">${c.id}</div>
                 <div class="min-w-0">
@@ -4658,6 +4797,7 @@
       showLoading(`Loading Surah ${surahMeta.name_simple}...`);
       const [verses, translations] = await Promise.all([fetchChapterVerses(surahId), fetchSurahTranslation(surahId)]);
       currentLoadedVerses = verses;
+      updateReadingStreak();
 
       if (displayMode === "mushaf") {
         app.innerHTML = renderMushafModeForVerses(verses);
