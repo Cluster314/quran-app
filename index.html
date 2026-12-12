@@ -2734,12 +2734,16 @@
           const root = data.rootsById.get(rootId);
           const letters = String(root.arabic_trilateral || "").trim().split(/\s+/).join(" ");
           const locations = data.rootLocations.get(rootId) || [];
-          const related = [];
-          Object.entries(data.exactWords).forEach(([form, formLocations]) => {
-            if (!Array.isArray(formLocations)) return;
-            const matchingLocations = formLocations.filter(itemLocation => data.rootIdByLocation.get(String(itemLocation)) === rootId);
-            if (matchingLocations.length) related.push({ form, count: matchingLocations.length, location: String(matchingLocations[0]) });
+          const relatedByForm = new Map();
+          locations.forEach(itemLocation => {
+            const itemKey = String(itemLocation);
+            const form = data.exactFormByLocation.get(itemKey) ||
+              (indopakWordData && indopakWordData[itemKey] && indopakWordData[itemKey].text) ||
+              itemKey;
+            if (!relatedByForm.has(form)) relatedByForm.set(form, { form, count: 0, location: itemKey });
+            relatedByForm.get(form).count++;
           });
+          const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
           rootHtml = `
             <div class="word-study-section">
