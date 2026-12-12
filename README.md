@@ -4,6 +4,8 @@
 
 Mishkat is a free Quran reading app made with classmates and students in mind. Its goal is to make reading, listening to, memorizing, and navigating the Quran comfortable and straightforward—not to overwhelm readers with complicated tools they do not need.
 
+The name **Mishkat (مشكاة)** comes from the Light Verse, **Surah An-Nur 24:35**, which contains the word *mishkat* (مشكاة). The verse is featured on the homepage as the app's namesake ayah, with **نُّورٌ عَلَىٰ نُورٍ** (*Light upon light*) as its short motto.
+
 The project is developed with a **$0 budget**, using free hosting and service tiers. Free-tier quotas and third-party service availability still apply.
 
 ## What Mishkat offers
@@ -95,7 +97,7 @@ This timeline records the major product milestones rather than every tiny code c
 - Added shareable Mishkat page links with route-aware preview metadata.
 - Improved Cloudflare Pages routing and cross-device sync reliability.
 
-### December 12, 2026 — Quran Topics and Ayah Themes
+### December 12, 2026 — Quran Topics, Ayah Themes, and Mishkat's identity
 - Added Quran Topics browsing using a local topics dataset.
 - Fixed topic-to-ayah matching.
 - Added alphabetical topic navigation fixed to the right side of the screen.
@@ -104,6 +106,8 @@ This timeline records the major product milestones rather than every tiny code c
 - Added a separate Ayah Themes section using the 2,098-entry local themes dataset.
 - Added theme search by title, keyword, and Surah number, with progressive loading for large result lists.
 - Added theme detail pages that display the corresponding ayah range and translations.
+- Featured the complete Light Verse (An-Nur 24:35) on the homepage and added **نُّورٌ عَلَىٰ نُورٍ** as Mishkat's motto.
+- Added a site-wide footer connecting the Mishkat name to the Light Verse.
 
 ## Built with
 - HTML, CSS, and JavaScript.
