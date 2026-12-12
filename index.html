@@ -2731,7 +2731,11 @@
         const data = await loadWordStudyData();
         if (wordStudyPopup !== popup) return;
         await loadWordData();
-        await loadWordMorphologyData();
+        try {
+          await loadWordMorphologyData();
+        } catch (morphologyError) {
+          console.warn("Word morphology data could not be loaded; showing the regular word study.", morphologyError);
+        }
         const location = String(word.dataset.wordLocation || "");
         const localTranslation = englishWbwData && englishWbwData[location];
         const translation = typeof localTranslation === "string"
