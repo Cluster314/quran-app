@@ -631,6 +631,13 @@
 
     .ayah-number-symbol { cursor: pointer !important; border-radius: 5px; }
     .ayah-number-symbol:hover, .ayah-number-symbol:focus-visible { color: var(--accent) !important; background: var(--accent-glow); outline: 1px solid var(--accent); outline-offset: 2px; }
+    .arabic-aligned-page .mushaf-word.ayah-hover-highlight {
+      color: var(--accent) !important;
+      background: var(--accent-glow) !important;
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px var(--accent-subtle);
+      transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+    }
     .active-ayah-playing { background: transparent !important; color: inherit !important; border-radius: 0 !important; box-shadow: 0 0 0 1px var(--accent-subtle); }
     .word-tooltip.active-ayah-playing { background: transparent !important; background-color: transparent !important; color: inherit !important; outline: 1px solid var(--accent) !important; outline-offset: 2px; border-radius: 8px !important; box-shadow: 0 0 12px var(--accent-glow) !important; }
     .word-tooltip.active-ayah-playing.active-ayah-playing-filled { background: var(--accent-glow) !important; color: var(--accent) !important; outline: none !important; border-radius: 0 !important; box-shadow: 0 0 0 1px var(--accent-subtle) !important; }
@@ -650,6 +657,17 @@
     #ayahActionPanel.hidden { display: none !important; }
     #ayahActionPanel .ayah-action-dialog { width: min(640px, 100%); max-height: min(82vh, 680px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 18px 55px rgba(0,0,0,.38); box-sizing: border-box; }
     @media (max-width: 640px) { #ayahActionPanel { padding: 12px; } #ayahActionPanel .ayah-action-dialog { max-height: calc(100dvh - 24px); padding: 14px; } }
+
+    /* Keep word-translation tooltips inside the ayah popup instead of clipping them above its top edge. */
+    #ayahActionPanel .mushaf-word::after,
+    #ayahActionPanel .word-tooltip::after {
+      top: 125%;
+      bottom: auto;
+    }
+    #ayahActionPanel .mushaf-word:hover::after,
+    #ayahActionPanel .word-tooltip:hover::after {
+      transform: translateX(-50%) translateY(4px);
+    }
 
     .surah-name-font {
       font-family: 'V4SurahNameColor', serif !important;
@@ -2166,6 +2184,7 @@
       <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
       <button onclick="navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
+      <button onclick="setCurrentRoute('/topics')" id="tabTopics" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">📚 Topics</button>
     </div>
 
     <div id="mainNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
@@ -2543,6 +2562,32 @@
       wordAudioObject.src = url;
       wordAudioObject.currentTime = 0;
       wordAudioObject.play().catch(error => console.warn("Word audio playback failed:", error));
+    }
+
+    if (!window.ayahHoverHighlightHandlerAttached) {
+      const clearAyahHoverHighlight = () => {
+        document.querySelectorAll(".arabic-aligned-page .mushaf-word.ayah-hover-highlight").forEach(word => {
+          word.classList.remove("ayah-hover-highlight");
+        });
+      };
+      document.addEventListener("pointerover", event => {
+        if (displayMode !== "reading-arabic") return;
+        const marker = event.target.closest(".arabic-aligned-page [data-ayah-marker]");
+        if (!marker || marker.contains(event.relatedTarget)) return;
+        const verseKey = marker.dataset.ayahMarker;
+        if (!verseKey) return;
+        clearAyahHoverHighlight();
+        document.querySelectorAll(".arabic-aligned-page .mushaf-word").forEach(word => {
+          if (word.dataset.verseKey === verseKey) word.classList.add("ayah-hover-highlight");
+        });
+      });
+      document.addEventListener("pointerout", event => {
+        if (displayMode !== "reading-arabic") return;
+        const marker = event.target.closest(".arabic-aligned-page [data-ayah-marker]");
+        if (!marker || marker.contains(event.relatedTarget)) return;
+        clearAyahHoverHighlight();
+      });
+      window.ayahHoverHighlightHandlerAttached = true;
     }
 
     if (!window.wordAudioClickHandlerAttached) {
@@ -2926,6 +2971,165 @@
       setCurrentRoute("/search?query=" + encodeURIComponent(value));
     }
 
+    let quranTopicsData = null;
+    let quranTopicsLoadPromise = null;
+
+    async function loadQuranTopics() {
+      if (quranTopicsData) return quranTopicsData;
+      if (!quranTopicsLoadPromise) {
+        quranTopicsLoadPromise = fetch(new URL("quran-topics.json", document.baseURI).href)
+          .then(response => {
+            if (!response.ok) throw new Error("Topics data could not be loaded");
+            return response.json();
+          })
+          .then(data => {
+            if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Topics data has an invalid format");
+            quranTopicsData = Object.entries(data).map(([name, verses], index) => ({
+              id: index + 1,
+              name,
+              verses: Array.isArray(verses) ? verses : []
+            }));
+            return quranTopicsData;
+          })
+          .catch(error => {
+            quranTopicsLoadPromise = null;
+            throw error;
+          });
+      }
+      return quranTopicsLoadPromise;
+    }
+
+    let topicsListScrollPosition = 0;
+
+    function openTopicDetail(topicId) {
+      topicsListScrollPosition = window.scrollY || 0;
+      setCurrentRoute("/topics/" + topicId);
+    }
+
+    function scrollToTopicLetter(letter) {
+      const section = document.getElementById("topic-letter-" + letter);
+      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function renderTopicsPage() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <section class="max-w-5xl mx-auto w-full pr-9 sm:pr-10">
+          <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
+            <h1 class="text-2xl font-extrabold">Quran Topics</h1>
+            <p class="theme-text-muted text-sm mt-1">Explore topics and the ayahs connected to them.</p>
+            <input id="topicsSearchInput" type="search" placeholder="Search topics..." oninput="filterQuranTopics()" class="theme-inner border rounded-xl w-full px-4 py-3 mt-4 text-sm">
+          </div>
+          <div id="topicsList" class="min-w-0 space-y-7">
+            <div class="theme-card border rounded-xl p-5 text-center theme-text-muted">Loading topics...</div>
+          </div>
+        </section>
+        <aside id="topicsAlphabet" class="fixed right-1 z-40 flex flex-col items-center justify-center gap-0.5 max-h-[85vh] overflow-y-auto rounded-xl border theme-card p-1 shadow-lg" style="top:50%;transform:translateY(-50%)" aria-label="Jump to letter"></aside>`;
+      try {
+        await loadQuranTopics();
+        filterQuranTopics();
+        requestAnimationFrame(() => window.scrollTo(0, topicsListScrollPosition));
+      } catch (error) {
+        document.getElementById("topicsList").innerHTML = '<div class="theme-card border rounded-xl p-6 text-center text-red-400">Could not load Quran topics. Please refresh and try again.</div>';
+        console.error("Topics loading failed:", error);
+      }
+    }
+
+    function filterQuranTopics() {
+      const input = document.getElementById("topicsSearchInput");
+      const list = document.getElementById("topicsList");
+      const alphabet = document.getElementById("topicsAlphabet");
+      if (!input || !list || !alphabet || !quranTopicsData) return;
+      const query = input.value.trim().toLocaleLowerCase();
+      const matches = quranTopicsData.filter(topic => topic.name.toLocaleLowerCase().includes(query));
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      const grouped = new Map();
+      matches.forEach(topic => {
+        const first = topic.name.trim().charAt(0).toLocaleUpperCase();
+        const letter = /^[A-Z]$/.test(first) ? first : "#";
+        if (!grouped.has(letter)) grouped.set(letter, []);
+        grouped.get(letter).push(topic);
+      });
+      const availableLetters = letters.filter(letter => grouped.has(letter));
+      alphabet.innerHTML = availableLetters.map(letter =>
+        `<button type="button" onclick="scrollToTopicLetter('${letter}')" class="theme-card border rounded-md w-6 h-6 text-[10px] font-bold flex items-center justify-center hover:border-[var(--accent)] hover:theme-accent-text">${letter}</button>`
+      ).join("");
+      const sections = availableLetters.map(letter => `
+        <section id="topic-letter-${letter}" class="scroll-mt-4">
+          <h2 class="text-lg font-extrabold theme-accent-text mb-3 border-b theme-border pb-2">${letter}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${grouped.get(letter).map(topic => `<button type="button" onclick="openTopicDetail(${topic.id})" class="theme-card border rounded-xl p-4 text-left transition hover:border-[var(--accent)]"><span class="font-semibold block">${escapeHtml(topic.name)}</span><span class="theme-text-muted text-xs mt-1 block">${topic.verses.length.toLocaleString()} ayahs</span></button>`).join("")}
+          </div>
+        </section>`).join("");
+      const other = grouped.has("#") ? `
+        <section id="topic-letter-other" class="scroll-mt-4">
+          <h2 class="text-lg font-extrabold theme-accent-text mb-3 border-b theme-border pb-2">Other</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${grouped.get("#").map(topic => `<button type="button" onclick="openTopicDetail(${topic.id})" class="theme-card border rounded-xl p-4 text-left transition hover:border-[var(--accent)]"><span class="font-semibold block">${escapeHtml(topic.name)}</span><span class="theme-text-muted text-xs mt-1 block">${topic.verses.length.toLocaleString()} ayahs</span></button>`).join("")}
+          </div>
+        </section>` : "";
+      list.innerHTML = sections + other || '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No matching topics found.</div>';
+    }
+
+    async function renderTopicDetail(topicId) {
+      const app = document.getElementById("app");
+      app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center theme-text-muted">Loading topic...</div>';
+      try {
+        const topics = await loadQuranTopics();
+        const topic = topics[Number(topicId) - 1];
+        if (!topic || topic.id !== Number(topicId)) {
+          app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><p class="font-semibold">Topic not found</p><button onclick="setCurrentRoute(\'/topics\')" class="custom-btn-primary rounded-lg px-4 py-2 mt-4">All topics</button></div>';
+          return;
+        }
+        const keys = topic.verses.map(value => String(value).trim()).filter(value => /^\d{1,3}:\d{1,3}$/.test(value)).sort((a, b) => {
+          const [surahA, ayahA] = a.split(":").map(Number);
+          const [surahB, ayahB] = b.split(":").map(Number);
+          return surahA - surahB || ayahA - ayahB;
+        });
+        const grouped = new Map();
+        keys.forEach(key => {
+          const surah = Number(key.split(":")[0]);
+          if (!grouped.has(surah)) grouped.set(surah, []);
+          grouped.get(surah).push(key);
+        });
+        const loaded = await Promise.all([...grouped.entries()].map(async ([surah, surahKeys]) => {
+          const [verses, translations] = await Promise.all([fetchChapterVerses(surah), fetchSurahTranslation(surah)]);
+          return { surah, verses, translations, keys: new Set(surahKeys) };
+        }));
+        const verseMap = new Map();
+        const translationMap = {};
+        loaded.forEach(item => {
+          item.verses.forEach(verse => {
+            const key = verse.verse_key || verse.verseKey;
+            if (item.keys.has(key)) verseMap.set(key, verse);
+          });
+          item.keys.forEach(key => {
+            const ayah = Number(key.split(":")[1]);
+            translationMap[key] = item.translations?.[ayah] || "";
+          });
+        });
+        const orderedVerses = keys.map(key => verseMap.get(key)).filter(Boolean);
+        app.innerHTML = `
+          <section class="max-w-4xl mx-auto w-full">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <button onclick="setCurrentRoute('/topics')" class="theme-card border rounded-lg px-3 py-2 text-xs font-semibold">← All topics</button>
+              <span class="theme-text-muted text-xs">${orderedVerses.length.toLocaleString()} ayahs</span>
+            </div>
+            <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
+              <h1 class="text-2xl font-extrabold">${escapeHtml(topic.name)}</h1>
+              <p class="theme-text-muted text-sm mt-1">Ayahs related to this topic</p>
+            </div>
+            <div id="topicVerses" class="space-y-4"></div>
+          </section>`;
+        document.getElementById("topicVerses").innerHTML = orderedVerses.length
+          ? renderVerseByVerse(orderedVerses, translationMap)
+          : '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No ayahs are available for this topic.</div>';
+      } catch (error) {
+        console.error("Topic detail failed:", error);
+        app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center text-red-400">Could not load this topic. Please try again.</div>';
+      }
+    }
+
     let searchPageRequestId = 0;
     async function renderExactAyahReferenceSearch(surahId, ayahNumber) {
       const container = document.getElementById("searchPageResults");
@@ -3263,6 +3467,73 @@
       updatePlayerUI(false, "Audio Error", "Format or network not supported");
     };
 
+    let quranRadioActive = false;
+
+    function startQuranRadio() {
+      const select = document.getElementById("quranRadioQari");
+      if (select) selectedEveryAyahQari = select.value;
+      localStorage.setItem("every_ayah_qari", selectedEveryAyahQari);
+      if (quranRadioActive && currentAudioVerses.length) {
+        if (!isPlayingAudio) resumeAudioPlayback();
+        const status = document.getElementById("quranRadioStatus");
+        if (status) status.textContent = "Playing · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
+        return;
+      }
+      randomizeQuranRadioPart();
+    }
+
+    function pauseQuranRadio() {
+      if (!quranRadioActive || !isPlayingAudio) return;
+      pauseAudioPlayback();
+      const status = document.getElementById("quranRadioStatus");
+      if (status) status.textContent = "Paused · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
+    }
+
+    function changeQuranRadioQari(qariId) {
+      selectedEveryAyahQari = qariId;
+      localStorage.setItem("every_ayah_qari", qariId);
+      if (quranRadioActive && isPlayingAudio) {
+        currentAyahRepeatCount = 0;
+        playAudioIndex(currentAudioIndex);
+      }
+    }
+
+    function randomizeQuranRadioPart() {
+      const radioVerses = [];
+      chaptersData.forEach(chapter => {
+        for (let ayah = 1; ayah <= Number(chapter.verses_count); ayah++) {
+          if (ayah === 1 && chapter.id !== 1 && chapter.id !== 9) radioVerses.push({ verse_key: "1:1", isBismillah: true });
+          radioVerses.push({ verse_key: chapter.id + ":" + ayah });
+        }
+      });
+      const playableVerses = radioVerses.filter(verse => !verse.isBismillah);
+      if (!playableVerses.length) return;
+      const randomVerse = playableVerses[Math.floor(Math.random() * playableVerses.length)];
+      const randomIndex = radioVerses.findIndex(verse => !verse.isBismillah && verse.verse_key === randomVerse.verse_key);
+      const selectedVerses = radioVerses.slice(randomIndex);
+      stopAudioPlayback();
+      quranRadioActive = true;
+      singleAyahPlayOnce = false;
+      currentAudioVerses = selectedVerses;
+      currentAudioIndex = 0;
+      currentAyahRepeatCount = 0;
+      currentRangeRepeatCount = 0;
+      const radioStatus = document.getElementById("quranRadioStatus");
+      const playButton = document.getElementById("quranRadioPlayButton");
+      if (radioStatus) radioStatus.textContent = "Random start · " + randomVerse.verse_key;
+      if (playButton) playButton.textContent = "▶ Play";
+      playAudioIndex(0);
+    }
+
+    function stopQuranRadio() {
+      quranRadioActive = false;
+      stopAudioPlayback();
+      const status = document.getElementById("quranRadioStatus");
+      const button = document.getElementById("quranRadioPlayButton");
+      if (status) status.textContent = "Stopped · Press Play for a new random starting point.";
+      if (button) button.textContent = "▶ Play";
+    }
+
     function playSingleVerse(verseKey) {
       stopAudioPlayback();
       singleAyahPlayOnce = true;
@@ -3336,7 +3607,7 @@
       const item = currentAudioVerses[index];
       const verseKey = item.verse_key;
       
-      if (!item.isBismillah) {
+      if (!quranRadioActive && !item.isBismillah) {
         highlightPlayingAyah(verseKey);
       } else {
         highlightPlayingAyah(null);
@@ -3374,6 +3645,23 @@
     }
 
     audioObject.onended = () => {
+      if (quranRadioActive) {
+        currentAudioIndex++;
+        currentAyahRepeatCount = 0;
+        if (currentAudioIndex < currentAudioVerses.length) {
+          const status = document.getElementById("quranRadioStatus");
+          if (status) status.textContent = "Playing · " + (currentAudioVerses[currentAudioIndex].verse_key || "");
+          playAudioIndex(currentAudioIndex);
+        } else {
+          quranRadioActive = false;
+          stopAudioPlayback();
+          const status = document.getElementById("quranRadioStatus");
+          const button = document.getElementById("quranRadioPlayButton");
+          if (status) status.textContent = "Finished · You reached the end of the Quran.";
+          if (button) button.textContent = "▶ Play";
+        }
+        return;
+      }
       if (singleAyahPlayOnce) {
         singleAyahPlayOnce = false;
         stopAudioPlayback();
@@ -3435,6 +3723,7 @@
     }
 
     function stopAudioPlayback() {
+      quranRadioActive = false;
       singleAyahPlayOnce = false;
       audioObject.pause();
       audioObject.currentTime = 0;
@@ -3459,6 +3748,7 @@
         if (playing) floatingIcon.classList.add("animate-spin");
         else floatingIcon.classList.remove("animate-spin");
       }
+      if (!playing) highlightPlayingAyah(null);
     }
 
     function highlightPlayingAyah(verseKey, shouldScroll = true) {
@@ -4294,6 +4584,24 @@
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
+        if (hash === "/topics" || hash === "/topics/") {
+          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          else await loadWordData();
+          populateEveryAyahQariDropdown();
+          resetNavControls();
+          await renderTopicsPage();
+          return;
+        }
+        if (hash.startsWith("/topics/")) {
+          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          else await loadWordData();
+          populateEveryAyahQariDropdown();
+          resetNavControls();
+          await renderTopicDetail(hash.split("/")[2]);
+          return;
+        }
         if (hash === "/bookmarks" || hash === "/bookmarks/") {
           resetNavControls();
           renderBookmarksPage();
@@ -4384,8 +4692,10 @@
           } else { renderHome(); }
         }
         const activeAudioItem = currentAudioVerses && currentAudioVerses[currentAudioIndex];
-        if (activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
+        if (!quranRadioActive && isPlayingAudio && activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
           highlightPlayingAyah(activeAudioItem.verse_key, false);
+        } else {
+          highlightPlayingAyah(null, false);
         }
       } catch (err) {
         console.error("Routing error:", err);
@@ -4996,6 +5306,28 @@
           <span class="search-shortcut hidden sm:inline">Ctrl K</span>
           <button type="button" onclick="openGlobalSearch()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold shrink-0">Search</button>
         </div>
+        <section class="theme-card border rounded-xl p-4 mb-5 space-y-3" style="border-color:var(--accent-subtle);" aria-label="Quran Radio">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl theme-inner flex items-center justify-center text-2xl" aria-hidden="true">📻</div>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-bold text-base">Quran Radio</h2>
+              <p class="theme-text-muted text-xs">Listen to the Quran continuously with your favorite Qari.</p>
+            </div>
+            <span class="theme-accent-text text-xs font-semibold">LIVE RECITATION</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="quranRadioQari" class="theme-inner border rounded-lg px-3 py-2.5 text-sm flex-1 min-w-0" aria-label="Choose reciter" onchange="changeQuranRadioQari(this.value)">
+              ${EVERY_AYAH_QARIS.map(q => `<option value="${escapeHtml(q.id)}" ${q.id === selectedEveryAyahQari ? "selected" : ""}>${escapeHtml(q.name)}</option>`).join("")}
+            </select>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="randomizeQuranRadioPart()" class="ayah-action-button px-3 py-2.5 text-sm font-semibold">⤨ Randomize</button>
+              <button type="button" id="quranRadioPlayButton" onclick="startQuranRadio()" class="custom-btn-primary rounded-lg px-4 py-2.5 text-sm font-bold flex-1">▶ Play</button>
+              <button type="button" onclick="pauseQuranRadio()" class="ayah-action-button px-4 py-2.5">Ⅱ Pause</button>
+              <button type="button" onclick="stopQuranRadio()" class="ayah-action-button px-4 py-2.5">■ Stop</button>
+            </div>
+          </div>
+          <p id="quranRadioStatus" class="theme-text-muted text-xs" aria-live="polite">Ready to play from Al-Fatihah.</p>
+        </section>
         <a href="/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
           <div class="min-w-0 text-left">
             <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
@@ -5391,12 +5723,12 @@
         const translation = getMushafEntryTranslation(entry);
         const safeTranslation = escapeHtml(translation);
         const safeWord = escapeHtml(displayedWordText);
-        const tooltipAttributes = translation
+        const isAyahEnd = isAyahEndWord(displayedWordText);
+        const tooltipAttributes = translation && !isAyahEnd
           ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
           : "";
         const wordLocation = location;
         const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
-        const isAyahEnd = isAyahEndWord(displayedWordText);
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
         return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes}>${safeWord}</span>`;
