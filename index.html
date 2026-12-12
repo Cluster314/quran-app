@@ -172,6 +172,12 @@
       filter: invert(1) brightness(1.15);
     }
 
+    .mishkat-light-card { position: relative; isolation: isolate; }
+    .mishkat-light-card > :not(.mishkat-light-bg) { position: relative; z-index: 1; }
+    .mishkat-light-bg { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: 0.10; pointer-events: none; }
+    :root[data-theme="dark"] .mishkat-light-bg,
+    :root[data-theme="oled"] .mishkat-light-bg { filter: invert(1); opacity: 0.13; }
+
     :root[data-theme="oled"] .theme-accent-text {
       text-shadow: 0 0 12px var(--accent);
     }
@@ -5472,7 +5478,8 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold">Mishkat Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
-        <section class="theme-card border rounded-2xl p-3 sm:p-5 mb-5 text-center overflow-hidden" aria-labelledby="mishkat-light-verse-title" style="border-color:var(--accent);">
+        <section class="mishkat-light-card theme-card border rounded-2xl p-3 sm:p-5 mb-5 text-center overflow-hidden" aria-labelledby="mishkat-light-verse-title" style="border-color:var(--accent);">
+          <img src="nurun-ala-nur.png" alt="" aria-hidden="true" class="mishkat-light-bg" loading="eager" decoding="async" />
           <div class="theme-accent-text text-2xs sm:text-xs font-bold tracking-widest uppercase mb-2">The Light Verse</div>
           <h2 id="mishkat-light-verse-title" class="text-lg sm:text-xl font-bold mb-1">آية النور</h2>
           <p class="theme-text-muted text-xs mb-3">Surah An-Nur · 24:35</p>
@@ -5482,8 +5489,7 @@
           <div class="theme-inner rounded-xl p-3 mt-3 text-xs sm:text-sm leading-relaxed text-left">
             <p class="theme-text-muted">Allah is the Light of the heavens and the earth. The example of His light is like a niche within which is a lamp, the lamp is within glass, the glass as if it were a pearly white star lit from the oil of a blessed olive tree, neither of the east nor of the west, whose oil would almost glow even if untouched by fire. Light upon light. Allah guides to His light whom He wills. And Allah presents examples for the people, and Allah is Knowing of all things.</p>
           </div>
-          <img src="nurun-ala-nur.png" alt="Arabic calligraphy of نُّورٌ عَلَىٰ نُورٍ (Light upon light)" class="mishkat-calligraphy block w-full max-w-36 sm:max-w-44 h-auto mx-auto mt-2 object-contain" loading="eager" decoding="async" />
-          <p class="theme-text-muted text-xs mt-1">Light upon light.</p>
+          <p class="theme-text-muted text-xs mt-2">Light upon light.</p>
         </section>
         <div class="theme-card border rounded-xl p-3 mb-5 flex items-center gap-3" style="border-color:var(--accent-subtle);">
           <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
