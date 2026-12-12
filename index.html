@@ -2250,6 +2250,12 @@
     </div>
   </main>
 
+  <footer class="w-full px-4 py-7 text-center border-t theme-inner">
+    <div class="theme-accent-text font-semibold" lang="ar" dir="rtl" style="font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.55rem;">نُّورٌ عَلَىٰ نُورٍ</div>
+    <p class="theme-text-muted text-xs mt-1">Surah An-Nur · 24:35</p>
+    <p class="theme-text-muted text-2xs mt-3">Mishkat (مشكاة) · A light-inspired Quran reading experience</p>
+  </footer>
+
   <!-- Floating Audio Controller Button -->
   <button onclick="toggleAudioModal(true)" id="floatingAudioBtn" class="fixed right-4 bottom-4 z-50 theme-card border px-4 py-3 rounded-full shadow-2xl flex items-center space-x-2.5 transition-all hover:scale-105" style="border-color: var(--accent); background: var(--bg-card);">
     <span class="text-lg animate-pulse" id="floatingAudioIcon">🎧</span>
@@ -5461,6 +5467,19 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold">Mishkat Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
+        <section class="theme-card border rounded-2xl p-5 sm:p-8 mb-6 text-center overflow-hidden" aria-labelledby="mishkat-light-verse-title" style="border-color:var(--accent);">
+          <div class="theme-accent-text text-2xs sm:text-xs font-bold tracking-widest uppercase mb-2">The Light Verse</div>
+          <h2 id="mishkat-light-verse-title" class="text-xl sm:text-2xl font-bold mb-1">آية النور</h2>
+          <p class="theme-text-muted text-xs mb-5">Surah An-Nur · 24:35</p>
+          <p lang="ar" dir="rtl" class="mx-auto max-w-4xl text-center" style="font-family:'Amiri','Noto Naskh Arabic',serif;font-size:clamp(1.55rem,4.5vw,2.45rem);line-height:2.15;color:var(--text-arabic);">
+            اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ ۚ مَثَلُ نُورِهِ كَمِشْكَاةٍ فِيهَا مِصْبَاحٌ ۖ الْمِصْبَاحُ فِي زُجَاجَةٍ ۖ الزُّجَاجَةُ كَأَنَّهَا كَوْكَبٌ دُرِّيٌّ يُوقَدُ مِن شَجَرَةٍ مُّبَارَكَةٍ زَيْتُونَةٍ لَّا شَرْقِيَّةٍ وَلَا غَرْبِيَّةٍ يَكَادُ زَيْتُهَا يُضِيءُ وَلَوْ لَمْ تَمْسَسْهُ نَارٌ ۚ نُّورٌ عَلَىٰ نُورٍ ۗ يَهْدِي اللَّهُ لِنُورِهِ مَن يَشَاءُ ۚ وَيَضْرِبُ اللَّهُ الْأَمْثَالَ لِلنَّاسِ ۗ وَاللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ
+          </p>
+          <div class="theme-inner rounded-xl p-4 mt-5 text-sm leading-relaxed text-left">
+            <p class="theme-text-muted">Allah is the Light of the heavens and the earth. The example of His light is like a niche within which is a lamp, the lamp is within glass, the glass as if it were a pearly white star lit from the oil of a blessed olive tree, neither of the east nor of the west, whose oil would almost glow even if untouched by fire. Light upon light. Allah guides to His light whom He wills. And Allah presents examples for the people, and Allah is Knowing of all things.</p>
+          </div>
+          <div class="theme-accent-text font-semibold text-sm mt-5" lang="ar" dir="rtl" style="font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.5rem;">نُّورٌ عَلَىٰ نُورٍ</div>
+          <p class="theme-text-muted text-xs mt-1">Light upon light.</p>
+        </section>
         <div class="theme-card border rounded-xl p-3 mb-5 flex items-center gap-3" style="border-color:var(--accent-subtle);">
           <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
           <input id="homeSurahSearch" type="search" autocomplete="off" onfocus="openGlobalSearch()" onclick="openGlobalSearch()" readonly placeholder="Search the Quran…" class="w-full min-w-0 bg-transparent outline-none text-sm theme-text-muted" />
