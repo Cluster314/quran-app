@@ -2004,9 +2004,11 @@
     #wordStudyPopup .word-study-root {font-family:'IndoPakQuran','Amiri',serif;font-size:1.9rem;text-align:center;color:var(--accent);padding:7px}
     #wordStudyPopup .word-study-count {font-size:1.2rem;font-weight:700;text-align:center;direction:ltr}
     #wordStudyPopup .word-study-related {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
-    #wordStudyPopup .word-study-related-item {display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border-color);border-radius:10px;padding:8px 12px;background:var(--bg-inner);cursor:pointer;transition:border-color .15s,background .15s}
+    #wordStudyPopup .word-study-related-item {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:92px;border:1px solid var(--border-color);border-radius:10px;padding:8px 12px;background:var(--bg-inner);transition:border-color .15s,background .15s}
     #wordStudyPopup .word-study-related-item:hover {border-color:var(--accent);background:var(--bg-hover,var(--bg-inner))}
-    #wordStudyPopup .word-study-related-word {font-family:'IndoPakQuran','Amiri',serif;font-size:1.3rem}
+    #wordStudyPopup .word-study-related-word {font-family:'IndoPakQuran','Amiri',serif;font-size:1.3rem;color:var(--text-main);background:transparent;border:0;padding:0;cursor:pointer}
+    #wordStudyPopup .word-study-related-word:hover {color:var(--accent)}
+    #wordStudyPopup .word-study-related-translation {font: .78rem 'Host Grotesk',sans-serif;color:var(--text-muted);text-align:center;max-width:150px}
     #wordStudyPopup .word-study-related-count {font:11px 'Host Grotesk',sans-serif;color:var(--text-muted);direction:ltr}
     #wordStudyPopup .word-study-loading {text-align:center;color:var(--text-muted);padding:30px 5px;direction:ltr}
     @media(max-width:600px){#wordStudyPopup{padding:10px}#wordStudyPopup .word-study-dialog{padding:18px 13px;border-radius:16px;max-height:92vh}}
@@ -2749,6 +2751,13 @@
             relatedByForm.get(form).count++;
           });
           const related = Array.from(relatedByForm.values());
+          related.forEach(item => {
+            const itemTranslation = englishWbwData && englishWbwData[item.location];
+            item.translation = typeof itemTranslation === "string"
+              ? itemTranslation
+              : (itemTranslation && (itemTranslation.text || itemTranslation.translation)) || "";
+            item.audioUrl = getWordAudioUrl(item.location);
+          });
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
           rootHtml = `
             <div class="word-study-section">
@@ -2759,7 +2768,7 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}</div>
-              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-form="${escapeHtml(item.form)}" data-word-study-location="${escapeHtml(item.location)}"><span class="word-study-related-word">${escapeHtml(item.form)}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></button>`).join("")}</div>
+              <div class="word-study-related">${related.map(item => `<div class="word-study-related-item"><button type="button" class="word-study-related-word" data-word-study-audio="${escapeHtml(item.audioUrl)}" aria-label="Play ${escapeHtml(item.form)}">${escapeHtml(item.form)}</button><span class="word-study-related-translation" dir="ltr">${item.translation ? escapeHtml(item.translation) : "Translation unavailable"}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></div>`).join("")}</div>
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
@@ -2777,14 +2786,8 @@
 
           ${rootHtml}`;
         dialog.querySelector(".word-study-close").addEventListener("click", closeWordStudyPopup);
-        dialog.querySelectorAll("[data-word-study-form]").forEach(button => {
-          button.addEventListener("click", () => {
-            const relatedWord = {
-              textContent: button.dataset.wordStudyForm,
-              dataset: { wordLocation: button.dataset.wordStudyLocation }
-            };
-            showWordStudyPopup(relatedWord);
-          });
+        dialog.querySelectorAll("[data-word-study-audio]").forEach(button => {
+          button.addEventListener("click", () => playWordAudio(button.dataset.wordStudyAudio));
         });
       } catch (error) {
         if (wordStudyPopup === popup) {
