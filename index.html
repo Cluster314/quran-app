@@ -7,7 +7,13 @@
   
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="favicon.ico" />
-  <link rel="canonical" href="https://cluster314.github.io/quran-app/" />
+  <script>
+    const mishkatBase = location.hostname === "cluster314.github.io" ? "/quran-app/" : "/";
+    const mishkatBaseElement = document.createElement("base");
+    mishkatBaseElement.href = mishkatBase;
+    document.head.appendChild(mishkatBaseElement);
+  </script>
+  <link rel="canonical" href="https://read-mishkat.pages.dev/" />
 
   <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website" />
@@ -24,7 +30,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet">
 
   <style>
     @font-face {
@@ -113,7 +119,7 @@
     body {
       background-color: var(--bg-body);
       color: var(--text-main);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Host Grotesk', system-ui, -apple-system, sans-serif;
       transition: background-color 0.3s ease, color 0.3s ease;
       background-attachment: fixed;
       -webkit-tap-highlight-color: transparent;
@@ -161,6 +167,17 @@
     .theme-text-muted { color: var(--text-muted); }
     .theme-accent-text { color: var(--accent); }
 
+    :root[data-theme="dark"] .mishkat-calligraphy,
+    :root[data-theme="oled"] .mishkat-calligraphy {
+      filter: invert(1) brightness(1.15);
+    }
+
+    .mishkat-light-card { position: relative; isolation: isolate; }
+    .mishkat-light-card > :not(.mishkat-light-bg) { position: relative; z-index: 1; }
+    .mishkat-light-bg { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center 0%; opacity: 0.10; pointer-events: none; }
+    :root[data-theme="dark"] .mishkat-light-bg,
+    :root[data-theme="oled"] .mishkat-light-bg { filter: invert(1); opacity: 0.13; }
+
     :root[data-theme="oled"] .theme-accent-text {
       text-shadow: 0 0 12px var(--accent);
     }
@@ -198,7 +215,7 @@
       padding: 4px 8px;
       border-radius: 6px;
       font-size: 0.75rem;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Host Grotesk', sans-serif;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
@@ -567,7 +584,7 @@
       border: 1px solid var(--accent);
       padding: 4px 8px;
       border-radius: 6px;
-      font: 0.75rem 'Inter', sans-serif;
+      font: 0.75rem 'Host Grotesk', sans-serif;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
@@ -625,6 +642,13 @@
 
     .ayah-number-symbol { cursor: pointer !important; border-radius: 5px; }
     .ayah-number-symbol:hover, .ayah-number-symbol:focus-visible { color: var(--accent) !important; background: var(--accent-glow); outline: 1px solid var(--accent); outline-offset: 2px; }
+    .arabic-aligned-page .mushaf-word.ayah-hover-highlight {
+      color: var(--accent) !important;
+      background: var(--accent-glow) !important;
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px var(--accent-subtle);
+      transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+    }
     .active-ayah-playing { background: transparent !important; color: inherit !important; border-radius: 0 !important; box-shadow: 0 0 0 1px var(--accent-subtle); }
     .word-tooltip.active-ayah-playing { background: transparent !important; background-color: transparent !important; color: inherit !important; outline: 1px solid var(--accent) !important; outline-offset: 2px; border-radius: 8px !important; box-shadow: 0 0 12px var(--accent-glow) !important; }
     .word-tooltip.active-ayah-playing.active-ayah-playing-filled { background: var(--accent-glow) !important; color: var(--accent) !important; outline: none !important; border-radius: 0 !important; box-shadow: 0 0 0 1px var(--accent-subtle) !important; }
@@ -644,6 +668,17 @@
     #ayahActionPanel.hidden { display: none !important; }
     #ayahActionPanel .ayah-action-dialog { width: min(640px, 100%); max-height: min(82vh, 680px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 18px 55px rgba(0,0,0,.38); box-sizing: border-box; }
     @media (max-width: 640px) { #ayahActionPanel { padding: 12px; } #ayahActionPanel .ayah-action-dialog { max-height: calc(100dvh - 24px); padding: 14px; } }
+
+    /* Keep word-translation tooltips inside the ayah popup instead of clipping them above its top edge. */
+    #ayahActionPanel .mushaf-word::after,
+    #ayahActionPanel .word-tooltip::after {
+      top: 125%;
+      bottom: auto;
+    }
+    #ayahActionPanel .mushaf-word:hover::after,
+    #ayahActionPanel .word-tooltip:hover::after {
+      transform: translateX(-50%) translateY(4px);
+    }
 
     .surah-name-font {
       font-family: 'V4SurahNameColor', serif !important;
@@ -838,7 +873,7 @@
       border: 1px solid #c6a66b;
       padding: 5px 9px;
       border-radius: 6px;
-      font: 500 .75rem 'Inter', sans-serif;
+      font: 500 .75rem 'Host Grotesk', sans-serif;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
@@ -983,7 +1018,7 @@
     .mushaf-book-page-count {
       min-width: 112px;
       color: var(--text-muted);
-      font: 600 .78rem 'Inter', sans-serif;
+      font: 600 .78rem 'Host Grotesk', sans-serif;
       text-align: center;
       direction: ltr;
     }
@@ -992,7 +1027,7 @@
       margin-top: 9px;
       color: var(--text-muted);
       text-align: center;
-      font: .7rem 'Inter', sans-serif;
+      font: .7rem 'Host Grotesk', sans-serif;
       opacity: .8;
     }
 
@@ -1122,7 +1157,7 @@
     }
     .ayah-number {
       position: absolute;
-      font-family: 'Noto Naskh Arabic', 'Inter', sans-serif;
+      font-family: 'Noto Naskh Arabic', 'Host Grotesk', sans-serif;
       font-size: 0.65rem;
       font-weight: 700;
       color: var(--text-main);
@@ -1444,6 +1479,13 @@
       pointer-events: auto;
     }
 
+    .search-backdrop { position:fixed; inset:0; z-index:11000; display:flex; align-items:flex-start; justify-content:center; padding: min(15vh,120px) 16px 20px; background:rgba(0,0,0,.62); backdrop-filter:blur(6px); }
+    .search-backdrop.hidden { display:none; }
+    .search-dialog { width:min(100%,560px); max-height:75vh; overflow:hidden; }
+    .search-results { max-height:55vh; overflow-y:auto; }
+    .search-result { display:flex; align-items:center; gap:12px; width:100%; padding:11px 12px; text-align:left; border-radius:9px; }
+    .search-result:hover, .search-result:focus-visible { background:var(--bg-inner); outline:1px solid var(--accent-subtle); }
+    .search-shortcut { font-size:.7rem; border:1px solid var(--border-color); border-radius:5px; padding:2px 6px; color:var(--text-muted); }
     .settings-backdrop {
       position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center;
       padding:18px; background:rgba(0,0,0,.58); backdrop-filter:blur(5px);
@@ -1565,7 +1607,7 @@
       border-radius:999px;
       background:linear-gradient(145deg,#fff8e8,#ead9b8);
       color:#60451f;
-      font:600 .78rem 'Inter',sans-serif;
+      font:600 .78rem 'Host Grotesk',sans-serif;
       cursor:pointer;
     }
     .mushaf-book:fullscreen {
@@ -1701,8 +1743,8 @@
     }
     .mushaf-meta-surah { justify-self:start; align-self:center; font-family:'SurahNameV2',serif; white-space:nowrap; line-height:1.2; }
     .mushaf-meta-number { justify-self:center; align-self:center; direction:rtl; font-size:1.12em; line-height:1.2; }
-    .mushaf-meta-number.indopak { font-family:var(--quran-font-family),'Inter',sans-serif; }
-    .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs','Inter',sans-serif; }
+    .mushaf-meta-number.indopak { font-family:var(--quran-font-family),'Host Grotesk',sans-serif; }
+    .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs','Host Grotesk',sans-serif; }
     .mushaf-meta-juz { justify-self:end; align-self:center; direction:ltr; font-family:'QuranCommon',serif; font-size:1.25em; white-space:nowrap; line-height:1.2; }
     .mushaf-meta-footer { position:absolute; bottom:clamp(9px,1.15vw,14px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; z-index:3; color:#725b37; font-size:clamp(.48rem,.86vw,.72rem); line-height:1.2; pointer-events:none; }
     .mushaf-meta-footer .mushaf-meta-number { grid-column:2; }
@@ -1740,7 +1782,7 @@
       radial-gradient(ellipse at 12% 85%,rgba(0,130,105,.10),transparent 35%),
       #06130f;
     color:#e8f5ef;
-    font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+    font-family:'Host Grotesk',ui-sans-serif,system-ui,sans-serif;
     position:relative;
     overflow:hidden;
   }
@@ -2001,6 +2043,22 @@
         <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
       </div>
 
+      <section class="theme-inner border rounded-xl p-3 mb-3" style="border-color:var(--border-color);">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm theme-accent-text">🔥 Reading streak</h3>
+            <p class="text-xs theme-text-muted mt-1">Read at least one Surah each day to keep it going.</p>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-extrabold theme-accent-text tabular-nums" id="readingStreakCount">0</div>
+            <div class="text-3xs theme-text-muted">day streak</div>
+          </div>
+        </div>
+        <div class="flex justify-between gap-3 mt-3 pt-3 border-t text-xs theme-text-muted" style="border-color:var(--border-color);">
+          <span>Best streak</span><strong id="readingStreakBest" class="theme-accent-text">0 days</strong>
+        </div>
+      </section>
+
       <section id="settingsAccountSection" class="theme-inner border rounded-xl p-3 mt-2 space-y-3">
         <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm theme-accent-text">Mishkat Account</h3><span id="accountStatusLabel" class="text-xs theme-text-muted">Guest</span></div>
         <p id="settingsAccountEmail" class="text-xs theme-text-muted">You're using Mishkat as a guest.</p>
@@ -2075,6 +2133,25 @@
     </section>
   </div>
 
+  <div id="globalSearchPopup" class="search-backdrop hidden" role="presentation" onclick="if(event.target===this)closeGlobalSearch()">
+    <section class="search-dialog theme-card border rounded-2xl p-3 sm:p-4 shadow-2xl" role="dialog" aria-modal="true" aria-label="Search Mishkat">
+      <div class="flex items-center gap-2">
+        <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
+        <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search Surahs, Juz, pages, ayahs, Arabic, or translation…" oninput="renderGlobalSearchResults(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-sm py-2 theme-text-muted" />
+        <span class="search-shortcut">ESC</span>
+        <button type="button" onclick="closeGlobalSearch()" class="theme-text-muted px-2 py-1" aria-label="Close search">✕</button>
+      </div>
+      <div class="border-t my-2" style="border-color:var(--border-color);"></div>
+      <div id="globalSearchResults" class="search-results space-y-1">
+        <p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>
+      </div>
+      <div class="flex justify-between items-center gap-2 pt-2 mt-2 border-t text-3xs theme-text-muted" style="border-color:var(--border-color);">
+        <button type="button" onclick="submitGlobalSearch(document.getElementById('globalSearchInput')?.value)" class="theme-accent-text font-semibold hover:underline">View all results →</button>
+        <span><span class="search-shortcut">Enter</span> to search · <span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
+      </div>
+    </section>
+  </div>
+
   <div id="ayahActionPanel" class="hidden" role="dialog" aria-label="Ayah actions"></div>
   <div id="copyToast" class="fixed bottom-20 right-4 z-50 transform translate-y-10 opacity-0 pointer-events-none theme-card border px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2.5 transition-all" style="border-color: var(--accent);">
     <span class="text-lg" id="toastIcon">📋</span>
@@ -2084,7 +2161,7 @@
   <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
   <header class="sticky top-0 z-40 theme-header border-b px-2 sm:px-6 py-2 flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-      <a href="#/" onclick="navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
+      <a href="/" onclick="navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
         <span>📖</span>
         <span class="truncate">Mishkat</span>
       </a>
@@ -2093,6 +2170,7 @@
         <a id="quranComLink" href="https://quran.com" target="_blank" rel="noopener noreferrer" title="Open this location on Quran.com" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1 flex items-center space-x-1 hover:border-[var(--accent)] transition">
           <span>↗</span><span>quran.com</span>
         </a>
+        <button type="button" onclick="shareMishkatRoute()" title="Share this Mishkat page" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1 hover:border-[var(--accent)] transition">↗ Share</button>
 
 
 
@@ -2117,6 +2195,8 @@
       <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
       <button onclick="navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
+      <button onclick="setCurrentRoute('/topics')" id="tabTopics" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">📚 Topics</button>
+      <button onclick="setCurrentRoute('/themes')" id="tabThemes" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🧭 Themes</button>
     </div>
 
     <div id="mainNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
@@ -2180,6 +2260,12 @@
       <p class="theme-text-muted text-xs">Initializing Quran Reader...</p>
     </div>
   </main>
+
+  <footer class="w-full px-4 py-7 text-center border-t theme-inner">
+    <div class="theme-accent-text font-semibold" lang="ar" dir="rtl" style="font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.55rem;">نُّورٌ عَلَىٰ نُورٍ</div>
+    <p class="theme-text-muted text-xs mt-1">Surah An-Nur · 24:35</p>
+    <p class="theme-text-muted text-2xs mt-3">Mishkat (مشكاة) · A light-inspired Quran reading experience</p>
+  </footer>
 
   <!-- Floating Audio Controller Button -->
   <button onclick="toggleAudioModal(true)" id="floatingAudioBtn" class="fixed right-4 bottom-4 z-50 theme-card border px-4 py-3 rounded-full shadow-2xl flex items-center space-x-2.5 transition-all hover:scale-105" style="border-color: var(--accent); background: var(--bg-card);">
@@ -2412,6 +2498,7 @@
         totalSecondsOnApp++;
         localStorage.setItem("quran_total_time_seconds", totalSecondsOnApp);
         updateTimeTrackerDisplay();
+        refreshReadingStreakDisplay();
       }, 1000);
       updateTimeTrackerDisplay();
     }
@@ -2425,10 +2512,24 @@
       textEl.innerText = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m ${seconds}s`;
     }
 
+    function getCurrentRoute() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith("#/")) return hash.slice(1);
+      return (window.location.pathname || "/") + window.location.search;
+    }
+
+    function setCurrentRoute(route, replace = false) {
+      let next = String(route || "/").replace(/^#/, "");
+      if (!next.startsWith("/")) next = "/" + next;
+      if (replace) window.history.replaceState(null, "", next);
+      else window.history.pushState(null, "", next);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+
     function updateQuranComLink() {
       const link = document.getElementById("quranComLink");
       if (!link) return;
-      const rawHash = window.location.hash.replace(/^#/, "") || "/";
+      const rawHash = getCurrentRoute();
       const [rawPath] = rawHash.split("?");
       
       let quranComPath = "";
@@ -2447,6 +2548,7 @@
       link.href = `https://quran.com/${quranComPath}`;
     }
 
+    window.addEventListener("popstate", updateQuranComLink);
     window.addEventListener("hashchange", updateQuranComLink);
     document.addEventListener("DOMContentLoaded", updateQuranComLink);
 
@@ -2478,6 +2580,32 @@
       wordAudioObject.src = url;
       wordAudioObject.currentTime = 0;
       wordAudioObject.play().catch(error => console.warn("Word audio playback failed:", error));
+    }
+
+    if (!window.ayahHoverHighlightHandlerAttached) {
+      const clearAyahHoverHighlight = () => {
+        document.querySelectorAll(".arabic-aligned-page .mushaf-word.ayah-hover-highlight").forEach(word => {
+          word.classList.remove("ayah-hover-highlight");
+        });
+      };
+      document.addEventListener("pointerover", event => {
+        if (displayMode !== "reading-arabic") return;
+        const marker = event.target.closest(".arabic-aligned-page [data-ayah-marker]");
+        if (!marker || marker.contains(event.relatedTarget)) return;
+        const verseKey = marker.dataset.ayahMarker;
+        if (!verseKey) return;
+        clearAyahHoverHighlight();
+        document.querySelectorAll(".arabic-aligned-page .mushaf-word").forEach(word => {
+          if (word.dataset.verseKey === verseKey) word.classList.add("ayah-hover-highlight");
+        });
+      });
+      document.addEventListener("pointerout", event => {
+        if (displayMode !== "reading-arabic") return;
+        const marker = event.target.closest(".arabic-aligned-page [data-ayah-marker]");
+        if (!marker || marker.contains(event.relatedTarget)) return;
+        clearAyahHoverHighlight();
+      });
+      window.ayahHoverHighlightHandlerAttached = true;
     }
 
     if (!window.wordAudioClickHandlerAttached) {
@@ -2569,6 +2697,45 @@
       }
     }
 
+    const MISHKAT_SHARE_BASE = location.origin;
+
+    function getMishkatShareUrl(route = getCurrentRoute()) {
+      const value = String(route || "/");
+      const cleanRoute = value.startsWith("/") ? value : "/" + value;
+      return MISHKAT_SHARE_BASE + cleanRoute;
+    }
+
+    async function shareMishkatRoute(route = getCurrentRoute(), label = "Mishkat") {
+      const url = getMishkatShareUrl(route);
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: label,
+            text: "Open this page in Mishkat.",
+            url
+          });
+        } else {
+          await navigator.clipboard.writeText(url);
+          showToast("Share link copied!", "🔗");
+        }
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Share link copied!", "🔗");
+        } catch (copyError) {
+          showToast("Could not copy the share link.", "⚠️");
+        }
+      }
+    }
+
+    function shareMishkatVerse(verseKey) {
+      const [surah, ayah] = String(verseKey).split(":").map(Number);
+      if (!Number.isInteger(surah) || !Number.isInteger(ayah)) return;
+      const surahName = chaptersData.find(chapter => chapter.id === surah)?.name_simple || "Quran";
+      shareMishkatRoute(`/${surah}/${ayah}`, `${surahName} ${surah}:${ayah} — Mishkat`);
+    }
+
     function updateDiscordEmbed({ title, description, path = "" }) {
       document.title = title;
     }
@@ -2623,7 +2790,7 @@
       if (select) select.value = fontKey;
 
       if (refresh) {
-        const currentPath = window.location.hash.replace("#", "").split("?")[0];
+        const currentPath = getCurrentRoute().split("?")[0];
         if (currentPath && currentPath !== "/") await router();
       }
       showToast("Quran font updated!", "Aa");
@@ -2648,7 +2815,7 @@
         }
         populateDropdowns();
 
-        const currentPath = window.location.hash.replace("#", "").split("?")[0];
+        const currentPath = getCurrentRoute().split("?")[0];
         if (refresh && currentPath && currentPath !== "/") await router();
         showToast(pageLayout + "-line page layout selected.", "📄");
       } catch (error) {
@@ -2666,6 +2833,619 @@
       const savedFont = localStorage.getItem("quran_font") || "indopak";
       await changeQuranFont(savedFont, false);
     }
+
+    function localDateKey(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return year + "-" + month + "-" + day;
+    }
+
+    function updateReadingStreak() {
+      const key = "mishkat_reading_streak_v1";
+      let data = {};
+      try { data = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) {}
+      const today = localDateKey();
+      if (data.lastRead !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const wasYesterday = data.lastRead === localDateKey(yesterday);
+        data.current = wasYesterday ? Math.max(0, Number(data.current) || 0) + 1 : 1;
+        data.best = Math.max(Number(data.best) || 0, data.current);
+        data.lastRead = today;
+        localStorage.setItem(key, JSON.stringify(data));
+      }
+      const count = document.getElementById("readingStreakCount");
+      const best = document.getElementById("readingStreakBest");
+      if (count) count.textContent = String(Number(data.current) || 0);
+      if (best) best.textContent = (Number(data.best) || 0) + " days";
+    }
+
+    function refreshReadingStreakDisplay() {
+      let data = {};
+      try { data = JSON.parse(localStorage.getItem("mishkat_reading_streak_v1") || "{}"); } catch (_) {}
+      const count = document.getElementById("readingStreakCount");
+      const best = document.getElementById("readingStreakBest");
+      if (count) count.textContent = String(Number(data.current) || 0);
+      if (best) best.textContent = (Number(data.best) || 0) + " days";
+    }
+
+    let globalSearchTimer = null;
+    let globalSearchRequest = 0;
+
+    function filterHomeSurahs(query) {
+      const input = document.getElementById("globalSearchInput");
+      openGlobalSearch();
+      if (input) {
+        input.value = query || "";
+        renderGlobalSearchResults(input.value);
+      }
+    }
+
+    function openGlobalSearch(initialQuery = "") {
+      const popup = document.getElementById("globalSearchPopup");
+      if (!popup) return;
+      popup.classList.remove("hidden");
+      const input = document.getElementById("globalSearchInput");
+      if (input) {
+        input.value = initialQuery;
+        renderGlobalSearchResults(initialQuery);
+        setTimeout(() => input.focus(), 30);
+      }
+    }
+
+    function closeGlobalSearch() {
+      document.getElementById("globalSearchPopup")?.classList.add("hidden");
+      clearTimeout(globalSearchTimer);
+    }
+
+    function addSearchSection(title, rows) {
+      if (!rows.length) return "";
+      return '<div class="pt-2"><div class="px-2 pb-1 text-3xs font-bold uppercase tracking-wider theme-text-muted">' + title + '</div>' + rows.join("") + '</div>';
+    }
+
+    function searchResultButton(label, detail, route, icon = "↗", arabic = "") {
+      return '<button type="button" class="search-result" onclick="closeGlobalSearch();navigate(\'' + route + '\')">' +
+        '<span class="w-9 h-9 rounded-lg theme-inner border flex items-center justify-center text-xs font-bold theme-accent-text shrink-0">' + icon + '</span>' +
+        '<span class="min-w-0 flex-1"><span class="block text-sm font-semibold">' + escapeHtml(label) + '</span>' +
+        '<span class="block text-3xs theme-text-muted">' + escapeHtml(detail) + '</span></span>' +
+        (arabic ? '<span class="text-base theme-accent-text shrink-0" dir="rtl">' + escapeHtml(arabic) + '</span>' : '') + '</button>';
+    }
+
+    function getLocalSearchMatches(query) {
+      const q = query.trim().toLowerCase();
+      const rows = { surahs: [], juz: [], pages: [], reference: [] };
+      if (!q) return rows;
+
+      const numericQuery = /^\d+$/.test(q);
+      const surahs = chaptersData.filter(ch => numericQuery ? Number(ch.id) === Number(q) : (ch.name_simple + " " + ch.id + " " + ch.name_arabic + " " + (ch.translated_name?.name || "")).toLowerCase().includes(q)).slice(0, 6);
+      rows.surahs = surahs.map(ch => searchResultButton(ch.name_simple, 'Surah ' + ch.id + ' · ' + ch.verses_count + ' ayahs', '/' + ch.id, ch.id, ch.name_arabic));
+
+      const juzMatch = q.match(/^(?:juz|para)\s*(\d{1,2})$/) || q.match(/^(\d{1,2})\s*(?:juz|para)$/);
+      if (juzMatch) {
+        const n = Number(juzMatch[1]);
+        if (n >= 1 && n <= 30) rows.juz.push(searchResultButton('Juz ' + n, 'Open Juz ' + n, '/juz/' + n, 'J' + n));
+      } else if (/^\d{1,2}$/.test(q)) {
+        const n = Number(q);
+        if (n >= 1 && n <= 30) rows.juz.push(searchResultButton('Juz ' + n, 'Open Juz ' + n, '/juz/' + n, 'J' + n));
+      }
+      const pageMatch = q.match(/^(?:page|pg)\s*(\d{1,3})$/) || q.match(/^(\d{1,3})\s*page$/);
+      if (pageMatch) {
+        const n = Number(pageMatch[1]);
+        if (n >= 1 && n <= MAX_PAGES) rows.pages.push(searchResultButton('Page ' + n, 'Open Quran page ' + n, '/page/' + n, 'P' + n));
+      }
+      if (numericQuery) {
+        const n = Number(q);
+        if (n >= 1 && n <= MAX_PAGES) rows.pages.push(searchResultButton('Page ' + n, 'Open Quran page ' + n, '/page/' + n, 'P' + n));
+      }
+      const ayahMatch = q.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
+      if (ayahMatch) {
+        const surah = Number(ayahMatch[1]), ayah = Number(ayahMatch[2]);
+        const chapter = chaptersData.find(ch => Number(ch.id) === surah);
+        if (chapter && ayah >= 1 && ayah <= chapter.verses_count) {
+          rows.reference.push(searchResultButton(chapter.name_simple + ' ' + surah + ':' + ayah, 'Open ayah ' + surah + ':' + ayah, '/' + surah + '/' + ayah, '۞', chapter.name_arabic));
+        }
+      }
+      return rows;
+    }
+
+    async function runGlobalTextSearch(query, requestId) {
+      const container = document.getElementById("globalSearchResults");
+      if (!container || query.length < 2) return;
+      try {
+        const params = new URLSearchParams({ q: query, size: "10", page: "1", language: "en" });
+        const response = await fetch(API_BASE + "/search?" + params.toString());
+        if (!response.ok) throw new Error("Search service unavailable");
+        const data = await response.json();
+        if (requestId !== globalSearchRequest || document.getElementById("globalSearchPopup")?.classList.contains("hidden")) return;
+        const results = data.search?.results || data.search?.verses || data.result?.verses || data.results || data.verses || [];
+        const verseRows = results.slice(0, 10).map(item => {
+          const key = item.verse_key || item.verseKey || item.key || "";
+          const parts = String(key).split(":").map(Number);
+          if (parts.length !== 2 || !parts.every(Number.isFinite)) return "";
+          const chapter = chaptersData.find(ch => Number(ch.id) === parts[0]);
+          const translations = Array.isArray(item.translations) ? item.translations.map(t => t.text || "").join(" ") : "";
+          const preview = item.text || item.text_uthmani || item.text_uthmani_simple || translations || "Open matching ayah";
+          return searchResultButton((chapter?.name_simple || 'Surah ' + parts[0]) + ' ' + key, preview.replace(/<[^>]*>/g, '').slice(0, 170), '/' + parts[0] + '/' + parts[1], '۞', item.text_uthmani || item.text || "");
+        }).filter(Boolean);
+        if (verseRows.length) {
+          container.insertAdjacentHTML("beforeend", addSearchSection("Quran matches", verseRows));
+        } else if (!container.querySelector(".search-result")) {
+          container.insertAdjacentHTML("beforeend", '<p class="text-xs theme-text-muted text-center py-4">No matching ayahs found.</p>');
+        }
+      } catch (error) {
+        if (requestId !== globalSearchRequest) return;
+        if (!container.querySelector(".search-result")) {
+          container.insertAdjacentHTML("beforeend", '<p class="text-xs theme-text-muted text-center py-3">Text search is temporarily unavailable. You can still search Surahs, Juz, pages, and ayah references.</p>');
+        }
+      }
+    }
+
+
+        function submitGlobalSearch(query) {
+      const value = String(query || "").trim();
+      if (!value) return;
+      closeGlobalSearch();
+      setCurrentRoute("/search?query=" + encodeURIComponent(value));
+    }
+
+    let quranTopicsData = null;
+    let quranTopicsLoadPromise = null;
+
+    async function loadQuranTopics() {
+      if (quranTopicsData) return quranTopicsData;
+      if (!quranTopicsLoadPromise) {
+        quranTopicsLoadPromise = fetch(new URL("quran-topics.json", document.baseURI).href)
+          .then(response => {
+            if (!response.ok) throw new Error("Topics data could not be loaded");
+            return response.json();
+          })
+          .then(data => {
+            if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Topics data has an invalid format");
+            quranTopicsData = Object.entries(data).map(([name, verses], index) => ({
+              id: index + 1,
+              name,
+              verses: Array.isArray(verses) ? verses : []
+            }));
+            return quranTopicsData;
+          })
+          .catch(error => {
+            quranTopicsLoadPromise = null;
+            throw error;
+          });
+      }
+      return quranTopicsLoadPromise;
+    }
+
+    let topicsListScrollPosition = 0;
+    let quranThemesData = null;
+    let quranThemesLoadPromise = null;
+    let themesListScrollPosition = 0;
+    let themesVisibleCount = 100;
+
+    async function loadQuranThemes() {
+      if (quranThemesData) return quranThemesData;
+      if (!quranThemesLoadPromise) {
+        quranThemesLoadPromise = fetch(new URL("ayah-themes.json", document.baseURI).href)
+          .then(response => {
+            if (!response.ok) throw new Error("Themes data could not be loaded");
+            return response.json();
+          })
+          .then(data => {
+            const rows = data?.tables?.themes?.rows;
+            if (!Array.isArray(rows)) throw new Error("Themes data has an invalid format");
+            quranThemesData = rows.map((row, index) => ({
+              id: index + 1,
+              name: String(row.theme || ""),
+              surah: Number(row.surah_number),
+              from: Number(row.ayah_from),
+              to: Number(row.ayah_to),
+              keywords: String(row.keywords || ""),
+              total: Number(row.total_ayahs) || (Number(row.ayah_to) - Number(row.ayah_from) + 1)
+            })).filter(row => row.name && Number.isInteger(row.surah) && row.surah >= 1 && row.surah <= 114 && Number.isInteger(row.from) && Number.isInteger(row.to) && row.from >= 1 && row.to >= row.from);
+            return quranThemesData;
+          })
+          .catch(error => {
+            quranThemesLoadPromise = null;
+            throw error;
+          });
+      }
+      return quranThemesLoadPromise;
+    }
+
+    function openThemeDetail(themeId) {
+      themesListScrollPosition = window.scrollY || 0;
+      setCurrentRoute("/themes/" + themeId);
+    }
+
+    function filterQuranThemes(resetCount = true) {
+      const input = document.getElementById("themesSearchInput");
+      const list = document.getElementById("themesList");
+      if (!input || !list || !quranThemesData) return;
+      if (resetCount) themesVisibleCount = 100;
+      const query = input.value.trim().toLocaleLowerCase();
+      const matches = quranThemesData.filter(theme =>
+        theme.name.toLocaleLowerCase().includes(query) ||
+        theme.keywords.toLocaleLowerCase().includes(query) ||
+        String(theme.surah).includes(query)
+      );
+      const visible = matches.slice(0, themesVisibleCount);
+      list.innerHTML = visible.map(theme => {
+        const chapter = chaptersData.find(item => Number(item.id) === theme.surah);
+        const surahName = chapter?.name_simple || ("Surah " + theme.surah);
+        const range = theme.from === theme.to ? String(theme.from) : theme.from + "–" + theme.to;
+        return `<button type="button" onclick="openThemeDetail(${theme.id})" class="theme-card border rounded-xl p-4 text-left transition hover:border-[var(--accent)] w-full">
+          <span class="font-semibold block">${escapeHtml(theme.name)}</span>
+          <span class="theme-text-muted text-xs mt-2 block">${escapeHtml(surahName)} · ${range} · ${theme.total.toLocaleString()} ayahs</span>
+          ${theme.keywords ? `<span class="theme-text-muted text-2xs mt-1 block">Keywords: ${escapeHtml(theme.keywords.split(",").join(", "))}</span>` : ""}
+        </button>`;
+      }).join("") || '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No matching themes found.</div>';
+      if (matches.length > visible.length) {
+        list.insertAdjacentHTML("beforeend", `<button type="button" onclick="showMoreQuranThemes()" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold mx-auto block">Show more (${(matches.length - visible.length).toLocaleString()} remaining)</button>`);
+      }
+      const count = document.getElementById("themesResultCount");
+      if (count) count.textContent = `Showing ${visible.length.toLocaleString()} of ${matches.length.toLocaleString()} themes`;
+    }
+
+    function showMoreQuranThemes() {
+      themesVisibleCount += 100;
+      filterQuranThemes(false);
+    }
+
+    async function renderThemesPage() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <section class="max-w-5xl mx-auto w-full">
+          <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
+            <div class="flex items-center justify-between gap-3">
+              <div><h1 class="text-2xl font-extrabold">Ayah Themes</h1><p class="theme-text-muted text-sm mt-1">Explore the Quran by the themes and subjects covered in its ayahs.</p></div>
+              <span class="text-3xl" aria-hidden="true">🧭</span>
+            </div>
+            <input id="themesSearchInput" type="search" placeholder="Search themes, keywords, or Surah number..." oninput="filterQuranThemes()" class="theme-inner border rounded-xl w-full px-4 py-3 mt-4 text-sm">
+            <p id="themesResultCount" class="theme-text-muted text-xs mt-3">Loading themes...</p>
+          </div>
+          <div id="themesList" class="space-y-3"><div class="theme-card border rounded-xl p-5 text-center theme-text-muted">Loading themes...</div></div>
+        </section>`;
+      try {
+        await loadQuranThemes();
+        filterQuranThemes();
+        requestAnimationFrame(() => window.scrollTo(0, themesListScrollPosition));
+      } catch (error) {
+        console.error("Themes loading failed:", error);
+        document.getElementById("themesList").innerHTML = '<div class="theme-card border rounded-xl p-6 text-center text-red-400">Could not load ayah themes. Please refresh and try again.</div>';
+      }
+    }
+
+    async function renderThemeDetail(themeId) {
+      const app = document.getElementById("app");
+      app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center theme-text-muted">Loading theme...</div>';
+      try {
+        const themes = await loadQuranThemes();
+        const theme = themes[Number(themeId) - 1];
+        if (!theme || theme.id !== Number(themeId)) {
+          app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><p class="font-semibold">Theme not found</p><button onclick="setCurrentRoute(\'/themes\')" class="custom-btn-primary rounded-lg px-4 py-2 mt-4">All themes</button></div>';
+          return;
+        }
+        const chapter = chaptersData.find(item => Number(item.id) === theme.surah);
+        const surahName = chapter?.name_simple || ("Surah " + theme.surah);
+        const verses = await fetchChapterVerses(theme.surah);
+        const translations = await fetchSurahTranslation(theme.surah);
+        const selectedVerses = verses.filter(verse => {
+          const key = verse.verse_key || verse.verseKey || "";
+          const parts = key.split(":").map(Number);
+          return parts[0] === theme.surah && parts[1] >= theme.from && parts[1] <= theme.to;
+        });
+        const translationMap = {};
+        for (let ayah = theme.from; ayah <= theme.to; ayah++) {
+          translationMap[theme.surah + ":" + ayah] = translations?.[ayah] || "";
+        }
+        app.innerHTML = `
+          <section class="max-w-4xl mx-auto w-full">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <button onclick="setCurrentRoute('/themes')" class="theme-card border rounded-lg px-3 py-2 text-xs font-semibold">← All themes</button>
+              <span class="theme-text-muted text-xs">${escapeHtml(surahName)} · ${theme.from}–${theme.to}</span>
+            </div>
+            <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
+              <h1 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(theme.name)}</h1>
+              <p class="theme-text-muted text-sm mt-2">${escapeHtml(surahName)} · Ayahs ${theme.from}–${theme.to} · ${theme.total.toLocaleString()} ayahs</p>
+              ${theme.keywords ? `<p class="theme-text-muted text-xs mt-2">Keywords: ${escapeHtml(theme.keywords.split(",").join(", "))}</p>` : ""}
+            </div>
+            <div id="themeVerses" class="space-y-4"></div>
+          </section>`;
+        document.getElementById("themeVerses").innerHTML = selectedVerses.length
+          ? renderVerseByVerse(selectedVerses, translationMap)
+          : '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No ayahs are available for this theme.</div>';
+      } catch (error) {
+        console.error("Theme detail failed:", error);
+        app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center text-red-400">Could not load this theme. Please try again.</div>';
+      }
+    }
+
+    function openTopicDetail(topicId) {
+      topicsListScrollPosition = window.scrollY || 0;
+      setCurrentRoute("/topics/" + topicId);
+    }
+
+    function scrollToTopicLetter(letter) {
+      const section = document.getElementById("topic-letter-" + letter);
+      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function renderTopicsPage() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <section class="max-w-5xl mx-auto w-full pr-9 sm:pr-10">
+          <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
+            <h1 class="text-2xl font-extrabold">Quran Topics</h1>
+            <p class="theme-text-muted text-sm mt-1">Explore topics and the ayahs connected to them.</p>
+            <input id="topicsSearchInput" type="search" placeholder="Search topics..." oninput="filterQuranTopics()" class="theme-inner border rounded-xl w-full px-4 py-3 mt-4 text-sm">
+          </div>
+          <div id="topicsList" class="min-w-0 space-y-7">
+            <div class="theme-card border rounded-xl p-5 text-center theme-text-muted">Loading topics...</div>
+          </div>
+        </section>
+        <aside id="topicsAlphabet" class="fixed right-1 z-40 flex flex-col items-center justify-center gap-0.5 max-h-[85vh] overflow-y-auto rounded-xl border theme-card p-1 shadow-lg" style="top:50%;transform:translateY(-50%)" aria-label="Jump to letter"></aside>`;
+      try {
+        await loadQuranTopics();
+        filterQuranTopics();
+        requestAnimationFrame(() => window.scrollTo(0, topicsListScrollPosition));
+      } catch (error) {
+        document.getElementById("topicsList").innerHTML = '<div class="theme-card border rounded-xl p-6 text-center text-red-400">Could not load Quran topics. Please refresh and try again.</div>';
+        console.error("Topics loading failed:", error);
+      }
+    }
+
+    function filterQuranTopics() {
+      const input = document.getElementById("topicsSearchInput");
+      const list = document.getElementById("topicsList");
+      const alphabet = document.getElementById("topicsAlphabet");
+      if (!input || !list || !alphabet || !quranTopicsData) return;
+      const query = input.value.trim().toLocaleLowerCase();
+      const matches = quranTopicsData.filter(topic => topic.name.toLocaleLowerCase().includes(query));
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      const grouped = new Map();
+      matches.forEach(topic => {
+        const first = topic.name.trim().charAt(0).toLocaleUpperCase();
+        const letter = /^[A-Z]$/.test(first) ? first : "#";
+        if (!grouped.has(letter)) grouped.set(letter, []);
+        grouped.get(letter).push(topic);
+      });
+      const availableLetters = letters.filter(letter => grouped.has(letter));
+      alphabet.innerHTML = availableLetters.map(letter =>
+        `<button type="button" onclick="scrollToTopicLetter('${letter}')" class="theme-card border rounded-md w-6 h-6 text-[10px] font-bold flex items-center justify-center hover:border-[var(--accent)] hover:theme-accent-text">${letter}</button>`
+      ).join("");
+      const sections = availableLetters.map(letter => `
+        <section id="topic-letter-${letter}" class="scroll-mt-4">
+          <h2 class="text-lg font-extrabold theme-accent-text mb-3 border-b theme-border pb-2">${letter}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${grouped.get(letter).map(topic => `<button type="button" onclick="openTopicDetail(${topic.id})" class="theme-card border rounded-xl p-4 text-left transition hover:border-[var(--accent)]"><span class="font-semibold block">${escapeHtml(topic.name)}</span><span class="theme-text-muted text-xs mt-1 block">${topic.verses.length.toLocaleString()} ayahs</span></button>`).join("")}
+          </div>
+        </section>`).join("");
+      const other = grouped.has("#") ? `
+        <section id="topic-letter-other" class="scroll-mt-4">
+          <h2 class="text-lg font-extrabold theme-accent-text mb-3 border-b theme-border pb-2">Other</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${grouped.get("#").map(topic => `<button type="button" onclick="openTopicDetail(${topic.id})" class="theme-card border rounded-xl p-4 text-left transition hover:border-[var(--accent)]"><span class="font-semibold block">${escapeHtml(topic.name)}</span><span class="theme-text-muted text-xs mt-1 block">${topic.verses.length.toLocaleString()} ayahs</span></button>`).join("")}
+          </div>
+        </section>` : "";
+      list.innerHTML = sections + other || '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No matching topics found.</div>';
+    }
+
+    async function renderTopicDetail(topicId) {
+      const app = document.getElementById("app");
+      app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center theme-text-muted">Loading topic...</div>';
+      try {
+        const topics = await loadQuranTopics();
+        const topic = topics[Number(topicId) - 1];
+        if (!topic || topic.id !== Number(topicId)) {
+          app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><p class="font-semibold">Topic not found</p><button onclick="setCurrentRoute(\'/topics\')" class="custom-btn-primary rounded-lg px-4 py-2 mt-4">All topics</button></div>';
+          return;
+        }
+        const keys = topic.verses.map(value => String(value).trim()).filter(value => /^\d{1,3}:\d{1,3}$/.test(value)).sort((a, b) => {
+          const [surahA, ayahA] = a.split(":").map(Number);
+          const [surahB, ayahB] = b.split(":").map(Number);
+          return surahA - surahB || ayahA - ayahB;
+        });
+        const grouped = new Map();
+        keys.forEach(key => {
+          const surah = Number(key.split(":")[0]);
+          if (!grouped.has(surah)) grouped.set(surah, []);
+          grouped.get(surah).push(key);
+        });
+        const loaded = await Promise.all([...grouped.entries()].map(async ([surah, surahKeys]) => {
+          const [verses, translations] = await Promise.all([fetchChapterVerses(surah), fetchSurahTranslation(surah)]);
+          return { surah, verses, translations, keys: new Set(surahKeys) };
+        }));
+        const verseMap = new Map();
+        const translationMap = {};
+        loaded.forEach(item => {
+          item.verses.forEach(verse => {
+            const key = verse.verse_key || verse.verseKey;
+            if (item.keys.has(key)) verseMap.set(key, verse);
+          });
+          item.keys.forEach(key => {
+            const ayah = Number(key.split(":")[1]);
+            translationMap[key] = item.translations?.[ayah] || "";
+          });
+        });
+        const orderedVerses = keys.map(key => verseMap.get(key)).filter(Boolean);
+        app.innerHTML = `
+          <section class="max-w-4xl mx-auto w-full">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <button onclick="setCurrentRoute('/topics')" class="theme-card border rounded-lg px-3 py-2 text-xs font-semibold">← All topics</button>
+              <span class="theme-text-muted text-xs">${orderedVerses.length.toLocaleString()} ayahs</span>
+            </div>
+            <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
+              <h1 class="text-2xl font-extrabold">${escapeHtml(topic.name)}</h1>
+              <p class="theme-text-muted text-sm mt-1">Ayahs related to this topic</p>
+            </div>
+            <div id="topicVerses" class="space-y-4"></div>
+          </section>`;
+        document.getElementById("topicVerses").innerHTML = orderedVerses.length
+          ? renderVerseByVerse(orderedVerses, translationMap)
+          : '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No ayahs are available for this topic.</div>';
+      } catch (error) {
+        console.error("Topic detail failed:", error);
+        app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center text-red-400">Could not load this topic. Please try again.</div>';
+      }
+    }
+
+    let searchPageRequestId = 0;
+    async function renderExactAyahReferenceSearch(surahId, ayahNumber) {
+      const container = document.getElementById("searchPageResults");
+      if (!container) return;
+      const chapter = chaptersData.find(item => Number(item.id) === surahId);
+      if (!chapter || ayahNumber < 1 || ayahNumber > Number(chapter.verses_count)) {
+        container.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><p class="font-semibold">Ayah reference not found</p><p class="theme-text-muted text-xs mt-1">Check the Surah and ayah numbers.</p></div>';
+        return;
+      }
+      container.innerHTML = '<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Loading ' + surahId + ':' + ayahNumber + '…</div>';
+      try {
+        const [verses, translations] = await Promise.all([fetchChapterVerses(surahId), fetchSurahTranslation(surahId)]);
+        const key = surahId + ":" + ayahNumber;
+        const verse = verses.find(item => item.verse_key === key);
+        if (!verse) {
+          container.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><p class="font-semibold">Ayah ' + key + ' could not be loaded</p></div>';
+          return;
+        }
+        const translationMap = {};
+        translationMap[key] = translations?.[ayahNumber] || "";
+        container.innerHTML = '<div class="flex items-center justify-between px-1"><p class="text-xs theme-text-muted">Exact ayah reference</p><p class="text-xs theme-text-muted">' + escapeHtml(chapter.name_simple) + ' · ' + key + '</p></div>' + renderVerseByVerse([verse], translationMap);
+      } catch (error) {
+        console.error("Exact ayah reference search failed:", error);
+        container.innerHTML = '<div class="theme-card border rounded-xl p-6 text-center"><p class="font-semibold text-red-400">Could not load this ayah</p><p class="theme-text-muted text-xs mt-2">Please try again.</p></div>';
+      }
+    }
+
+    async function renderSearchPage(query, page = 1) {
+      const app = document.getElementById("app");
+      const value = String(query || "").trim().slice(0, 250);
+      const safePage = Math.max(1, Number(page) || 1);
+      updateDiscordEmbed({ title: value ? "Search: " + value : "Search the Quran", description: "Search Quranic Arabic and translations in Mishkat.", path: "search?query=" + encodeURIComponent(value) });
+      app.innerHTML = `
+        <section class="max-w-4xl mx-auto w-full">
+          <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div><h1 class="text-xl sm:text-2xl font-extrabold">Search the Quran</h1><p class="theme-text-muted text-xs mt-1">Find ayahs by Arabic words, phrases, or translation.</p></div>
+              <span class="theme-accent-text text-2xl" aria-hidden="true">⌕</span>
+            </div>
+            <form class="flex gap-2" onsubmit="event.preventDefault();submitSearchPageForm()">
+              <input id="searchPageInput" type="search" maxlength="250" autocomplete="off" value="${escapeHtml(value)}" placeholder="Search Arabic or translation…" class="flex-1 min-w-0 theme-inner border rounded-xl px-3 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+              <button type="submit" class="custom-btn-primary rounded-xl px-4 py-2 text-sm font-bold">Search</button>
+            </form>
+          </div>
+          <div id="searchPageResults" class="space-y-3">
+            ${value ? '<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Searching the Quran…</div>' : '<div class="theme-card border rounded-xl p-8 text-center"><div class="text-3xl mb-2 theme-accent-text">⌕</div><p class="font-semibold">What are you looking for?</p><p class="theme-text-muted text-xs mt-1">Enter an Arabic word, phrase, or translation above.</p></div>'}
+          </div>
+        </section>
+      `;
+      window.scrollTo(0, 0);
+      const exactReference = value.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
+      if (exactReference) {
+        await renderExactAyahReferenceSearch(Number(exactReference[1]), Number(exactReference[2]));
+      } else if (value && /^\d+$/.test(value)) {
+        const local = getLocalSearchMatches(value);
+        const sections = addSearchSection('Surahs', local.surahs) + addSearchSection('Juz', local.juz) + addSearchSection('Pages', local.pages);
+        const results = document.getElementById('searchPageResults');
+        if (results) results.innerHTML = sections || '<div class="theme-card border rounded-xl p-6 text-center text-sm theme-text-muted">No navigation matches found.</div>';
+      } else if (value) {
+        await performSearchPageQuery(value, safePage);
+      }
+      const input = document.getElementById("searchPageInput");
+      if (input) input.addEventListener("keydown", event => {
+        if (event.key === "Enter") { event.preventDefault(); submitSearchPageForm(); }
+      });
+    }
+
+    function submitSearchPageForm() {
+      const input = document.getElementById("searchPageInput");
+      submitGlobalSearch(input ? input.value : "");
+    }
+
+    async function performSearchPageQuery(query, page) {
+      const requestId = ++searchPageRequestId;
+      const container = document.getElementById("searchPageResults");
+      if (!container) return;
+      try {
+        const params = new URLSearchParams({ q: query, size: "20", page: String(page), language: "en" });
+        const response = await fetch(API_BASE + "/search?" + params.toString());
+        if (!response.ok) throw new Error("Search service returned HTTP " + response.status);
+        const data = await response.json();
+        if (requestId !== searchPageRequestId) return;
+        const search = data.search || data.result || data;
+        const rawResults = search.results || search.verses || data.result?.verses || data.results || data.verses || [];
+        const matches = rawResults.map(item => {
+          const rawKey = item.verse_key || item.verseKey || item.key || "";
+          const key = typeof rawKey === "string" ? rawKey : (rawKey && typeof rawKey === "object" ? String(rawKey.verse_key || rawKey.verseKey || "") : String(rawKey));
+          return { key, item };
+        }).filter(entry => /^\d{1,3}:\d{1,3}$/.test(entry.key));
+        if (!matches.length) {
+          container.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><div class="text-3xl mb-2">⌕</div><p class="font-semibold">No matching ayahs found</p><p class="theme-text-muted text-xs mt-1">Try another spelling, Arabic phrase, or translation.</p></div>';
+          return;
+        }
+        const surahIds = [...new Set(matches.map(entry => Number(entry.key.split(":")[0])))];
+        const [verseGroups, translationGroups] = await Promise.all([
+          Promise.all(surahIds.map(id => fetchChapterVerses(id))),
+          Promise.all(surahIds.map(id => fetchSurahTranslation(id)))
+        ]);
+        if (requestId !== searchPageRequestId) return;
+        const versesByKey = new Map();
+        verseGroups.flat().forEach(verse => versesByKey.set(verse.verse_key, verse));
+        const translationsBySurah = new Map(surahIds.map((id, index) => [id, translationGroups[index]]));
+        const orderedVerses = matches.map(entry => versesByKey.get(entry.key)).filter(Boolean);
+        const translationMap = {};
+        orderedVerses.forEach(verse => {
+          const [surahId, ayahNum] = verse.verse_key.split(":").map(Number);
+          const source = translationsBySurah.get(surahId) || {};
+          translationMap[verse.verse_key] = source[ayahNum] || "";
+        });
+        const pagination = data.pagination || search.pagination || {};
+        const total = Number(search.total_pages || pagination.total_pages || 0);
+        const totalRecords = Number(search.total_records || pagination.total_records || matches.length);
+        const encodedQuery = encodeURIComponent(query).replace(/'/g, "%27");
+        const previous = page > 1 ? `<button type="button" onclick="setCurrentRoute('/search?query=${encodedQuery}&page=${page - 1}')" class="theme-card border rounded-lg px-3 py-2 text-xs font-semibold">← Previous</button>` : '<span></span>';
+        const next = total && page < total ? `<button type="button" onclick="setCurrentRoute('/search?query=${encodedQuery}&page=${page + 1}')" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-semibold">Next →</button>` : '<span></span>';
+        container.innerHTML = '<div class="flex items-center justify-between gap-3 px-1"><p class="text-xs theme-text-muted">' + totalRecords + ' matching ayahs</p><p class="text-xs theme-text-muted">Page ' + page + (total ? ' of ' + total : '') + '</p></div>' +
+          (orderedVerses.length ? renderVerseByVerse(orderedVerses, translationMap) : '<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Matching ayahs could not be loaded.</div>') +
+          '<div class="flex items-center justify-between gap-3 pt-2">' + previous + next + '</div>';
+      } catch (error) {
+        if (requestId !== searchPageRequestId) return;
+        console.error("Search page failed:", error);
+        container.innerHTML = '<div class="theme-card border rounded-xl p-6 text-center"><p class="font-semibold text-red-400">Search is temporarily unavailable</p><p class="theme-text-muted text-xs mt-2">The Quran search service could not be reached. Please try again in a moment.</p></div>';
+      }
+    }
+
+    function renderGlobalSearchResults(query) {
+      const container = document.getElementById("globalSearchResults");
+      if (!container) return;
+      clearTimeout(globalSearchTimer);
+      const requestId = ++globalSearchRequest;
+      const raw = String(query || "").trim();
+      if (!raw) {
+        container.innerHTML = '<p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>';
+        return;
+      }
+      const local = getLocalSearchMatches(raw);
+      container.innerHTML =
+        addSearchSection("Ayah reference", local.reference) +
+        addSearchSection("Surahs", local.surahs) +
+        addSearchSection("Juz", local.juz) +
+        addSearchSection("Pages", local.pages) +
+        (raw.length >= 2 ? '<div class="px-2 pt-3 pb-1 text-3xs font-bold uppercase tracking-wider theme-text-muted">Quran text & translations</div><p class="text-xs theme-text-muted px-2 pb-3">Searching Arabic and translation text…</p>' : '');
+      if (raw.length >= 2 && !/^\d+$/.test(raw)) {
+        globalSearchTimer = setTimeout(() => runGlobalTextSearch(raw, requestId), 280);
+      } else if (!container.innerHTML.trim()) {
+        container.innerHTML = '<p class="text-xs theme-text-muted text-center py-5">No matches found.</p>';
+      }
+    }
+
+    document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openGlobalSearch();
+      }
+      if (event.key === "Escape") closeGlobalSearch();
+    });
 
     function toggleSettingsPopup(show) {
       const popup = document.getElementById("settingsPopup");
@@ -2800,6 +3580,7 @@
               <button type="button" onclick="setAudioStartVerse('${verseKey}')" class="ayah-action-button">📍 Start range</button>
               <button type="button" onclick="setAudioEndVerse('${verseKey}')" class="ayah-action-button">🏁 End range</button>
               <button type="button" onclick="copyVerseText('${copyText}')" class="ayah-action-button">📋 Copy</button>
+              <button type="button" onclick="shareMishkatVerse('${verseKey}')" class="ayah-action-button">↗ Share link</button>
               <button type="button" onclick="saveBookmark('${verseKey}')" class="ayah-action-button">🔖 Bookmark</button>
               <button type="button" onclick="toggleTafsir('${verseKey}')" class="ayah-action-button">📖 Tafsir</button>
             </div>
@@ -2845,6 +3626,73 @@
       console.error("Audio playback error encountered for URL:", audioObject.src);
       updatePlayerUI(false, "Audio Error", "Format or network not supported");
     };
+
+    let quranRadioActive = false;
+
+    function startQuranRadio() {
+      const select = document.getElementById("quranRadioQari");
+      if (select) selectedEveryAyahQari = select.value;
+      localStorage.setItem("every_ayah_qari", selectedEveryAyahQari);
+      if (quranRadioActive && currentAudioVerses.length) {
+        if (!isPlayingAudio) resumeAudioPlayback();
+        const status = document.getElementById("quranRadioStatus");
+        if (status) status.textContent = "Playing · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
+        return;
+      }
+      randomizeQuranRadioPart();
+    }
+
+    function pauseQuranRadio() {
+      if (!quranRadioActive || !isPlayingAudio) return;
+      pauseAudioPlayback();
+      const status = document.getElementById("quranRadioStatus");
+      if (status) status.textContent = "Paused · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
+    }
+
+    function changeQuranRadioQari(qariId) {
+      selectedEveryAyahQari = qariId;
+      localStorage.setItem("every_ayah_qari", qariId);
+      if (quranRadioActive && isPlayingAudio) {
+        currentAyahRepeatCount = 0;
+        playAudioIndex(currentAudioIndex);
+      }
+    }
+
+    function randomizeQuranRadioPart() {
+      const radioVerses = [];
+      chaptersData.forEach(chapter => {
+        for (let ayah = 1; ayah <= Number(chapter.verses_count); ayah++) {
+          if (ayah === 1 && chapter.id !== 1 && chapter.id !== 9) radioVerses.push({ verse_key: "1:1", isBismillah: true });
+          radioVerses.push({ verse_key: chapter.id + ":" + ayah });
+        }
+      });
+      const playableVerses = radioVerses.filter(verse => !verse.isBismillah);
+      if (!playableVerses.length) return;
+      const randomVerse = playableVerses[Math.floor(Math.random() * playableVerses.length)];
+      const randomIndex = radioVerses.findIndex(verse => !verse.isBismillah && verse.verse_key === randomVerse.verse_key);
+      const selectedVerses = radioVerses.slice(randomIndex);
+      stopAudioPlayback();
+      quranRadioActive = true;
+      singleAyahPlayOnce = false;
+      currentAudioVerses = selectedVerses;
+      currentAudioIndex = 0;
+      currentAyahRepeatCount = 0;
+      currentRangeRepeatCount = 0;
+      const radioStatus = document.getElementById("quranRadioStatus");
+      const playButton = document.getElementById("quranRadioPlayButton");
+      if (radioStatus) radioStatus.textContent = "Random start · " + randomVerse.verse_key;
+      if (playButton) playButton.textContent = "▶ Play";
+      playAudioIndex(0);
+    }
+
+    function stopQuranRadio() {
+      quranRadioActive = false;
+      stopAudioPlayback();
+      const status = document.getElementById("quranRadioStatus");
+      const button = document.getElementById("quranRadioPlayButton");
+      if (status) status.textContent = "Stopped · Press Play for a new random starting point.";
+      if (button) button.textContent = "▶ Play";
+    }
 
     function playSingleVerse(verseKey) {
       stopAudioPlayback();
@@ -2919,7 +3767,7 @@
       const item = currentAudioVerses[index];
       const verseKey = item.verse_key;
       
-      if (!item.isBismillah) {
+      if (!quranRadioActive && !item.isBismillah) {
         highlightPlayingAyah(verseKey);
       } else {
         highlightPlayingAyah(null);
@@ -2957,6 +3805,23 @@
     }
 
     audioObject.onended = () => {
+      if (quranRadioActive) {
+        currentAudioIndex++;
+        currentAyahRepeatCount = 0;
+        if (currentAudioIndex < currentAudioVerses.length) {
+          const status = document.getElementById("quranRadioStatus");
+          if (status) status.textContent = "Playing · " + (currentAudioVerses[currentAudioIndex].verse_key || "");
+          playAudioIndex(currentAudioIndex);
+        } else {
+          quranRadioActive = false;
+          stopAudioPlayback();
+          const status = document.getElementById("quranRadioStatus");
+          const button = document.getElementById("quranRadioPlayButton");
+          if (status) status.textContent = "Finished · You reached the end of the Quran.";
+          if (button) button.textContent = "▶ Play";
+        }
+        return;
+      }
       if (singleAyahPlayOnce) {
         singleAyahPlayOnce = false;
         stopAudioPlayback();
@@ -3018,6 +3883,7 @@
     }
 
     function stopAudioPlayback() {
+      quranRadioActive = false;
       singleAyahPlayOnce = false;
       audioObject.pause();
       audioObject.currentTime = 0;
@@ -3042,6 +3908,7 @@
         if (playing) floatingIcon.classList.add("animate-spin");
         else floatingIcon.classList.remove("animate-spin");
       }
+      if (!playing) highlightPlayingAyah(null);
     }
 
     function highlightPlayingAyah(verseKey, shouldScroll = true) {
@@ -3073,7 +3940,7 @@
             const verseKey = entry.target.getAttribute('data-verse-key');
             if (verseKey) {
               lastActiveVerseKey = verseKey;
-              const currentPath = window.location.hash.replace('#', '').split('?')[0];
+              const currentPath = getCurrentRoute().split('?')[0];
               localStorage.setItem(`last_verse_${currentPath}`, verseKey);
             }
           }
@@ -3098,7 +3965,7 @@
 
     function saveExactScrollPosition() {
       if (restoringExactScroll) return;
-      const currentPath = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      const currentPath = getCurrentRoute().split("?")[0] || "/";
       try { localStorage.setItem(`scroll_position_${currentPath}`, String(Math.max(0, window.scrollY))); } catch (error) {}
     }
 
@@ -3115,7 +3982,7 @@
     window.addEventListener("beforeunload", saveExactScrollPosition);
 
     function restoreScrollPosition() {
-      const currentPath = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      const currentPath = getCurrentRoute().split("?")[0] || "/";
       let exactPosition = null;
       try {
         const saved = localStorage.getItem(`scroll_position_${currentPath}`);
@@ -3261,7 +4128,7 @@
           const href = anchor.getAttribute("href") || "";
           const rangeMatch = href.match(/^\/?(\d+)\/(\d+)-(\d+)\/?(?:([?#].*))?$/);
           if (rangeMatch) {
-            anchor.setAttribute("href", `#/${rangeMatch[1]}:${rangeMatch[2]}-${rangeMatch[3]}${rangeMatch[4] || ""}`);
+            anchor.setAttribute("href", `/${rangeMatch[1]}:${rangeMatch[2]}-${rangeMatch[3]}${rangeMatch[4] || ""}`);
             return;
           }
 
@@ -3759,7 +4626,7 @@
     function changeDisplayMode(newMode) {
       if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
       closeAyahActionPanel();
-      const rawHash = window.location.hash.replace(/^#/, "") || "/";
+      const rawHash = getCurrentRoute();
       const [pathPart, queryPart] = rawHash.split("?");
       const params = new URLSearchParams(queryPart || "");
 
@@ -3788,7 +4655,7 @@
         const first = Math.floor((page - 1) / 2) * 2 + 1;
         displayMode = "mushaf";
         document.body.classList.add("mushaf-mode-active");
-        window.location.hash = `#/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`;
+        setCurrentRoute(`/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`);
         return;
       }
 
@@ -3800,7 +4667,7 @@
         params.delete("mode");
         if (newMode !== "verse") params.set("mode", newMode);
         const query = params.toString();
-        window.location.hash = `#/page/${page}${query ? "?" + query : ""}`;
+        setCurrentRoute(`/page/${page}${query ? "?" + query : ""}`);
         return;
       }
 
@@ -3809,7 +4676,7 @@
       params.delete("mode");
       if (newMode !== "verse") params.set("mode", newMode);
       const query = params.toString();
-      window.location.hash = `#${pathPart}${query ? "?" + query : ""}`;
+      setCurrentRoute(`${pathPart}${query ? "?" + query : ""}`);
     }
 
     function navigate(path) {
@@ -3835,21 +4702,22 @@
         }
         page = Math.max(1, Math.min(MAX_PAGES, page));
         const first = Math.floor((page - 1) / 2) * 2 + 1;
-        window.location.hash = `#/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`;
+        setCurrentRoute(`/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`);
         return;
       }
 
       if (displayMode && displayMode !== 'verse') params.set('mode', displayMode);
       const queryString = params.toString();
-      window.location.hash = queryString ? `${pathPart}?${queryString}` : pathPart;
+      setCurrentRoute(queryString ? `${pathPart}?${queryString}` : pathPart);
     }
 
+    window.addEventListener("popstate", () => router());
     window.addEventListener("hashchange", () => router());
 
     async function router() {
       const app = document.getElementById("app");
       try {
-        const rawHash = window.location.hash.replace('#', '') || '/';
+        const rawHash = getCurrentRoute() || '/';
         const [hash, queryPart] = rawHash.split('?');
         const urlParams = new URLSearchParams(queryPart || '');
         document.body.classList.toggle("thanks-page", hash === "/thanks/" || hash === "/thanks");
@@ -3857,31 +4725,75 @@
           renderQulThanksPage();
           return;
         }
-        if (hash === "/bookmarks" || hash === "/bookmarks/") {
-          renderBookmarksPage();
-          return;
-        }
-
-
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
         if (hash.startsWith("/mushaf/")) {
           const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
           const page = match ? Number(match[1]) : 1;
           displayMode = "verse";
           urlParams.delete("mode");
-          window.location.hash = `#/page/${Math.max(1, Math.min(MAX_PAGES, page))}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
+          setCurrentRoute(`/page/${Math.max(1, Math.min(MAX_PAGES, page))}${urlParams.toString() ? "?" + urlParams.toString() : ""}`);
           return;
         }
         if (displayMode === "mushaf") {
           displayMode = "verse";
           urlParams.delete("mode");
-          window.location.hash = `#${hash}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
+          setCurrentRoute(`${hash}${urlParams.toString() ? "?" + urlParams.toString() : ""}`);
           return;
         }
         document.body.classList.remove("mushaf-mode-active");
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
+        if (hash === "/themes" || hash === "/themes/") {
+          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          else await loadWordData();
+          populateEveryAyahQariDropdown();
+          resetNavControls();
+          await renderThemesPage();
+          return;
+        }
+        if (hash.startsWith("/themes/")) {
+          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          else await loadWordData();
+          populateEveryAyahQariDropdown();
+          resetNavControls();
+          await renderThemeDetail(hash.split("/")[2]);
+          return;
+        }
+        if (hash === "/topics" || hash === "/topics/") {
+          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          else await loadWordData();
+          populateEveryAyahQariDropdown();
+          resetNavControls();
+          await renderTopicsPage();
+          return;
+        }
+        if (hash.startsWith("/topics/")) {
+          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          else await loadWordData();
+          populateEveryAyahQariDropdown();
+          resetNavControls();
+          await renderTopicDetail(hash.split("/")[2]);
+          return;
+        }
+        if (hash === "/bookmarks" || hash === "/bookmarks/") {
+          resetNavControls();
+          renderBookmarksPage();
+          return;
+        }
+        if (hash === "/search" || hash === "/search/") {
+          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          else await loadWordData();
+          populateEveryAyahQariDropdown();
+          resetNavControls();
+          await renderSearchPage(urlParams.get("query") || "", Number(urlParams.get("page") || 1));
+          return;
+        }
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
           if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
@@ -3958,8 +4870,10 @@
           } else { renderHome(); }
         }
         const activeAudioItem = currentAudioVerses && currentAudioVerses[currentAudioIndex];
-        if (activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
+        if (!quranRadioActive && isPlayingAudio && activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
           highlightPlayingAyah(activeAudioItem.verse_key, false);
+        } else {
+          highlightPlayingAyah(null, false);
         }
       } catch (err) {
         console.error("Routing error:", err);
@@ -4300,7 +5214,7 @@
       const app = document.getElementById("app");
       if (!app) return;
 
-      const hash = (window.location.hash.replace(/^#/, "").split("?")[0] || "/");
+      const hash = (getCurrentRoute().split("?")[0] || "/");
       const parts = hash.split("/").filter(Boolean);
       let nextLabel = "";
       let nextTarget = "";
@@ -4457,9 +5371,31 @@
     }
 
     function removeBookmark(verseKey) {
+      if (!window.confirm("Delete this bookmarked ayah?")) return;
       saveBookmarks(getBookmarks().filter(item => item.key !== verseKey));
       renderBookmarksPage();
-      showToast("Bookmark removed", "🗑️");
+      showToast("Bookmark deleted", "🗑️");
+    }
+
+    function deleteAllBookmarks() {
+      const bookmarks = getBookmarks();
+      if (!bookmarks.length) return;
+      if (!window.confirm("Delete all " + bookmarks.length + " bookmarks from every collection? This cannot be undone.")) return;
+      saveBookmarks([]);
+      renderBookmarksPage();
+      showToast("All bookmarks deleted", "🗑️");
+    }
+
+    function deleteBookmarkCollection(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      if (!getBookmarkGroups().includes(name)) return;
+      const count = getBookmarks().filter(item => item.group === name).length;
+      if (!window.confirm('Delete the "' + name + '" collection and its ' + count + ' bookmarked ayah' + (count === 1 ? '' : 's') + '? This cannot be undone.')) return;
+      saveBookmarkGroups(getBookmarkGroups().filter(group => group !== name));
+      saveBookmarks(getBookmarks().filter(item => item.group !== name));
+      if (activeBookmarkGroup === name) activeBookmarkGroup = "All Bookmarks";
+      renderBookmarksPage();
+      showToast("Collection deleted", "🗑️");
     }
 
     function editBookmark(verseKey) {
@@ -4518,15 +5454,17 @@
       const groupButtons = ["All Bookmarks"].concat(groups).map(group => {
         const count = group === "All Bookmarks" ? bookmarks.length : bookmarks.filter(item => item.group === group).length;
         const active = activeBookmarkGroup === group;
-        return '<button type="button" onclick="activeBookmarkGroup = decodeURIComponent(\'' + encodeURIComponent(group) + '\');renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ' + (active ? 'theme-accent-text' : 'theme-text-muted theme-card') + '" style="border-color:' + (active ? 'var(--accent)' : 'var(--border-color)') + '">' + escapeHtml(group) + ' <span class="opacity-60">(' + count + ')</span></button>';
+        const selectButton = `<button type="button" onclick="activeBookmarkGroup = decodeURIComponent('${encodeURIComponent(group)}');renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ${active ? 'theme-accent-text' : 'theme-text-muted theme-card'}" style="border-color:${active ? 'var(--accent)' : 'var(--border-color)'}">${escapeHtml(group)} <span class="opacity-60">(${count})</span></button>`;
+        const deleteButton = group === "All Bookmarks" ? "" : `<button type="button" onclick="deleteBookmarkCollection(decodeURIComponent('${encodeURIComponent(group)}'))" class="px-2 py-2 rounded-lg border text-xs theme-text-muted" style="border-color:var(--border-color)" title="Delete collection" aria-label="Delete collection">🗑</button>`;
+        return '<div class="inline-flex items-center gap-1">' + selectButton + deleteButton + '</div>';
       }).join("");
       const cards = filtered.map(item => {
         const label = item.key.split(":");
         return '<article class="theme-card border rounded-xl p-4 space-y-2"><div class="flex items-center justify-between gap-3"><button type="button" onclick="openBookmarkedVerse(\'' + item.key + '\')" class="theme-accent-text font-bold text-sm hover:underline">' + escapeHtml(item.key) + '</button><span class="theme-text-muted text-2xs">' + escapeHtml(item.group || "Favorites") + '</span></div>' +
           (item.note ? '<p class="text-sm theme-text-muted">' + escapeHtml(item.note) + '</p>' : '') +
-          '<div class="flex flex-wrap gap-2"><button type="button" onclick="openBookmarkedVerse(\'' + item.key + '\')" class="ayah-action-button">Open ayah ↗</button><button type="button" onclick="editBookmark(\'' + item.key + '\')" class="ayah-action-button">Edit</button><button type="button" onclick="removeBookmark(\'' + item.key + '\')" class="ayah-action-button">Remove</button></div></article>';
+          '<div class="flex flex-wrap gap-2"><button type="button" onclick="openBookmarkedVerse(\'' + item.key + '\')" class="ayah-action-button">Open ayah ↗</button><button type="button" onclick="editBookmark(\'' + item.key + '\')" class="ayah-action-button">Edit</button><button type="button" onclick="removeBookmark(\'' + item.key + '\')" class="ayah-action-button">Delete</button></div></article>';
       }).join("");
-      app.innerHTML = '<section class="max-w-3xl mx-auto space-y-4"><div class="flex items-center justify-between gap-3 flex-wrap"><div><h1 class="text-2xl font-bold">🔖 Bookmarks</h1><p class="theme-text-muted text-xs mt-1">Your saved ayahs and personal notes.</p></div><button type="button" onclick="addBookmarkCollection()" class="ayah-action-button">＋ New collection</button></div><div class="flex flex-wrap gap-2">' + groupButtons + '</div>' +
+      app.innerHTML = '<section class="max-w-3xl mx-auto space-y-4"><div class="flex items-center justify-between gap-3 flex-wrap"><div><h1 class="text-2xl font-bold">🔖 Bookmarks</h1><p class="theme-text-muted text-xs mt-1">Your saved ayahs and personal notes.</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="addBookmarkCollection()" class="ayah-action-button">＋ New collection</button>' + (bookmarks.length ? '<button type="button" onclick="deleteAllBookmarks()" class="ayah-action-button">🗑 Delete all</button>' : '') + '</div></div><div class="flex flex-wrap gap-2">' + groupButtons + '</div>' +
         (cards || '<div class="theme-card border rounded-xl p-8 text-center"><div class="text-3xl mb-2">🔖</div><p class="font-semibold">No bookmarks here yet</p><p class="theme-text-muted text-xs mt-1">Save an ayah while reading and it will appear here.</p></div>') + '</section>';
       window.scrollTo(0,0);
     }
@@ -4540,7 +5478,56 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold">Mishkat Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
-        <a href="#/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
+        <section class="mishkat-light-card theme-card border rounded-2xl p-3 sm:p-5 mb-5 text-center overflow-hidden" aria-labelledby="mishkat-light-verse-title" style="border-color:var(--accent);">
+          <img src="nurun-ala-nur.png" alt="" aria-hidden="true" class="mishkat-light-bg" loading="eager" decoding="async" />
+          <div class="theme-accent-text text-2xs sm:text-xs font-bold tracking-widest uppercase mb-2">The Light Verse</div>
+          <h2 id="mishkat-light-verse-title" class="text-lg sm:text-xl font-bold mb-1">آية النور</h2>
+          <p class="theme-text-muted text-xs mb-3">Surah An-Nur · 24:35</p>
+          <p lang="ar" dir="rtl" class="indopak-text mx-auto max-w-4xl text-center" style="font-family:var(--quran-font-family) !important;font-size:clamp(1.05rem,1.8vw,1.4rem);line-height:1.8;color:var(--text-arabic);">
+            اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ ۚ مَثَلُ نُورِهِ كَمِشْكَاةٍ فِيهَا مِصْبَاحٌ ۖ الْمِصْبَاحُ فِي زُجَاجَةٍ ۖ الزُّجَاجَةُ كَأَنَّهَا كَوْكَبٌ دُرِّيٌّ يُوقَدُ مِن شَجَرَةٍ مُّبَارَكَةٍ زَيْتُونَةٍ لَّا شَرْقِيَّةٍ وَلَا غَرْبِيَّةٍ يَكَادُ زَيْتُهَا يُضِيءُ وَلَوْ لَمْ تَمْسَسْهُ نَارٌ ۚ نُّورٌ عَلَىٰ نُورٍ ۗ يَهْدِي اللَّهُ لِنُورِهِ مَن يَشَاءُ ۚ وَيَضْرِبُ اللَّهُ الْأَمْثَالَ لِلنَّاسِ ۗ وَاللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ
+          </p>
+          <div class="theme-inner rounded-xl p-3 mt-3 text-xs sm:text-sm leading-relaxed text-left">
+            <p class="theme-text-muted">Allah is the Light of the heavens and the earth. The example of His light is like a niche within which is a lamp, the lamp is within glass, the glass as if it were a pearly white star lit from the oil of a blessed olive tree, neither of the east nor of the west, whose oil would almost glow even if untouched by fire. Light upon light. Allah guides to His light whom He wills. And Allah presents examples for the people, and Allah is Knowing of all things.</p>
+          </div>
+          <p class="theme-text-muted text-xs mt-2">Light upon light.</p>
+        </section>
+        <div class="theme-card border rounded-xl p-3 mb-5 flex items-center gap-3" style="border-color:var(--accent-subtle);">
+          <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
+          <input id="homeSurahSearch" type="search" autocomplete="off" onfocus="openGlobalSearch()" onclick="openGlobalSearch()" readonly placeholder="Search the Quran…" class="w-full min-w-0 bg-transparent outline-none text-sm theme-text-muted" />
+          <span class="search-shortcut hidden sm:inline">Ctrl K</span>
+          <button type="button" onclick="openGlobalSearch()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold shrink-0">Search</button>
+        </div>
+        <section class="theme-card border rounded-xl p-4 mb-5 space-y-3" style="border-color:var(--accent-subtle);" aria-label="Quran Radio">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl theme-inner flex items-center justify-center text-2xl" aria-hidden="true">📻</div>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-bold text-base">Quran Radio</h2>
+              <p class="theme-text-muted text-xs">Listen to the Quran continuously with your favorite Qari.</p>
+            </div>
+            <span class="theme-accent-text text-xs font-semibold">LIVE RECITATION</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="quranRadioQari" class="theme-inner border rounded-lg px-3 py-2.5 text-sm flex-1 min-w-0" aria-label="Choose reciter" onchange="changeQuranRadioQari(this.value)">
+              ${EVERY_AYAH_QARIS.map(q => `<option value="${escapeHtml(q.id)}" ${q.id === selectedEveryAyahQari ? "selected" : ""}>${escapeHtml(q.name)}</option>`).join("")}
+            </select>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="randomizeQuranRadioPart()" class="ayah-action-button px-3 py-2.5 text-sm font-semibold">⤨ Randomize</button>
+              <button type="button" id="quranRadioPlayButton" onclick="startQuranRadio()" class="custom-btn-primary rounded-lg px-4 py-2.5 text-sm font-bold flex-1">▶ Play</button>
+              <button type="button" onclick="pauseQuranRadio()" class="ayah-action-button px-4 py-2.5">Ⅱ Pause</button>
+              <button type="button" onclick="stopQuranRadio()" class="ayah-action-button px-4 py-2.5">■ Stop</button>
+            </div>
+          </div>
+          <p id="quranRadioStatus" class="theme-text-muted text-xs" aria-live="polite">Ready to play from Al-Fatihah.</p>
+        </section>
+        <a href="/themes" onclick="setCurrentRoute('/themes'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]">
+          <div class="min-w-0 text-left">
+            <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">Explore the Quran</div>
+            <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">Ayah Themes</div>
+            <div class="theme-text-muted text-xs mt-1">Browse 2,098 themes and explore the ayahs they cover.</div>
+          </div>
+          <span class="theme-accent-text text-xl flex-shrink-0" aria-hidden="true">→</span>
+        </a>
+        <a href="/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
           <div class="min-w-0 text-left">
             <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
             <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">A thank-you to QUL</div>
@@ -4548,9 +5535,9 @@
           </div>
           <span class="theme-accent-text text-xl flex-shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
         </a>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
+        <div id="homeSurahGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
-            <a href="#/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]">
+            <a href="/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]" data-surah-search="${escapeHtml((c.name_simple + " " + c.id + " " + c.name_arabic).toLowerCase())}">
               <div class="flex items-center space-x-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg theme-inner border flex-shrink-0 flex items-center justify-center text-2xs font-bold theme-accent-text group-hover:bg-[var(--accent)] group-hover:text-[var(--accent-contrast)] transition">${c.id}</div>
                 <div class="min-w-0">
@@ -4572,6 +5559,7 @@
       showLoading(`Loading Surah ${surahMeta.name_simple}...`);
       const [verses, translations] = await Promise.all([fetchChapterVerses(surahId), fetchSurahTranslation(surahId)]);
       currentLoadedVerses = verses;
+      updateReadingStreak();
 
       if (displayMode === "mushaf") {
         app.innerHTML = renderMushafModeForVerses(verses);
@@ -4678,7 +5666,7 @@
       const startMeta = chaptersData.find(c => c.id === fromSurah);
       const endMeta = chaptersData.find(c => c.id === toSurah);
 
-      updateDiscordEmbed({ title: customHeaderTitle || `Range: ${startMeta.name_simple}`, description: `Reading range`, path: isJuzView ? window.location.hash.replace('#/', '') : `${fromSurah}:${fromAyah}` });
+      updateDiscordEmbed({ title: customHeaderTitle || `Range: ${startMeta.name_simple}`, description: `Reading range`, path: isJuzView ? getCurrentRoute().replace(/^\//, '') : `${fromSurah}:${fromAyah}` });
       showLoading(`Loading Surah ${fromSurah} (${fromSurah}:${fromAyah} to ${toSurah}:${toAyah})...`);
 
       app.innerHTML = displayMode === "mushaf" ? `
@@ -4934,12 +5922,12 @@
         const translation = getMushafEntryTranslation(entry);
         const safeTranslation = escapeHtml(translation);
         const safeWord = escapeHtml(displayedWordText);
-        const tooltipAttributes = translation
+        const isAyahEnd = isAyahEndWord(displayedWordText);
+        const tooltipAttributes = translation && !isAyahEnd
           ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
           : "";
         const wordLocation = location;
         const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
-        const isAyahEnd = isAyahEndWord(displayedWordText);
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
         return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes}>${safeWord}</span>`;
@@ -5212,7 +6200,7 @@
         const firstPage = mushafBookPages[mushafBookIndex] || 1;
         const secondPage = mushafBookPages[mushafBookIndex + 1] || Math.min(firstPage + 1, MAX_PAGES);
         const route = `#/mushaf/${firstPage}-${secondPage}`;
-        window.history.replaceState(null, "", window.location.pathname + window.location.search + route);
+        setCurrentRoute(route, true);
       }, 620);
     }
 
@@ -5279,7 +6267,7 @@
 
             const [, ayahNum] = v.verse_key.split(":").map(Number);
             const processed = processVerseWords(v.words, ayahNum, v.verse_key);
-            const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
+            const translationValue = translations && (translations[v.verse_key] || translations[ayahNum]) ? (translations[v.verse_key] || translations[ayahNum]) : "";
             const translatedText = getTranslationText(translationValue);
             const translationHtml = renderTranslationDetails(translationValue, v.verse_key);
             
@@ -5358,7 +6346,7 @@
         <div class="qul-thanks-page">
           <div class="qul-thanks-top">
             <div class="qul-thanks-brand">A note of gratitude</div>
-            <a class="qul-thanks-back" href="#/" onclick="navigate('');return false;">← Back to the Quran</a>
+            <a class="qul-thanks-back" href="/" onclick="navigate('');return false;">← Back to the Quran</a>
           </div>
           <div class="qul-thanks-layout">
             <article class="qul-thanks-letter">
@@ -5413,8 +6401,9 @@
 
         const makeEnvironmentFace = (index) => {
           const c = document.createElement("canvas");
-          c.width = c.height = 512;
+          c.width = c.height = 1024;
           const ctx = c.getContext("2d");
+          ctx.scale(2,2);
           const base = ctx.createLinearGradient(0,0,512,512);
           base.addColorStop(0,index % 2 ? "#d7fff0" : "#9bbcaf");
           base.addColorStop(.32,"#365b4d");
@@ -5440,6 +6429,9 @@
         };
         const env = new THREE.CubeTexture([0,1,2,3,4,5].map(makeEnvironmentFace));
         env.colorSpace = THREE.SRGBColorSpace;
+        env.generateMipmaps = true;
+        env.minFilter = THREE.LinearMipmapLinearFilter;
+        env.magFilter = THREE.LinearFilter;
         env.needsUpdate = true;
         scene.environment = env;
 
@@ -5593,7 +6585,7 @@
       document.getElementById("app").innerHTML = `
         <div class="text-center py-20">
           <h1 class="text-xl font-bold text-red-500">View Not Found</h1>
-          <a href="#/" onclick="navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
+          <a href="/" onclick="navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
         </div>
       `;
     }
@@ -5626,13 +6618,12 @@
       applyTheme(currentTheme);
       applyAccentColor(currentAccent);
       await restoreQuranFont();
-      if (!["#/thanks/", "#/thanks"].includes(window.location.hash)) await loadJuzMappings();
+      if (!["/thanks/", "/thanks"].includes(getCurrentRoute().split("?")[0])) await loadJuzMappings();
       initTotalTimeTracker();
       document.getElementById("displayModeSelect").value = displayMode;
       const pageLayoutSelect = document.getElementById("pageLayoutSelect");
       if (pageLayoutSelect) pageLayoutSelect.value = pageLayout;
-      if (!window.location.hash) window.location.hash = "#/";
-      else router();
+      router();
     });
   </script>
 
@@ -5664,6 +6655,8 @@
     let cloudUnsubscribe = null;
     let syncTimer = null;
     let applyingCloudData = false;
+    const pendingCloudKeys = new Set();
+    const bookmarkSyncKeys = new Set(["quran_bookmarks_v1", "quran_bookmark_groups_v1"]);
     let googleSetupUser = null;
 
     const localDataKeys = new Set([
@@ -5699,8 +6692,15 @@
       }
       const localGroups = safeParse(local.quran_bookmark_groups_v1, []);
       const cloudGroups = safeParse(cloud.quran_bookmark_groups_v1, []);
-      if (Array.isArray(localGroups) && Array.isArray(cloudGroups)) {
-        merged.quran_bookmark_groups_v1 = JSON.stringify([...new Set([...cloudGroups, ...localGroups])]);
+      if (Object.prototype.hasOwnProperty.call(local, "quran_bookmark_groups_v1")) {
+        merged.quran_bookmark_groups_v1 = JSON.stringify(Array.isArray(localGroups) ? localGroups : []);
+      } else if (Object.prototype.hasOwnProperty.call(cloud, "quran_bookmark_groups_v1")) {
+        merged.quran_bookmark_groups_v1 = JSON.stringify(Array.isArray(cloudGroups) ? cloudGroups : []);
+      }
+      const validGroups = new Set(safeParse(merged.quran_bookmark_groups_v1, []));
+      const mergedBookmarks = safeParse(merged.quran_bookmarks_v1, []);
+      if (Array.isArray(mergedBookmarks)) {
+        merged.quran_bookmarks_v1 = JSON.stringify(mergedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
       }
       return merged;
     }
@@ -5726,7 +6726,20 @@
       cloudUnsubscribe = onSnapshot(stateRef, snapshot => {
         if (!snapshot.exists() || applyingCloudData) return;
         const remote = snapshot.data().data || {};
-        const combined = mergeLocalAndCloud(remote, collectLocalData());
+        const localNow = collectLocalData();
+        const combined = mergeLocalAndCloud(remote, localNow);
+        for (const key of bookmarkSyncKeys) {
+          if (pendingCloudKeys.has(key) && Object.prototype.hasOwnProperty.call(localNow, key)) {
+            combined[key] = localNow[key];
+          } else if (Object.prototype.hasOwnProperty.call(remote, key)) {
+            combined[key] = remote[key];
+          }
+        }
+        const validGroups = new Set(safeParse(combined.quran_bookmark_groups_v1, []));
+        const syncedBookmarks = safeParse(combined.quran_bookmarks_v1, []);
+        if (Array.isArray(syncedBookmarks)) {
+          combined.quran_bookmarks_v1 = JSON.stringify(syncedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+        }
         applyingCloudData = true;
         try { Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value)); }
         finally { applyingCloudData = false; }
@@ -5736,15 +6749,33 @@
     }
 
     function scheduleCloudSync() {
-      if (!auth.currentUser || applyingCloudData) return;
+      const syncUser = auth.currentUser;
+      if (!syncUser || applyingCloudData) return;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(async () => {
         try {
-          const stateRef = doc(db, "users", auth.currentUser.uid, "appData", "state");
+          if (auth.currentUser?.uid !== syncUser.uid) return;
+          const stateRef = doc(db, "users", syncUser.uid, "appData", "state");
           const snap = await getDoc(stateRef);
           const cloud = snap.exists() && snap.data().data ? snap.data().data : {};
-          const merged = mergeLocalAndCloud(collectLocalData(), cloud);
+          const localNow = collectLocalData();
+          const merged = mergeLocalAndCloud(localNow, cloud);
+          const pendingValues = {};
+          for (const key of pendingCloudKeys) {
+            if (Object.prototype.hasOwnProperty.call(localNow, key)) {
+              merged[key] = localNow[key];
+              pendingValues[key] = localNow[key];
+            }
+          }
+          const validGroups = new Set(safeParse(merged.quran_bookmark_groups_v1, []));
+          const syncedBookmarks = safeParse(merged.quran_bookmarks_v1, []);
+          if (Array.isArray(syncedBookmarks)) {
+            merged.quran_bookmarks_v1 = JSON.stringify(syncedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+          }
           await setDoc(stateRef, { data: merged, updatedAt: serverTimestamp() }, { merge: true });
+          for (const [key, value] of Object.entries(pendingValues)) {
+            if (localStorage.getItem(key) === value) pendingCloudKeys.delete(key);
+          }
         } catch (error) {
           console.error("Mishkat cloud sync failed:", error);
         }
@@ -5759,10 +6790,12 @@
       const originalRemoveItem = localStorage.removeItem.bind(localStorage);
       localStorage.setItem = function(key, value) {
         originalSetItem(key, value);
+        if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
         if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_") || String(key).startsWith("scroll_position_")) scheduleCloudSync();
       };
       localStorage.removeItem = function(key) {
         originalRemoveItem(key);
+        if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
         if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_") || String(key).startsWith("scroll_position_")) scheduleCloudSync();
       };
     }
