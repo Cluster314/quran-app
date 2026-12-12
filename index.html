@@ -2116,8 +2116,9 @@
       <div id="globalSearchResults" class="search-results space-y-1">
         <p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>
       </div>
-      <div class="flex justify-between items-center pt-2 mt-2 border-t text-3xs theme-text-muted" style="border-color:var(--border-color);">
-        <span>Search everything in Mishkat</span><span><span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
+      <div class="flex justify-between items-center gap-2 pt-2 mt-2 border-t text-3xs theme-text-muted" style="border-color:var(--border-color);">
+        <button type="button" onclick="submitGlobalSearch(document.getElementById('globalSearchInput')?.value)" class="theme-accent-text font-semibold hover:underline">View all results →</button>
+        <span><span class="search-shortcut">Enter</span> to search · <span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
       </div>
     </section>
   </div>
