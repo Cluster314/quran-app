@@ -4316,7 +4316,7 @@
 
         if (chaptersData.length === 0) await loadChapters();
         if (hash === "/topics" || hash === "/topics/") { resetNavControls(); await loadQulTopics(); renderTopicsPage(); return; }
-        if (/^\\/topics\\/\\d+\\/?$/.test(hash)) { if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap(); if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout(); else await loadWordData(); populateEveryAyahQariDropdown(); resetNavControls(); await loadQulTopics(); await renderTopicDetail(Number(hash.split("/")[2])); return; }
+        if (/^\/topics\/\d+\/?$/.test(hash)) { if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap(); if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout(); else await loadWordData(); populateEveryAyahQariDropdown(); resetNavControls(); await loadQulTopics(); await renderTopicDetail(Number(hash.split("/")[2])); return; }
         if (hash === "/bookmarks" || hash === "/bookmarks/") {
           resetNavControls();
           renderBookmarksPage();
