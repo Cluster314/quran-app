@@ -2854,7 +2854,8 @@
       const rows = { surahs: [], juz: [], pages: [], reference: [] };
       if (!q) return rows;
 
-      const surahs = chaptersData.filter(ch => (ch.name_simple + " " + ch.id + " " + ch.name_arabic + " " + (ch.translated_name?.name || "")).toLowerCase().includes(q)).slice(0, 6);
+      const numericQuery = /^\d+$/.test(q);
+      const surahs = chaptersData.filter(ch => numericQuery ? Number(ch.id) === Number(q) : (ch.name_simple + " " + ch.id + " " + ch.name_arabic + " " + (ch.translated_name?.name || "")).toLowerCase().includes(q)).slice(0, 6);
       rows.surahs = surahs.map(ch => searchResultButton(ch.name_simple, 'Surah ' + ch.id + ' · ' + ch.verses_count + ' ayahs', '/' + ch.id, ch.id, ch.name_arabic));
 
       const juzMatch = q.match(/^(?:juz|para)\s*(\d{1,2})$/) || q.match(/^(\d{1,2})\s*(?:juz|para)$/);
@@ -2868,6 +2869,10 @@
       const pageMatch = q.match(/^(?:page|pg)\s*(\d{1,3})$/) || q.match(/^(\d{1,3})\s*page$/);
       if (pageMatch) {
         const n = Number(pageMatch[1]);
+        if (n >= 1 && n <= MAX_PAGES) rows.pages.push(searchResultButton('Page ' + n, 'Open Quran page ' + n, '/page/' + n, 'P' + n));
+      }
+      if (numericQuery) {
+        const n = Number(q);
         if (n >= 1 && n <= MAX_PAGES) rows.pages.push(searchResultButton('Page ' + n, 'Open Quran page ' + n, '/page/' + n, 'P' + n));
       }
       const ayahMatch = q.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
@@ -2944,7 +2949,14 @@
         </section>
       `;
       window.scrollTo(0, 0);
-      if (value) await performSearchPageQuery(value, safePage);
+      if (value && /^\d+$/.test(value)) {
+        const local = getLocalSearchMatches(value);
+        const sections = addSearchSection('Surahs', local.surahs) + addSearchSection('Juz', local.juz) + addSearchSection('Pages', local.pages);
+        const results = document.getElementById('searchPageResults');
+        if (results) results.innerHTML = sections || '<div class="theme-card border rounded-xl p-6 text-center text-sm theme-text-muted">No navigation matches found.</div>';
+      } else if (value) {
+        await performSearchPageQuery(value, safePage);
+      }
       const input = document.getElementById("searchPageInput");
       if (input) input.addEventListener("keydown", event => {
         if (event.key === "Enter") { event.preventDefault(); submitSearchPageForm(); }
