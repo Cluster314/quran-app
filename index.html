@@ -2737,6 +2737,11 @@
         } catch (morphologyError) {
           console.warn("Word morphology data could not be loaded; showing the regular word study.", morphologyError);
         }
+        try {
+          await loadWordPronounSuffixData();
+        } catch (pronounSuffixError) {
+          console.warn("Attached-pronoun data could not be loaded; showing translations without attached-pronoun annotations.", pronounSuffixError);
+        }
         const location = String(word.dataset.wordLocation || "");
         const localTranslation = englishWbwData && englishWbwData[location];
         const translation = typeof localTranslation === "string"
@@ -2744,7 +2749,7 @@
           : (localTranslation && (localTranslation.text || localTranslation.translation)) || "";
         const morphology = getWordStudyMorphology(location);
         const studyTranslation = translation
-          ? translation + (morphology ? morphology.suffix : "")
+          ? annotateAttachedPronouns(location, translation) + (morphology ? morphology.suffix : "")
           : "";
         const rootId = data.rootIdByLocation.get(location);
         const exactForm = data.exactFormByLocation.get(location) || word.textContent.trim();
@@ -2772,7 +2777,7 @@
               : (itemTranslation && (itemTranslation.text || itemTranslation.translation)) || "";
             const itemMorphology = getWordStudyMorphology(item.location);
             item.translation = baseTranslation
-              ? baseTranslation + (itemMorphology ? itemMorphology.suffix : "")
+              ? annotateAttachedPronouns(item.location, baseTranslation) + (itemMorphology ? itemMorphology.suffix : "")
               : "";
           });
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
@@ -4471,6 +4476,8 @@
 
     let wordMorphologyData = null;
     let wordMorphologyPromise = null;
+    let wordPronounSuffixData = null;
+    let wordPronounSuffixPromise = null;
 
     async function loadWordMorphologyData() {
       if (wordMorphologyData) return wordMorphologyData;
@@ -4490,6 +4497,26 @@
         }
       })();
       return wordMorphologyPromise;
+    }
+
+    async function loadWordPronounSuffixData() {
+      if (wordPronounSuffixData) return wordPronounSuffixData;
+      if (wordPronounSuffixPromise) return wordPronounSuffixPromise;
+      wordPronounSuffixPromise = (async () => {
+        try {
+          const response = await fetch("./word-pronoun-suffixes.json");
+          if (!response.ok) throw new Error(`Word pronoun suffixes: HTTP ${response.status}`);
+          const data = await response.json();
+          if (!data || !data.words || typeof data.words !== "object") {
+            throw new Error("Word pronoun suffix data has an unexpected format.");
+          }
+          wordPronounSuffixData = data.words;
+          return wordPronounSuffixData;
+        } finally {
+          wordPronounSuffixPromise = null;
+        }
+      })();
+      return wordPronounSuffixPromise;
     }
 
     function getWordStudyMorphology(location) {
@@ -4540,6 +4567,53 @@
       };
     }
 
+
+    function annotateAttachedPronouns(location, translation) {
+      const codes = wordPronounSuffixData && wordPronounSuffixData[String(location || "")];
+      if (!Array.isArray(codes) || !translation) return translation || "";
+      let result = String(translation);
+      codes.forEach(code => {
+        const value = String(code || "");
+        const person = value[0];
+        const remainder = value.slice(1);
+        const gender = remainder.startsWith("M") || remainder.startsWith("F") ? remainder[0] : "";
+        const number = gender ? remainder.slice(1) : remainder;
+        let annotation = "";
+        if (person === "1") {
+          annotation = number === "P" ? "1st pl." : number === "S" ? "1st sg." : "";
+        } else if (person === "2" || person === "3") {
+          if (gender) {
+            const genderLabel = gender === "M" ? "m." : "f.";
+            const numberLabel = number === "P" ? "pl." : number === "D" ? "dual" : number === "S" ? "sg." : "";
+            annotation = numberLabel ? `${genderLabel} ${numberLabel}` : "";
+          } else if (number === "D") {
+            annotation = `${person === "2" ? "2nd" : "3rd"} dual`;
+          } else if (number === "P") {
+            annotation = `${person === "2" ? "2nd" : "3rd"} pl.`;
+          }
+        }
+        if (!annotation) return;
+        let pattern;
+        if (person === "1" && number === "S") {
+          pattern = /\b(?:I|me|my|mine|myself)\b/gi;
+        } else if (person === "1" && number === "P") {
+          pattern = /\b(?:we|us|our|ours|ourselves)\b/gi;
+        } else if (person === "2") {
+          pattern = /\b(?:you|your|yours|yourself|yourselves)\b/gi;
+        } else if (person === "3") {
+          pattern = /\b(?:he|him|his|himself|she|her|hers|herself|it|its|they|them|their|theirs|themselves)\b/gi;
+        }
+        if (!pattern) return;
+        result = result.replace(pattern, (match, offset, whole) => {
+          const lower = match.toLowerCase();
+          if (person === "3" && gender === "M" && /^(?:he|him|his|himself)$/.test(lower)) return match;
+          if (person === "3" && gender === "F" && /^(?:she|her|hers|herself)$/.test(lower)) return match;
+          if (/^\s*\(/.test(whole.slice(offset + match.length))) return match;
+          return `${match} (${annotation})`;
+        });
+      });
+      return result;
+    }
 
     function getSelectedArabicWordData() {
       const selectedFont = localStorage.getItem("quran_font");
