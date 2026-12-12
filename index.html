@@ -2994,8 +2994,9 @@
         });
         const total = Number(search.total_pages || search.pagination?.total_pages || data.pagination?.total_pages || 0);
         const totalRecords = Number(search.total_records || search.pagination?.total_records || data.pagination?.total_records || matches.length);
-        const previous = page > 1 ? `<button type="button" onclick="setCurrentRoute('/search?query=${encodeURIComponent(query)}&page=${page - 1}')" class="theme-card border rounded-lg px-3 py-2 text-xs font-semibold">← Previous</button>` : '<span></span>';
-        const next = total && page < total ? `<button type="button" onclick="setCurrentRoute('/search?query=${encodeURIComponent(query)}&page=${page + 1}')" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-semibold">Next →</button>` : '<span></span>';
+        const encodedQuery = encodeURIComponent(query).replace(/'/g, "%27");
+        const previous = page > 1 ? `<button type="button" onclick="setCurrentRoute('/search?query=${encodedQuery}&page=${page - 1}')" class="theme-card border rounded-lg px-3 py-2 text-xs font-semibold">← Previous</button>` : '<span></span>';
+        const next = total && page < total ? `<button type="button" onclick="setCurrentRoute('/search?query=${encodedQuery}&page=${page + 1}')" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-semibold">Next →</button>` : '<span></span>';
         container.innerHTML = '<div class="flex items-center justify-between gap-3 px-1"><p class="text-xs theme-text-muted">' + totalRecords + ' matching ayahs</p><p class="text-xs theme-text-muted">Page ' + page + (total ? ' of ' + total : '') + '</p></div>' +
           (orderedVerses.length ? renderVerseByVerse(orderedVerses, translationMap) : '<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Matching ayahs could not be loaded.</div>') +
           '<div class="flex items-center justify-between gap-3 pt-2">' + previous + next + '</div>';
