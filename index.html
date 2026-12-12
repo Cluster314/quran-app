@@ -3473,38 +3473,20 @@
       const select = document.getElementById("quranRadioQari");
       if (select) selectedEveryAyahQari = select.value;
       localStorage.setItem("every_ayah_qari", selectedEveryAyahQari);
-      const radioStatus = document.getElementById("quranRadioStatus");
-      const playButton = document.getElementById("quranRadioPlayButton");
-      if (quranRadioActive && isPlayingAudio) {
-        pauseAudioPlayback();
-        if (radioStatus) radioStatus.textContent = "Paused · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
-        if (playButton) playButton.textContent = "▶ Resume";
-        return;
-      }
       if (quranRadioActive && currentAudioVerses.length) {
-        resumeAudioPlayback();
-        if (radioStatus) radioStatus.textContent = "Playing · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
-        if (playButton) playButton.textContent = "Ⅱ Pause";
+        if (!isPlayingAudio) resumeAudioPlayback();
+        const status = document.getElementById("quranRadioStatus");
+        if (status) status.textContent = "Playing · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
         return;
       }
-      const radioVerses = [];
-      chaptersData.forEach(chapter => {
-        for (let ayah = 1; ayah <= Number(chapter.verses_count); ayah++) {
-          if (ayah === 1 && chapter.id !== 1 && chapter.id !== 9) radioVerses.push({ verse_key: "1:1", isBismillah: true });
-          radioVerses.push({ verse_key: chapter.id + ":" + ayah });
-        }
-      });
-      if (!radioVerses.length) return;
-      stopAudioPlayback();
-      quranRadioActive = true;
-      singleAyahPlayOnce = false;
-      currentAudioVerses = radioVerses;
-      currentAudioIndex = 0;
-      currentAyahRepeatCount = 0;
-      currentRangeRepeatCount = 0;
-      if (radioStatus) radioStatus.textContent = "Starting · Al-Fatihah";
-      if (playButton) playButton.textContent = "Ⅱ Pause";
-      playAudioIndex(0);
+      randomizeQuranRadioPart();
+    }
+
+    function pauseQuranRadio() {
+      if (!quranRadioActive || !isPlayingAudio) return;
+      pauseAudioPlayback();
+      const status = document.getElementById("quranRadioStatus");
+      if (status) status.textContent = "Paused · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
     }
 
     function changeQuranRadioQari(qariId) {
@@ -3539,7 +3521,7 @@
       const radioStatus = document.getElementById("quranRadioStatus");
       const playButton = document.getElementById("quranRadioPlayButton");
       if (radioStatus) radioStatus.textContent = "Random start · " + randomVerse.verse_key;
-      if (playButton) playButton.textContent = "Ⅱ Pause";
+      if (playButton) playButton.textContent = "▶ Play";
       playAudioIndex(0);
     }
 
@@ -3548,7 +3530,7 @@
       stopAudioPlayback();
       const status = document.getElementById("quranRadioStatus");
       const button = document.getElementById("quranRadioPlayButton");
-      if (status) status.textContent = "Stopped · Ready to start again from Al-Fatihah.";
+      if (status) status.textContent = "Stopped · Press Play for a new random starting point.";
       if (button) button.textContent = "▶ Play";
     }
 
@@ -5337,6 +5319,7 @@
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="randomizeQuranRadioPart()" class="ayah-action-button px-3 py-2.5 text-sm font-semibold">⤨ Randomize</button>
               <button type="button" id="quranRadioPlayButton" onclick="startQuranRadio()" class="custom-btn-primary rounded-lg px-4 py-2.5 text-sm font-bold flex-1">▶ Play</button>
+              <button type="button" onclick="pauseQuranRadio()" class="ayah-action-button px-4 py-2.5">Ⅱ Pause</button>
               <button type="button" onclick="stopQuranRadio()" class="ayah-action-button px-4 py-2.5">■ Stop</button>
             </div>
           </div>
