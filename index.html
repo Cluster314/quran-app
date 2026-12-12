@@ -658,6 +658,17 @@
     #ayahActionPanel .ayah-action-dialog { width: min(640px, 100%); max-height: min(82vh, 680px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 18px 55px rgba(0,0,0,.38); box-sizing: border-box; }
     @media (max-width: 640px) { #ayahActionPanel { padding: 12px; } #ayahActionPanel .ayah-action-dialog { max-height: calc(100dvh - 24px); padding: 14px; } }
 
+    /* Keep word-translation tooltips inside the ayah popup instead of clipping them above its top edge. */
+    #ayahActionPanel .mushaf-word::after,
+    #ayahActionPanel .word-tooltip::after {
+      top: 125%;
+      bottom: auto;
+    }
+    #ayahActionPanel .mushaf-word:hover::after,
+    #ayahActionPanel .word-tooltip:hover::after {
+      transform: translateX(-50%) translateY(4px);
+    }
+
     .surah-name-font {
       font-family: 'V4SurahNameColor', serif !important;
       direction: ltr;
