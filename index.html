@@ -3516,6 +3516,22 @@
       }
     }
 
+    function randomizeQuranRadioQari() {
+      const currentId = document.getElementById("quranRadioQari")?.value || selectedEveryAyahQari;
+      const choices = EVERY_AYAH_QARIS.filter(qari => qari.id !== currentId);
+      if (!choices.length) return;
+      const randomQari = choices[Math.floor(Math.random() * choices.length)];
+      const select = document.getElementById("quranRadioQari");
+      if (select) select.value = randomQari.id;
+      changeQuranRadioQari(randomQari.id);
+      const status = document.getElementById("quranRadioStatus");
+      if (status) {
+        status.textContent = quranRadioActive
+          ? "Now playing · " + randomQari.name + " · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "")
+          : "Random Qari selected · " + randomQari.name;
+      }
+    }
+
     function stopQuranRadio() {
       quranRadioActive = false;
       stopAudioPlayback();
@@ -5307,7 +5323,8 @@
             <select id="quranRadioQari" class="theme-inner border rounded-lg px-3 py-2.5 text-sm flex-1 min-w-0" aria-label="Choose reciter" onchange="changeQuranRadioQari(this.value)">
               ${EVERY_AYAH_QARIS.map(q => `<option value="${escapeHtml(q.id)}" ${q.id === selectedEveryAyahQari ? "selected" : ""}>${escapeHtml(q.name)}</option>`).join("")}
             </select>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="randomizeQuranRadioQari()" class="ayah-action-button px-3 py-2.5 text-sm font-semibold">⤨ Randomize</button>
               <button type="button" id="quranRadioPlayButton" onclick="startQuranRadio()" class="custom-btn-primary rounded-lg px-4 py-2.5 text-sm font-bold flex-1">▶ Play</button>
               <button type="button" onclick="stopQuranRadio()" class="ayah-action-button px-4 py-2.5">■ Stop</button>
             </div>
