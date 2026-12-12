@@ -3467,6 +3467,64 @@
       updatePlayerUI(false, "Audio Error", "Format or network not supported");
     };
 
+    let quranRadioActive = false;
+
+    function startQuranRadio() {
+      const select = document.getElementById("quranRadioQari");
+      if (select) selectedEveryAyahQari = select.value;
+      localStorage.setItem("every_ayah_qari", selectedEveryAyahQari);
+      const radioStatus = document.getElementById("quranRadioStatus");
+      const playButton = document.getElementById("quranRadioPlayButton");
+      if (quranRadioActive && isPlayingAudio) {
+        pauseAudioPlayback();
+        if (radioStatus) radioStatus.textContent = "Paused · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
+        if (playButton) playButton.textContent = "▶ Resume";
+        return;
+      }
+      if (quranRadioActive && currentAudioVerses.length) {
+        resumeAudioPlayback();
+        if (radioStatus) radioStatus.textContent = "Playing · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "");
+        if (playButton) playButton.textContent = "Ⅱ Pause";
+        return;
+      }
+      const radioVerses = [];
+      chaptersData.forEach(chapter => {
+        for (let ayah = 1; ayah <= Number(chapter.verses_count); ayah++) {
+          if (ayah === 1 && chapter.id !== 1 && chapter.id !== 9) radioVerses.push({ verse_key: "1:1", isBismillah: true });
+          radioVerses.push({ verse_key: chapter.id + ":" + ayah });
+        }
+      });
+      if (!radioVerses.length) return;
+      stopAudioPlayback();
+      quranRadioActive = true;
+      singleAyahPlayOnce = false;
+      currentAudioVerses = radioVerses;
+      currentAudioIndex = 0;
+      currentAyahRepeatCount = 0;
+      currentRangeRepeatCount = 0;
+      if (radioStatus) radioStatus.textContent = "Starting · Al-Fatihah";
+      if (playButton) playButton.textContent = "Ⅱ Pause";
+      playAudioIndex(0);
+    }
+
+    function changeQuranRadioQari(qariId) {
+      selectedEveryAyahQari = qariId;
+      localStorage.setItem("every_ayah_qari", qariId);
+      if (quranRadioActive && isPlayingAudio) {
+        currentAyahRepeatCount = 0;
+        playAudioIndex(currentAudioIndex);
+      }
+    }
+
+    function stopQuranRadio() {
+      quranRadioActive = false;
+      stopAudioPlayback();
+      const status = document.getElementById("quranRadioStatus");
+      const button = document.getElementById("quranRadioPlayButton");
+      if (status) status.textContent = "Stopped · Ready to start again from Al-Fatihah.";
+      if (button) button.textContent = "▶ Play";
+    }
+
     function playSingleVerse(verseKey) {
       stopAudioPlayback();
       singleAyahPlayOnce = true;
@@ -3578,6 +3636,23 @@
     }
 
     audioObject.onended = () => {
+      if (quranRadioActive) {
+        currentAudioIndex++;
+        currentAyahRepeatCount = 0;
+        if (currentAudioIndex < currentAudioVerses.length) {
+          const status = document.getElementById("quranRadioStatus");
+          if (status) status.textContent = "Playing · " + (currentAudioVerses[currentAudioIndex].verse_key || "");
+          playAudioIndex(currentAudioIndex);
+        } else {
+          quranRadioActive = false;
+          stopAudioPlayback();
+          const status = document.getElementById("quranRadioStatus");
+          const button = document.getElementById("quranRadioPlayButton");
+          if (status) status.textContent = "Finished · You reached the end of the Quran.";
+          if (button) button.textContent = "▶ Play";
+        }
+        return;
+      }
       if (singleAyahPlayOnce) {
         singleAyahPlayOnce = false;
         stopAudioPlayback();
@@ -3639,6 +3714,7 @@
     }
 
     function stopAudioPlayback() {
+      quranRadioActive = false;
       singleAyahPlayOnce = false;
       audioObject.pause();
       audioObject.currentTime = 0;
@@ -5218,6 +5294,26 @@
           <span class="search-shortcut hidden sm:inline">Ctrl K</span>
           <button type="button" onclick="openGlobalSearch()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold shrink-0">Search</button>
         </div>
+        <section class="theme-card border rounded-xl p-4 mb-5 space-y-3" style="border-color:var(--accent-subtle);" aria-label="Quran Radio">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl theme-inner flex items-center justify-center text-2xl" aria-hidden="true">📻</div>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-bold text-base">Quran Radio</h2>
+              <p class="theme-text-muted text-xs">Listen to the Quran continuously with your favorite Qari.</p>
+            </div>
+            <span class="theme-accent-text text-xs font-semibold">LIVE RECITATION</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="quranRadioQari" class="theme-inner border rounded-lg px-3 py-2.5 text-sm flex-1 min-w-0" aria-label="Choose reciter" onchange="changeQuranRadioQari(this.value)">
+              ${EVERY_AYAH_QARIS.map(q => `<option value="${escapeHtml(q.id)}" ${q.id === selectedEveryAyahQari ? "selected" : ""}>${escapeHtml(q.name)}</option>`).join("")}
+            </select>
+            <div class="flex gap-2">
+              <button type="button" id="quranRadioPlayButton" onclick="startQuranRadio()" class="custom-btn-primary rounded-lg px-4 py-2.5 text-sm font-bold flex-1">▶ Play</button>
+              <button type="button" onclick="stopQuranRadio()" class="ayah-action-button px-4 py-2.5">■ Stop</button>
+            </div>
+          </div>
+          <p id="quranRadioStatus" class="theme-text-muted text-xs" aria-live="polite">Ready to play from Al-Fatihah.</p>
+        </section>
         <a href="/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
           <div class="min-w-0 text-left">
             <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
