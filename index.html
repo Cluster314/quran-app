@@ -2780,7 +2780,7 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}</div>
-              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word">${escapeHtml(item.form)}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></button>`).join("")}}</div>
+              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word">${escapeHtml(item.form)}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></button>`).join("")}</div>
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
@@ -2860,6 +2860,7 @@
         document.getElementById("topicVerses").innerHTML = orderedVerses.length
           ? renderVerseByVerse(orderedVerses, translationMap)
           : '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No ayahs are available for this topic.</div>';
+        dialog.querySelectorAll("[data-word-study-go]").forEach(button => { button.addEventListener("click", () => { const parts = String(button.dataset.wordStudyGo || "").split(":").map(Number); if (parts.length < 2 || !Number.isInteger(parts[0]) || !Number.isInteger(parts[1])) return; closeWordStudyPopup(); setCurrentRoute("/" + parts[0] + "/" + parts[1]); }); });
       } catch (error) {
         console.error("Topic detail failed:", error);
         app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center text-red-400">Could not load this topic. Please try again.</div>';
@@ -3126,8 +3127,7 @@
       if (displayMode === "mushaf" && mushafBook && document.fullscreenElement === mushafBook) {
         try {
           await document.exitFullscreen();
-        dialog.querySelectorAll("[data-word-study-go]").forEach(button => { button.addEventListener("click", () => { const parts = String(button.dataset.wordStudyGo || "").split(":").map(Number); if (parts.length < 2 || !Number.isInteger(parts[0]) || !Number.isInteger(parts[1])) return; closeWordStudyPopup(); setCurrentRoute("/" + parts[0] + "/" + parts[1]); }); });
-        } catch (error) {
+                } catch (error) {
           console.warn("Could not exit Mushaf fullscreen before opening ayah actions:", error);
         }
       }
