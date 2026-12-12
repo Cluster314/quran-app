@@ -3607,7 +3607,7 @@
       const item = currentAudioVerses[index];
       const verseKey = item.verse_key;
       
-      if (!item.isBismillah) {
+      if (!quranRadioActive && !item.isBismillah) {
         highlightPlayingAyah(verseKey);
       } else {
         highlightPlayingAyah(null);
@@ -4692,7 +4692,7 @@
           } else { renderHome(); }
         }
         const activeAudioItem = currentAudioVerses && currentAudioVerses[currentAudioIndex];
-        if (isPlayingAudio && activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
+        if (!quranRadioActive && isPlayingAudio && activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
           highlightPlayingAyah(activeAudioItem.verse_key, false);
         } else {
           highlightPlayingAyah(null, false);
