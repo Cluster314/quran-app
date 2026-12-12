@@ -2766,9 +2766,13 @@
           const related = Array.from(relatedByForm.values());
           related.forEach(item => {
             const itemTranslation = englishWbwData && englishWbwData[item.location];
-            item.translation = typeof itemTranslation === "string"
+            const baseTranslation = typeof itemTranslation === "string"
               ? itemTranslation
               : (itemTranslation && (itemTranslation.text || itemTranslation.translation)) || "";
+            const itemMorphology = getWordStudyMorphology(item.location);
+            item.translation = baseTranslation
+              ? baseTranslation + (itemMorphology ? itemMorphology.suffix : "")
+              : "";
           });
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
           rootHtml = `
