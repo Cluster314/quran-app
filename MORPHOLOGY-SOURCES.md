@@ -6,7 +6,7 @@ Source: https://corpus.quran.com
 Morphological feature documentation: https://corpus.quran.com/documentation/morphologicalfeatures.jsp  
 Original data download: https://corpus.quran.com/download/default.jsp
 
-The source corpus is distributed under the GNU General Public License. Its terms require attribution to the Quranic Arabic Corpus and a link to https://corpus.quran.com so users can track changes. The word-level data in `word-morphology.json` is a derived extraction of grammatical tags keyed by Quran location; it is not the original corpus file.
+The source corpus is distributed under the GNU General Public License. Its terms require attribution to the Quranic Arabic Corpus and a link to https://corpus.quran.com so users can track changes. The word-level data in `word-morphology.json` is a derived extraction of grammatical tags keyed by Quran location; it is not the original corpus file. The attached-pronoun data in `word-pronoun-suffixes.json` is a derived extraction of segment-level `SUFFIX|PRON` tags from the same corpus, keyed by Quran word location. The original corpus data is preserved unchanged in its source distribution.
 
 Original corpus copyright notice:
 
