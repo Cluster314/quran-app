@@ -2980,7 +2980,7 @@
             <div class="theme-card border rounded-xl p-5 text-center theme-text-muted">Loading topics...</div>
           </div>
         </section>
-        <aside id="topicsAlphabet" class="fixed right-1 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-0.5 max-h-[85vh] overflow-y-auto rounded-xl border theme-card p-1 shadow-lg" aria-label="Jump to letter"></aside>`;
+        <aside id="topicsAlphabet" class="fixed right-1 z-40 flex flex-col items-center justify-center gap-0.5 max-h-[85vh] overflow-y-auto rounded-xl border theme-card p-1 shadow-lg" style="top:50%;transform:translateY(-50%)" aria-label="Jump to letter"></aside>`;
       try {
         await loadQuranTopics();
         filterQuranTopics();
