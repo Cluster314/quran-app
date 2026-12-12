@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-  <title>The Noble Quran - Indo-Pak Reader</title>
+  <title>Mishkat Quran — Read & Listen</title>
   
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="favicon.ico" />
-  <link rel="canonical" href="https://cluster314.github.io/quran-app/" />
+  <script>
+    const mishkatBase = location.hostname === "cluster314.github.io" ? "/quran-app/" : "/";
+    const mishkatBaseElement = document.createElement("base");
+    mishkatBaseElement.href = mishkatBase;
+    document.head.appendChild(mishkatBaseElement);
+  </script>
+  <link rel="canonical" href="https://read-mishkat.pages.dev/" />
 
   <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="The Noble Quran - Indo-Pak Reader" />
-  <meta property="og:description" content="Read and listen to the Noble Quran in 15-line or 13-line Indo-Pak layouts with translations and word tooltips." />
+  <meta property="og:title" content="Mishkat Quran — Read & Listen" />
+  <meta property="og:description" content="Mishkat Quran — read, listen, and explore the Quran with Indo-Pak layouts, translations, and recitation." />
   <meta name="theme-color" content="#40bfff" id="metaThemeColor" />
 
   <link rel="manifest" href="manifest.json">
@@ -24,7 +30,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet">
 
   <style>
     @font-face {
@@ -47,7 +53,7 @@
 
     @font-face {
       font-family: 'V4SurahNameColor';
-      src: url('https://static-cdn.tarteel.ai/qul/fonts/surah_names_v4/surah_names.ttf') format('truetype');
+      src: url('surah_names.ttf') format('truetype');
       font-display: swap;
     }
 
@@ -113,7 +119,7 @@
     body {
       background-color: var(--bg-body);
       color: var(--text-main);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Host Grotesk', system-ui, -apple-system, sans-serif;
       transition: background-color 0.3s ease, color 0.3s ease;
       background-attachment: fixed;
       -webkit-tap-highlight-color: transparent;
@@ -143,17 +149,18 @@
     .theme-card { 
       background-color: var(--bg-card); 
       border-color: var(--accent-subtle); 
-      box-shadow: var(--card-glow);
-      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+      box-shadow: none;
+      transition: border-color 0.18s ease;
     }
 
     .theme-card:hover {
       border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent-subtle);
     }
 
     :root[data-theme="oled"] .theme-card {
       border-color: var(--accent);
-      box-shadow: 0 0 20px var(--accent-glow), inset 0 0 10px var(--accent-glow);
+      box-shadow: none;
     }
 
     .theme-inner { background-color: var(--bg-inner); border-color: var(--accent-subtle); }
@@ -197,7 +204,7 @@
       padding: 4px 8px;
       border-radius: 6px;
       font-size: 0.75rem;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Host Grotesk', sans-serif;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
@@ -267,7 +274,7 @@
       text-align-last:center;
     }
     .mushaf-line-content .mushaf-word { display:inline-block; }
-    .mushaf-word.juz-start-word {
+    .mushaf-page .mushaf-word.juz-start-word {
       position:relative;
       z-index:2;
       border-radius:4px;
@@ -276,6 +283,18 @@
       box-shadow:none;
       -webkit-box-decoration-break:clone;
       box-decoration-break:clone;
+    }
+
+    .arabic-aligned-page .mushaf-line.juz-start-line {
+      position:relative;
+      isolation:isolate;
+      border-radius:5px;
+      background:var(--accent-glow);
+    }
+
+    .arabic-aligned-page .mushaf-line.juz-start-line .mushaf-line-content {
+      position:relative;
+      z-index:1;
     }
 
 
@@ -302,12 +321,12 @@
     }
 
     .arabic-aligned-page.layout-13-line {
-      row-gap: .68rem;
+      row-gap: .95rem;
       max-width: 540px;
     }
     @media (max-width:640px) {
       .arabic-aligned-page.layout-13-line {
-        row-gap: .5rem;
+        row-gap: .78rem;
       }
     }
 
@@ -468,6 +487,7 @@
     .arabic-aligned-page .quran-common-surah-header-name {
       position: relative;
       z-index: 1;
+      transform: translateY(-5px);
       font-family: 'V4SurahNameColor', serif;
       font-size: 2rem;
       line-height: 1.2;
@@ -553,7 +573,7 @@
       border: 1px solid var(--accent);
       padding: 4px 8px;
       border-radius: 6px;
-      font: 0.75rem 'Inter', sans-serif;
+      font: 0.75rem 'Host Grotesk', sans-serif;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
@@ -625,13 +645,14 @@
     }
     .ayah-action-button { border: 1px solid var(--accent); color: var(--accent); background: var(--bg-inner); border-radius: 8px; padding: 7px 11px; font-size: .78rem; font-weight: 600; }
     .ayah-action-button:hover { background: var(--accent); color: var(--accent-contrast); }
+    .bookmark-open-highlight { outline: 2px solid var(--accent) !important; box-shadow: 0 0 0 5px var(--accent-glow) !important; transition: outline .2s ease, box-shadow .2s ease; }
     #ayahActionPanel { position: fixed; z-index: 10020; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: hidden; background: rgba(0,0,0,.58); color: var(--text-main); box-sizing: border-box; }
     #ayahActionPanel.hidden { display: none !important; }
     #ayahActionPanel .ayah-action-dialog { width: min(640px, 100%); max-height: min(82vh, 680px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 18px 55px rgba(0,0,0,.38); box-sizing: border-box; }
     @media (max-width: 640px) { #ayahActionPanel { padding: 12px; } #ayahActionPanel .ayah-action-dialog { max-height: calc(100dvh - 24px); padding: 14px; } }
 
     .surah-name-font {
-      font-family: 'SurahNameV2', serif !important;
+      font-family: 'V4SurahNameColor', serif !important;
       direction: ltr;
       white-space: nowrap;
     }
@@ -653,10 +674,11 @@
 
     .mushaf-surah-ligature { font-family: 'SurahNameV2', serif; }
 
+    .font-indopak,
     .mushaf-basmala {
       display: block;
       direction: rtl;
-      font-family: 'font-indopak', serif;
+      font-family: var(--quran-font-family, 'IndoPakQuran', 'Scheherazade New', serif) !important;
       font-size: .58em;
       line-height: 1.5;
       text-align: center;
@@ -706,7 +728,7 @@
       inset:2px 0;
       z-index:0;
       border-radius:5px;
-      background:linear-gradient(90deg,rgba(190,151,83,.08),rgba(190,151,83,.17),rgba(190,151,83,.08));
+      background:var(--accent-glow);
       pointer-events:none;
     }
 
@@ -822,7 +844,7 @@
       border: 1px solid #c6a66b;
       padding: 5px 9px;
       border-radius: 6px;
-      font: 500 .75rem 'Inter', sans-serif;
+      font: 500 .75rem 'Host Grotesk', sans-serif;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
@@ -967,7 +989,7 @@
     .mushaf-book-page-count {
       min-width: 112px;
       color: var(--text-muted);
-      font: 600 .78rem 'Inter', sans-serif;
+      font: 600 .78rem 'Host Grotesk', sans-serif;
       text-align: center;
       direction: ltr;
     }
@@ -976,7 +998,7 @@
       margin-top: 9px;
       color: var(--text-muted);
       text-align: center;
-      font: .7rem 'Inter', sans-serif;
+      font: .7rem 'Host Grotesk', sans-serif;
       opacity: .8;
     }
 
@@ -1081,10 +1103,6 @@
       white-space: normal;
     }
 
-    :root[data-theme="oled"] .indopak-text {
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
-    }
-
     .ayah-container {
       display: inline-flex !important;
       align-items: center;
@@ -1110,7 +1128,7 @@
     }
     .ayah-number {
       position: absolute;
-      font-family: 'Noto Naskh Arabic', 'Inter', sans-serif;
+      font-family: 'Noto Naskh Arabic', 'Host Grotesk', sans-serif;
       font-size: 0.65rem;
       font-weight: 700;
       color: var(--text-main);
@@ -1157,6 +1175,31 @@
     .active-ayah-playing-wbw .word-tooltip {
       background: transparent !important;
       color: inherit !important;
+    }
+
+    .arabic-aligned-flow .mushaf-word.active-ayah-playing.active-ayah-playing-filled {
+      background: var(--accent-glow) !important;
+      background-color: var(--accent-glow) !important;
+      color: var(--accent) !important;
+      outline: none !important;
+      border: 0 !important;
+      border-radius: 4px !important;
+      box-shadow: none !important;
+    }
+
+    .arabic-aligned-page .mushaf-line.juz-start-line {
+      padding: .12em .2em !important;
+      margin: -.12em -.2em !important;
+      box-sizing: border-box;
+    }
+
+    .arabic-aligned-flow .mushaf-word[data-translation]:not([data-translation=""]):hover,
+    .arabic-aligned-flow .mushaf-word.active-ayah-playing.active-ayah-playing-filled {
+      padding: 0 !important;
+      margin-inline: var(--arabic-word-margin, .10em) !important;
+      box-sizing: border-box;
+      border-radius: .28em !important;
+      box-shadow: 0 0 0 .14em var(--accent-glow) !important;
     }
     .custom-btn-primary { background-color: var(--accent); color: var(--accent-contrast); }
     .custom-btn-primary:hover { opacity: 0.9; }
@@ -1407,15 +1450,31 @@
       pointer-events: auto;
     }
 
+    .search-backdrop { position:fixed; inset:0; z-index:11000; display:flex; align-items:flex-start; justify-content:center; padding: min(15vh,120px) 16px 20px; background:rgba(0,0,0,.62); backdrop-filter:blur(6px); }
+    .search-backdrop.hidden { display:none; }
+    .search-dialog { width:min(100%,560px); max-height:75vh; overflow:hidden; }
+    .search-results { max-height:55vh; overflow-y:auto; }
+    .search-result { display:flex; align-items:center; gap:12px; width:100%; padding:11px 12px; text-align:left; border-radius:9px; }
+    .search-result:hover, .search-result:focus-visible { background:var(--bg-inner); outline:1px solid var(--accent-subtle); }
+    .search-shortcut { font-size:.7rem; border:1px solid var(--border-color); border-radius:5px; padding:2px 6px; color:var(--text-muted); }
     .settings-backdrop {
       position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center;
       padding:18px; background:rgba(0,0,0,.58); backdrop-filter:blur(5px);
     }
     .settings-backdrop.hidden { display:none; }
     .settings-dialog {
-      width:min(100%,380px); color:var(--text-primary); border-color:var(--accent-subtle);
+      width:min(100%,420px); max-height:min(88vh,760px); overflow-y:auto;
+      color:var(--text-primary); border-color:var(--accent-subtle);
       animation:settingsPopupIn .18s ease-out;
     }
+    .settings-icon-button {
+      border:0 !important; outline:0; background:transparent !important;
+      box-shadow:none !important; padding:3px 5px; font-size:1.35rem;
+      line-height:1; color:var(--accent) !important; cursor:pointer;
+      transition:transform .18s ease, filter .18s ease;
+    }
+    .settings-icon-button:hover { transform:rotate(18deg) scale(1.08); filter:drop-shadow(0 0 7px var(--accent-glow)); }
+    .settings-icon-button:focus-visible { outline:2px solid var(--accent) !important; outline-offset:4px; border-radius:6px; }
     @keyframes settingsPopupIn {
       from { opacity:0; transform:translateY(8px) scale(.98); }
       to { opacity:1; transform:translateY(0) scale(1); }
@@ -1519,7 +1578,7 @@
       border-radius:999px;
       background:linear-gradient(145deg,#fff8e8,#ead9b8);
       color:#60451f;
-      font:600 .78rem 'Inter',sans-serif;
+      font:600 .78rem 'Host Grotesk',sans-serif;
       cursor:pointer;
     }
     .mushaf-book:fullscreen {
@@ -1655,8 +1714,8 @@
     }
     .mushaf-meta-surah { justify-self:start; align-self:center; font-family:'SurahNameV2',serif; white-space:nowrap; line-height:1.2; }
     .mushaf-meta-number { justify-self:center; align-self:center; direction:rtl; font-size:1.12em; line-height:1.2; }
-    .mushaf-meta-number.indopak { font-family:var(--quran-font-family),'Inter',sans-serif; }
-    .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs','Inter',sans-serif; }
+    .mushaf-meta-number.indopak { font-family:var(--quran-font-family),'Host Grotesk',sans-serif; }
+    .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs','Host Grotesk',sans-serif; }
     .mushaf-meta-juz { justify-self:end; align-self:center; direction:ltr; font-family:'QuranCommon',serif; font-size:1.25em; white-space:nowrap; line-height:1.2; }
     .mushaf-meta-footer { position:absolute; bottom:clamp(9px,1.15vw,14px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; z-index:3; color:#725b37; font-size:clamp(.48rem,.86vw,.72rem); line-height:1.2; pointer-events:none; }
     .mushaf-meta-footer .mushaf-meta-number { grid-column:2; }
@@ -1665,9 +1724,287 @@
     .mushaf-page .quran-common-basmala { font-family:'QuranCommon',serif !important; }
     .mushaf-page .mushaf-basmala-line.quran-common-bismillah { font-family:'QuranCommon',serif !important; }
     @media (max-width:700px) { .mushaf-meta-header { left:8px; right:8px; font-size:clamp(.34rem,1vw,.52rem); } .mushaf-meta-footer { font-size:clamp(.34rem,1vw,.52rem); } }
-  </style>
+  
+  body.thanks-page{
+    background:#06130f !important;
+    color:#e8f5ef !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    min-height:100vh;
+    padding-bottom:0 !important;
+  }
+  body.thanks-page > header,
+  body.thanks-page #floatingAudioBtn,
+  body.thanks-page #audioModalOverlay{display:none !important;}
+  body.thanks-page #app{
+    display:block;
+    width:100%;
+    max-width:none;
+    min-height:100vh;
+    padding:0;
+    margin:0;
+    overflow:visible;
+  }
+  .qul-thanks-page{
+    --thanks-accent:#00E6A8;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 78% 22%,rgba(0,230,168,.11),transparent 38%),
+      radial-gradient(ellipse at 12% 85%,rgba(0,130,105,.10),transparent 35%),
+      #06130f;
+    color:#e8f5ef;
+    font-family:'Host Grotesk',ui-sans-serif,system-ui,sans-serif;
+    position:relative;
+    overflow:hidden;
+  }
+  .qul-thanks-top{
+    max-width:1500px;
+    margin:auto;
+    padding:25px clamp(22px,5vw,76px);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid rgba(177,255,228,.09);
+  }
+  .qul-thanks-brand{
+    color:var(--thanks-accent);
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+  }
+  .qul-thanks-back{
+    color:#b4cfc3;
+    text-decoration:none;
+    font-size:12px;
+    border:1px solid rgba(177,255,228,.17);
+    border-radius:999px;
+    padding:10px 16px;
+    transition:.2s ease;
+  }
+  .qul-thanks-back:hover{color:var(--thanks-accent);border-color:var(--thanks-accent);}
+  .qul-thanks-layout{
+    max-width:1500px;
+    min-height:calc(100vh - 66px);
+    margin:auto;
+    padding:clamp(42px,7vh,90px) clamp(22px,5vw,76px);
+    display:grid;
+    grid-template-columns:minmax(0,1.02fr) minmax(360px,.98fr);
+    gap:clamp(36px,6vw,100px);
+    align-items:start;
+  }
+  .qul-thanks-letter{max-width:680px;padding:10px 0 65px;}
+  .qul-thanks-eyebrow{
+    color:var(--thanks-accent);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    margin-bottom:24px;
+  }
+  .qul-thanks-letter h1{
+    color:#f1fff8;
+    font-size:clamp(42px,5.2vw,76px);
+    line-height:1.02;
+    letter-spacing:-.055em;
+    font-weight:750;
+    margin:0 0 30px;
+  }
+  .qul-thanks-letter h1 span{color:var(--thanks-accent);}
+  .qul-thanks-letter p{
+    color:#b7cfc4;
+    font-size:clamp(14px,1.15vw,16px);
+    line-height:1.95;
+    margin:0 0 21px;
+  }
+  .qul-thanks-letter .qul-thanks-lead{
+    color:#e1f5eb;
+    font-size:clamp(17px,1.45vw,20px);
+    line-height:1.8;
+  }
+  .qul-thanks-letter h2{
+    color:#eafff4;
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    margin:38px 0 13px;
+  }
+  .qul-thanks-quote{
+    border-left:2px solid var(--thanks-accent);
+    padding:3px 0 3px 20px;
+    margin:34px 0;
+    color:#e6fff3;
+    font-size:17px;
+    line-height:1.8;
+  }
+  .qul-thanks-link{
+    color:var(--thanks-accent);
+    text-decoration:none;
+    border-bottom:1px solid rgba(0,230,168,.4);
+  }
+  .qul-thanks-link:hover{border-color:var(--thanks-accent);}
+  .qul-thanks-signoff{
+    margin-top:42px;
+    padding-top:25px;
+    border-top:1px solid rgba(177,255,228,.12);
+    color:#eafff4;
+    font-size:15px;
+    line-height:1.9;
+  }
+  .qul-thanks-signoff strong{color:var(--thanks-accent);}
+  .qul-thanks-art{
+    position:sticky;
+    top:7vh;
+    height:min(76vh,760px);
+    min-height:480px;
+    border:1px solid rgba(0,230,168,.16);
+    border-radius:30px;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 48%,rgba(0,230,168,.105),transparent 58%),
+      linear-gradient(145deg,rgba(13,42,33,.8),rgba(4,17,13,.94));
+    box-shadow:0 30px 100px rgba(0,0,0,.28),inset 0 0 70px rgba(0,230,168,.035);
+  }
+  .qul-thanks-art:before,.qul-thanks-art:after{
+    content:"";position:absolute;pointer-events:none;border:1px solid rgba(0,230,168,.08);border-radius:50%;
+    width:72%;aspect-ratio:1;left:14%;top:14%;
+  }
+  .qul-thanks-art:after{width:90%;left:5%;top:5%;border-color:rgba(0,230,168,.045);}
+  #qulWindCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;}
+  #qulWindCanvas:active{cursor:grabbing;}
+  .qul-thanks-art-caption{
+    position:absolute;left:0;right:0;bottom:25px;text-align:center;
+    color:#8db7a5;font-size:10px;letter-spacing:.18em;text-transform:uppercase;pointer-events:none;
+  }
+  .qul-thanks-art-caption span{color:var(--thanks-accent);}
+  .qul-thanks-footer{
+    max-width:1500px;margin:auto;padding:0 clamp(22px,5vw,76px) 30px;
+    color:#58776a;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  }
+  @media(max-width:900px){
+    .qul-thanks-layout{grid-template-columns:1fr;gap:38px;padding-top:45px;}
+    .qul-thanks-letter{max-width:760px;padding-bottom:0;}
+    .qul-thanks-art{position:relative;top:auto;height:min(76vw,620px);min-height:360px;grid-row:1;}
+    .qul-thanks-letter{grid-row:2;}
+  }
+  @media(max-width:520px){
+    .qul-thanks-top{padding:18px 18px;}
+    .qul-thanks-layout{padding:35px 20px 55px;gap:25px;}
+    .qul-thanks-art{height:105vw;min-height:320px;border-radius:22px;}
+    .qul-thanks-letter h1{font-size:43px;}
+    .qul-thanks-footer{padding:0 20px 25px;}
+  }
+
+
+  .qul-thanks-art{
+    display:flex;align-items:center;justify-content:center;
+    perspective:1100px;
+    background:
+      radial-gradient(ellipse at 50% 50%,rgba(0,230,168,.13),transparent 55%),
+      linear-gradient(145deg,#0b211a,#04110d 72%);
+  }
+  .qul-thanks-art:before{width:76%;left:12%;top:12%;border-color:rgba(0,230,168,.055);}
+  .qul-thanks-art:after{width:94%;left:3%;top:3%;border-color:rgba(0,230,168,.025);}
+  .qul-slate-stage{
+    width:min(66%,390px);
+    aspect-ratio:1;
+    display:grid;place-items:center;
+    perspective:1000px;
+    transform-style:preserve-3d;
+    margin-top:-22px;
+  }
+  .qul-slate-stage{
+    width:min(76%,470px);aspect-ratio:1;display:grid;place-items:center;
+    perspective:1200px;transform-style:preserve-3d;margin-top:-22px;
+  }
+  #qulSlateCanvas{
+    display:block;width:100%;height:100%;outline:none;
+    touch-action:pan-y;
+  }
+  @media(max-width:900px){.qul-slate-stage{width:min(72%,410px);}}
+  @media(max-width:520px){.qul-slate-stage{width:min(78%,330px);}}
+  @media(max-width:900px){.qul-slate-stage{width:min(64%,360px);}}
+  @media(max-width:520px){.qul-slate-stage{width:min(70%,290px);}}
+    .verse-mode-basmala-glyph {
+      font-family: 'QuranCommon', serif !important;
+      font-size: clamp(2rem, 4vw, 2.65rem);
+      line-height: 1.35;
+      text-align: center;
+      color: var(--text-arabic);
+      direction: rtl;
+    }
+    .surah-info-button {
+      margin-top: .8rem;
+      padding: .4rem .85rem;
+      border: 1px solid var(--border-color);
+      border-radius: .65rem;
+      color: var(--accent);
+      background: var(--bg-inner);
+      font-size: .78rem;
+      font-weight: 700;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .surah-info-button:hover { border-color: var(--accent); background: var(--accent-subtle); }
+    #surahInfoOverlay { z-index: 10000; }
+    #surahInfoContent { line-height: 1.75; }
+    #surahInfoContent h2 { margin: 1.2rem 0 .4rem; color: var(--accent); font-size: 1.05rem; font-weight: 800; }
+    #surahInfoContent p, #surahInfoContent ol, #surahInfoContent ul { margin: .55rem 0; }
+    #surahInfoContent ol, #surahInfoContent ul { padding-left: 1.5rem; }
+    #surahInfoContent a { color: var(--accent); text-decoration: underline; }
+
+</style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
+
+
+  <div id="accountPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAccountPopup()">
+    <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <h2 id="accountTitle" class="text-lg font-bold theme-accent-text">Mishkat Account</h2>
+        <button type="button" onclick="closeAccountPopup()" class="theme-text-muted rounded-lg px-2 py-1" aria-label="Close account">✕</button>
+      </div>
+      <div id="accountAuthPanel">
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button id="accountSignupTab" type="button" onclick="setAccountTab('signup')" class="custom-btn-primary rounded-lg py-2 text-sm font-bold">Create account</button>
+          <button id="accountLoginTab" type="button" onclick="setAccountTab('login')" class="theme-inner border rounded-lg py-2 text-sm font-bold">Log in</button>
+        </div>
+        <form id="accountAuthForm" class="space-y-3">
+          <div id="accountUsernameField">
+            <label class="block text-xs font-semibold theme-text-muted mb-1" for="accountUsername">Username</label>
+            <input id="accountUsername" required minlength="3" maxlength="20" autocomplete="username" pattern="[A-Za-z0-9_]+" class="w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="your_username">
+          </div>
+          <div id="accountDisplayNameField">
+            <label class="block text-xs font-semibold theme-text-muted mb-1" for="accountDisplayName">Display name</label>
+            <input id="accountDisplayName" required maxlength="40" autocomplete="name" class="w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your name">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold theme-text-muted mb-1" for="accountEmail">Email</label>
+            <input id="accountEmail" required type="email" autocomplete="email" class="w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="you@example.com">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold theme-text-muted mb-1" for="accountPassword">Password</label>
+            <input id="accountPassword" required type="password" minlength="6" autocomplete="new-password" class="w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="At least 6 characters">
+          </div>
+          <p id="accountAuthError" class="text-xs text-red-400" role="alert"></p>
+          <button id="accountSubmitButton" type="submit" class="custom-btn-primary rounded-lg py-2.5 w-full text-sm font-bold">Create account</button>
+        </form>
+        <div class="flex items-center gap-3 my-4"><div class="h-px theme-divider flex-1"></div><span class="text-xs theme-text-muted">or</span><div class="h-px theme-divider flex-1"></div></div>
+        <button type="button" onclick="mishkatGoogleSignIn()" class="w-full theme-inner border rounded-lg py-2.5 text-sm font-semibold">Continue with Google</button>
+      </div>
+      <div id="accountGoogleSetup" class="hidden space-y-3">
+        <p class="text-sm theme-text-muted">One more step! Choose your Mishkat username and create a Mishkat password. This password is separate from your Google password.</p>
+        <label class="block text-xs font-semibold theme-text-muted">Username<input id="googleSetupUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="your_username"></label>
+        <label class="block text-xs font-semibold theme-text-muted">Mishkat password<input id="googleSetupPassword" type="password" minlength="6" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="At least 6 characters"></label>
+        <p id="googleSetupError" class="text-xs text-red-400" role="alert"></p>
+        <button type="button" onclick="finishGoogleAccountSetup()" class="custom-btn-primary rounded-lg py-2.5 w-full text-sm font-bold">Finish setup</button>
+      </div>
+      <div id="accountSignedInPanel" class="hidden space-y-3">
+        <p id="accountSignedInText" class="text-sm theme-text-muted"></p>
+        <button type="button" onclick="closeAccountPopup();toggleSettingsPopup(true)" class="custom-btn-primary rounded-lg py-2.5 w-full text-sm font-bold">Account settings</button>
+        <button type="button" onclick="mishkatSignOut()" class="theme-inner border rounded-lg py-2.5 w-full text-sm font-semibold">Sign out</button>
+      </div>
+    </section>
+  </div>
 
   <!-- Toast Notification -->
   <div id="settingsPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)toggleSettingsPopup(false)">
@@ -1675,6 +2012,76 @@
       <div class="flex items-center justify-between gap-4 mb-5">
         <h2 id="settingsTitle" class="text-lg font-bold theme-accent-text">Settings</h2>
         <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
+      </div>
+
+      <section class="theme-inner border rounded-xl p-3 mb-3" style="border-color:var(--border-color);">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm theme-accent-text">🔥 Reading streak</h3>
+            <p class="text-xs theme-text-muted mt-1">Read at least one Surah each day to keep it going.</p>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-extrabold theme-accent-text tabular-nums" id="readingStreakCount">0</div>
+            <div class="text-3xs theme-text-muted">day streak</div>
+          </div>
+        </div>
+        <div class="flex justify-between gap-3 mt-3 pt-3 border-t text-xs theme-text-muted" style="border-color:var(--border-color);">
+          <span>Best streak</span><strong id="readingStreakBest" class="theme-accent-text">0 days</strong>
+        </div>
+      </section>
+
+      <section id="settingsAccountSection" class="theme-inner border rounded-xl p-3 mt-2 space-y-3">
+        <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm theme-accent-text">Mishkat Account</h3><span id="accountStatusLabel" class="text-xs theme-text-muted">Guest</span></div>
+        <p id="settingsAccountEmail" class="text-xs theme-text-muted">You're using Mishkat as a guest.</p>
+        <div id="settingsAccountEdit" class="hidden space-y-2">
+          <label class="block text-xs font-semibold theme-text-muted">Username<input id="settingsAccountUsername" readonly class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm opacity-70"></label>
+          <label class="block text-xs font-semibold theme-text-muted">Display name<input id="settingsAccountDisplayName" maxlength="40" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm"></label>
+          <button type="button" onclick="saveMishkatDisplayName()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold">Save display name</button>
+          <button type="button" onclick="openAccountPopup()" class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Account options</button>
+
+        <div id="accountDangerZone" class="border border-red-500/40 rounded-xl p-3 space-y-2 mt-3">
+          <h4 class="text-sm font-bold text-red-400">Danger Zone</h4>
+          <p class="text-xs theme-text-muted">Deleting your account permanently removes your Mishkat account and its cloud data. Your current device's local data will remain available in guest mode.</p>
+          <button id="deleteAccountStart" type="button" onclick="beginMishkatAccountDeletion()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Delete Account</button>
+          <div id="deleteAccountUsernameStep" class="hidden space-y-2">
+            <label class="block text-xs font-semibold theme-text-muted">Type your username to continue
+              <input id="deleteAccountUsername" autocomplete="off" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your username">
+            </label>
+            <button type="button" onclick="continueMishkatAccountDeletion()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Continue</button>
+          </div>
+          <div id="deleteAccountReauthStep" class="hidden space-y-2">
+            <p id="deleteAccountReauthDescription" class="text-xs theme-text-muted">Please sign in again to confirm it's you.</p>
+            <input id="deleteAccountPassword" type="password" autocomplete="current-password" class="hidden w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your Mishkat password">
+            <p id="deleteAccountError" class="text-xs text-red-400" role="alert"></p>
+            <button type="button" onclick="reauthenticateAndDeleteMishkatAccount()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Reauthenticate and delete</button>
+            <button type="button" onclick="cancelMishkatAccountDeletion()" class="theme-inner border rounded-lg px-3 py-2 text-xs">Cancel</button>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-2">
+        <span>Theme</span>
+        <select id="themeSelect" onchange="changeTheme(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
+          <option value="dark">🌙 Dark</option>
+          <option value="light">☀️ Light</option>
+          <option value="sepia">📜 Sepia</option>
+          <option value="oled">🖤 OLED</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
+        <span>Accent color</span>
+        <select id="accentSelect" onchange="changeAccentColor(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
+          <option value="#40bfff">💎 Diamond Blue</option>
+          <option value="#fbbf24">🪙 Gold</option>
+          <option value="#10b981">🌿 Emerald Green</option>
+          <option value="#f97316">🌅 Sunset Orange</option>
+          <option value="#a855f7">🔮 Amethyst Purple</option>
+        </select>
+      </label>
+      <div id="timeTrackerBadge" class="theme-inner border rounded-lg px-3 py-2 mt-4 flex items-center justify-between gap-3 theme-text-muted text-sm" title="Total Time Spent on App" style="border-color:var(--border-color);">
+        <span class="font-semibold">⏳ Total time spent on app</span>
+        <span id="timeTrackerText" class="font-bold theme-accent-text tabular-nums">0m 0s</span>
       </div>
       <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-5">
         <span>Quran page layout</span>
@@ -1697,6 +2104,25 @@
     </section>
   </div>
 
+  <div id="globalSearchPopup" class="search-backdrop hidden" role="presentation" onclick="if(event.target===this)closeGlobalSearch()">
+    <section class="search-dialog theme-card border rounded-2xl p-3 sm:p-4 shadow-2xl" role="dialog" aria-modal="true" aria-label="Search Mishkat">
+      <div class="flex items-center gap-2">
+        <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
+        <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search Surahs, Juz, pages, ayahs, Arabic, or translation…" oninput="renderGlobalSearchResults(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-sm py-2 theme-text-muted" />
+        <span class="search-shortcut">ESC</span>
+        <button type="button" onclick="closeGlobalSearch()" class="theme-text-muted px-2 py-1" aria-label="Close search">✕</button>
+      </div>
+      <div class="border-t my-2" style="border-color:var(--border-color);"></div>
+      <div id="globalSearchResults" class="search-results space-y-1">
+        <p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>
+      </div>
+      <div class="flex justify-between items-center gap-2 pt-2 mt-2 border-t text-3xs theme-text-muted" style="border-color:var(--border-color);">
+        <button type="button" onclick="submitGlobalSearch(document.getElementById('globalSearchInput')?.value)" class="theme-accent-text font-semibold hover:underline">View all results →</button>
+        <span><span class="search-shortcut">Enter</span> to search · <span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
+      </div>
+    </section>
+  </div>
+
   <div id="ayahActionPanel" class="hidden" role="dialog" aria-label="Ayah actions"></div>
   <div id="copyToast" class="fixed bottom-20 right-4 z-50 transform translate-y-10 opacity-0 pointer-events-none theme-card border px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2.5 transition-all" style="border-color: var(--accent);">
     <span class="text-lg" id="toastIcon">📋</span>
@@ -1706,35 +2132,20 @@
   <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
   <header class="sticky top-0 z-40 theme-header border-b px-2 sm:px-6 py-2 flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-      <a href="#/" onclick="navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
+      <a href="/" onclick="navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
         <span>📖</span>
-        <span class="truncate">Quran Indo-Pak</span>
+        <span class="truncate">Mishkat</span>
       </a>
 
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
         <a id="quranComLink" href="https://quran.com" target="_blank" rel="noopener noreferrer" title="Open this location on Quran.com" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1 flex items-center space-x-1 hover:border-[var(--accent)] transition">
           <span>↗</span><span>quran.com</span>
         </a>
+        <button type="button" onclick="shareMishkatRoute()" title="Share this Mishkat page" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1 hover:border-[var(--accent)] transition">↗ Share</button>
 
-        <div id="timeTrackerBadge" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-2 py-1 flex items-center space-x-1" title="Total Time Spent on App">
-          <span>⏳</span>
-          <span id="timeTrackerText">0m 0s</span>
-        </div>
 
-        <select id="accentSelect" onchange="changeAccentColor(this.value)" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-1.5 py-1 focus:outline-none">
-          <option value="#40bfff">💎 Diamond Blue</option>
-          <option value="#fbbf24">🪙 Gold</option>
-          <option value="#10b981">🌿 Emerald Green</option>
-          <option value="#f97316">🌅 Sunset Orange</option>
-          <option value="#a855f7">🔮 Amethyst Purple</option>
-        </select>
 
-        <select id="themeSelect" onchange="changeTheme(this.value)" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-1.5 py-1 focus:outline-none">
-          <option value="dark">🌙 Dark</option>
-          <option value="light">☀️ Light</option>
-          <option value="sepia">📜 Sepia</option>
-          <option value="oled">🖤 OLED</option>
-        </select>
+        <button id="mishkatAccountButton" type="button" onclick="openAccountPopup()" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1">Sign up / Log in</button>
 
         <select id="displayModeSelect" onchange="changeDisplayMode(this.value)" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-1.5 py-1 focus:outline-none">
           <option value="verse">🔢 Verse</option>
@@ -1743,8 +2154,7 @@
         </select>
 
         <button type="button" onclick="toggleSettingsPopup(true)" aria-haspopup="dialog" aria-controls="settingsPopup"
-          class="theme-card theme-text-muted text-xs font-semibold border rounded-lg px-2.5 py-1.5 hover:border-[var(--accent)] transition"
-          title="Settings">⚙️ Settings</button>
+          class="settings-icon-button" title="Settings" aria-label="Settings">⚙️</button>
       </div>
     </div>
 
@@ -1755,6 +2165,7 @@
       <button onclick="setNavMode('page')" id="tabPage" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Page</button>
       <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
+      <button onclick="navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
     </div>
 
     <div id="mainNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
@@ -1978,7 +2389,6 @@
        ========================================================= */
     const API_BASE = "https://api.quran.com/api/v4";
     const TRANSLATION_BASE = "https://raw.githubusercontent.com/ReflectsLight/quran-json/refs/heads/main/share/quran-json/TheNobleQuran/en";
-    const BISMILLAH_ARABIC = "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ";
     
     let chaptersData = [];
     const translationCache = {};
@@ -2051,6 +2461,7 @@
         totalSecondsOnApp++;
         localStorage.setItem("quran_total_time_seconds", totalSecondsOnApp);
         updateTimeTrackerDisplay();
+        refreshReadingStreakDisplay();
       }, 1000);
       updateTimeTrackerDisplay();
     }
@@ -2064,10 +2475,24 @@
       textEl.innerText = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m ${seconds}s`;
     }
 
+    function getCurrentRoute() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith("#/")) return hash.slice(1);
+      return (window.location.pathname || "/") + window.location.search;
+    }
+
+    function setCurrentRoute(route, replace = false) {
+      let next = String(route || "/").replace(/^#/, "");
+      if (!next.startsWith("/")) next = "/" + next;
+      if (replace) window.history.replaceState(null, "", next);
+      else window.history.pushState(null, "", next);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+
     function updateQuranComLink() {
       const link = document.getElementById("quranComLink");
       if (!link) return;
-      const rawHash = window.location.hash.replace(/^#/, "") || "/";
+      const rawHash = getCurrentRoute();
       const [rawPath] = rawHash.split("?");
       
       let quranComPath = "";
@@ -2086,6 +2511,7 @@
       link.href = `https://quran.com/${quranComPath}`;
     }
 
+    window.addEventListener("popstate", updateQuranComLink);
     window.addEventListener("hashchange", updateQuranComLink);
     document.addEventListener("DOMContentLoaded", updateQuranComLink);
 
@@ -2208,6 +2634,45 @@
       }
     }
 
+    const MISHKAT_SHARE_BASE = location.origin;
+
+    function getMishkatShareUrl(route = getCurrentRoute()) {
+      const value = String(route || "/");
+      const cleanRoute = value.startsWith("/") ? value : "/" + value;
+      return MISHKAT_SHARE_BASE + cleanRoute;
+    }
+
+    async function shareMishkatRoute(route = getCurrentRoute(), label = "Mishkat") {
+      const url = getMishkatShareUrl(route);
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: label,
+            text: "Open this page in Mishkat.",
+            url
+          });
+        } else {
+          await navigator.clipboard.writeText(url);
+          showToast("Share link copied!", "🔗");
+        }
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Share link copied!", "🔗");
+        } catch (copyError) {
+          showToast("Could not copy the share link.", "⚠️");
+        }
+      }
+    }
+
+    function shareMishkatVerse(verseKey) {
+      const [surah, ayah] = String(verseKey).split(":").map(Number);
+      if (!Number.isInteger(surah) || !Number.isInteger(ayah)) return;
+      const surahName = chaptersData.find(chapter => chapter.id === surah)?.name_simple || "Quran";
+      shareMishkatRoute(`/${surah}/${ayah}`, `${surahName} ${surah}:${ayah} — Mishkat`);
+    }
+
     function updateDiscordEmbed({ title, description, path = "" }) {
       document.title = title;
     }
@@ -2262,7 +2727,7 @@
       if (select) select.value = fontKey;
 
       if (refresh) {
-        const currentPath = window.location.hash.replace("#", "").split("?")[0];
+        const currentPath = getCurrentRoute().split("?")[0];
         if (currentPath && currentPath !== "/") await router();
       }
       showToast("Quran font updated!", "Aa");
@@ -2287,7 +2752,7 @@
         }
         populateDropdowns();
 
-        const currentPath = window.location.hash.replace("#", "").split("?")[0];
+        const currentPath = getCurrentRoute().split("?")[0];
         if (refresh && currentPath && currentPath !== "/") await router();
         showToast(pageLayout + "-line page layout selected.", "📄");
       } catch (error) {
@@ -2306,6 +2771,288 @@
       await changeQuranFont(savedFont, false);
     }
 
+    function localDateKey(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return year + "-" + month + "-" + day;
+    }
+
+    function updateReadingStreak() {
+      const key = "mishkat_reading_streak_v1";
+      let data = {};
+      try { data = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) {}
+      const today = localDateKey();
+      if (data.lastRead !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const wasYesterday = data.lastRead === localDateKey(yesterday);
+        data.current = wasYesterday ? Math.max(0, Number(data.current) || 0) + 1 : 1;
+        data.best = Math.max(Number(data.best) || 0, data.current);
+        data.lastRead = today;
+        localStorage.setItem(key, JSON.stringify(data));
+      }
+      const count = document.getElementById("readingStreakCount");
+      const best = document.getElementById("readingStreakBest");
+      if (count) count.textContent = String(Number(data.current) || 0);
+      if (best) best.textContent = (Number(data.best) || 0) + " days";
+    }
+
+    function refreshReadingStreakDisplay() {
+      let data = {};
+      try { data = JSON.parse(localStorage.getItem("mishkat_reading_streak_v1") || "{}"); } catch (_) {}
+      const count = document.getElementById("readingStreakCount");
+      const best = document.getElementById("readingStreakBest");
+      if (count) count.textContent = String(Number(data.current) || 0);
+      if (best) best.textContent = (Number(data.best) || 0) + " days";
+    }
+
+    let globalSearchTimer = null;
+    let globalSearchRequest = 0;
+
+    function filterHomeSurahs(query) {
+      const input = document.getElementById("globalSearchInput");
+      openGlobalSearch();
+      if (input) {
+        input.value = query || "";
+        renderGlobalSearchResults(input.value);
+      }
+    }
+
+    function openGlobalSearch(initialQuery = "") {
+      const popup = document.getElementById("globalSearchPopup");
+      if (!popup) return;
+      popup.classList.remove("hidden");
+      const input = document.getElementById("globalSearchInput");
+      if (input) {
+        input.value = initialQuery;
+        renderGlobalSearchResults(initialQuery);
+        setTimeout(() => input.focus(), 30);
+      }
+    }
+
+    function closeGlobalSearch() {
+      document.getElementById("globalSearchPopup")?.classList.add("hidden");
+      clearTimeout(globalSearchTimer);
+    }
+
+    function addSearchSection(title, rows) {
+      if (!rows.length) return "";
+      return '<div class="pt-2"><div class="px-2 pb-1 text-3xs font-bold uppercase tracking-wider theme-text-muted">' + title + '</div>' + rows.join("") + '</div>';
+    }
+
+    function searchResultButton(label, detail, route, icon = "↗", arabic = "") {
+      return '<button type="button" class="search-result" onclick="closeGlobalSearch();navigate(\'' + route + '\')">' +
+        '<span class="w-9 h-9 rounded-lg theme-inner border flex items-center justify-center text-xs font-bold theme-accent-text shrink-0">' + icon + '</span>' +
+        '<span class="min-w-0 flex-1"><span class="block text-sm font-semibold">' + escapeHtml(label) + '</span>' +
+        '<span class="block text-3xs theme-text-muted">' + escapeHtml(detail) + '</span></span>' +
+        (arabic ? '<span class="text-base theme-accent-text shrink-0" dir="rtl">' + escapeHtml(arabic) + '</span>' : '') + '</button>';
+    }
+
+    function getLocalSearchMatches(query) {
+      const q = query.trim().toLowerCase();
+      const rows = { surahs: [], juz: [], pages: [], reference: [] };
+      if (!q) return rows;
+
+      const numericQuery = /^\d+$/.test(q);
+      const surahs = chaptersData.filter(ch => numericQuery ? Number(ch.id) === Number(q) : (ch.name_simple + " " + ch.id + " " + ch.name_arabic + " " + (ch.translated_name?.name || "")).toLowerCase().includes(q)).slice(0, 6);
+      rows.surahs = surahs.map(ch => searchResultButton(ch.name_simple, 'Surah ' + ch.id + ' · ' + ch.verses_count + ' ayahs', '/' + ch.id, ch.id, ch.name_arabic));
+
+      const juzMatch = q.match(/^(?:juz|para)\s*(\d{1,2})$/) || q.match(/^(\d{1,2})\s*(?:juz|para)$/);
+      if (juzMatch) {
+        const n = Number(juzMatch[1]);
+        if (n >= 1 && n <= 30) rows.juz.push(searchResultButton('Juz ' + n, 'Open Juz ' + n, '/juz/' + n, 'J' + n));
+      } else if (/^\d{1,2}$/.test(q)) {
+        const n = Number(q);
+        if (n >= 1 && n <= 30) rows.juz.push(searchResultButton('Juz ' + n, 'Open Juz ' + n, '/juz/' + n, 'J' + n));
+      }
+      const pageMatch = q.match(/^(?:page|pg)\s*(\d{1,3})$/) || q.match(/^(\d{1,3})\s*page$/);
+      if (pageMatch) {
+        const n = Number(pageMatch[1]);
+        if (n >= 1 && n <= MAX_PAGES) rows.pages.push(searchResultButton('Page ' + n, 'Open Quran page ' + n, '/page/' + n, 'P' + n));
+      }
+      if (numericQuery) {
+        const n = Number(q);
+        if (n >= 1 && n <= MAX_PAGES) rows.pages.push(searchResultButton('Page ' + n, 'Open Quran page ' + n, '/page/' + n, 'P' + n));
+      }
+      const ayahMatch = q.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
+      if (ayahMatch) {
+        const surah = Number(ayahMatch[1]), ayah = Number(ayahMatch[2]);
+        const chapter = chaptersData.find(ch => Number(ch.id) === surah);
+        if (chapter && ayah >= 1 && ayah <= chapter.verses_count) {
+          rows.reference.push(searchResultButton(chapter.name_simple + ' ' + surah + ':' + ayah, 'Open ayah ' + surah + ':' + ayah, '/' + surah + '/' + ayah, '۞', chapter.name_arabic));
+        }
+      }
+      return rows;
+    }
+
+    async function runGlobalTextSearch(query, requestId) {
+      const container = document.getElementById("globalSearchResults");
+      if (!container || query.length < 2) return;
+      try {
+        const params = new URLSearchParams({ q: query, size: "10", page: "1", language: "en" });
+        const response = await fetch(API_BASE + "/search?" + params.toString());
+        if (!response.ok) throw new Error("Search service unavailable");
+        const data = await response.json();
+        if (requestId !== globalSearchRequest || document.getElementById("globalSearchPopup")?.classList.contains("hidden")) return;
+        const results = data.search?.results || data.search?.verses || data.result?.verses || data.results || data.verses || [];
+        const verseRows = results.slice(0, 10).map(item => {
+          const key = item.verse_key || item.verseKey || item.key || "";
+          const parts = String(key).split(":").map(Number);
+          if (parts.length !== 2 || !parts.every(Number.isFinite)) return "";
+          const chapter = chaptersData.find(ch => Number(ch.id) === parts[0]);
+          const translations = Array.isArray(item.translations) ? item.translations.map(t => t.text || "").join(" ") : "";
+          const preview = item.text || item.text_uthmani || item.text_uthmani_simple || translations || "Open matching ayah";
+          return searchResultButton((chapter?.name_simple || 'Surah ' + parts[0]) + ' ' + key, preview.replace(/<[^>]*>/g, '').slice(0, 170), '/' + parts[0] + '/' + parts[1], '۞', item.text_uthmani || item.text || "");
+        }).filter(Boolean);
+        if (verseRows.length) {
+          container.insertAdjacentHTML("beforeend", addSearchSection("Quran matches", verseRows));
+        } else if (!container.querySelector(".search-result")) {
+          container.insertAdjacentHTML("beforeend", '<p class="text-xs theme-text-muted text-center py-4">No matching ayahs found.</p>');
+        }
+      } catch (error) {
+        if (requestId !== globalSearchRequest) return;
+        if (!container.querySelector(".search-result")) {
+          container.insertAdjacentHTML("beforeend", '<p class="text-xs theme-text-muted text-center py-3">Text search is temporarily unavailable. You can still search Surahs, Juz, pages, and ayah references.</p>');
+        }
+      }
+    }
+
+    function submitGlobalSearch(query) {
+      const value = String(query || "").trim();
+      if (!value) return;
+      closeGlobalSearch();
+      setCurrentRoute("/search?query=" + encodeURIComponent(value));
+    }
+
+    let searchPageRequestId = 0;
+    async function renderSearchPage(query, page = 1) {
+      const app = document.getElementById("app");
+      const value = String(query || "").trim().slice(0, 250);
+      const safePage = Math.max(1, Number(page) || 1);
+      updateDiscordEmbed({ title: value ? "Search: " + value : "Search the Quran", description: "Search Quranic Arabic and translations in Mishkat.", path: "search?query=" + encodeURIComponent(value) });
+      app.innerHTML = `
+        <section class="max-w-4xl mx-auto w-full">
+          <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div><h1 class="text-xl sm:text-2xl font-extrabold">Search the Quran</h1><p class="theme-text-muted text-xs mt-1">Find ayahs by Arabic words, phrases, or translation.</p></div>
+              <span class="theme-accent-text text-2xl" aria-hidden="true">⌕</span>
+            </div>
+            <form class="flex gap-2" onsubmit="event.preventDefault();submitSearchPageForm()">
+              <input id="searchPageInput" type="search" maxlength="250" autocomplete="off" value="${escapeHtml(value)}" placeholder="Search Arabic or translation…" class="flex-1 min-w-0 theme-inner border rounded-xl px-3 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+              <button type="submit" class="custom-btn-primary rounded-xl px-4 py-2 text-sm font-bold">Search</button>
+            </form>
+          </div>
+          <div id="searchPageResults" class="space-y-3">
+            ${value ? '<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Searching the Quran…</div>' : '<div class="theme-card border rounded-xl p-8 text-center"><div class="text-3xl mb-2 theme-accent-text">⌕</div><p class="font-semibold">What are you looking for?</p><p class="theme-text-muted text-xs mt-1">Enter an Arabic word, phrase, or translation above.</p></div>'}
+          </div>
+        </section>
+      `;
+      window.scrollTo(0, 0);
+      if (value && /^\d+$/.test(value)) {
+        const local = getLocalSearchMatches(value);
+        const sections = addSearchSection('Surahs', local.surahs) + addSearchSection('Juz', local.juz) + addSearchSection('Pages', local.pages);
+        const results = document.getElementById('searchPageResults');
+        if (results) results.innerHTML = sections || '<div class="theme-card border rounded-xl p-6 text-center text-sm theme-text-muted">No navigation matches found.</div>';
+      } else if (value) {
+        await performSearchPageQuery(value, safePage);
+      }
+      const input = document.getElementById("searchPageInput");
+      if (input) input.addEventListener("keydown", event => {
+        if (event.key === "Enter") { event.preventDefault(); submitSearchPageForm(); }
+      });
+    }
+
+    function submitSearchPageForm() {
+      const input = document.getElementById("searchPageInput");
+      submitGlobalSearch(input ? input.value : "");
+    }
+
+    async function performSearchPageQuery(query, page) {
+      const requestId = ++searchPageRequestId;
+      const container = document.getElementById("searchPageResults");
+      if (!container) return;
+      try {
+        const params = new URLSearchParams({ q: query, size: "20", page: String(page), language: "en" });
+        const response = await fetch(API_BASE + "/search?" + params.toString());
+        if (!response.ok) throw new Error("Search service returned HTTP " + response.status);
+        const data = await response.json();
+        if (requestId !== searchPageRequestId) return;
+        const search = data.search || data.result || data;
+        const rawResults = search.results || search.verses || data.result?.verses || data.results || data.verses || [];
+        const matches = rawResults.map(item => {
+          const rawKey = item.verse_key || item.verseKey || item.key || "";
+          const key = typeof rawKey === "string" ? rawKey : (rawKey && typeof rawKey === "object" ? String(rawKey.verse_key || rawKey.verseKey || "") : String(rawKey));
+          return { key, item };
+        }).filter(entry => /^\d{1,3}:\d{1,3}$/.test(entry.key));
+        if (!matches.length) {
+          container.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><div class="text-3xl mb-2">⌕</div><p class="font-semibold">No matching ayahs found</p><p class="theme-text-muted text-xs mt-1">Try another spelling, Arabic phrase, or translation.</p></div>';
+          return;
+        }
+        const surahIds = [...new Set(matches.map(entry => Number(entry.key.split(":")[0])))];
+        const [verseGroups, translationGroups] = await Promise.all([
+          Promise.all(surahIds.map(id => fetchChapterVerses(id))),
+          Promise.all(surahIds.map(id => fetchSurahTranslation(id)))
+        ]);
+        if (requestId !== searchPageRequestId) return;
+        const versesByKey = new Map();
+        verseGroups.flat().forEach(verse => versesByKey.set(verse.verse_key, verse));
+        const translationsBySurah = new Map(surahIds.map((id, index) => [id, translationGroups[index]]));
+        const orderedVerses = matches.map(entry => versesByKey.get(entry.key)).filter(Boolean);
+        const translationMap = {};
+        orderedVerses.forEach(verse => {
+          const [surahId, ayahNum] = verse.verse_key.split(":").map(Number);
+          const source = translationsBySurah.get(surahId) || {};
+          translationMap[verse.verse_key] = source[ayahNum] || "";
+        });
+        const pagination = data.pagination || search.pagination || {};
+        const total = Number(search.total_pages || pagination.total_pages || 0);
+        const totalRecords = Number(search.total_records || pagination.total_records || matches.length);
+        const encodedQuery = encodeURIComponent(query).replace(/'/g, "%27");
+        const previous = page > 1 ? `<button type="button" onclick="setCurrentRoute('/search?query=${encodedQuery}&page=${page - 1}')" class="theme-card border rounded-lg px-3 py-2 text-xs font-semibold">← Previous</button>` : '<span></span>';
+        const next = total && page < total ? `<button type="button" onclick="setCurrentRoute('/search?query=${encodedQuery}&page=${page + 1}')" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-semibold">Next →</button>` : '<span></span>';
+        container.innerHTML = '<div class="flex items-center justify-between gap-3 px-1"><p class="text-xs theme-text-muted">' + totalRecords + ' matching ayahs</p><p class="text-xs theme-text-muted">Page ' + page + (total ? ' of ' + total : '') + '</p></div>' +
+          (orderedVerses.length ? renderVerseByVerse(orderedVerses, translationMap) : '<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Matching ayahs could not be loaded.</div>') +
+          '<div class="flex items-center justify-between gap-3 pt-2">' + previous + next + '</div>';
+      } catch (error) {
+        if (requestId !== searchPageRequestId) return;
+        console.error("Search page failed:", error);
+        container.innerHTML = '<div class="theme-card border rounded-xl p-6 text-center"><p class="font-semibold text-red-400">Search is temporarily unavailable</p><p class="theme-text-muted text-xs mt-2">The Quran search service could not be reached. Please try again in a moment.</p></div>';
+      }
+    }
+
+    function renderGlobalSearchResults(query) {
+      const container = document.getElementById("globalSearchResults");
+      if (!container) return;
+      clearTimeout(globalSearchTimer);
+      const requestId = ++globalSearchRequest;
+      const raw = String(query || "").trim();
+      if (!raw) {
+        container.innerHTML = '<p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>';
+        return;
+      }
+      const local = getLocalSearchMatches(raw);
+      container.innerHTML =
+        addSearchSection("Ayah reference", local.reference) +
+        addSearchSection("Surahs", local.surahs) +
+        addSearchSection("Juz", local.juz) +
+        addSearchSection("Pages", local.pages) +
+        (raw.length >= 2 ? '<div class="px-2 pt-3 pb-1 text-3xs font-bold uppercase tracking-wider theme-text-muted">Quran text & translations</div><p class="text-xs theme-text-muted px-2 pb-3">Searching Arabic and translation text…</p>' : '');
+      if (raw.length >= 2 && !/^\d+$/.test(raw)) {
+        globalSearchTimer = setTimeout(() => runGlobalTextSearch(raw, requestId), 280);
+      } else if (!container.innerHTML.trim()) {
+        container.innerHTML = '<p class="text-xs theme-text-muted text-center py-5">No matches found.</p>';
+      }
+    }
+
+    document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openGlobalSearch();
+      }
+      if (event.key === "Escape") closeGlobalSearch();
+    });
+
     function toggleSettingsPopup(show) {
       const popup = document.getElementById("settingsPopup");
       if (!popup) return;
@@ -2318,6 +3065,11 @@
         if (fontSelect) fontSelect.value = localStorage.getItem("quran_font") || "indopak";
         const layoutSelect = document.getElementById("pageLayoutSelect");
         if (layoutSelect) layoutSelect.value = pageLayout;
+        const themeSelect = document.getElementById("themeSelect");
+        if (themeSelect) themeSelect.value = currentTheme;
+        const accentSelect = document.getElementById("accentSelect");
+        if (accentSelect) accentSelect.value = currentAccent;
+        updateTimeTrackerDisplay();
       }
     }
 
@@ -2434,6 +3186,8 @@
               <button type="button" onclick="setAudioStartVerse('${verseKey}')" class="ayah-action-button">📍 Start range</button>
               <button type="button" onclick="setAudioEndVerse('${verseKey}')" class="ayah-action-button">🏁 End range</button>
               <button type="button" onclick="copyVerseText('${copyText}')" class="ayah-action-button">📋 Copy</button>
+              <button type="button" onclick="shareMishkatVerse('${verseKey}')" class="ayah-action-button">↗ Share link</button>
+              <button type="button" onclick="saveBookmark('${verseKey}')" class="ayah-action-button">🔖 Bookmark</button>
               <button type="button" onclick="toggleTafsir('${verseKey}')" class="ayah-action-button">📖 Tafsir</button>
             </div>
           </div>`;
@@ -2706,7 +3460,7 @@
             const verseKey = entry.target.getAttribute('data-verse-key');
             if (verseKey) {
               lastActiveVerseKey = verseKey;
-              const currentPath = window.location.hash.replace('#', '').split('?')[0];
+              const currentPath = getCurrentRoute().split('?')[0];
               localStorage.setItem(`last_verse_${currentPath}`, verseKey);
             }
           }
@@ -2731,7 +3485,7 @@
 
     function saveExactScrollPosition() {
       if (restoringExactScroll) return;
-      const currentPath = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      const currentPath = getCurrentRoute().split("?")[0] || "/";
       try { localStorage.setItem(`scroll_position_${currentPath}`, String(Math.max(0, window.scrollY))); } catch (error) {}
     }
 
@@ -2748,7 +3502,7 @@
     window.addEventListener("beforeunload", saveExactScrollPosition);
 
     function restoreScrollPosition() {
-      const currentPath = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      const currentPath = getCurrentRoute().split("?")[0] || "/";
       let exactPosition = null;
       try {
         const saved = localStorage.getItem(`scroll_position_${currentPath}`);
@@ -2855,6 +3609,64 @@
     }
 
     const tafsirCache = {};
+
+    let surahInfoCache = null;
+
+    async function showSurahInfo(surahId) {
+      let overlay = document.getElementById("surahInfoOverlay");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "surahInfoOverlay";
+        overlay.className = "fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6";
+        overlay.innerHTML = `
+          <section class="theme-card border rounded-2xl shadow-2xl w-full max-w-3xl max-h-full flex flex-col" role="dialog" aria-modal="true" aria-labelledby="surahInfoTitle">
+            <header class="p-4 sm:p-5 border-b theme-inner flex items-center justify-between gap-3">
+              <div><h2 id="surahInfoTitle" class="font-bold text-lg theme-accent-text">Surah information</h2><p id="surahInfoSubtitle" class="text-xs theme-text-muted mt-1"></p></div>
+              <button type="button" onclick="closeSurahInfo()" class="theme-inner border rounded-lg px-3 py-1.5" aria-label="Close surah information">✕</button>
+            </header>
+            <div id="surahInfoContent" class="p-4 sm:p-6 overflow-y-auto text-sm"></div>
+          </section>`;
+        overlay.addEventListener("click", event => { if (event.target === overlay) closeSurahInfo(); });
+        document.body.appendChild(overlay);
+      }
+      const meta = chaptersData.find(chapter => chapter.id === Number(surahId));
+      document.getElementById("surahInfoTitle").textContent = meta ? meta.name_simple : "Surah information";
+      document.getElementById("surahInfoSubtitle").textContent = meta ? `Surah ${surahId} • ${meta.verses_count} Verses` : "";
+      const content = document.getElementById("surahInfoContent");
+      content.innerHTML = '<p class="theme-text-muted">Loading surah information...</p>';
+      overlay.classList.remove("hidden");
+      try {
+        if (!surahInfoCache) {
+          const response = await fetch("surah-info-en.json");
+          if (!response.ok) throw new Error("Could not load surah information");
+          surahInfoCache = await response.json();
+        }
+        const info = surahInfoCache[String(surahId)];
+        content.innerHTML = info && info.text ? info.text : '<p>Information is not available for this Surah.</p>';
+
+        content.querySelectorAll("a[href]").forEach(anchor => {
+          const href = anchor.getAttribute("href") || "";
+          const rangeMatch = href.match(/^\/?(\d+)\/(\d+)-(\d+)\/?(?:([?#].*))?$/);
+          if (rangeMatch) {
+            anchor.setAttribute("href", `/${rangeMatch[1]}:${rangeMatch[2]}-${rangeMatch[3]}${rangeMatch[4] || ""}`);
+            return;
+          }
+
+          const match = href.match(/^\/?(\d+)\/(\d+)\/?(?:([?#].*))?$/);
+          if (match) {
+            anchor.setAttribute("href", `#/${match[1]}/${match[2]}${match[3] || ""}`);
+          }
+        });
+      } catch (error) {
+        console.error("Surah info error:", error);
+        content.innerHTML = '<p>Could not load surah information. Please check your connection and try again.</p>';
+      }
+    }
+
+    function closeSurahInfo() {
+      const overlay = document.getElementById("surahInfoOverlay");
+      if (overlay) overlay.classList.add("hidden");
+    }
 
     function closeTafsirPopup() {
       const popup = document.getElementById("tafsirPopup");
@@ -3334,7 +4146,7 @@
     function changeDisplayMode(newMode) {
       if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
       closeAyahActionPanel();
-      const rawHash = window.location.hash.replace(/^#/, "") || "/";
+      const rawHash = getCurrentRoute();
       const [pathPart, queryPart] = rawHash.split("?");
       const params = new URLSearchParams(queryPart || "");
 
@@ -3363,7 +4175,7 @@
         const first = Math.floor((page - 1) / 2) * 2 + 1;
         displayMode = "mushaf";
         document.body.classList.add("mushaf-mode-active");
-        window.location.hash = `#/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`;
+        setCurrentRoute(`/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`);
         return;
       }
 
@@ -3375,7 +4187,7 @@
         params.delete("mode");
         if (newMode !== "verse") params.set("mode", newMode);
         const query = params.toString();
-        window.location.hash = `#/page/${page}${query ? "?" + query : ""}`;
+        setCurrentRoute(`/page/${page}${query ? "?" + query : ""}`);
         return;
       }
 
@@ -3384,7 +4196,7 @@
       params.delete("mode");
       if (newMode !== "verse") params.set("mode", newMode);
       const query = params.toString();
-      window.location.hash = `#${pathPart}${query ? "?" + query : ""}`;
+      setCurrentRoute(`${pathPart}${query ? "?" + query : ""}`);
     }
 
     function navigate(path) {
@@ -3410,43 +4222,62 @@
         }
         page = Math.max(1, Math.min(MAX_PAGES, page));
         const first = Math.floor((page - 1) / 2) * 2 + 1;
-        window.location.hash = `#/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`;
+        setCurrentRoute(`/mushaf/${first}-${Math.min(first + 1, MAX_PAGES)}`);
         return;
       }
 
       if (displayMode && displayMode !== 'verse') params.set('mode', displayMode);
       const queryString = params.toString();
-      window.location.hash = queryString ? `${pathPart}?${queryString}` : pathPart;
+      setCurrentRoute(queryString ? `${pathPart}?${queryString}` : pathPart);
     }
 
+    window.addEventListener("popstate", () => router());
     window.addEventListener("hashchange", () => router());
 
     async function router() {
       const app = document.getElementById("app");
       try {
-        const rawHash = window.location.hash.replace('#', '') || '/';
+        const rawHash = getCurrentRoute() || '/';
         const [hash, queryPart] = rawHash.split('?');
         const urlParams = new URLSearchParams(queryPart || '');
-
+        document.body.classList.toggle("thanks-page", hash === "/thanks/" || hash === "/thanks");
+        if (hash === "/thanks/" || hash === "/thanks") {
+          renderQulThanksPage();
+          return;
+        }
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
         if (hash.startsWith("/mushaf/")) {
           const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
           const page = match ? Number(match[1]) : 1;
           displayMode = "verse";
           urlParams.delete("mode");
-          window.location.hash = `#/page/${Math.max(1, Math.min(MAX_PAGES, page))}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
+          setCurrentRoute(`/page/${Math.max(1, Math.min(MAX_PAGES, page))}${urlParams.toString() ? "?" + urlParams.toString() : ""}`);
           return;
         }
         if (displayMode === "mushaf") {
           displayMode = "verse";
           urlParams.delete("mode");
-          window.location.hash = `#${hash}${urlParams.toString() ? "?" + urlParams.toString() : ""}`;
+          setCurrentRoute(`${hash}${urlParams.toString() ? "?" + urlParams.toString() : ""}`);
           return;
         }
         document.body.classList.remove("mushaf-mode-active");
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
+        if (hash === "/bookmarks" || hash === "/bookmarks/") {
+          resetNavControls();
+          renderBookmarksPage();
+          return;
+        }
+        if (hash === "/search" || hash === "/search/") {
+          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          else await loadWordData();
+          populateEveryAyahQariDropdown();
+          resetNavControls();
+          await renderSearchPage(urlParams.get("query") || "", Number(urlParams.get("page") || 1));
+          return;
+        }
         if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
           if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
@@ -3460,6 +4291,7 @@
           setNavMode('surah');
           renderHome();
         } else if (hash.startsWith("/juz/")) {
+          await loadJuzMappings();
           setNavMode('juz');
           const juzId = parseInt(hash.split("/")[2]);
           if (juzId >= 1 && juzId <= 30) {
@@ -3864,7 +4696,7 @@
       const app = document.getElementById("app");
       if (!app) return;
 
-      const hash = (window.location.hash.replace(/^#/, "").split("?")[0] || "/");
+      const hash = (getCurrentRoute().split("?")[0] || "/");
       const parts = hash.split("/").filter(Boolean);
       let nextLabel = "";
       let nextTarget = "";
@@ -3963,18 +4795,188 @@
       app.appendChild(footer);
     }
 
+    const SURAH_NAME_GLYPHS = [0xFC45, 0xFC46, 0xFC47, 0xFC4A, 0xFC4B, 0xFC4E, 0xFC4F, 0xFC51, 0xFC52, 0xFC53, 0xFC55, 0xFC56, 0xFC58, 0xFC5A, 0xFC5B, 0xFC5C, 0xFC5D, 0xFC5E, 0xFC61, 0xFC62, 0xFC64, 0xFB51, 0xFB52, 0xFB54, 0xFB55, 0xFB57, 0xFB58, 0xFB5A, 0xFB5B, 0xFB5D, 0xFB5E, 0xFB60, 0xFB61, 0xFB63, 0xFB64, 0xFB66, 0xFB67, 0xFB69, 0xFB6A, 0xFB6C, 0xFB6D, 0xFB6F, 0xFB70, 0xFB72, 0xFB73, 0xFB75, 0xFB76, 0xFB78, 0xFB79, 0xFB7B, 0xFB7C, 0xFB7E, 0xFB7F, 0xFB81, 0xFB82, 0xFB84, 0xFB85, 0xFB87, 0xFB88, 0xFB8A, 0xFB8B, 0xFB8D, 0xFB8E, 0xFB90, 0xFB91, 0xFB93, 0xFB94, 0xFB96, 0xFB97, 0xFB99, 0xFB9A, 0xFB9C, 0xFB9D, 0xFB9F, 0xFBA0, 0xFBA2, 0xFBA3, 0xFBA5, 0xFBA6, 0xFBA8, 0xFBA9, 0xFBAB, 0xFBAC, 0xFBAE, 0xFBAF, 0xFBB1, 0xFBB2, 0xFBB4, 0xFBB5, 0xFBB7, 0xFBB8, 0xFBBA, 0xFBBB, 0xFBBD, 0xFBBE, 0xFBC0, 0xFBC1, 0xFBD3, 0xFBD4, 0xFBD6, 0xFBD7, 0xFBD9, 0xFBDA, 0xFBDC, 0xFBDD, 0xFBDF, 0xFBE0, 0xFBE2, 0xFBE3, 0xFBE5, 0xFBE6, 0xFBE8, 0xFBE9, 0xFBEB];
+
+    function getSurahNameGlyph(surahNumber) {
+      const codePoint = SURAH_NAME_GLYPHS[Number(surahNumber) - 1];
+      return codePoint ? String.fromCodePoint(codePoint) : "";
+    }
+
+
+    const BOOKMARKS_STORAGE_KEY = "quran_bookmarks_v1";
+    const BOOKMARK_GROUPS_KEY = "quran_bookmark_groups_v1";
+    let activeBookmarkGroup = "All Bookmarks";
+
+    function getBookmarks() {
+      try {
+        const value = JSON.parse(localStorage.getItem(BOOKMARKS_STORAGE_KEY) || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveBookmarks(items) {
+      localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function getBookmarkGroups() {
+      try {
+        const value = JSON.parse(localStorage.getItem(BOOKMARK_GROUPS_KEY) || '["Favorites","Reflection","Memorize Later"]');
+        return Array.isArray(value) ? value : ["Favorites","Reflection","Memorize Later"];
+      } catch (error) {
+        return ["Favorites","Reflection","Memorize Later"];
+      }
+    }
+
+    function saveBookmarkGroups(groups) {
+      localStorage.setItem(BOOKMARK_GROUPS_KEY, JSON.stringify(groups));
+    }
+
+    function saveBookmark(verseKey) {
+      const existing = getBookmarks();
+      if (existing.some(item => item.key === verseKey)) {
+        showToast("Already bookmarked", "🔖");
+        return;
+      }
+      const groups = getBookmarkGroups();
+      const group = window.prompt("Save to which collection?\\n" + groups.join(", "), "Favorites");
+      if (group === null) return;
+      const selectedGroup = group.trim() || "Favorites";
+      if (!groups.includes(selectedGroup)) {
+        groups.push(selectedGroup);
+        saveBookmarkGroups(groups);
+      }
+      existing.push({key:verseKey,group:selectedGroup,note:"",date:Date.now()});
+      saveBookmarks(existing);
+      showToast("Ayah bookmarked!", "🔖");
+    }
+
+    function removeBookmark(verseKey) {
+      if (!window.confirm("Delete this bookmarked ayah?")) return;
+      saveBookmarks(getBookmarks().filter(item => item.key !== verseKey));
+      renderBookmarksPage();
+      showToast("Bookmark deleted", "🗑️");
+    }
+
+    function deleteAllBookmarks() {
+      const bookmarks = getBookmarks();
+      if (!bookmarks.length) return;
+      if (!window.confirm("Delete all " + bookmarks.length + " bookmarks from every collection? This cannot be undone.")) return;
+      saveBookmarks([]);
+      renderBookmarksPage();
+      showToast("All bookmarks deleted", "🗑️");
+    }
+
+    function deleteBookmarkCollection(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      if (!getBookmarkGroups().includes(name)) return;
+      const count = getBookmarks().filter(item => item.group === name).length;
+      if (!window.confirm('Delete the "' + name + '" collection and its ' + count + ' bookmarked ayah' + (count === 1 ? '' : 's') + '? This cannot be undone.')) return;
+      saveBookmarkGroups(getBookmarkGroups().filter(group => group !== name));
+      saveBookmarks(getBookmarks().filter(item => item.group !== name));
+      if (activeBookmarkGroup === name) activeBookmarkGroup = "All Bookmarks";
+      renderBookmarksPage();
+      showToast("Collection deleted", "🗑️");
+    }
+
+    function editBookmark(verseKey) {
+      const item = getBookmarks().find(entry => entry.key === verseKey);
+      if (!item) return;
+      const groups = getBookmarkGroups();
+      const group = window.prompt("Collection name:", item.group || "Favorites");
+      if (group === null) return;
+      const note = window.prompt("Note for " + verseKey + " (leave blank for none):", item.note || "");
+      if (note === null) return;
+      const nextGroup = group.trim() || "Favorites";
+      if (!groups.includes(nextGroup)) {
+        groups.push(nextGroup);
+        saveBookmarkGroups(groups);
+      }
+      item.group = nextGroup;
+      item.note = note.trim();
+      saveBookmarks(getBookmarks());
+      renderBookmarksPage();
+    }
+
+    function addBookmarkCollection() {
+      const name = window.prompt("Name your new collection:");
+      if (!name || !name.trim()) return;
+      const groups = getBookmarkGroups();
+      const cleanName = name.trim();
+      if (cleanName === "All Bookmarks" || groups.includes(cleanName)) {
+        showToast("That collection already exists", "ℹ️");
+        return;
+      }
+      groups.push(cleanName);
+      saveBookmarkGroups(groups);
+      activeBookmarkGroup = cleanName;
+      renderBookmarksPage();
+    }
+
+    function openBookmarkedVerse(verseKey) {
+      const [surah, ayah] = verseKey.split(":").map(Number);
+      closeAyahActionPanel();
+      navigate(surah + "/" + ayah);
+      window.setTimeout(() => {
+        const target = document.getElementById("verse-" + verseKey);
+        if (target) {
+          target.scrollIntoView({behavior:"smooth",block:"center"});
+          target.classList.add("bookmark-open-highlight");
+          window.setTimeout(() => target.classList.remove("bookmark-open-highlight"), 1800);
+        }
+      }, 650);
+    }
+
+    function renderBookmarksPage() {
+      const app = document.getElementById("app");
+      const bookmarks = getBookmarks();
+      const groups = getBookmarkGroups();
+      const filtered = activeBookmarkGroup === "All Bookmarks" ? bookmarks : bookmarks.filter(item => item.group === activeBookmarkGroup);
+      const groupButtons = ["All Bookmarks"].concat(groups).map(group => {
+        const count = group === "All Bookmarks" ? bookmarks.length : bookmarks.filter(item => item.group === group).length;
+        const active = activeBookmarkGroup === group;
+        const selectButton = `<button type="button" onclick="activeBookmarkGroup = decodeURIComponent('${encodeURIComponent(group)}');renderBookmarksPage()" class="px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap ${active ? 'theme-accent-text' : 'theme-text-muted theme-card'}" style="border-color:${active ? 'var(--accent)' : 'var(--border-color)'}">${escapeHtml(group)} <span class="opacity-60">(${count})</span></button>`;
+        const deleteButton = group === "All Bookmarks" ? "" : `<button type="button" onclick="deleteBookmarkCollection(decodeURIComponent('${encodeURIComponent(group)}'))" class="px-2 py-2 rounded-lg border text-xs theme-text-muted" style="border-color:var(--border-color)" title="Delete collection" aria-label="Delete collection">🗑</button>`;
+        return '<div class="inline-flex items-center gap-1">' + selectButton + deleteButton + '</div>';
+      }).join("");
+      const cards = filtered.map(item => {
+        const label = item.key.split(":");
+        return '<article class="theme-card border rounded-xl p-4 space-y-2"><div class="flex items-center justify-between gap-3"><button type="button" onclick="openBookmarkedVerse(\'' + item.key + '\')" class="theme-accent-text font-bold text-sm hover:underline">' + escapeHtml(item.key) + '</button><span class="theme-text-muted text-2xs">' + escapeHtml(item.group || "Favorites") + '</span></div>' +
+          (item.note ? '<p class="text-sm theme-text-muted">' + escapeHtml(item.note) + '</p>' : '') +
+          '<div class="flex flex-wrap gap-2"><button type="button" onclick="openBookmarkedVerse(\'' + item.key + '\')" class="ayah-action-button">Open ayah ↗</button><button type="button" onclick="editBookmark(\'' + item.key + '\')" class="ayah-action-button">Edit</button><button type="button" onclick="removeBookmark(\'' + item.key + '\')" class="ayah-action-button">Delete</button></div></article>';
+      }).join("");
+      app.innerHTML = '<section class="max-w-3xl mx-auto space-y-4"><div class="flex items-center justify-between gap-3 flex-wrap"><div><h1 class="text-2xl font-bold">🔖 Bookmarks</h1><p class="theme-text-muted text-xs mt-1">Your saved ayahs and personal notes.</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="addBookmarkCollection()" class="ayah-action-button">＋ New collection</button>' + (bookmarks.length ? '<button type="button" onclick="deleteAllBookmarks()" class="ayah-action-button">🗑 Delete all</button>' : '') + '</div></div><div class="flex flex-wrap gap-2">' + groupButtons + '</div>' +
+        (cards || '<div class="theme-card border rounded-xl p-8 text-center"><div class="text-3xl mb-2">🔖</div><p class="font-semibold">No bookmarks here yet</p><p class="theme-text-muted text-xs mt-1">Save an ayah while reading and it will appear here.</p></div>') + '</section>';
+      window.scrollTo(0,0);
+    }
+
     function renderHome() {
       const app = document.getElementById("app");
-      updateDiscordEmbed({ title: "The Noble Quran - Indo-Pak Reader", description: "Browse and read the Noble Quran in 15-line Indo-Pak script.", path: "" });
+      updateDiscordEmbed({ title: "Mishkat Quran — Read & Listen", description: "Browse and read the Quran in Mishkat with Indo-Pak script.", path: "" });
       currentLoadedVerses = [];
       app.innerHTML = `
         <div class="mb-6 text-center max-w-2xl mx-auto py-2 space-y-1">
-          <h1 class="text-2xl sm:text-3xl font-extrabold">The Noble Quran</h1>
+          <h1 class="text-2xl sm:text-3xl font-extrabold">Mishkat Quran</h1>
           <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
+        <div class="theme-card border rounded-xl p-3 mb-5 flex items-center gap-3" style="border-color:var(--accent-subtle);">
+          <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
+          <input id="homeSurahSearch" type="search" autocomplete="off" onfocus="openGlobalSearch()" onclick="openGlobalSearch()" readonly placeholder="Search the Quran…" class="w-full min-w-0 bg-transparent outline-none text-sm theme-text-muted" />
+          <span class="search-shortcut hidden sm:inline">Ctrl K</span>
+          <button type="button" onclick="openGlobalSearch()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold shrink-0">Search</button>
+        </div>
+        <a href="/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
+          <div class="min-w-0 text-left">
+            <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
+            <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">A thank-you to QUL</div>
+            <div class="theme-text-muted text-xs mt-1">Discover the people and resources that helped make this project possible.</div>
+          </div>
+          <span class="theme-accent-text text-xl flex-shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
+        <div id="homeSurahGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
-            <a href="#/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]">
+            <a href="/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]" data-surah-search="${escapeHtml((c.name_simple + " " + c.id + " " + c.name_arabic).toLowerCase())}">
               <div class="flex items-center space-x-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg theme-inner border flex-shrink-0 flex items-center justify-center text-2xs font-bold theme-accent-text group-hover:bg-[var(--accent)] group-hover:text-[var(--accent-contrast)] transition">${c.id}</div>
                 <div class="min-w-0">
@@ -3982,7 +4984,7 @@
                   <div class="text-3xs theme-text-muted">${c.verses_count} Verses</div>
                 </div>
               </div>
-              <div class="surah-name-font text-base sm:text-lg shrink-0 text-right" aria-label="${escapeHtml(c.name_simple)}">surah${String(c.id).padStart(3, "0")}</div>
+              <div class="surah-name-font text-base sm:text-lg shrink-0 text-right" aria-label="${escapeHtml(c.name_simple)}">${getSurahNameGlyph(c.id)}</div>
             </a>
           `).join("")}
         </div>
@@ -3996,6 +4998,7 @@
       showLoading(`Loading Surah ${surahMeta.name_simple}...`);
       const [verses, translations] = await Promise.all([fetchChapterVerses(surahId), fetchSurahTranslation(surahId)]);
       currentLoadedVerses = verses;
+      updateReadingStreak();
 
       if (displayMode === "mushaf") {
         app.innerHTML = renderMushafModeForVerses(verses);
@@ -4008,9 +5011,12 @@
       app.innerHTML = `
         <div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center relative">
           <h1 class="text-2xl sm:text-3xl font-extrabold">${surahMeta.name_simple}</h1>
-          <p class="theme-accent-text font-medium text-2xs sm:text-xs">${surahMeta.translated_name.name} • ${surahMeta.verses_count} Verses</p>
-          <div class="surah-name-font text-2xl sm:text-3xl pt-1" aria-label="${escapeHtml(surahMeta.name_simple)}">surah${String(surahId).padStart(3, "0")}</div>
-          ${surahId !== 1 && surahId !== 9 ? `<div class="mt-4 font-indopak text-xl sm:text-2xl theme-accent-text border-t theme-inner pt-3 w-full max-w-sm mx-auto" dir="rtl">${BISMILLAH_ARABIC}</div>` : ''}
+          <p class="theme-accent-text font-semibold text-sm sm:text-base">${surahMeta.name_simple} • ${surahMeta.verses_count} Verses</p>
+          ${displayMode !== "reading-arabic" ? `<div class="surah-name-font text-2xl sm:text-3xl pt-1" aria-label="${escapeHtml(surahMeta.name_simple)}">${getSurahNameGlyph(surahId)}</div>` : ""}
+          ${displayMode !== "reading-arabic" && surahId !== 1 && surahId !== 9 ? `<div class="mt-3 w-full max-w-sm mx-auto border-t theme-inner pt-3">
+            <div class="verse-mode-basmala-glyph" dir="rtl">﷽</div>
+          </div>` : ''}
+          ${displayMode !== "reading-arabic" ? `<button type="button" class="surah-info-button" onclick="showSurahInfo(${surahId})">Surah info</button>` : ''}
         </div>
         ${renderContent(verses, translations)}
       `;
@@ -4074,14 +5080,15 @@
 
         html += `
           <div class="mb-8">
-            <div class="theme-card border rounded-xl p-3 sm:p-4 mb-4 flex items-center justify-between">
-              <div>
-                <h2 class="text-sm sm:text-base font-bold">${surahMeta.id}. Surah ${surahMeta.name_simple}</h2>
-                <span class="text-3xs theme-text-muted">${surahMeta.translated_name.name}</span>
-              </div>
-              <div class="font-indopak text-xl sm:text-2xl theme-accent-text" dir="rtl">${surahMeta.name_arabic}</div>
+            <div class="theme-card border rounded-xl p-3 sm:p-4 mb-4 text-center">
+              <h2 class="text-base sm:text-lg font-bold">${surahMeta.name_simple}</h2>
+              <p class="theme-accent-text font-semibold text-xs sm:text-sm">${surahMeta.name_simple} • ${surahMeta.verses_count} Verses</p>
+              <div class="surah-name-font text-2xl sm:text-3xl pt-1" aria-label="${escapeHtml(surahMeta.name_simple)}">${getSurahNameGlyph(sId)}</div>
+              ${showBismillah ? `<div class="mt-2 border-t theme-inner pt-2">
+                <div class="verse-mode-basmala-glyph" dir="rtl">﷽</div>
+              </div>` : ''}
+              <button type="button" class="surah-info-button" onclick="showSurahInfo(${sId})">Surah info</button>
             </div>
-            ${showBismillah ? `<div class="text-center font-indopak text-xl sm:text-2xl theme-accent-text py-2 mb-4 theme-inner rounded-xl border" dir="rtl">${BISMILLAH_ARABIC}</div>` : ''}
             ${renderContent(verses, translationResults[index])}
           </div>
         `;
@@ -4098,7 +5105,7 @@
       const startMeta = chaptersData.find(c => c.id === fromSurah);
       const endMeta = chaptersData.find(c => c.id === toSurah);
 
-      updateDiscordEmbed({ title: customHeaderTitle || `Range: ${startMeta.name_simple}`, description: `Reading range`, path: isJuzView ? window.location.hash.replace('#/', '') : `${fromSurah}:${fromAyah}` });
+      updateDiscordEmbed({ title: customHeaderTitle || `Range: ${startMeta.name_simple}`, description: `Reading range`, path: isJuzView ? getCurrentRoute().replace(/^\//, '') : `${fromSurah}:${fromAyah}` });
       showLoading(`Loading Surah ${fromSurah} (${fromSurah}:${fromAyah} to ${toSurah}:${toAyah})...`);
 
       app.innerHTML = displayMode === "mushaf" ? `
@@ -4135,14 +5142,15 @@
           const showBismillah = (sId !== 1 && sId !== 9) && (startFilter === 1);
           const surahSectionHtml = `
             <div class="mb-8">
-              <div class="theme-card border rounded-xl p-3 sm:p-4 mb-4 flex items-center justify-between">
-                <div>
-                  <h2 class="text-sm sm:text-base font-bold">${meta.id}. Surah ${meta.name_simple}</h2>
-                  <span class="text-3xs theme-text-muted">${meta.translated_name.name}</span>
-                </div>
-                <div class="font-indopak text-xl sm:text-2xl theme-accent-text" dir="rtl">${meta.name_arabic}</div>
+              <div class="theme-card border rounded-xl p-3 sm:p-4 mb-4 text-center">
+                <h2 class="text-base sm:text-lg font-bold">${meta.name_simple}</h2>
+                <p class="theme-accent-text font-semibold text-xs sm:text-sm">${meta.name_simple} • ${meta.verses_count} Verses</p>
+                <div class="surah-name-font text-2xl sm:text-3xl pt-1" aria-label="${escapeHtml(meta.name_simple)}">${getSurahNameGlyph(sId)}</div>
+                ${showBismillah ? `<div class="mt-2 border-t theme-inner pt-2">
+                  <div class="verse-mode-basmala-glyph" dir="rtl">﷽</div>
+                </div>` : ''}
+                <button type="button" class="surah-info-button" onclick="showSurahInfo(${sId})">Surah info</button>
               </div>
-              ${showBismillah ? `<div class="text-center font-indopak text-xl sm:text-2xl theme-accent-text py-2 mb-4 theme-inner rounded-xl border" dir="rtl">${BISMILLAH_ARABIC}</div>` : ''}
               ${renderContent(filtered, translations)}
             </div>
           `;
@@ -4289,7 +5297,7 @@
 
     async function loadJuzMappings() {
       try {
-        const response = await fetch("./juz_mappings.json");
+        const response = await fetch("./juz_mappings.json?v=2", { cache: "no-store" });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const mappings = await response.json();
         if (!mappings || Object.keys(mappings).length !== 30) {
@@ -4325,7 +5333,7 @@
         const surahNumber = Number(line.surah_number) || 1;
         if (allowedVerseKeys && !allowedVerseKeys.has(`${surahNumber}:1`)) return "";
         const surahMeta = chaptersData.find(chapter => Number(chapter.id) === surahNumber);
-        const surahName = `surah${String(surahNumber).padStart(3, "0")}`;
+        const surahName = getSurahNameGlyph(surahNumber);
         return `<div class="quran-common-surah-header" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}"><span class="quran-common-surah-header-frame" aria-hidden="true">header</span><span class="quran-common-surah-header-name">${surahName}</span></div>`;
       }
 
@@ -4373,12 +5381,15 @@
         lastAyahNumber === Number(lastSurah.verses_count) &&
         isAyahEndWord(lastWordText)
       );
-      // Highlight the line and the first word where each Juz begins.
-      const startsJuz = Boolean(
-        firstLineEntry &&
-        Number(firstLineEntry.word) === 1 &&
-        MUSHAF_PARA_STARTS.has(getMushafVerseKey(firstLineEntry))
-      );
+      // Highlight the complete layout line containing the first word of a Juz.
+      const startsJuz = data.some((wordText, index) => {
+        const entry = Number.isFinite(firstWordId) ? indopakWordById.get(firstWordId + index) : null;
+        return Boolean(
+          entry &&
+          Number(entry.word) === 1 &&
+          MUSHAF_PARA_STARTS.has(getMushafVerseKey(entry))
+        );
+      });
       const alignmentClass = [
         alignment === "justify" ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : "",
@@ -4628,7 +5639,7 @@
         const firstPage = mushafBookPages[mushafBookIndex] || 1;
         const secondPage = mushafBookPages[mushafBookIndex + 1] || Math.min(firstPage + 1, MAX_PAGES);
         const route = `#/mushaf/${firstPage}-${secondPage}`;
-        window.history.replaceState(null, "", window.location.pathname + window.location.search + route);
+        setCurrentRoute(route, true);
       }, 620);
     }
 
@@ -4695,7 +5706,7 @@
 
             const [, ayahNum] = v.verse_key.split(":").map(Number);
             const processed = processVerseWords(v.words, ayahNum, v.verse_key);
-            const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
+            const translationValue = translations && (translations[v.verse_key] || translations[ayahNum]) ? (translations[v.verse_key] || translations[ayahNum]) : "";
             const translatedText = getTranslationText(translationValue);
             const translationHtml = renderTranslationDetails(translationValue, v.verse_key);
             
@@ -4712,6 +5723,7 @@
                     <button onclick="setAudioStartVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-1.5 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);" title="Start">📍</button>
                     <button onclick="setAudioEndVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-1.5 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);" title="End">🏁</button>
                     <button onclick="copyVerseText('${encodedCopyText}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">📋</button>
+                    <button onclick="saveBookmark('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">🔖 Save</button>
                     <button id="tafsir-btn-${v.verse_key.replace(":", "-")}" onclick="toggleTafsir('${v.verse_key}')" aria-expanded="false" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">📖 Tafsir</button>
                   </div>
                 </div>
@@ -4766,6 +5778,239 @@
       return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6"><div class="text-left text-xs sm:text-sm leading-relaxed space-y-2.5">${items.join("")}</div></div>`;
     }
 
+
+    function renderQulThanksPage() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="qul-thanks-page">
+          <div class="qul-thanks-top">
+            <div class="qul-thanks-brand">A note of gratitude</div>
+            <a class="qul-thanks-back" href="/" onclick="navigate('');return false;">← Back to the Quran</a>
+          </div>
+          <div class="qul-thanks-layout">
+            <article class="qul-thanks-letter">
+              <div class="qul-thanks-eyebrow">With appreciation · QUL</div>
+              <h1>To the people<br>behind <span>QUL.</span></h1>
+              <p class="qul-thanks-lead">Some projects become possible because other people choose to share what they have made. This page is a small thank-you to the people at Quranic Universal Library for doing exactly that.</p>
+              <p>Building a Quran app is not just about putting words on a screen. There is so much care behind the details: the script, the fonts, the layout, the way the words are presented, and the resources that help developers make those details work properly.</p>
+              <p>While working on this project, I kept coming back to QUL. Its collection of Quran-related resources gave me things to learn from, experiment with, and build with. The fonts and reference materials helped me understand how much thought goes into presenting the Quran beautifully and accurately.</p>
+              <h2>Your work made a difference</h2>
+              <p>Every resource that is thoughtfully documented and made accessible saves another developer from having to start from zero. It gives people room to explore ideas, try things they could not have built otherwise, and create tools that they hope will be useful to others.</p>
+              <p>That has been a big part of my experience. I have spent a lot of time testing fonts, adjusting Arabic text, working through page layouts, and trying to make the reading experience feel right. Having QUL's resources to refer to made that process much more achievable.</p>
+              <div class="qul-thanks-quote">A resource shared with care can keep helping people in ways its creators may never get to see.</div>
+              <h2>Thank you for sharing</h2>
+              <p>Thank you to everyone who contributes to QUL, maintains its resources, documents the details, and makes this work available to the wider community. Thank you for caring about the details of Quran presentation, and for making it easier for independent developers and learners to explore them.</p>
+              <p>I know this little project is only one small thing, but it carries a piece of the effort that people like you have already put into the community. I hope to keep improving it, keep learning, and make something that is genuinely useful.</p>
+              <p>If you are part of the QUL team or community and happen to come across this page, please know that your work is appreciated. This page exists because I wanted to make sure that appreciation was said out loud, rather than just kept as a thought while building.</p>
+              <p>You can explore their work at <a class="qul-thanks-link" href="https://qul.tarteel.ai/" target="_blank" rel="noopener noreferrer">Quranic Universal Library</a>.</p>
+              <div class="qul-thanks-signoff">With gratitude and du'a,<br><strong>The Developer</strong></div>
+            </article>
+            <div class="qul-thanks-art" aria-label="Interactive abstract winding sculpture">
+              <div class="qul-slate-stage" id="qulSlateStage" aria-label="Interactive three-dimensional reflective metal slate">
+                <canvas id="qulSlateCanvas" aria-label="A real 3D reflective rounded metal slate that rotates toward your pointer"></canvas>
+              </div>
+              <div class="qul-thanks-art-caption"><span>Move your pointer</span> · watch the reflection</div>
+            </div>
+          </div>
+          <div class="qul-thanks-footer">Made with gratitude · #00E6A8</div>
+        </div>
+      `;
+      startQulWindAnimation();
+      window.scrollTo(0, 0);
+    }
+
+    async function startQulWindAnimation() {
+      const stage = document.getElementById("qulSlateStage");
+      const canvas = document.getElementById("qulSlateCanvas");
+      if (!stage || !canvas || canvas.dataset.started === "true") return;
+      canvas.dataset.started = "true";
+      try {
+        const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+        if (!canvas.isConnected) return;
+
+        const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(34,1,.1,100);
+        camera.position.set(0,0,8.2);
+
+        const makeEnvironmentFace = (index) => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 1024;
+          const ctx = c.getContext("2d");
+          ctx.scale(2,2);
+          const base = ctx.createLinearGradient(0,0,512,512);
+          base.addColorStop(0,index % 2 ? "#d7fff0" : "#9bbcaf");
+          base.addColorStop(.32,"#365b4d");
+          base.addColorStop(.68,"#07150f");
+          base.addColorStop(1,index % 2 ? "#8ce5c2" : "#1b4938");
+          ctx.fillStyle = base;
+          ctx.fillRect(0,0,512,512);
+          const glow = ctx.createRadialGradient(index % 2 ? 115 : 395,115,5,index % 2 ? 115 : 395,115,360);
+          glow.addColorStop(0,"rgba(255,255,255,.98)");
+          glow.addColorStop(.18,"rgba(232,255,246,.82)");
+          glow.addColorStop(.48,"rgba(134,232,192,.25)");
+          glow.addColorStop(1,"rgba(134,232,192,0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0,0,512,512);
+          if (index === 0 || index === 2) {
+            ctx.shadowColor = "rgba(255,255,255,.9)";
+            ctx.shadowBlur = 42;
+            ctx.fillStyle = "rgba(255,255,255,.92)";
+            ctx.fillRect(index === 0 ? 42 : 320,36,150,300);
+            ctx.shadowBlur = 0;
+          }
+          return c;
+        };
+        const env = new THREE.CubeTexture([0,1,2,3,4,5].map(makeEnvironmentFace));
+        env.colorSpace = THREE.SRGBColorSpace;
+        env.generateMipmaps = true;
+        env.minFilter = THREE.LinearMipmapLinearFilter;
+        env.magFilter = THREE.LinearFilter;
+        env.needsUpdate = true;
+        scene.environment = env;
+
+        const shape = new THREE.Shape();
+        const w = 3.15, h = 3.15, r = .42;
+        shape.moveTo(-w/2+r,-h/2);
+        shape.lineTo(w/2-r,-h/2);
+        shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);
+        shape.lineTo(w/2,h/2-r);
+        shape.quadraticCurveTo(w/2,h/2,w/2-r,h/2);
+        shape.lineTo(-w/2+r,h/2);
+        shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);
+        shape.lineTo(-w/2,-h/2+r);
+        shape.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+
+        const geometry = new THREE.ExtrudeGeometry(shape,{
+          depth:.42,steps:1,bevelEnabled:true,bevelSegments:8,
+          bevelSize:.095,bevelThickness:.095,curveSegments:18
+        });
+        geometry.center();
+        geometry.computeVertexNormals();
+
+        const mirror = new THREE.MeshPhysicalMaterial({
+          color:0xc4e8d8,metalness:1,roughness:.055,
+          envMap:env,envMapIntensity:2.15,
+          clearcoat:1,clearcoatRoughness:.035,
+          reflectivity:1
+        });
+        const slate = new THREE.Mesh(geometry,mirror);
+        scene.add(slate);
+
+        const engravingCanvas = document.createElement("canvas");
+        engravingCanvas.width = 1024;
+        engravingCanvas.height = 1024;
+        const engravingCtx = engravingCanvas.getContext("2d");
+        engravingCtx.fillStyle = "#ffffff";
+        engravingCtx.fillRect(0,0,1024,1024);
+        engravingCtx.textAlign = "center";
+        engravingCtx.textBaseline = "middle";
+        engravingCtx.font = 'bold 170px "Segoe Script", "Brush Script MT", "Lucida Handwriting", cursive';
+        engravingCtx.lineJoin = "miter";
+        engravingCtx.lineCap = "square";
+        engravingCtx.fillStyle = "#000000";
+        engravingCtx.fillText("Jazakallah",512,512);
+
+        const engravingPixels = engravingCtx.getImageData(0,0,1024,1024).data;
+        const cutWidth = 3.02;
+        const cutSegments = 320;
+        const cutGeometry = new THREE.PlaneGeometry(cutWidth,cutWidth,cutSegments,cutSegments);
+        const cutPositions = cutGeometry.getAttribute("position");
+        const cutUvs = cutGeometry.getAttribute("uv");
+        const cutDepth = .145;
+        for (let i = 0; i < cutPositions.count; i++) {
+          const u = cutUvs.getX(i);
+          const v = cutUvs.getY(i);
+          const px = Math.max(0,Math.min(1023,Math.round(u*1023)));
+          const py = Math.max(0,Math.min(1023,Math.round((1-v)*1023)));
+          const pixelIndex = (py*1024+px)*4;
+          const darkness = 1 - engravingPixels[pixelIndex]/255;
+          const depth = darkness > .72 ? cutDepth : darkness > .12 ? cutDepth*((darkness-.12)/.60) : 0;
+          cutPositions.setZ(i,-depth);
+        }
+        cutGeometry.computeVertexNormals();
+        const cutSurface = new THREE.Mesh(cutGeometry,mirror);
+        cutSurface.position.set(0,0,.307);
+        slate.add(cutSurface);
+
+
+        scene.add(new THREE.AmbientLight(0xffffff,.42));
+        const key = new THREE.DirectionalLight(0xffffff,3.2);
+        key.position.set(-4,5,7);
+        scene.add(key);
+        const rim = new THREE.DirectionalLight(0x79ffc5,2.1);
+        rim.position.set(5,-3,-4);
+        scene.add(rim);
+
+        let targetX = 0,targetY = 0,currentX = 0,currentY = 0;
+        const move = event => {
+          const rect = stage.getBoundingClientRect();
+          const cx = rect.left + rect.width/2;
+          const cy = rect.top + rect.height/2;
+          const dx = Math.max(-1.35,Math.min(1.35,(event.clientX-cx)/(window.innerWidth/2)));
+          const dy = Math.max(-1.35,Math.min(1.35,(event.clientY-cy)/(window.innerHeight/2)));
+          targetY = dx * .92;
+          targetX = dy * .92;
+        };
+        window.addEventListener("pointermove",move,{passive:true});
+        window.addEventListener("pointerdown",move,{passive:true});
+
+        const resize = () => {
+          const width = Math.max(1,stage.clientWidth);
+          const height = Math.max(1,stage.clientHeight);
+          renderer.setSize(width,height,false);
+          camera.aspect = width/height;
+          camera.updateProjectionMatrix();
+        };
+        const observer = new ResizeObserver(resize);
+        observer.observe(stage);
+        resize();
+
+        const clock = new THREE.Clock();
+        let raf = 0;
+        const render = () => {
+          if (!canvas.isConnected) {
+            cancelAnimationFrame(raf);
+            observer.disconnect();
+            window.removeEventListener("pointermove",move);
+            window.removeEventListener("pointerdown",move);
+            renderer.dispose();
+            geometry.dispose();
+            mirror.dispose();
+            cutGeometry.dispose();
+            env.dispose();
+            return;
+          }
+          const t = clock.getElapsedTime();
+          currentX += (targetX-currentX)*.075;
+          currentY += (targetY-currentY)*.075;
+          slate.rotation.x = currentX + Math.sin(t*.32)*.035;
+          slate.rotation.y = currentY + Math.cos(t*.27)*.045;
+          slate.rotation.z = Math.sin(t*.2)*.018;
+          renderer.render(scene,camera);
+          raf = requestAnimationFrame(render);
+        };
+        render();
+      } catch (error) {
+        console.error("QUL 3D mirror could not start:",error);
+        canvas.dataset.started = "error";
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#0a2119";
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.fillStyle = "#a8e8ce";
+          ctx.font = "14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("3D mirror could not load",canvas.width/2,canvas.height/2);
+        }
+      }
+    }
+
     function showLoading(msg) {
       document.getElementById("app").innerHTML = `
         <div class="flex flex-col items-center justify-center py-20 space-y-3">
@@ -4779,7 +6024,7 @@
       document.getElementById("app").innerHTML = `
         <div class="text-center py-20">
           <h1 class="text-xl font-bold text-red-500">View Not Found</h1>
-          <a href="#/" onclick="navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
+          <a href="/" onclick="navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
         </div>
       `;
     }
@@ -4812,14 +6057,502 @@
       applyTheme(currentTheme);
       applyAccentColor(currentAccent);
       await restoreQuranFont();
-      await loadJuzMappings();
+      if (!["/thanks/", "/thanks"].includes(getCurrentRoute().split("?")[0])) await loadJuzMappings();
       initTotalTimeTracker();
       document.getElementById("displayModeSelect").value = displayMode;
       const pageLayoutSelect = document.getElementById("pageLayoutSelect");
       if (pageLayoutSelect) pageLayoutSelect.value = pageLayout;
-      if (!window.location.hash) window.location.hash = "#/";
-      else router();
+      router();
     });
   </script>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+      signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup,
+      signOut, updateProfile, EmailAuthProvider, linkWithCredential, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, runTransaction, onSnapshot, serverTimestamp, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDt3Lq53Lg07I7klMa8bH2HQbMYEscXmFg",
+      authDomain: "cool-quran-app.firebaseapp.com",
+      projectId: "cool-quran-app",
+      storageBucket: "cool-quran-app.firebasestorage.app",
+      messagingSenderId: "692473904627",
+      appId: "1:692473904627:web:f469a9d1d98c6e66ba6686"
+    };
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    let accountTab = "signup";
+    let currentUserProfile = null;
+    let cloudUnsubscribe = null;
+    let syncTimer = null;
+    let applyingCloudData = false;
+    const pendingCloudKeys = new Set();
+    const bookmarkSyncKeys = new Set(["quran_bookmarks_v1", "quran_bookmark_groups_v1"]);
+    let googleSetupUser = null;
+
+    const localDataKeys = new Set([
+      "quran_theme", "quran_accent", "every_ayah_qari", "quran_total_time_seconds",
+      "quran_page_layout", "quranGlowEnabled", "quran_font", "quran_playback_speed",
+      "quran_bookmarks_v1", "quran_bookmark_groups_v1"
+    ]);
+
+    function collectLocalData() {
+      const data = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (localDataKeys.has(key) || key.startsWith("last_verse_") || key.startsWith("scroll_position_")) {
+          data[key] = localStorage.getItem(key);
+        }
+      }
+      return data;
+    }
+
+    function mergeLocalAndCloud(local, cloud) {
+      const merged = { ...cloud, ...local };
+      for (const key of Object.keys(cloud || {})) {
+        if (!(key in local)) merged[key] = cloud[key];
+      }
+      const localBookmarks = safeParse(local.quran_bookmarks_v1, []);
+      const cloudBookmarks = safeParse(cloud.quran_bookmarks_v1, []);
+      if (Array.isArray(localBookmarks) && Array.isArray(cloudBookmarks)) {
+        const byKey = new Map();
+        [...cloudBookmarks, ...localBookmarks].forEach(item => {
+          if (item && item.key) byKey.set(item.key, { ...(byKey.get(item.key) || {}), ...item });
+        });
+        merged.quran_bookmarks_v1 = JSON.stringify([...byKey.values()]);
+      }
+      const localGroups = safeParse(local.quran_bookmark_groups_v1, []);
+      const cloudGroups = safeParse(cloud.quran_bookmark_groups_v1, []);
+      if (Object.prototype.hasOwnProperty.call(local, "quran_bookmark_groups_v1")) {
+        merged.quran_bookmark_groups_v1 = JSON.stringify(Array.isArray(localGroups) ? localGroups : []);
+      } else if (Object.prototype.hasOwnProperty.call(cloud, "quran_bookmark_groups_v1")) {
+        merged.quran_bookmark_groups_v1 = JSON.stringify(Array.isArray(cloudGroups) ? cloudGroups : []);
+      }
+      const validGroups = new Set(safeParse(merged.quran_bookmark_groups_v1, []));
+      const mergedBookmarks = safeParse(merged.quran_bookmarks_v1, []);
+      if (Array.isArray(mergedBookmarks)) {
+        merged.quran_bookmarks_v1 = JSON.stringify(mergedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+      }
+      return merged;
+    }
+
+    function safeParse(value, fallback) {
+      try { return value ? JSON.parse(value) : fallback; } catch { return fallback; }
+    }
+
+    async function migrateAndLoadUserData(user) {
+      const stateRef = doc(db, "users", user.uid, "appData", "state");
+      const stateSnap = await getDoc(stateRef);
+      const local = collectLocalData();
+      const cloud = stateSnap.exists() && stateSnap.data().data ? stateSnap.data().data : {};
+      const merged = mergeLocalAndCloud(local, cloud);
+      await setDoc(stateRef, { data: merged, updatedAt: serverTimestamp() }, { merge: true });
+      applyingCloudData = true;
+      try {
+        Object.entries(merged).forEach(([key, value]) => localStorage.setItem(key, value));
+      } finally {
+        applyingCloudData = false;
+      }
+      if (cloudUnsubscribe) cloudUnsubscribe();
+      cloudUnsubscribe = onSnapshot(stateRef, snapshot => {
+        if (!snapshot.exists() || applyingCloudData) return;
+        const remote = snapshot.data().data || {};
+        const localNow = collectLocalData();
+        const combined = mergeLocalAndCloud(remote, localNow);
+        for (const key of bookmarkSyncKeys) {
+          if (pendingCloudKeys.has(key) && Object.prototype.hasOwnProperty.call(localNow, key)) {
+            combined[key] = localNow[key];
+          } else if (Object.prototype.hasOwnProperty.call(remote, key)) {
+            combined[key] = remote[key];
+          }
+        }
+        const validGroups = new Set(safeParse(combined.quran_bookmark_groups_v1, []));
+        const syncedBookmarks = safeParse(combined.quran_bookmarks_v1, []);
+        if (Array.isArray(syncedBookmarks)) {
+          combined.quran_bookmarks_v1 = JSON.stringify(syncedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+        }
+        applyingCloudData = true;
+        try { Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value)); }
+        finally { applyingCloudData = false; }
+        scheduleCloudSync();
+      });
+      installLocalStorageSync();
+    }
+
+    function scheduleCloudSync() {
+      const syncUser = auth.currentUser;
+      if (!syncUser || applyingCloudData) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          if (auth.currentUser?.uid !== syncUser.uid) return;
+          const stateRef = doc(db, "users", syncUser.uid, "appData", "state");
+          const snap = await getDoc(stateRef);
+          const cloud = snap.exists() && snap.data().data ? snap.data().data : {};
+          const localNow = collectLocalData();
+          const merged = mergeLocalAndCloud(localNow, cloud);
+          const pendingValues = {};
+          for (const key of pendingCloudKeys) {
+            if (Object.prototype.hasOwnProperty.call(localNow, key)) {
+              merged[key] = localNow[key];
+              pendingValues[key] = localNow[key];
+            }
+          }
+          const validGroups = new Set(safeParse(merged.quran_bookmark_groups_v1, []));
+          const syncedBookmarks = safeParse(merged.quran_bookmarks_v1, []);
+          if (Array.isArray(syncedBookmarks)) {
+            merged.quran_bookmarks_v1 = JSON.stringify(syncedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
+          }
+          await setDoc(stateRef, { data: merged, updatedAt: serverTimestamp() }, { merge: true });
+          for (const [key, value] of Object.entries(pendingValues)) {
+            if (localStorage.getItem(key) === value) pendingCloudKeys.delete(key);
+          }
+        } catch (error) {
+          console.error("Mishkat cloud sync failed:", error);
+        }
+      }, 900);
+    }
+
+    let storageSyncInstalled = false;
+    function installLocalStorageSync() {
+      if (storageSyncInstalled) return;
+      storageSyncInstalled = true;
+      const originalSetItem = localStorage.setItem.bind(localStorage);
+      const originalRemoveItem = localStorage.removeItem.bind(localStorage);
+      localStorage.setItem = function(key, value) {
+        originalSetItem(key, value);
+        if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
+        if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_") || String(key).startsWith("scroll_position_")) scheduleCloudSync();
+      };
+      localStorage.removeItem = function(key) {
+        originalRemoveItem(key);
+        if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
+        if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_") || String(key).startsWith("scroll_position_")) scheduleCloudSync();
+      };
+    }
+
+    async function reserveUsername(username, user) {
+      const normalized = username.trim().toLowerCase();
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username.trim())) throw new Error("Username must be 3–20 characters and use only letters, numbers, or underscores.");
+      const usernameRef = doc(db, "usernames", normalized);
+      await runTransaction(db, async transaction => {
+        const existing = await transaction.get(usernameRef);
+        if (existing.exists()) throw new Error("That username is already taken. Try another one.");
+        transaction.set(usernameRef, { uid: user.uid, username: username.trim(), createdAt: serverTimestamp() });
+      });
+      return username.trim();
+    }
+
+    async function saveProfile(user, profile) {
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email || "",
+        username: profile.username,
+        displayName: profile.displayName || user.displayName || profile.username,
+        createdAt: profile.createdAt || serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      currentUserProfile = profile;
+      renderAccountState(user);
+    }
+
+    function showAuthError(message) {
+      const el = document.getElementById("accountAuthError");
+      if (el) el.textContent = message || "";
+    }
+
+    function setAccountTab(tab) {
+      accountTab = tab === "login" ? "login" : "signup";
+      const signup = accountTab === "signup";
+      document.getElementById("accountSignupTab").className = signup ? "custom-btn-primary rounded-lg py-2 text-sm font-bold" : "theme-inner border rounded-lg py-2 text-sm font-bold";
+      document.getElementById("accountLoginTab").className = !signup ? "custom-btn-primary rounded-lg py-2 text-sm font-bold" : "theme-inner border rounded-lg py-2 text-sm font-bold";
+      document.getElementById("accountUsernameField").classList.toggle("hidden", !signup);
+      document.getElementById("accountDisplayNameField").classList.toggle("hidden", !signup);
+      const usernameInput = document.getElementById("accountUsername");
+      const displayNameInput = document.getElementById("accountDisplayName");
+      usernameInput.disabled = !signup;
+      usernameInput.required = signup;
+      displayNameInput.disabled = !signup;
+      displayNameInput.required = signup;
+      document.getElementById("accountPassword").autocomplete = signup ? "new-password" : "current-password";
+      document.getElementById("accountSubmitButton").textContent = signup ? "Create account" : "Log in";
+      showAuthError("");
+    }
+
+    function openAccountPopup() {
+      const popup = document.getElementById("accountPopup");
+      if (popup) popup.classList.remove("hidden");
+      renderAccountState(auth.currentUser);
+    }
+
+    function closeAccountPopup() {
+      document.getElementById("accountPopup")?.classList.add("hidden");
+    }
+
+    function renderAccountState(user) {
+      const button = document.getElementById("mishkatAccountButton");
+      const authPanel = document.getElementById("accountAuthPanel");
+      const signedPanel = document.getElementById("accountSignedInPanel");
+      const setupPanel = document.getElementById("accountGoogleSetup");
+      if (button) button.textContent = user ? "Account" : "Sign up / Log in";
+      if (!user) {
+        authPanel?.classList.remove("hidden");
+        signedPanel?.classList.add("hidden");
+        setupPanel?.classList.add("hidden");
+        document.getElementById("accountTitle").textContent = "Mishkat Account";
+        document.getElementById("accountStatusLabel").textContent = "Guest";
+        document.getElementById("settingsAccountEmail").textContent = "You're using Mishkat as a guest.";
+        document.getElementById("settingsAccountEdit").classList.add("hidden");
+        return;
+      }
+      document.getElementById("accountTitle").textContent = "Your Mishkat Account";
+      authPanel?.classList.add("hidden");
+      setupPanel?.classList.add("hidden");
+      signedPanel?.classList.remove("hidden");
+      const display = currentUserProfile?.displayName || user.displayName || user.email || "Mishkat user";
+      document.getElementById("accountSignedInText").textContent = "Signed in as " + display + (currentUserProfile?.username ? " (@" + currentUserProfile.username + ")" : "");
+      document.getElementById("accountStatusLabel").textContent = "Signed in";
+      document.getElementById("settingsAccountEmail").textContent = user.email || "Google account";
+      document.getElementById("settingsAccountUsername").value = currentUserProfile?.username || "";
+      document.getElementById("settingsAccountDisplayName").value = currentUserProfile?.displayName || user.displayName || "";
+      document.getElementById("settingsAccountEdit").classList.toggle("hidden", !currentUserProfile?.username);
+    }
+
+    document.getElementById("accountAuthForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("accountSubmitButton");
+      button.disabled = true;
+      showAuthError("");
+      try {
+        const email = document.getElementById("accountEmail").value.trim();
+        const password = document.getElementById("accountPassword").value;
+        if (accountTab === "signup") {
+          const username = document.getElementById("accountUsername").value.trim();
+          const displayName = document.getElementById("accountDisplayName").value.trim();
+          const credential = await createUserWithEmailAndPassword(auth, email, password);
+          try {
+            const reserved = await reserveUsername(username, credential.user);
+            await updateProfile(credential.user, { displayName: displayName || reserved });
+            await saveProfile(credential.user, { username: reserved, displayName: displayName || reserved });
+            await migrateAndLoadUserData(credential.user);
+            closeAccountPopup();
+            showToast("Mishkat account created!", "🎉");
+          } catch (error) {
+            await credential.user.delete().catch(() => {});
+            await signOut(auth);
+            throw error;
+          }
+        } else {
+          const credential = await signInWithEmailAndPassword(auth, email, password);
+          await finishExistingSignIn(credential.user);
+        }
+      } catch (error) {
+        showAuthError(friendlyAuthError(error));
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function finishExistingSignIn(user) {
+      const profileSnap = await getDoc(doc(db, "users", user.uid));
+      if (!profileSnap.exists() || !profileSnap.data().username) {
+        googleSetupUser = user;
+        document.getElementById("accountAuthPanel").classList.add("hidden");
+        document.getElementById("accountGoogleSetup").classList.remove("hidden");
+        document.getElementById("accountTitle").textContent = "Finish your account";
+        return;
+      }
+      const p = profileSnap.data();
+      currentUserProfile = { username: p.username, displayName: p.displayName || user.displayName || p.username };
+      renderAccountState(user);
+      await migrateAndLoadUserData(user);
+      closeAccountPopup();
+      showToast("Welcome back!", "👋");
+    }
+
+    async function mishkatGoogleSignIn() {
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        await finishExistingSignIn(result.user);
+      } catch (error) {
+        showAuthError(friendlyAuthError(error));
+      }
+    }
+
+    async function finishGoogleAccountSetup() {
+      const username = document.getElementById("googleSetupUsername").value.trim();
+      const password = document.getElementById("googleSetupPassword").value;
+      const errorEl = document.getElementById("googleSetupError");
+      errorEl.textContent = "";
+      try {
+        if (!googleSetupUser) throw new Error("Please sign in with Google again.");
+        const email = googleSetupUser.email;
+        if (!email) throw new Error("Your Google account does not provide an email address.");
+        const alreadyHasPassword = googleSetupUser.providerData.some(provider => provider.providerId === "password");
+        if (!alreadyHasPassword) {
+          const credential = EmailAuthProvider.credential(email, password);
+          await linkWithCredential(googleSetupUser, credential);
+        }
+        const reserved = await reserveUsername(username, googleSetupUser);
+        const displayName = googleSetupUser.displayName || reserved;
+        await saveProfile(googleSetupUser, { username: reserved, displayName });
+        currentUserProfile = { username: reserved, displayName };
+        await migrateAndLoadUserData(googleSetupUser);
+        googleSetupUser = null;
+        closeAccountPopup();
+        showToast("Mishkat account created!", "🎉");
+      } catch (error) {
+        errorEl.textContent = friendlyAuthError(error);
+      }
+    }
+
+    async function saveMishkatDisplayName() {
+      const user = auth.currentUser;
+      const name = document.getElementById("settingsAccountDisplayName").value.trim();
+      if (!user || !currentUserProfile) return;
+      if (!name || name.length > 40) {
+        showToast("Enter a display name (up to 40 characters).", "⚠️");
+        return;
+      }
+      try {
+        await updateProfile(user, { displayName: name });
+        await setDoc(doc(db, "users", user.uid), { displayName: name, updatedAt: serverTimestamp() }, { merge: true });
+        currentUserProfile.displayName = name;
+        renderAccountState(user);
+        showToast("Display name updated!", "✓");
+      } catch (error) {
+        showToast(friendlyAuthError(error), "⚠️");
+      }
+    }
+
+    async function mishkatSignOut() {
+      if (cloudUnsubscribe) cloudUnsubscribe();
+      cloudUnsubscribe = null;
+      currentUserProfile = null;
+      await signOut(auth);
+      closeAccountPopup();
+      showToast("Signed out. Your local data is still here.", "👋");
+    }
+
+
+    function beginMishkatAccountDeletion() {
+      document.getElementById("deleteAccountUsernameStep").classList.remove("hidden");
+      document.getElementById("deleteAccountReauthStep").classList.add("hidden");
+      document.getElementById("deleteAccountUsername").value = "";
+      document.getElementById("deleteAccountError").textContent = "";
+    }
+
+    function continueMishkatAccountDeletion() {
+      const typed = document.getElementById("deleteAccountUsername").value.trim().toLowerCase();
+      const actual = String(currentUserProfile?.username || "").toLowerCase();
+      if (!actual || typed !== actual) {
+        showToast("That username doesn't match.", "⚠️");
+        return;
+      }
+      const user = auth.currentUser;
+      if (!user) return;
+      const hasPassword = user.providerData.some(provider => provider.providerId === "password");
+      document.getElementById("deleteAccountUsernameStep").classList.add("hidden");
+      document.getElementById("deleteAccountReauthStep").classList.remove("hidden");
+      document.getElementById("deleteAccountPassword").classList.toggle("hidden", !hasPassword);
+      document.getElementById("deleteAccountReauthDescription").textContent = hasPassword
+        ? "Enter your Mishkat password to verify your identity."
+        : "You'll be asked to sign in with Google again to verify your identity.";
+    }
+
+    function cancelMishkatAccountDeletion() {
+      document.getElementById("deleteAccountUsernameStep").classList.add("hidden");
+      document.getElementById("deleteAccountReauthStep").classList.add("hidden");
+      document.getElementById("deleteAccountPassword").value = "";
+    }
+
+    async function reauthenticateAndDeleteMishkatAccount() {
+      const user = auth.currentUser;
+      const errorEl = document.getElementById("deleteAccountError");
+      errorEl.textContent = "";
+      if (!user || !currentUserProfile?.username) return;
+      try {
+        const hasPassword = user.providerData.some(provider => provider.providerId === "password");
+        if (hasPassword) {
+          const password = document.getElementById("deleteAccountPassword").value;
+          if (!password) throw new Error("Enter your Mishkat password.");
+          const credential = EmailAuthProvider.credential(user.email, password);
+          await reauthenticateWithCredential(user, credential);
+        } else {
+          await reauthenticateWithPopup(user, googleProvider);
+        }
+
+        const usernameRef = doc(db, "usernames", currentUserProfile.username.toLowerCase());
+        const usernameSnap = await getDoc(usernameRef);
+        if (usernameSnap.exists() && usernameSnap.data().uid === user.uid) {
+          await deleteDoc(usernameRef);
+        }
+        await deleteDoc(doc(db, "users", user.uid, "appData", "state"));
+        await deleteDoc(doc(db, "users", user.uid));
+        if (cloudUnsubscribe) cloudUnsubscribe();
+        cloudUnsubscribe = null;
+        currentUserProfile = null;
+        await deleteUser(user);
+        cancelMishkatAccountDeletion();
+        closeAccountPopup();
+        toggleSettingsPopup(false);
+        showToast("Account deleted. You're now using Mishkat as a guest.", "✓");
+      } catch (error) {
+        errorEl.textContent = friendlyAuthError(error);
+      }
+    }
+
+    window.beginMishkatAccountDeletion = beginMishkatAccountDeletion;
+    window.continueMishkatAccountDeletion = continueMishkatAccountDeletion;
+    window.reauthenticateAndDeleteMishkatAccount = reauthenticateAndDeleteMishkatAccount;
+    window.cancelMishkatAccountDeletion = cancelMishkatAccountDeletion;
+
+    function friendlyAuthError(error) {
+      const messages = {
+        "auth/email-already-in-use": "That email already has an account. Try logging in.",
+        "auth/invalid-email": "Enter a valid email address.",
+        "auth/weak-password": "Choose a stronger password (at least 6 characters).",
+        "auth/invalid-credential": "Email or password is incorrect.",
+        "auth/popup-closed-by-user": "Google sign-in was closed.",
+        "auth/account-exists-with-different-credential": "An account already exists with this email using another sign-in method. Log in with that method first.",
+        "auth/credential-already-in-use": "That email already belongs to another Mishkat account."
+      };
+      return messages[error?.code] || error?.message || "Something went wrong. Please try again.";
+    }
+
+    window.openAccountPopup = openAccountPopup;
+    window.closeAccountPopup = closeAccountPopup;
+    window.setAccountTab = setAccountTab;
+    window.mishkatGoogleSignIn = mishkatGoogleSignIn;
+    window.finishGoogleAccountSetup = finishGoogleAccountSetup;
+    window.saveMishkatDisplayName = saveMishkatDisplayName;
+    window.mishkatSignOut = mishkatSignOut;
+
+    onAuthStateChanged(auth, async user => {
+      renderAccountState(user);
+      if (user) {
+        try {
+          const profileSnap = await getDoc(doc(db, "users", user.uid));
+          if (profileSnap.exists() && profileSnap.data().username) {
+            const p = profileSnap.data();
+            currentUserProfile = { username: p.username, displayName: p.displayName || user.displayName || p.username };
+            renderAccountState(user);
+            await migrateAndLoadUserData(user);
+          }
+        } catch (error) {
+          console.error("Mishkat account initialization failed:", error);
+          showToast("Couldn't load account data. Your local data is safe.", "⚠️");
+        }
+      }
+    });
+  </script>
+
 </body>
 </html>

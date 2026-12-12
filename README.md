@@ -1,6 +1,6 @@
-# The Noble Quran — Indo-Pak Reader
+# Mishkat Quran
 
-[**Open the Quran App**](https://cluster314.github.io/quran-app/)
+[**Open Mishkat Quran**](https://cluster314.github.io/quran-app/)
 
 A browser-based Quran reader built around the Indo-Pak Arabic script, with multiple reading modes, translations, recitation audio, memorization tools, and customizable themes.
 
@@ -12,8 +12,8 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - Arabic-only reading with aligned Quran text
 - Translation reading
 - Selectable 15-line or 13-line Indo-Pak page layouts in Settings
-- Surah names rendered with a dedicated Quranic Surah-name font
-- Basmala displayed beneath applicable Surah headings
+- Surah names rendered with the local `surah_names.ttf` V4 color font using all 114 Unicode glyphs
+- Basmala rendered with the selected Quran font and not duplicated in Arabic reading mode
 - Word-by-word translation tooltips in supported reading modes
 
 ### Navigation
@@ -50,7 +50,8 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
   - Sunset Orange
   - Amethyst Purple
 - Persistent theme, accent, Quran font, and page-layout preferences
-- Settings popup with a glow on/off toggle
+- Theme, accent color, Quran layout, Quran font, glow, and total app time grouped in Settings
+- Borderless, accent-colored emoji Settings button
 - Glow preference saved between visits
 - Arabic word tooltips styled with the selected accent
 
@@ -81,7 +82,7 @@ A browser-based Quran reader built around the Indo-Pak Arabic script, with multi
 - HTML, CSS, and JavaScript
 - Tailwind CSS
 - Quran.com data and API services
-- Custom Indo-Pak and Surah-name fonts
+- Custom Indo-Pak and Surah-name fonts (`surah_names.ttf` and `quran-common.ttf`)
 
 ## Live App
 
