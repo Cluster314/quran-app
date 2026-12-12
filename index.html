@@ -2719,7 +2719,12 @@
       try {
         const data = await loadWordStudyData();
         if (wordStudyPopup !== popup) return;
+        await loadWordData();
         const location = String(word.dataset.wordLocation || "");
+        const localTranslation = englishWbwData && englishWbwData[location];
+        const translation = typeof localTranslation === "string"
+          ? localTranslation
+          : (localTranslation && (localTranslation.text || localTranslation.translation)) || "";
         const rootId = data.rootIdByLocation.get(location);
         const exactForm = data.exactFormByLocation.get(location) || word.textContent.trim();
         const exactLocations = data.exactWords[exactForm];
@@ -2753,6 +2758,10 @@
           <div class="word-study-heading">
             <div><div class="word-study-label">Word study</div><div class="text-2xl font-bold mt-1" style="direction:rtl;font-family:'IndoPakQuran','Amiri',serif">${escapeHtml(word.textContent.trim())}</div></div>
             <button type="button" class="word-study-close" aria-label="Close">✕</button>
+          </div>
+          <div class="word-study-section">
+            <div class="word-study-label">Translation</div>
+            <div class="text-base font-medium mt-2" dir="ltr">${translation ? escapeHtml(translation) : "Translation unavailable"}</div>
           </div>
           <div class="word-study-section">
             <div class="word-study-label">Exact written form occurrences</div>
