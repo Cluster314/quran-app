@@ -1994,7 +1994,9 @@
     }
     #wordStudyPopup .word-study-heading {display:flex;align-items:center;justify-content:center;position:relative;gap:12px;margin-bottom:15px;text-align:center}
     #wordStudyPopup .word-study-close {position:absolute;right:0;top:0;border:1px solid var(--border-color);border-radius:9px;padding:5px 11px;color:var(--text-muted)}
-    #wordStudyPopup .word-study-section {border-top:1px solid var(--border-color);padding-top:14px;margin-top:14px;text-align:center}
+    #wordStudyPopup .word-study-section {padding-top:8px;margin-top:9px;text-align:center}
+    #wordStudyPopup .word-study-section + .word-study-section {border-top:0}
+    #wordStudyPopup .word-study-coordinate {font:600 .95rem 'Host Grotesk',sans-serif;direction:ltr;letter-spacing:.03em;margin-top:5px;color:var(--text-main)}
     #wordStudyPopup .word-study-label {font-size:11px;color:var(--text-muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center}
     #wordStudyPopup .word-study-root {font-family:'IndoPakQuran','Amiri',serif;font-size:1.9rem;text-align:center;color:var(--accent);padding:7px}
     #wordStudyPopup .word-study-count {font-size:1.2rem;font-weight:700;text-align:center;direction:ltr}
@@ -2766,6 +2768,10 @@
           <div class="word-study-section">
             <div class="word-study-label">Translation</div>
             <div class="text-base font-medium mt-2" dir="ltr">${translation ? escapeHtml(translation) : "Translation unavailable"}</div>
+          </div>
+          <div class="word-study-section">
+            <div class="word-study-label">Quran coordinate · Surah : Ayah : Word</div>
+            <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
           </div>
           <div class="word-study-section">
             <div class="word-study-label">Exact written form occurrences</div>
