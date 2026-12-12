@@ -2006,8 +2006,9 @@
     #wordStudyPopup .word-study-related {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
     #wordStudyPopup .word-study-related-item {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:92px;border:1px solid var(--border-color);border-radius:10px;padding:8px 12px;background:var(--bg-inner);transition:border-color .15s,background .15s}
     #wordStudyPopup .word-study-related-item:hover {border-color:var(--accent);background:var(--bg-hover,var(--bg-inner))}
-    #wordStudyPopup .word-study-related-word {font-family:'IndoPakQuran','Amiri',serif;font-size:1.3rem;color:var(--text-main);background:transparent;border:0;padding:0;cursor:pointer}
-    #wordStudyPopup .word-study-related-word:hover {color:var(--accent)}
+    #wordStudyPopup .word-study-related-word {font-family:'IndoPakQuran','Amiri',serif;font-size:1.3rem;color:var(--text-main)}
+    #wordStudyPopup .word-study-selected-word {display:inline-block;color:var(--text-main);background:transparent;border:0;padding:0;cursor:pointer}
+    #wordStudyPopup .word-study-selected-word:hover {color:var(--accent)}
     #wordStudyPopup .word-study-related-translation {font: .78rem 'Host Grotesk',sans-serif;color:var(--text-muted);text-align:center;max-width:150px}
     #wordStudyPopup .word-study-related-count {font:11px 'Host Grotesk',sans-serif;color:var(--text-muted);direction:ltr}
     #wordStudyPopup .word-study-loading {text-align:center;color:var(--text-muted);padding:30px 5px;direction:ltr}
@@ -2756,7 +2757,6 @@
             item.translation = typeof itemTranslation === "string"
               ? itemTranslation
               : (itemTranslation && (itemTranslation.text || itemTranslation.translation)) || "";
-            item.audioUrl = getWordAudioUrl(item.location);
           });
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
           rootHtml = `
@@ -2768,13 +2768,13 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}</div>
-              <div class="word-study-related">${related.map(item => `<div class="word-study-related-item"><button type="button" class="word-study-related-word" data-word-study-audio="${escapeHtml(item.audioUrl)}" aria-label="Play ${escapeHtml(item.form)}">${escapeHtml(item.form)}</button><span class="word-study-related-translation" dir="ltr">${item.translation ? escapeHtml(item.translation) : "Translation unavailable"}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></div>`).join("")}</div>
+              <div class="word-study-related">${related.map(item => `<div class="word-study-related-item"><span class="word-study-related-word">${escapeHtml(item.form)}</span><span class="word-study-related-translation" dir="ltr">${item.translation ? escapeHtml(item.translation) : "Translation unavailable"}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></div>`).join("")}</div>
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
         dialog.innerHTML = `
           <div class="word-study-heading">
-            <div><div class="word-study-label">Word study</div><div class="text-2xl font-bold mt-1" style="direction:rtl;font-family:'IndoPakQuran','Amiri',serif">${escapeHtml(word.textContent.trim())}</div></div>
+            <div><div class="word-study-label">Word study</div><button type="button" class="word-study-selected-word text-2xl font-bold mt-1" data-word-study-audio="${escapeHtml(getWordAudioUrl(location))}" aria-label="Play selected word" style="direction:rtl;font-family:'IndoPakQuran','Amiri',serif">${escapeHtml(word.textContent.trim())}</button></div>
             <button type="button" class="word-study-close" aria-label="Close">✕</button>
           </div>
           <div class="word-study-translation" dir="ltr">${translation ? escapeHtml(translation) : "Translation unavailable"}</div>
