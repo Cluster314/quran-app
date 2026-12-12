@@ -2774,10 +2774,7 @@
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
             <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => `<span class="word-study-direct-coordinate">${escapeHtml(String(item))}</span>`).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
           </div>
-          <div class="word-study-section">
-            <div class="word-study-label">Exact written form occurrences</div>
-            <div class="word-study-count mt-1">${exactCount.toLocaleString()}</div>
-          </div>
+
           ${rootHtml}`;
         dialog.querySelector(".word-study-close").addEventListener("click", closeWordStudyPopup);
         dialog.querySelectorAll("[data-word-study-form]").forEach(button => {
