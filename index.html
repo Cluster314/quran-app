@@ -3748,6 +3748,7 @@
         if (playing) floatingIcon.classList.add("animate-spin");
         else floatingIcon.classList.remove("animate-spin");
       }
+      if (!playing) highlightPlayingAyah(null);
     }
 
     function highlightPlayingAyah(verseKey, shouldScroll = true) {
@@ -4691,8 +4692,10 @@
           } else { renderHome(); }
         }
         const activeAudioItem = currentAudioVerses && currentAudioVerses[currentAudioIndex];
-        if (activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
+        if (isPlayingAudio && activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
           highlightPlayingAyah(activeAudioItem.verse_key, false);
+        } else {
+          highlightPlayingAyah(null, false);
         }
       } catch (err) {
         console.error("Routing error:", err);
