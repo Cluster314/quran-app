@@ -95,12 +95,15 @@ This timeline records the major product milestones rather than every tiny code c
 - Added shareable Mishkat page links with route-aware preview metadata.
 - Improved Cloudflare Pages routing and cross-device sync reliability.
 
-### December 12, 2026 — Quran Topics
+### December 12, 2026 — Quran Topics and Ayah Themes
 - Added Quran Topics browsing using a local topics dataset.
 - Fixed topic-to-ayah matching.
 - Added alphabetical topic navigation fixed to the right side of the screen.
 - Preserved the topic list's scroll position when opening and leaving a topic.
 - Sorted each topic's ayahs in Quran order.
+- Added a separate Ayah Themes section using the 2,098-entry local themes dataset.
+- Added theme search by title, keyword, and Surah number, with progressive loading for large result lists.
+- Added theme detail pages that display the corresponding ayah range and translations.
 
 ## Built with
 - HTML, CSS, and JavaScript.
