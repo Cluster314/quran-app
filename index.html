@@ -2770,16 +2770,6 @@
             relatedByForm.get(form).count++;
           });
           const related = Array.from(relatedByForm.values());
-          related.forEach(item => {
-            const itemTranslation = englishWbwData && englishWbwData[item.location];
-            const baseTranslation = typeof itemTranslation === "string"
-              ? itemTranslation
-              : (itemTranslation && (itemTranslation.text || itemTranslation.translation)) || "";
-            const itemMorphology = getWordStudyMorphology(item.location);
-            item.translation = baseTranslation
-              ? annotateAttachedPronouns(item.location, baseTranslation) + (itemMorphology ? itemMorphology.suffix : "")
-              : "";
-          });
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
           rootHtml = `
             <div class="word-study-section">
@@ -2790,7 +2780,7 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}</div>
-              <div class="word-study-related">${related.map(item => `<div class="word-study-related-item"><span class="word-study-related-word">${escapeHtml(item.form)}</span><span class="word-study-related-translation" dir="ltr">${item.translation ? escapeHtml(item.translation) : "Translation unavailable"}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></div>`).join("")}</div>
+              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word">${escapeHtml(item.form)}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></button>`).join("")}</div>
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
@@ -2804,11 +2794,19 @@
           <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
-            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => `<span class="word-study-direct-coordinate">${escapeHtml(String(item))}</span>`).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
+            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(String(item))}">${escapeHtml(String(item))}</button>`).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
           </div>
 
           ${rootHtml}`;
         dialog.querySelector(".word-study-close").addEventListener("click", closeWordStudyPopup);
+        dialog.querySelectorAll("[data-word-study-go]").forEach(button => {
+          button.addEventListener("click", () => {
+            const parts = String(button.dataset.wordStudyGo || "").split(":").map(Number);
+            if (parts.length < 2 || !Number.isInteger(parts[0]) || !Number.isInteger(parts[1])) return;
+            closeWordStudyPopup();
+            setCurrentRoute("/" + parts[0] + "/" + parts[1]);
+          });
+        });
         dialog.querySelectorAll("[data-word-study-audio]").forEach(button => {
           button.addEventListener("click", () => playWordAudio(button.dataset.wordStudyAudio));
         });
