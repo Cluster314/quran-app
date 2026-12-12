@@ -1997,6 +1997,9 @@
     #wordStudyPopup .word-study-section {padding-top:8px;margin-top:9px;text-align:center}
     #wordStudyPopup .word-study-section + .word-study-section {border-top:0}
     #wordStudyPopup .word-study-translation {font-size:1rem;font-weight:600;text-align:center;margin-top:3px;direction:ltr}
+    #wordStudyPopup .word-study-grammar {font-size:.78rem;color:var(--text-muted);text-align:center;margin-top:5px;direction:ltr}
+    #wordStudyPopup .word-study-source {font-size:.68rem;color:var(--text-muted);text-align:center;margin-top:3px;direction:ltr}
+    #wordStudyPopup .word-study-source a {color:var(--accent);text-decoration:underline;text-underline-offset:2px}
     #wordStudyPopup .word-study-coordinate {font:600 .85rem 'Host Grotesk',sans-serif;direction:ltr;letter-spacing:.03em;margin-top:3px;color:var(--text-muted)}
     #wordStudyPopup .word-study-direct-coordinates {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px;max-height:170px;overflow-y:auto;direction:ltr}
     #wordStudyPopup .word-study-direct-coordinate {font:500 .78rem 'Host Grotesk',sans-serif;padding:4px 8px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-inner);color:var(--text-main)}
@@ -2728,11 +2731,16 @@
         const data = await loadWordStudyData();
         if (wordStudyPopup !== popup) return;
         await loadWordData();
+        await loadWordMorphologyData();
         const location = String(word.dataset.wordLocation || "");
         const localTranslation = englishWbwData && englishWbwData[location];
         const translation = typeof localTranslation === "string"
           ? localTranslation
           : (localTranslation && (localTranslation.text || localTranslation.translation)) || "";
+        const morphology = getWordStudyMorphology(location);
+        const studyTranslation = translation
+          ? translation + (morphology ? morphology.suffix : "")
+          : "";
         const rootId = data.rootIdByLocation.get(location);
         const exactForm = data.exactFormByLocation.get(location) || word.textContent.trim();
         const exactLocations = data.exactWords[exactForm];
@@ -2777,7 +2785,8 @@
             <div><div class="word-study-label">Word study</div><button type="button" class="word-study-selected-word text-2xl font-bold mt-1" data-word-study-audio="${escapeHtml(getWordAudioUrl(location))}" aria-label="Play selected word" style="direction:rtl;font-family:'IndoPakQuran','Amiri',serif">${escapeHtml(word.textContent.trim())}</button></div>
             <button type="button" class="word-study-close" aria-label="Close">✕</button>
           </div>
-          <div class="word-study-translation" dir="ltr">${translation ? escapeHtml(translation) : "Translation unavailable"}</div>
+          <div class="word-study-translation" dir="ltr">${studyTranslation ? escapeHtml(studyTranslation) : "Translation unavailable"}</div>
+          ${morphology ? `<div class="word-study-grammar" dir="ltr">${escapeHtml(morphology.description)}</div><div class="word-study-source" dir="ltr">Morphology: <a href="https://corpus.quran.com" target="_blank" rel="noopener noreferrer">Quranic Arabic Corpus</a></div>` : ""}
           <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
@@ -4450,6 +4459,78 @@
     let qpcWordData = null;
     let englishWbwData = null;
     let wordDataPromise = null;
+
+    let wordMorphologyData = null;
+    let wordMorphologyPromise = null;
+
+    async function loadWordMorphologyData() {
+      if (wordMorphologyData) return wordMorphologyData;
+      if (wordMorphologyPromise) return wordMorphologyPromise;
+      wordMorphologyPromise = (async () => {
+        try {
+          const response = await fetch("./word-morphology.json");
+          if (!response.ok) throw new Error(`Word morphology: HTTP ${response.status}`);
+          const data = await response.json();
+          if (!data || !data.words || typeof data.words !== "object") {
+            throw new Error("Word morphology data has an unexpected format.");
+          }
+          wordMorphologyData = data.words;
+          return wordMorphologyData;
+        } finally {
+          wordMorphologyPromise = null;
+        }
+      })();
+      return wordMorphologyPromise;
+    }
+
+    function getWordStudyMorphology(location) {
+      const raw = wordMorphologyData && wordMorphologyData[String(location || "")];
+      if (!raw) return null;
+      const [posCode, aspectCode, pgnCode, moodCode] = String(raw).split("|");
+      let person = "";
+      let remainder = pgnCode || "";
+      if (/^[123]/.test(remainder)) {
+        person = ({ "1": "1st person", "2": "2nd person", "3": "3rd person" })[remainder[0]] || "";
+        remainder = remainder.slice(1);
+      }
+      let gender = "";
+      let number = "";
+      if (remainder.startsWith("M") || remainder.startsWith("F")) {
+        gender = remainder[0];
+        number = remainder.slice(1);
+      } else {
+        number = remainder;
+      }
+      if (!number && gender) number = "S";
+      const posLabels = {
+        V: "Verb", N: "Noun", ADJ: "Adjective", PRON: "Pronoun",
+        PN: "Proper noun", P: "Preposition", CONJ: "Conjunction",
+        REL: "Relative pronoun", DEM: "Demonstrative", DET: "Determiner",
+        NEG: "Negative particle", INTG: "Interrogative", SUB: "Subordinating particle"
+      };
+      const aspectLabels = { PERF: "Perfect", IMPF: "Imperfect", IMPV: "Imperative" };
+      const moodLabels = { SUBJ: "Subjunctive", JUS: "Jussive", ENER: "Energetic" };
+      const genderLabel = gender === "M" ? "Masculine" : gender === "F" ? "Feminine" : "";
+      const numberLabel = number === "P" ? "Plural" : number === "D" ? "Dual" : number === "S" ? "Singular" : "";
+      const details = [
+        posLabels[posCode] || posCode,
+        aspectLabels[aspectCode] || "",
+        person,
+        genderLabel,
+        numberLabel,
+        moodLabels[moodCode] || ""
+      ].filter(Boolean);
+      const shortDetails = [
+        gender === "M" ? "masc." : gender === "F" ? "fem." : "",
+        number === "P" ? "pl." : number === "D" ? "dual" : number === "S" ? "sg." : ""
+      ].filter(Boolean);
+      if (!shortDetails.length && number === "P") shortDetails.push("pl.");
+      return {
+        description: details.join(" · "),
+        suffix: shortDetails.length ? ` (${shortDetails.join(" ")})` : ""
+      };
+    }
+
 
     function getSelectedArabicWordData() {
       const selectedFont = localStorage.getItem("quran_font");
