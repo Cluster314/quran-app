@@ -3403,7 +3403,7 @@
           <div class="ayah-action-dialog">
             <div class="flex items-center justify-between gap-3 mb-3"><strong class="theme-accent-text">${escapeHtml(verseKey)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div>
             <div translate="no" class="text-center text-xl sm:text-2xl leading-loose indopak-text" dir="rtl">${processed.arabicHtml}</div>
-            <div class="text-left text-sm leading-relaxed border-t theme-inner pt-3 mt-3">${translationValue ? (displayMode === "reading-arabic" ? escapeHtml(translatedText) : renderTranslationDetails(translationValue, verseKey)) : escapeHtml(translatedText)}</div>
+            <div class="text-left text-sm leading-relaxed border-t theme-inner pt-3 mt-3">${translationValue ? renderTranslationDetails(translationValue, verseKey) : escapeHtml(translatedText)}</div>
             <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
               <button type="button" onclick="playSingleVerse('${verseKey}')" class="ayah-action-button">▶ Play</button>
               <button type="button" onclick="setAudioStartVerse('${verseKey}')" class="ayah-action-button">📍 Start range</button>
@@ -5602,12 +5602,12 @@
         const translation = getMushafEntryTranslation(entry);
         const safeTranslation = escapeHtml(translation);
         const safeWord = escapeHtml(displayedWordText);
-        const tooltipAttributes = translation
+        const isAyahEnd = isAyahEndWord(displayedWordText);
+        const tooltipAttributes = translation && !isAyahEnd
           ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
           : "";
         const wordLocation = location;
         const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
-        const isAyahEnd = isAyahEndWord(displayedWordText);
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
         return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes}>${safeWord}</span>`;
