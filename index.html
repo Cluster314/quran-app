@@ -2702,7 +2702,8 @@
       const margin = 12;
       const width = Math.min(390, window.innerWidth - margin * 2);
       popup.style.left = Math.max(margin, Math.min(x, window.innerWidth - width - margin)) + "px";
-      popup.style.top = Math.max(margin, Math.min(y, window.innerHeight - 160)) + "px";
+      const height = popup.offsetHeight || 160;
+      popup.style.top = Math.max(margin, Math.min(y, window.innerHeight - height - margin)) + "px";
     }
 
     async function showWordStudyPopup(word, x, y) {
@@ -2726,13 +2727,13 @@
         let rootHtml = '<div class="theme-text-muted text-sm">No root information is available for this word.</div>';
         if (rootId !== undefined) {
           const root = data.rootsById.get(rootId);
-          const letters = String(root.arabic_trilateral || "").replace(/\s+/g, "");
+          const letters = String(root.arabic_trilateral || "").trim().split(/\s+/).join(" ");
           const locations = data.rootLocations.get(rootId) || [];
           const related = [];
           Object.entries(data.exactWords).forEach(([form, formLocations]) => {
             if (!Array.isArray(formLocations)) return;
             if (formLocations.some(itemLocation => data.rootIdByLocation.get(String(itemLocation)) === rootId)) {
-              related.push({ form, count: formLocations.length });
+              related.push({ form, count: formLocations.filter(itemLocation => data.rootIdByLocation.get(String(itemLocation)) === rootId).length });
             }
           });
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
