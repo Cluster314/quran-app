@@ -2084,7 +2084,7 @@
         <div class="flex items-center justify-between gap-3">
           <div>
             <h3 class="font-bold text-sm theme-accent-text">🔥 Reading streak</h3>
-            <p class="text-xs theme-text-muted mt-1">Read at least one Surah each day to keep it going.</p>
+            <p class="text-xs theme-text-muted mt-1">Read something in Mishkat each day to keep it going.</p>
           </div>
           <div class="text-right">
             <div class="text-2xl font-extrabold theme-accent-text tabular-nums" id="readingStreakCount">0</div>
@@ -3073,6 +3073,19 @@
       const best = document.getElementById("readingStreakBest");
       if (count) count.textContent = String(Number(data.current) || 0);
       if (best) best.textContent = (Number(data.best) || 0) + " days";
+    }
+
+    let readingStreakCreditTimer = null;
+
+    function scheduleReadingStreakCredit() {
+      clearTimeout(readingStreakCreditTimer);
+      readingStreakCreditTimer = setTimeout(() => {
+        const route = getCurrentRoute().split("?")[0].replace(/\/$/, "");
+        const surahId = Number(route.replace(/^\//, ""));
+        if (document.visibilityState === "visible" && Number.isInteger(surahId) && surahId >= 1 && surahId <= 114 && currentLoadedVerses?.length) {
+          updateReadingStreak();
+        }
+      }, 5000);
     }
 
     function refreshReadingStreakDisplay() {
@@ -5916,13 +5929,12 @@
       showLoading(`Loading Surah ${surahMeta.name_simple}...`);
       const [verses, translations] = await Promise.all([fetchChapterVerses(surahId), fetchSurahTranslation(surahId)]);
       currentLoadedVerses = verses;
-      updateReadingStreak();
-
       if (displayMode === "mushaf") {
         app.innerHTML = renderMushafModeForVerses(verses);
         initScrollObserver();
         restoreScrollPosition();
         appendNextNavigationButton();
+        scheduleReadingStreakCredit();
         return;
       }
 
@@ -5941,6 +5953,7 @@
       initScrollObserver();
       restoreScrollPosition();
       appendNextNavigationButton();
+      scheduleReadingStreakCredit();
     }
 
     async function renderPage(pageNum) {
