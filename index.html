@@ -2794,17 +2794,32 @@
           <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
-            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(String(item))}">${escapeHtml(String(item))}</button>`).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
+            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => { const coordinate = String(item).split(":").slice(0, 3).join(":"); return `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(coordinate)}">${escapeHtml(coordinate)}</button>`; }).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
           </div>
 
           ${rootHtml}`;
         dialog.querySelector(".word-study-close").addEventListener("click", closeWordStudyPopup);
         dialog.querySelectorAll("[data-word-study-go]").forEach(button => {
           button.addEventListener("click", () => {
-            const parts = String(button.dataset.wordStudyGo || "").split(":").map(Number);
-            if (parts.length < 2 || !Number.isInteger(parts[0]) || !Number.isInteger(parts[1])) return;
+            const coordinate = String(button.dataset.wordStudyGo || "");
+            const parts = coordinate.split(":").map(Number);
+            if (parts.length !== 3 || parts.some(part => !Number.isInteger(part) || part < 1)) return;
             closeWordStudyPopup();
-            setCurrentRoute("/" + parts[0] + "/" + parts[1]);
+            const app = document.getElementById("app");
+            let observer;
+            const openTargetWord = () => {
+              const target = Array.from(app.querySelectorAll("[data-word-location]"))
+                .find(element => element.dataset.wordLocation === coordinate);
+              if (!target) return false;
+              observer?.disconnect();
+              showWordStudyPopup(target);
+              return true;
+            };
+            if (!openTargetWord()) {
+              observer = new MutationObserver(() => openTargetWord());
+              observer.observe(app, { childList: true, subtree: true });
+              setCurrentRoute("/" + parts[0] + "/" + parts[1]);
+            }
           });
         });
         dialog.querySelectorAll("[data-word-study-audio]").forEach(button => {
