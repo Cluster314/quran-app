@@ -2794,7 +2794,7 @@
           <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
-            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(String(item))}">${escapeHtml(String(item))}</button>`).join("")}}
+            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(String(item))}">${escapeHtml(String(item))}</button>`).join("")}
           </div>
         </section>`).join("");
       const other = grouped.has("#") ? `
@@ -2860,7 +2860,7 @@
         document.getElementById("topicVerses").innerHTML = orderedVerses.length
           ? renderVerseByVerse(orderedVerses, translationMap)
           : '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No ayahs are available for this topic.</div>';
-        dialog.querySelectorAll("[data-word-study-go]").forEach(button => { button.addEventListener("click", () => { const parts = String(button.dataset.wordStudyGo || "").split(":").map(Number); if (parts.length < 2 || !Number.isInteger(parts[0]) || !Number.isInteger(parts[1])) return; closeWordStudyPopup(); setCurrentRoute("/" + parts[0] + "/" + parts[1]); }); });
+                dialog.querySelectorAll("[data-word-study-go]").forEach(button => { button.addEventListener("click", () => { const parts = String(button.dataset.wordStudyGo || "").split(":").map(Number); if (parts.length < 2 || !Number.isInteger(parts[0]) || !Number.isInteger(parts[1])) return; closeWordStudyPopup(); setCurrentRoute("/" + parts[0] + "/" + parts[1]); }); });
       } catch (error) {
         console.error("Topic detail failed:", error);
         app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center text-red-400">Could not load this topic. Please try again.</div>';
