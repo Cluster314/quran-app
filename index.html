@@ -2977,6 +2977,32 @@
     }
 
     let searchPageRequestId = 0;
+    async function renderExactAyahReferenceSearch(surahId, ayahNumber) {
+      const container = document.getElementById("searchPageResults");
+      if (!container) return;
+      const chapter = chaptersData.find(item => Number(item.id) === surahId);
+      if (!chapter || ayahNumber < 1 || ayahNumber > Number(chapter.verses_count)) {
+        container.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><p class="font-semibold">Ayah reference not found</p><p class="theme-text-muted text-xs mt-1">Check the Surah and ayah numbers.</p></div>';
+        return;
+      }
+      container.innerHTML = '<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Loading ' + surahId + ':' + ayahNumber + '…</div>';
+      try {
+        const [verses, translations] = await Promise.all([fetchChapterVerses(surahId), fetchSurahTranslation(surahId)]);
+        const key = surahId + ":" + ayahNumber;
+        const verse = verses.find(item => item.verse_key === key);
+        if (!verse) {
+          container.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><p class="font-semibold">Ayah ' + key + ' could not be loaded</p></div>';
+          return;
+        }
+        const translationMap = {};
+        translationMap[key] = translations?.[ayahNumber] || "";
+        container.innerHTML = '<div class="flex items-center justify-between px-1"><p class="text-xs theme-text-muted">Exact ayah reference</p><p class="text-xs theme-text-muted">' + escapeHtml(chapter.name_simple) + ' · ' + key + '</p></div>' + renderVerseByVerse([verse], translationMap);
+      } catch (error) {
+        console.error("Exact ayah reference search failed:", error);
+        container.innerHTML = '<div class="theme-card border rounded-xl p-6 text-center"><p class="font-semibold text-red-400">Could not load this ayah</p><p class="theme-text-muted text-xs mt-2">Please try again.</p></div>';
+      }
+    }
+
     async function renderSearchPage(query, page = 1) {
       const app = document.getElementById("app");
       const value = String(query || "").trim().slice(0, 250);
@@ -3000,7 +3026,10 @@
         </section>
       `;
       window.scrollTo(0, 0);
-      if (value && /^\d+$/.test(value)) {
+      const exactReference = value.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
+      if (exactReference) {
+        await renderExactAyahReferenceSearch(Number(exactReference[1]), Number(exactReference[2]));
+      } else if (value && /^\d+$/.test(value)) {
         const local = getLocalSearchMatches(value);
         const sections = addSearchSection('Surahs', local.surahs) + addSearchSection('Juz', local.juz) + addSearchSection('Pages', local.pages);
         const results = document.getElementById('searchPageResults');
