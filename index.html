@@ -2166,7 +2166,6 @@
       <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
       <button onclick="navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
-      <button onclick="navigate('topics')" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Topics</button>
     </div>
 
     <div id="mainNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
@@ -2919,55 +2918,6 @@
       }
     }
 
-    let qulTopicsData = null;
-    let topicListFilter = "all";
-    let topicListQuery = "";
-    async function loadQulTopics() {
-      if (qulTopicsData) return qulTopicsData;
-      const response = await fetch("topics.json");
-      if (!response.ok) throw new Error("Could not load topics.json.");
-      const data = await response.json();
-      if (!Array.isArray(data?.tables?.topics?.rows)) throw new Error("Invalid topics dataset.");
-      qulTopicsData = data.tables.topics.rows.map(row => ({...row,topic_id:Number(row.topic_id),thematic:Number(row.thematic)===1,ontology:Number(row.ontology)===1}));
-      return qulTopicsData;
-    }
-    function getQulTopicById(id) { return (qulTopicsData || []).find(topic => topic.topic_id === Number(id)) || null; }
-    function getFilteredTopics() {
-      const q = topicListQuery.trim().toLocaleLowerCase();
-      return qulTopicsData.filter(topic => (topicListFilter === "all" || (topicListFilter === "thematic" ? topic.thematic : topic.ontology)) && (!q || topic.name.toLocaleLowerCase().includes(q) || String(topic.arabic_name || "").includes(q))).sort((a,b) => a.name.localeCompare(b.name,undefined,{sensitivity:"base"}));
-    }
-    function topicListMarkup(rows) {
-      return rows.map(topic => '<a href="/topics/' + topic.topic_id + '" onclick="navigate(\'topics/' + topic.topic_id + '\');return false;" class="flex items-center gap-3 p-3 sm:px-4 hover:bg-black hover:bg-opacity-5"><span class="w-9 h-9 rounded-lg theme-inner border flex items-center justify-center text-xs font-bold theme-accent-text shrink-0">' + topic.topic_id + '</span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold">' + escapeHtml(topic.name) + '</span>' + (topic.arabic_name ? '<span class="block text-sm theme-text-muted" dir="rtl">' + escapeHtml(topic.arabic_name) + '</span>' : '') + '</span><span class="theme-text-muted">›</span></a>').join("") || '<div class="p-8 text-center text-sm theme-text-muted">No matching topics.</div>';
-    }
-    function renderTopicsPage() {
-      const rows = getFilteredTopics();
-      updateDiscordEmbed({title:"Quran Topics",description:"Explore Quranic topics and related ayahs.",path:"topics"});
-      document.getElementById("app").innerHTML = '<section class="max-w-4xl mx-auto w-full"><div class="mb-5"><h1 class="text-2xl sm:text-3xl font-extrabold">Quran Topics</h1><p class="theme-text-muted text-sm mt-1">Explore topics mentioned throughout the Quran.</p></div><div class="theme-card border rounded-2xl p-3 sm:p-4 mb-4 space-y-3"><input id="topicsSearchInput" type="search" value="' + escapeHtml(topicListQuery) + '" oninput="setTopicListQuery(this.value)" placeholder="Search topics in English or Arabic…" class="w-full theme-inner border rounded-xl px-3 py-3 text-sm"><div class="flex flex-wrap gap-2">' + ["all","thematic","ontology"].map(key => '<button type="button" onclick="setTopicListFilter(\'' + key + '\')" class="rounded-lg border px-3 py-2 text-xs font-semibold ' + (topicListFilter === key ? "active-tab-btn" : "theme-card theme-text-muted") + '">' + (key === "all" ? "All topics" : key === "thematic" ? "Thematic" : "Ontology") + '</button>').join("") + '</div><div id="topicsResultCount" class="text-xs theme-text-muted">' + rows.length.toLocaleString() + ' topics · Alphabetical order</div></div><div id="topicsList" class="theme-card border rounded-2xl divide-y">' + topicListMarkup(rows) + '</div></section>';
-    }
-    function setTopicListFilter(filter) { topicListFilter = ["all","thematic","ontology"].includes(filter) ? filter : "all"; renderTopicsPage(); const input=document.getElementById("topicsSearchInput"); if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);} }
-    function setTopicListQuery(query) { topicListQuery=String(query||"").slice(0,100); const rows=getFilteredTopics(); const list=document.getElementById("topicsList"); const count=document.getElementById("topicsResultCount"); if(list)list.innerHTML=topicListMarkup(rows); if(count)count.textContent=rows.length.toLocaleString()+" topics · Alphabetical order"; }
-    function topicDescriptionHtml(description) {
-      const parsed=new DOMParser().parseFromString(String(description||""),"text/html");
-      const render=node=>{if(node.nodeType===Node.TEXT_NODE)return escapeHtml(node.nodeValue);if(node.nodeType!==Node.ELEMENT_NODE)return "";const tag=node.tagName.toLowerCase();const children=Array.from(node.childNodes).map(render).join("");if(tag==="topic"){const id=Number(node.getAttribute("data-id"));return getQulTopicById(id)?'<a class="theme-accent-text hover:underline font-semibold" href="/topics/' + id + '" onclick="navigate(\'topics/' + id + '\');return false;">' + children + '</a>':children;}if(tag==="b"||tag==="strong")return "<strong>"+children+"</strong>";if(tag==="i"||tag==="em")return "<em>"+children+"</em>";if(tag==="span"&&node.classList.contains("ar"))return '<span dir="rtl" class="font-semibold">' + children + '</span>';if(tag==="br")return "<br>";return children;};
-      return Array.from(parsed.body.childNodes).map(render).join("");
-    }
-    async function renderTopicDetail(topicId) {
-      const topic=getQulTopicById(topicId); if(!topic){render404();return;}
-      updateDiscordEmbed({title:topic.name,description:"Explore Quran ayahs related to "+topic.name+".",path:"topics/"+topic.topic_id});
-      const keys=String(topic.ayahs||"").split(",").map(x=>x.trim()).filter(x=>/^\d{1,3}:\d{1,3}$/.test(x));
-      const parent=(label,id)=>{const p=getQulTopicById(id);return p?'<div class="theme-card border rounded-xl p-3 text-sm">' + label + ': <a class="theme-accent-text font-semibold" href="/topics/' + p.topic_id + '" onclick="navigate(\'topics/' + p.topic_id + '\');return false;">' + escapeHtml(p.name) + '</a></div>':"";};
-      document.getElementById("app").innerHTML='<section class="max-w-4xl mx-auto w-full"><div class="theme-card border rounded-2xl p-5 sm:p-6"><a href="/topics" onclick="navigate(\'topics\');return false;" class="theme-text-muted text-xs">← All topics</a><div class="flex items-start justify-between gap-3 mt-3"><div><h1 class="text-2xl sm:text-3xl font-extrabold">' + escapeHtml(topic.name) + '</h1>' + (topic.arabic_name?'<div class="text-xl mt-1" dir="rtl">' + escapeHtml(topic.arabic_name) + '</div>':"") + '</div><span class="theme-accent-text text-sm font-bold">#' + topic.topic_id + '</span></div><div class="flex flex-wrap gap-2 mt-3">' + (topic.thematic?'<span class="theme-inner border rounded-full px-3 py-1 text-xs">Thematic</span>':"") + (topic.ontology?'<span class="theme-inner border rounded-full px-3 py-1 text-xs">Ontology</span>':"") + '</div>' + (topic.description?'<div class="mt-5 text-sm leading-7">' + topicDescriptionHtml(topic.description) + '</div>':"") + '</div><div class="mt-4 space-y-3">' + parent("Thematic parent",topic.thematic_parent_id) + parent("Ontology parent",topic.ontology_parent_id) + '</div><div class="mt-6"><h2 class="text-lg font-bold mb-3">Related ayahs <span class="text-xs theme-text-muted font-normal">(' + keys.length + ')</span></h2><div id="topicAyahResults" class="space-y-3"><div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Loading related ayahs…</div></div></div></section>';
-      if(!keys.length){document.getElementById("topicAyahResults").textContent="No ayahs are linked to this topic.";return;}
-      const surahs=[...new Set(keys.map(key=>Number(key.split(":")[0])))];
-      const loaded=await Promise.all(surahs.map(async id=>{const [verses,translations]=await Promise.all([fetchChapterVerses(id),fetchSurahTranslation(id)]);return {id,verses,translations};}));
-      const verseMap=new Map(),translationMap={};
-      loaded.forEach(item=>{item.verses.forEach(v=>verseMap.set(v.verse_key,v));Object.entries(item.translations||{}).forEach(([ayah,value])=>{if(/^\d+$/.test(ayah))translationMap[item.id+":"+ayah]=value;});});
-      const ordered=keys.map(key=>verseMap.get(key)).filter(Boolean);
-      const result=document.getElementById("topicAyahResults"); if(result)result.innerHTML=ordered.length?renderVerseByVerse(ordered,translationMap):'<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Could not load the linked ayahs.</div>';
-      window.scrollTo(0,0);
-    }
-    window.setTopicListFilter=setTopicListFilter;
-    window.setTopicListQuery=setTopicListQuery;
 
         function submitGlobalSearch(query) {
       const value = String(query || "").trim();
@@ -4344,8 +4294,6 @@
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
-        if (hash === "/topics" || hash === "/topics/") { resetNavControls(); await loadQulTopics(); renderTopicsPage(); return; }
-        if (/^\/topics\/\d+\/?$/.test(hash)) { if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap(); if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout(); else await loadWordData(); populateEveryAyahQariDropdown(); resetNavControls(); await loadQulTopics(); await renderTopicDetail(Number(hash.split("/")[2])); return; }
         if (hash === "/bookmarks" || hash === "/bookmarks/") {
           resetNavControls();
           renderBookmarksPage();
