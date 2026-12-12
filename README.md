@@ -109,6 +109,7 @@ This timeline records the major product milestones rather than every tiny code c
 - Featured the complete Light Verse (An-Nur 24:35) on the homepage and added **نُّورٌ عَلَىٰ نُورٍ** as Mishkat's motto.
 - Added custom Arabic calligraphy artwork for **نُّورٌ عَلَىٰ نُورٍ** to the homepage Light Verse section.
 - Adjusted the Light Verse card to be more compact and made the calligraphy visible in dark and OLED themes.
+- Moved the calligraphy into the Light Verse card as a subtle faded background.
 - Added a site-wide footer connecting the Mishkat name to the Light Verse.
 
 ## Built with
