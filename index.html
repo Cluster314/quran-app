@@ -1996,7 +1996,10 @@
     #wordStudyPopup .word-study-close {position:absolute;right:0;top:0;border:1px solid var(--border-color);border-radius:9px;padding:5px 11px;color:var(--text-muted)}
     #wordStudyPopup .word-study-section {padding-top:8px;margin-top:9px;text-align:center}
     #wordStudyPopup .word-study-section + .word-study-section {border-top:0}
-    #wordStudyPopup .word-study-coordinate {font:600 .95rem 'Host Grotesk',sans-serif;direction:ltr;letter-spacing:.03em;margin-top:5px;color:var(--text-main)}
+    #wordStudyPopup .word-study-translation {font-size:1rem;font-weight:600;text-align:center;margin-top:3px;direction:ltr}
+    #wordStudyPopup .word-study-coordinate {font:600 .85rem 'Host Grotesk',sans-serif;direction:ltr;letter-spacing:.03em;margin-top:3px;color:var(--text-muted)}
+    #wordStudyPopup .word-study-direct-coordinates {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px;max-height:170px;overflow-y:auto;direction:ltr}
+    #wordStudyPopup .word-study-direct-coordinate {font:500 .78rem 'Host Grotesk',sans-serif;padding:4px 8px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-inner);color:var(--text-main)}
     #wordStudyPopup .word-study-label {font-size:11px;color:var(--text-muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center}
     #wordStudyPopup .word-study-root {font-family:'IndoPakQuran','Amiri',serif;font-size:1.9rem;text-align:center;color:var(--accent);padding:7px}
     #wordStudyPopup .word-study-count {font-size:1.2rem;font-weight:700;text-align:center;direction:ltr}
@@ -2765,13 +2768,11 @@
             <div><div class="word-study-label">Word study</div><div class="text-2xl font-bold mt-1" style="direction:rtl;font-family:'IndoPakQuran','Amiri',serif">${escapeHtml(word.textContent.trim())}</div></div>
             <button type="button" class="word-study-close" aria-label="Close">✕</button>
           </div>
+          <div class="word-study-translation" dir="ltr">${translation ? escapeHtml(translation) : "Translation unavailable"}</div>
+          <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
           <div class="word-study-section">
-            <div class="word-study-label">Translation</div>
-            <div class="text-base font-medium mt-2" dir="ltr">${translation ? escapeHtml(translation) : "Translation unavailable"}</div>
-          </div>
-          <div class="word-study-section">
-            <div class="word-study-label">Quran coordinate · Surah : Ayah : Word</div>
-            <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
+            <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
+            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => `<span class="word-study-direct-coordinate">${escapeHtml(String(item))}</span>`).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
           </div>
           <div class="word-study-section">
             <div class="word-study-label">Exact written form occurrences</div>
