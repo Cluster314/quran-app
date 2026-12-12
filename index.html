@@ -3516,20 +3516,31 @@
       }
     }
 
-    function randomizeQuranRadioQari() {
-      const currentId = document.getElementById("quranRadioQari")?.value || selectedEveryAyahQari;
-      const choices = EVERY_AYAH_QARIS.filter(qari => qari.id !== currentId);
-      if (!choices.length) return;
-      const randomQari = choices[Math.floor(Math.random() * choices.length)];
-      const select = document.getElementById("quranRadioQari");
-      if (select) select.value = randomQari.id;
-      changeQuranRadioQari(randomQari.id);
-      const status = document.getElementById("quranRadioStatus");
-      if (status) {
-        status.textContent = quranRadioActive
-          ? "Now playing · " + randomQari.name + " · " + (currentAudioVerses[currentAudioIndex]?.verse_key || "")
-          : "Random Qari selected · " + randomQari.name;
-      }
+    function randomizeQuranRadioPart() {
+      const radioVerses = [];
+      chaptersData.forEach(chapter => {
+        for (let ayah = 1; ayah <= Number(chapter.verses_count); ayah++) {
+          if (ayah === 1 && chapter.id !== 1 && chapter.id !== 9) radioVerses.push({ verse_key: "1:1", isBismillah: true });
+          radioVerses.push({ verse_key: chapter.id + ":" + ayah });
+        }
+      });
+      const playableVerses = radioVerses.filter(verse => !verse.isBismillah);
+      if (!playableVerses.length) return;
+      const randomVerse = playableVerses[Math.floor(Math.random() * playableVerses.length)];
+      const randomIndex = radioVerses.findIndex(verse => !verse.isBismillah && verse.verse_key === randomVerse.verse_key);
+      const selectedVerses = radioVerses.slice(randomIndex);
+      stopAudioPlayback();
+      quranRadioActive = true;
+      singleAyahPlayOnce = false;
+      currentAudioVerses = selectedVerses;
+      currentAudioIndex = 0;
+      currentAyahRepeatCount = 0;
+      currentRangeRepeatCount = 0;
+      const radioStatus = document.getElementById("quranRadioStatus");
+      const playButton = document.getElementById("quranRadioPlayButton");
+      if (radioStatus) radioStatus.textContent = "Random start · " + randomVerse.verse_key;
+      if (playButton) playButton.textContent = "Ⅱ Pause";
+      playAudioIndex(0);
     }
 
     function stopQuranRadio() {
@@ -5324,7 +5335,7 @@
               ${EVERY_AYAH_QARIS.map(q => `<option value="${escapeHtml(q.id)}" ${q.id === selectedEveryAyahQari ? "selected" : ""}>${escapeHtml(q.name)}</option>`).join("")}
             </select>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="randomizeQuranRadioQari()" class="ayah-action-button px-3 py-2.5 text-sm font-semibold">⤨ Randomize</button>
+              <button type="button" onclick="randomizeQuranRadioPart()" class="ayah-action-button px-3 py-2.5 text-sm font-semibold">⤨ Randomize</button>
               <button type="button" id="quranRadioPlayButton" onclick="startQuranRadio()" class="custom-btn-primary rounded-lg px-4 py-2.5 text-sm font-bold flex-1">▶ Play</button>
               <button type="button" onclick="stopQuranRadio()" class="ayah-action-button px-4 py-2.5">■ Stop</button>
             </div>
