@@ -2357,8 +2357,8 @@
           <ul class="space-y-3 text-sm theme-text-muted">
             <li><a href="/about" onclick="event.preventDefault();navigate('/about')" class="hover:theme-accent-text">About Mishkat</a></li>
             <li><a href="/changelog" onclick="event.preventDefault();navigate('/changelog')" class="hover:theme-accent-text">Changelog</a></li>
-            <li><a href="https://github.com/Cluster314/quran-app/issues/new?title=Bug%20report" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Report a Problem</a></li>
-            <li><a href="https://github.com/Cluster314/quran-app/issues/new?title=Feature%20request" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Request a Feature</a></li>
+            <li><a href="/report-problem" onclick="event.preventDefault();navigate('/report-problem')" class="hover:theme-accent-text">Report a Problem</a></li>
+            <li><a href="/request-feature" onclick="event.preventDefault();navigate('/request-feature')" class="hover:theme-accent-text">Request a Feature</a></li>
             <li><a href="https://github.com/Cluster314/quran-app#built-with" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Credits &amp; Sources</a></li>
             <li><a href="https://discord.gg/3q59pthzD8" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Join Discord</a></li>
           </ul>
@@ -5205,8 +5205,8 @@
             <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
               <a class="theme-accent-text hover:underline" href="https://github.com/Cluster314/quran-app" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
               <a class="theme-accent-text hover:underline" href="https://discord.gg/3q59pthzD8" target="_blank" rel="noopener noreferrer">Join the Discord ↗</a>
-              <a class="theme-accent-text hover:underline" href="https://github.com/Cluster314/quran-app/issues/new?title=Bug%20report" target="_blank" rel="noopener noreferrer">Report a problem ↗</a>
-              <a class="theme-accent-text hover:underline" href="https://github.com/Cluster314/quran-app/issues/new?title=Feature%20request" target="_blank" rel="noopener noreferrer">Request a feature ↗</a>
+              <a class="theme-accent-text hover:underline" href="/report-problem" onclick="event.preventDefault();navigate('/report-problem')">Report a problem</a>
+              <a class="theme-accent-text hover:underline" href="/request-feature" onclick="event.preventDefault();navigate('/request-feature')">Request a feature</a>
             </div>
           </div>
         </section>`;
@@ -5286,13 +5286,45 @@
         </section>`;
     }
 
+    function renderFeedbackPage(kind) {
+      const isBug = kind === "bug";
+      const title = isBug ? "Report a Problem" : "Request a Feature";
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <section class="max-w-3xl mx-auto w-full space-y-5">
+          <button onclick="navigate('/about')" class="theme-text-muted text-sm hover:theme-accent-text">← Back</button>
+          <div class="theme-card border rounded-3xl p-6 sm:p-8">
+            <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-2">Help improve Mishkat</p>
+            <h1 class="text-3xl font-extrabold mb-2">${title}</h1>
+            <p class="theme-text-muted text-sm mb-6">${isBug ? "Tell us what went wrong and what you expected to happen." : "Share an idea that could make Mishkat better."} You can submit without signing in.</p>
+            <form id="feedbackForm" onsubmit="event.preventDefault();window.submitMishkatFeedback('${kind}') " class="space-y-4">
+              <div><label class="block text-sm font-semibold mb-1" for="feedbackName">Display name</label><input id="feedbackName" maxlength="50" class="w-full theme-inner border rounded-xl px-3 py-3 text-sm" placeholder="Your name (optional)" value="${(window.mishkatFeedbackIdentity?.displayName || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;")}"></div>
+              <div><label class="block text-sm font-semibold mb-1" for="feedbackTitle"> ${isBug ? "Short summary" : "Feature title"}</label><input id="feedbackTitle" required maxlength="120" class="w-full theme-inner border rounded-xl px-3 py-3 text-sm" placeholder="${isBug ? "What happened?" : "What would you like to see?"}"></div>
+              <div><label class="block text-sm font-semibold mb-1" for="feedbackDetails">${isBug ? "What happened?" : "Describe your idea"}</label><textarea id="feedbackDetails" required maxlength="5000" rows="6" class="w-full theme-inner border rounded-xl px-3 py-3 text-sm" placeholder="${isBug ? "Steps to reproduce, what you expected, and what actually happened..." : "How would this feature work, and why would it be useful?"}"></textarea></div>
+              <p id="feedbackFormStatus" class="text-sm theme-text-muted" role="status"></p>
+              <button id="feedbackSubmitButton" type="submit" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold">Submit ${isBug ? "problem report" : "feature request"}</button>
+            </form>
+          </div>
+        </section>`;
+    }
+
+    function renderDevPanel() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <section class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="theme-accent-text text-xs font-bold uppercase tracking-widest">Mishkat developer tools</p><h1 class="text-3xl font-extrabold">Dev Panel</h1><p class="theme-text-muted text-sm mt-1">Private feedback inbox</p></div><button onclick="navigate('/')" class="theme-inner border rounded-xl px-4 py-2 text-sm">Back to Mishkat</button></div>
+          <div id="devPanelContent" class="theme-card border rounded-2xl p-5"><p class="theme-text-muted text-sm">Loading submissions…</p></div>
+        </section>`;
+      window.loadMishkatDevFeedback?.();
+    }
+
     async function router() {
       const app = document.getElementById("app");
       try {
         const rawHash = getCurrentRoute() || '/';
         const [hash, queryPart] = rawHash.split('?');
         const urlParams = new URLSearchParams(queryPart || '');
-        const isInfoPage = ["/about", "/about/", "/changelog", "/changelog/"].includes(hash);
+        const isInfoPage = ["/about", "/about/", "/changelog", "/changelog/", "/report-problem", "/request-feature", "/dev"].includes(hash);
         document.body.classList.toggle("info-page", isInfoPage);
         document.body.classList.toggle("thanks-page", hash === "/thanks/" || hash === "/thanks");
         if (hash === "/thanks/" || hash === "/thanks") {
@@ -5307,6 +5339,21 @@
         if (hash === "/changelog" || hash === "/changelog/") {
           resetNavControls();
           renderChangelogPage();
+          return;
+        }
+        if (hash === "/report-problem" || hash === "/report-problem/") {
+          resetNavControls();
+          renderFeedbackPage("bug");
+          return;
+        }
+        if (hash === "/request-feature" || hash === "/request-feature/") {
+          resetNavControls();
+          renderFeedbackPage("feature");
+          return;
+        }
+        if (hash === "/dev" || hash === "/dev/") {
+          resetNavControls();
+          renderDevPanel();
           return;
         }
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
@@ -7235,7 +7282,7 @@
       signOut, updateProfile, EmailAuthProvider, linkWithCredential, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, runTransaction, onSnapshot, serverTimestamp, deleteDoc
+      getFirestore, doc, getDoc, setDoc, runTransaction, onSnapshot, serverTimestamp, deleteDoc, collection, addDoc, getDocs, query, orderBy, updateDoc
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -7701,7 +7748,85 @@
     window.saveMishkatDisplayName = saveMishkatDisplayName;
     window.mishkatSignOut = mishkatSignOut;
 
+
+    window.mishkatFeedbackIdentity = { displayName: "", signedIn: false };
+    window.submitMishkatFeedback = async kind => {
+      const title = document.getElementById("feedbackTitle")?.value.trim();
+      const details = document.getElementById("feedbackDetails")?.value.trim();
+      const name = document.getElementById("feedbackName")?.value.trim();
+      const status = document.getElementById("feedbackFormStatus");
+      const button = document.getElementById("feedbackSubmitButton");
+      if (!title || !details || !status || !button) return;
+      button.disabled = true;
+      status.textContent = "Submitting…";
+      try {
+        const user = auth.currentUser;
+        await addDoc(collection(db, "feedback"), {
+          type: kind,
+          title: title.slice(0, 120),
+          details: details.slice(0, 5000),
+          displayName: (name || (user ? currentUserProfile?.displayName || user.displayName : "") || "Anonymous").slice(0, 50),
+          signedIn: !!user,
+          submitterUid: user?.uid || null,
+          username: user ? currentUserProfile?.username || null : null,
+          status: "new",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        document.getElementById("feedbackForm").reset();
+        status.textContent = "Thanks! Your submission has been sent.";
+      } catch (error) {
+        console.error("Feedback submission failed:", error);
+        status.textContent = "Couldn't submit right now. Please try again later.";
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    window.loadMishkatDevFeedback = async () => {
+      const panel = document.getElementById("devPanelContent");
+      if (!panel) return;
+      const user = auth.currentUser;
+      if (!user || currentUserProfile?.username?.toLowerCase() !== "cluster314") {
+        panel.innerHTML = '<p class="text-sm text-red-400">Access denied. Sign in with the Mishkat account named cluster314 to use the Dev Panel.</p>';
+        return;
+      }
+      try {
+        const snap = await getDocs(query(collection(db, "feedback"), orderBy("createdAt", "desc")));
+        if (snap.empty) {
+          panel.innerHTML = '<p class="theme-text-muted text-sm">No reports or requests yet.</p>';
+          return;
+        }
+        panel.innerHTML = snap.docs.map(item => {
+          const d = item.data();
+          const date = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString() : "Just now";
+          const safe = value => String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+          return '<article class="theme-inner border rounded-xl p-4 mb-4" data-feedback-id="' + item.id + '">' +
+            '<div class="flex flex-wrap items-center gap-2 mb-2"><span class="text-xs font-bold uppercase theme-accent-text">' + safe(d.type === "bug" ? "Problem report" : "Feature request") + '</span><span class="text-xs rounded-full px-2 py-1 border">' + safe(d.status || "new") + '</span></div>' +
+            '<h2 class="font-bold text-lg">' + safe(d.title) + '</h2><p class="text-sm theme-text-muted mt-2 whitespace-pre-wrap">' + safe(d.details) + '</p>' +
+            '<div class="text-xs theme-text-muted mt-3">From: <strong>' + safe(d.displayName || "Anonymous") + '</strong> · ' + (d.signedIn ? 'Signed in' : 'Guest / signed out') + (d.username ? ' · @' + safe(d.username) : '') + ' · ' + safe(date) + '</div>' +
+            (d.signedIn ? '<p class="text-xs theme-accent-text mt-2">This person had a Mishkat account when submitting. You can identify their account, but there is no in-app messaging inbox yet.</p>' : '<p class="text-xs theme-text-muted mt-2">Guest submission — no account to message.</p>') +
+            '<div class="flex flex-wrap gap-2 mt-3"><select class="theme-card border rounded-lg px-3 py-2 text-sm feedback-status"><option value="new" ' + (d.status==="new"?"selected":"") + '>New</option><option value="in-progress" ' + (d.status==="in-progress"?"selected":"") + '>In Progress</option><option value="resolved" ' + (d.status==="resolved"?"selected":"") + '>Resolved</option></select><button class="custom-btn-primary rounded-lg px-3 py-2 text-sm" onclick="window.updateMishkatFeedbackStatus(\'' + item.id + '\',this.previousElementSibling.value)">Save status</button></div></article>';
+        }).join("");
+      } catch (error) {
+        console.error("Dev feedback load failed:", error);
+        panel.innerHTML = '<p class="text-sm text-red-400">Could not load submissions. Check Firestore rules and your account permissions.</p>';
+      }
+    };
+
+    window.updateMishkatFeedbackStatus = async (id, status) => {
+      if (!auth.currentUser || currentUserProfile?.username?.toLowerCase() !== "cluster314") return;
+      try {
+        await updateDoc(doc(db, "feedback", id), { status, updatedAt: serverTimestamp() });
+        window.loadMishkatDevFeedback();
+      } catch (error) {
+        console.error("Feedback update failed:", error);
+        showToast("Couldn't update this submission.", "⚠️");
+      }
+    };
+
     onAuthStateChanged(auth, async user => {
+      window.mishkatFeedbackIdentity = { displayName: user ? (currentUserProfile?.displayName || user.displayName || "") : "", signedIn: !!user };
       renderAccountState(user);
       if (user) {
         try {
@@ -7709,6 +7834,7 @@
           if (profileSnap.exists() && profileSnap.data().username) {
             const p = profileSnap.data();
             currentUserProfile = { username: p.username, displayName: p.displayName || user.displayName || p.username };
+            window.mishkatFeedbackIdentity = { displayName: currentUserProfile.displayName, signedIn: true };
             renderAccountState(user);
             await migrateAndLoadUserData(user);
           }
