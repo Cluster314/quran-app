@@ -2233,7 +2233,7 @@
   <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
   <header class="sticky top-0 z-40 theme-header border-b px-2 sm:px-6 py-2 flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-      <a href="/" onclick="navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
+      <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
         <span>📖</span>
         <span class="truncate">Mishkat</span>
       </a>
@@ -2266,7 +2266,7 @@
       <button onclick="setNavMode('page')" id="tabPage" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Page</button>
       <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
-      <button onclick="navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
+      <button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
       <button onclick="setCurrentRoute('/topics')" id="tabTopics" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">📚 Topics</button>
       <button onclick="setCurrentRoute('/themes')" id="tabThemes" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🧭 Themes</button>
     </div>
@@ -2337,7 +2337,7 @@
     <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-7">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-8 lg:gap-10">
         <div class="lg:col-span-2">
-          <button type="button" onclick="navigate('/')" class="flex items-center gap-3 text-left mb-4">
+          <button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/')" class="flex items-center gap-3 text-left mb-4">
             <img src="data:image/webp;base64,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" alt="Mishkat app icon" class="w-11 h-11 rounded-xl object-cover shadow-sm" />
             <span>
               <span class="block text-lg font-extrabold tracking-tight">Mishkat <span class="theme-accent-text">(مشكاة)</span></span>
@@ -2354,23 +2354,23 @@
         <nav aria-label="Quran navigation">
           <h2 class="font-bold text-sm mb-4">Quran</h2>
           <ul class="space-y-3 text-sm theme-text-muted">
-            <li><button type="button" onclick="navigate('/1')" class="hover:theme-accent-text text-left">Al-Fatihah</button></li>
-            <li><button type="button" onclick="navigate('/18')" class="hover:theme-accent-text text-left">Al-Kahf</button></li>
-            <li><button type="button" onclick="navigate('/36')" class="hover:theme-accent-text text-left">Ya-Sin</button></li>
-            <li><button type="button" onclick="navigate('/55')" class="hover:theme-accent-text text-left">Ar-Rahman</button></li>
-            <li><button type="button" onclick="navigate('/67')" class="hover:theme-accent-text text-left">Al-Mulk</button></li>
-            <li><button type="button" onclick="navigate('/2/255')" class="hover:theme-accent-text text-left">Ayat al-Kursi</button></li>
-            <li><button type="button" onclick="navigate('/2/285-286')" class="hover:theme-accent-text text-left">Last 2 Ayahs of Al-Baqarah</button></li>
-            <li><button type="button" onclick="navigate('/search')" class="hover:theme-accent-text text-left">Search the Quran</button></li>
-            <li><button type="button" onclick="navigate('/bookmarks')" class="hover:theme-accent-text text-left">Bookmarks</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/1')" class="hover:theme-accent-text text-left">Al-Fatihah</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/18')" class="hover:theme-accent-text text-left">Al-Kahf</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/36')" class="hover:theme-accent-text text-left">Ya-Sin</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/55')" class="hover:theme-accent-text text-left">Ar-Rahman</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/67')" class="hover:theme-accent-text text-left">Al-Mulk</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/2/255')" class="hover:theme-accent-text text-left">Ayat al-Kursi</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/2/285-286')" class="hover:theme-accent-text text-left">Last 2 Ayahs of Al-Baqarah</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/search')" class="hover:theme-accent-text text-left">Search the Quran</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/bookmarks')" class="hover:theme-accent-text text-left">Bookmarks</button></li>
           </ul>
         </nav>
 
         <nav aria-label="Study tools">
           <h2 class="font-bold text-sm mb-4">Study</h2>
           <ul class="space-y-3 text-sm theme-text-muted">
-            <li><button type="button" onclick="navigate('/themes')" class="hover:theme-accent-text text-left">Ayah Themes</button></li>
-            <li><button type="button" onclick="navigate('/topics')" class="hover:theme-accent-text text-left">Topics</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/themes')" class="hover:theme-accent-text text-left">Ayah Themes</button></li>
+            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/topics')" class="hover:theme-accent-text text-left">Topics</button></li>
           </ul>
         </nav>
 
@@ -2387,10 +2387,10 @@
           <h2 class="font-bold text-sm mb-4">About</h2>
           <ul class="space-y-3 text-sm theme-text-muted">
             <li><a href="/live">Masjid DarusSalam Live</a></li>
-            <li><a href="/about" onclick="event.preventDefault();navigate('/about')" class="hover:theme-accent-text">About Mishkat</a></li>
-            <li><a href="/changelog" onclick="event.preventDefault();navigate('/changelog')" class="hover:theme-accent-text">Changelog</a></li>
-            <li><a href="/report-problem" onclick="event.preventDefault();navigate('/report-problem')" class="hover:theme-accent-text">Report a Problem</a></li>
-            <li><a href="/request-feature" onclick="event.preventDefault();navigate('/request-feature')" class="hover:theme-accent-text">Request a Feature</a></li>
+            <li><a href="/about" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;event.preventDefault();navigate('/about')" class="hover:theme-accent-text">About Mishkat</a></li>
+            <li><a href="/changelog" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;event.preventDefault();navigate('/changelog')" class="hover:theme-accent-text">Changelog</a></li>
+            <li><a href="/report-problem" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;event.preventDefault();navigate('/report-problem')" class="hover:theme-accent-text">Report a Problem</a></li>
+            <li><a href="/request-feature" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;event.preventDefault();navigate('/request-feature')" class="hover:theme-accent-text">Request a Feature</a></li>
             <li><a href="https://github.com/Cluster314/quran-app#built-with" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Credits &amp; Sources</a></li>
             <li><a href="https://discord.gg/3q59pthzD8" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Join Discord</a></li>
           </ul>
@@ -5341,8 +5341,8 @@
               <p class="text-lg sm:text-xl theme-text-muted mt-5 leading-relaxed">A calm, accessible space to read, listen to, study, and connect with the Quran.</p>
               <p class="theme-text-muted mt-4 leading-relaxed">The name Mishkat comes from the Light Verse, Surah An-Nur 24:35. Its motto, <span class="font-semibold theme-accent-text">نُّورٌ عَلَىٰ نُورٍ</span> — “Light upon light” — reflects the hope behind the project: making the Quran easier to approach in everyday life.</p>
               <div class="flex flex-wrap gap-3 mt-7">
-                <button onclick="navigate('/')" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold">Start reading</button>
-                <button onclick="navigate('/changelog')" class="theme-inner border rounded-xl px-5 py-3 text-sm font-bold">View changelog</button>
+                <button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/')" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold">Start reading</button>
+                <button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/changelog')" class="theme-inner border rounded-xl px-5 py-3 text-sm font-bold">View changelog</button>
               </div>
             </div>
             <div class="absolute -right-10 -bottom-16 opacity-[0.06] text-[13rem] leading-none pointer-events-none" aria-hidden="true">۞</div>
@@ -5382,8 +5382,8 @@
             <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
               <a class="theme-accent-text hover:underline" href="https://github.com/Cluster314/quran-app" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
               <a class="theme-accent-text hover:underline" href="https://discord.gg/3q59pthzD8" target="_blank" rel="noopener noreferrer">Join the Discord ↗</a>
-              <a class="theme-accent-text hover:underline" href="/report-problem" onclick="event.preventDefault();navigate('/report-problem')">Report a problem</a>
-              <a class="theme-accent-text hover:underline" href="/request-feature" onclick="event.preventDefault();navigate('/request-feature')">Request a feature</a>
+              <a class="theme-accent-text hover:underline" href="/report-problem" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;event.preventDefault();navigate('/report-problem')">Report a problem</a>
+              <a class="theme-accent-text hover:underline" href="/request-feature" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;event.preventDefault();navigate('/request-feature')">Request a feature</a>
             </div>
           </div>
         </section>`;
@@ -5470,7 +5470,7 @@
       const app = document.getElementById("app");
       app.innerHTML = `
         <section class="max-w-3xl mx-auto w-full space-y-5">
-          <button onclick="navigate('/about')" class="theme-text-muted text-sm hover:theme-accent-text">← Back</button>
+          <button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/about')" class="theme-text-muted text-sm hover:theme-accent-text">← Back</button>
           <div class="theme-card border rounded-3xl p-6 sm:p-8">
             <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-2">Help improve Mishkat</p>
             <h1 class="text-3xl font-extrabold mb-2">${title}</h1>
@@ -5491,7 +5491,7 @@
       const app = document.getElementById("app");
       app.innerHTML = `
         <section class="max-w-5xl mx-auto w-full space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="theme-accent-text text-xs font-bold uppercase tracking-widest">Mishkat developer tools</p><h1 class="text-3xl font-extrabold">Dev Panel</h1><p class="theme-text-muted text-sm mt-1">Private feedback inbox</p></div><button onclick="navigate('/')" class="theme-inner border rounded-xl px-4 py-2 text-sm">Back to Mishkat</button></div>
+          <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="theme-accent-text text-xs font-bold uppercase tracking-widest">Mishkat developer tools</p><h1 class="text-3xl font-extrabold">Dev Panel</h1><p class="theme-text-muted text-sm mt-1">Private feedback inbox</p></div><button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/')" class="theme-inner border rounded-xl px-4 py-2 text-sm">Back to Mishkat</button></div>
           <div id="devPanelContent" class="theme-card border rounded-2xl p-5"><p class="theme-text-muted text-sm">Loading submissions…</p></div>
         </section>`;
       window.loadMishkatDevFeedback?.();
@@ -6128,13 +6128,13 @@
       footer.className = "w-full flex justify-center items-center flex-wrap gap-3 mt-8 mb-6";
       footer.innerHTML = `
         <button type="button"
-          ${lastDisabled ? "disabled" : `onclick="navigate('${lastTarget}')"`}
+          ${lastDisabled ? "disabled" : `onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('${lastTarget}')"`}
           class="px-6 py-3 rounded-xl border font-semibold text-sm transition shadow-sm"
           style="border-color:var(--accent);background:var(--bg-card);color:var(--accent);opacity:${lastDisabled ? ".45" : "1"};cursor:${lastDisabled ? "not-allowed" : "pointer"};">
           ${lastDisabled ? "" : "← "}${lastLabel}
         </button>
         <button type="button"
-          ${nextDisabled ? "disabled" : `onclick="navigate('${nextTarget}')"`}
+          ${nextDisabled ? "disabled" : `onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('${nextTarget}')"`}
           class="px-6 py-3 rounded-xl border font-semibold text-sm transition shadow-sm"
           style="border-color:var(--accent);background:var(--bg-card);color:var(--accent);opacity:${nextDisabled ? ".45" : "1"};cursor:${nextDisabled ? "not-allowed" : "pointer"};">
           ${nextLabel}${nextDisabled ? "" : " →"}
@@ -6357,7 +6357,7 @@
           </div>
           <span class="theme-accent-text text-xl flex-shrink-0" aria-hidden="true">→</span>
         </a>
-        <a href="/thanks/" onclick="navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
+        <a href="/thanks/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('thanks/'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
           <div class="min-w-0 text-left">
             <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
             <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">A thank-you to QUL</div>
@@ -6367,7 +6367,7 @@
         </a>
         <div id="homeSurahGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
           ${chaptersData.map(c => `
-            <a href="/${c.id}" onclick="navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]" data-surah-search="${escapeHtml((c.name_simple + " " + c.id + " " + c.name_arabic).toLowerCase())}">
+            <a href="/${c.id}" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('${c.id}'); return false;" class="theme-card border p-3 rounded-xl transition flex items-center justify-between gap-2 group hover:border-[var(--accent)]" data-surah-search="${escapeHtml((c.name_simple + " " + c.id + " " + c.name_arabic).toLowerCase())}">
               <div class="flex items-center space-x-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg theme-inner border flex-shrink-0 flex items-center justify-center text-2xs font-bold theme-accent-text group-hover:bg-[var(--accent)] group-hover:text-[var(--accent-contrast)] transition">${c.id}</div>
                 <div class="min-w-0">
@@ -6447,12 +6447,12 @@
 
       let html = `
         <div class="w-full theme-card border rounded-2xl p-4 sm:p-6 mb-6 text-center flex items-center justify-between" style="border-color: var(--accent);">
-          <button ${pageNum > 1 ? `onclick="navigate('page/${pageNum - 1}')"` : 'disabled'} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${pageNum <= 1 ? 'opacity-40 cursor-not-allowed' : 'theme-accent-text'}">⬅ Prev</button>
+          <button ${pageNum > 1 ? `onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('page/${pageNum - 1}')"` : 'disabled'} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${pageNum <= 1 ? 'opacity-40 cursor-not-allowed' : 'theme-accent-text'}">⬅ Prev</button>
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold">Page ${pageNum}</h1>
             <p class="theme-accent-text font-medium text-3xs sm:text-2xs mt-0.5">Page ${pageNum} of ${MAX_PAGES}</p>
           </div>
-          <button ${pageNum < MAX_PAGES ? `onclick="navigate('page/${pageNum + 1}')"` : 'disabled'} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${pageNum >= MAX_PAGES ? 'opacity-40 cursor-not-allowed' : 'theme-accent-text'}">Next ➡</button>
+          <button ${pageNum < MAX_PAGES ? `onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('page/${pageNum + 1}')"` : 'disabled'} class="px-2.5 py-1 theme-inner border rounded-lg text-2xs sm:text-xs font-semibold ${pageNum >= MAX_PAGES ? 'opacity-40 cursor-not-allowed' : 'theme-accent-text'}">Next ➡</button>
         </div>
       `;
 
@@ -7178,7 +7178,7 @@
         <div class="qul-thanks-page">
           <div class="qul-thanks-top">
             <div class="qul-thanks-brand">A note of gratitude</div>
-            <a class="qul-thanks-back" href="/" onclick="navigate('');return false;">← Back to the Quran</a>
+            <a class="qul-thanks-back" href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('');return false;">← Back to the Quran</a>
           </div>
           <div class="qul-thanks-layout">
             <article class="qul-thanks-letter">
@@ -7417,7 +7417,7 @@
       document.getElementById("app").innerHTML = `
         <div class="text-center py-20">
           <h1 class="text-xl font-bold text-red-500">View Not Found</h1>
-          <a href="/" onclick="navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
+          <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
         </div>
       `;
     }
