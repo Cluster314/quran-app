@@ -2061,7 +2061,13 @@
       max-width: 100%;
       margin-inline: auto;
     }
-    .arabic-aligned-page .mushaf-line { font-size: calc(clamp(.9rem, 4vmin, 1.3rem) * var(--quran-font-scale, 1)) !important; }
+    .arabic-aligned-page .mushaf-line { font-size: calc(clamp(1.1rem, 2.7vw, 1.9rem) * var(--quran-font-scale, 1)) !important; }
+
+    @media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+      .arabic-aligned-page .mushaf-line {
+        font-size: calc(clamp(1.1rem, 4.5vmin, 1.7rem) * var(--quran-font-scale, 1)) !important;
+      }
+    }
     .mushaf-page .mushaf-line { font-size: calc(clamp(1rem, 2.45vw, 1.8rem) * var(--quran-font-scale, 1)); }
     #quranContent .verse-arabic-text {
       width: max-content;
