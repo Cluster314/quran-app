@@ -2355,6 +2355,7 @@
         <nav aria-label="About and feedback">
           <h2 class="font-bold text-sm mb-4">About</h2>
           <ul class="space-y-3 text-sm theme-text-muted">
+            <li><a href="/prayer-times">Masjid DarusSalam Prayer Times</a></li>
             <li><a href="/live">Masjid DarusSalam Live</a></li>
             <li><a href="/about" onclick="event.preventDefault();navigate('/about')" class="hover:theme-accent-text">About Mishkat</a></li>
             <li><a href="/changelog" onclick="event.preventDefault();navigate('/changelog')" class="hover:theme-accent-text">Changelog</a></li>
@@ -5154,6 +5155,40 @@
     window.addEventListener("popstate", () => router());
     window.addEventListener("hashchange", () => router());
 
+    function renderPrayerTimesPage() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <section class="max-w-5xl mx-auto w-full space-y-6">
+          <div class="theme-card border rounded-3xl p-6 sm:p-9">
+            <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-3">Mishkat Prayer Times</p>
+            <h1 class="text-3xl sm:text-4xl font-extrabold">Masjid DarusSalam</h1>
+            <p class="theme-text-muted mt-3">Official prayer timetable from the Islamic Society of Toronto (IST), Toronto.</p>
+            <div class="flex flex-wrap gap-2 mt-5">
+              <span class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Begin</span>
+              <span class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Adhan</span>
+              <span class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Iqaama</span>
+            </div>
+            <p class="theme-text-muted text-xs mt-4">The timetable below is embedded directly from IST's website, so the masjid controls the published times and updates.</p>
+          </div>
+          <div class="theme-card border rounded-2xl p-3 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <h2 class="font-bold text-lg">IST official timetable</h2>
+              <span class="text-xs theme-text-muted">islamicsocietyoftoronto.com</span>
+            </div>
+            <div class="rounded-xl overflow-hidden border theme-inner bg-white">
+              <iframe src="https://www.islamicsocietyoftoronto.com/" title="Official Masjid DarusSalam prayer timetable with Begin, Adhan, and Iqaama times" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:1050px;border:0;background:#fff"></iframe>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
+              <p class="text-xs theme-text-muted">If the timetable does not appear here, open IST's website directly.</p>
+              <a href="https://www.islamicsocietyoftoronto.com/" target="_blank" rel="noopener noreferrer" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold text-center">Open official IST timetable ↗</a>
+            </div>
+          </div>
+          <div class="theme-inner border rounded-2xl p-5">
+            <p class="text-sm theme-text-muted">Prayer times are provided by Masjid DarusSalam (Islamic Society of Toronto). Please confirm any schedule changes with the masjid.</p>
+          </div>
+        </section>`;
+    }
+
     function renderLivePage() {
       const app = document.getElementById("app");
       app.innerHTML = '<section class="max-w-4xl mx-auto w-full space-y-6">' +
@@ -5226,6 +5261,7 @@
     function renderChangelogPage() {
       const app = document.getElementById("app");
       const entries = [
+        { date: "December 12, 2026", title: "Mishkat Prayer Times — Masjid DarusSalam", items: ["Added a dedicated prayer times page embedding the official IST timetable with Begin, Adhan, and Iqaama columns."]},
         { date: "December 12, 2026", title: "Mishkat Live — Masjid DarusSalam", items: ["Added a dedicated Mishkat Live page for the Masjid DarusSalam Mixlr broadcast.", "Added an in-page listening view with a direct Mixlr fallback."]},
         { date: "December 12, 2026", title: "Quran Topics, Ayah Themes, and Mishkat's identity", items: [
           "Added Quran Topics browsing with a local topics dataset and Quran-order ayah lists.",
@@ -5337,11 +5373,16 @@
         const rawHash = getCurrentRoute() || '/';
         const [hash, queryPart] = rawHash.split('?');
         const urlParams = new URLSearchParams(queryPart || '');
-        const isInfoPage = ["/about", "/about/", "/changelog", "/changelog/", "/report-problem", "/request-feature", "/dev", "/live", "/live/"].includes(hash);
+        const isInfoPage = ["/about", "/about/", "/changelog", "/changelog/", "/report-problem", "/request-feature", "/dev", "/live", "/live/", "/prayer-times", "/prayer-times/"].includes(hash);
         document.body.classList.toggle("info-page", isInfoPage);
         document.body.classList.toggle("thanks-page", hash === "/thanks/" || hash === "/thanks");
         if (hash === "/thanks/" || hash === "/thanks") {
           renderQulThanksPage();
+          return;
+        }
+        if (hash === "/prayer-times" || hash === "/prayer-times/") {
+          resetNavControls();
+          renderPrayerTimesPage();
           return;
         }
         if (hash === "/live" || hash === "/live/") {
