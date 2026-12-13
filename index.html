@@ -2055,7 +2055,9 @@
     @media(max-width:600px){#wordStudyPopup{padding:10px}#wordStudyPopup .word-study-dialog{padding:18px 13px;border-radius:16px;max-height:92vh}}
 
 
-        .indopak-text { font-size: calc(1em * var(--quran-font-scale, 1)); }
+        :root { --quran-font-scale: 2; }
+
+    .indopak-text { font-size: calc(1em * var(--quran-font-scale, 1)); }
     .reading-wrapper {
       width: max-content;
       max-width: 100%;
@@ -3885,7 +3887,7 @@
 
     function changeQuranFontSize(value) {
       const size = Math.max(100, Math.min(250, Number(value) || 100));
-      document.documentElement.style.setProperty("--quran-font-scale", String(size / 100));
+      document.documentElement.style.setProperty("--quran-font-scale", String(size / 50));
       localStorage.setItem("quran_font_size", String(size));
       const slider = document.getElementById("quranFontSizeSlider");
       const label = document.getElementById("quranFontSizeValue");
