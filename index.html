@@ -5162,31 +5162,97 @@
           <div class="theme-card border rounded-3xl p-6 sm:p-9">
             <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-3">Mishkat Prayer Times</p>
             <h1 class="text-3xl sm:text-4xl font-extrabold">Masjid DarusSalam</h1>
-            <p class="theme-text-muted mt-3">Official prayer timetable from the Islamic Society of Toronto (IST), Toronto.</p>
+            <p class="theme-text-muted mt-3">Prayer timetable from the Islamic Society of Toronto (IST), Toronto.</p>
             <div class="flex flex-wrap gap-2 mt-5">
-              <span class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Begin</span>
+              <span class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Begins</span>
               <span class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Adhan</span>
-              <span class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Iqaama</span>
+              <span class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Iqama</span>
             </div>
-            <p class="theme-text-muted text-xs mt-4">The timetable below is embedded directly from IST's website, so the masjid controls the published times and updates.</p>
+            <p class="theme-text-muted text-xs mt-4">Times are fetched from IST's published timetable and displayed in Mishkat.</p>
           </div>
-          <div class="theme-card border rounded-2xl p-3 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <h2 class="font-bold text-lg">IST official timetable</h2>
-              <span class="text-xs theme-text-muted">Galaxystream · Islamic Society of Toronto</span>
+          <div class="theme-card border rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-bold text-lg">Daily prayer schedule</h2>
+                <p id="istPrayerUpdated" class="text-xs theme-text-muted mt-1">Loading the official timetable…</p>
+              </div>
+              <button id="istPrayerRefresh" type="button" class="custom-btn-primary rounded-xl px-4 py-2 text-sm font-bold">↻ Refresh</button>
             </div>
-            <div class="rounded-xl overflow-hidden border theme-inner bg-white">
-              <iframe src="https://galaxystream.com/apps/pt.asp?org=Islamic+Society+of+Toronto&uid=6" title="Official Masjid DarusSalam prayer timetable with Begin, Adhan, and Iqaama times" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:1050px;border:0;background:#fff"></iframe>
+            <div id="istPrayerStatus" class="theme-inner border rounded-xl p-4 text-sm theme-text-muted" role="status">Connecting to the IST timetable…</div>
+            <div id="istPrayerTableWrap" class="hidden overflow-x-auto rounded-xl border" style="border-color:var(--border-color)">
+              <table id="istPrayerTable" class="w-full text-sm text-left">
+                <thead class="theme-inner"></thead>
+                <tbody></tbody>
+              </table>
             </div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
-              <p class="text-xs theme-text-muted">If the timetable does not appear here, open the dedicated timetable directly.</p>
-              <a href="https://galaxystream.com/apps/pt.asp?org=Islamic+Society+of+Toronto&uid=6" target="_blank" rel="noopener noreferrer" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold text-center">Open official IST timetable ↗</a>
+              <p class="text-xs theme-text-muted">Source: Galaxystream timetable for the Islamic Society of Toronto.</p>
+              <a href="https://galaxystream.com/apps/pt.asp?org=Islamic+Society+of+Toronto&uid=6" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold theme-accent-text hover:underline">Open original timetable ↗</a>
             </div>
           </div>
           <div class="theme-inner border rounded-2xl p-5">
             <p class="text-sm theme-text-muted">Prayer times are provided by Masjid DarusSalam (Islamic Society of Toronto). Please confirm any schedule changes with the masjid.</p>
           </div>
         </section>`;
+      const refreshButton = document.getElementById("istPrayerRefresh");
+      const status = document.getElementById("istPrayerStatus");
+      const tableWrap = document.getElementById("istPrayerTableWrap");
+      const table = document.getElementById("istPrayerTable");
+      const updated = document.getElementById("istPrayerUpdated");
+
+      async function loadTimetable() {
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Loading…";
+        status.textContent = "Fetching the latest timetable from IST…";
+        status.classList.remove("hidden");
+        try {
+          const response = await fetch("/api/ist-prayer-times", { cache: "no-store" });
+          const data = await response.json();
+          if (!response.ok || !Array.isArray(data.rows) || !data.rows.length) {
+            throw new Error(data.error || "The timetable could not be read.");
+          }
+          const [header, ...body] = data.rows;
+          const thead = table.querySelector("thead");
+          const tbody = table.querySelector("tbody");
+          thead.replaceChildren();
+          tbody.replaceChildren();
+          const headerRow = document.createElement("tr");
+          header.forEach(value => {
+            const cell = document.createElement("th");
+            cell.className = "px-4 py-3 font-bold whitespace-nowrap";
+            cell.textContent = value;
+            headerRow.appendChild(cell);
+          });
+          thead.appendChild(headerRow);
+          body.forEach((row, index) => {
+            const tr = document.createElement("tr");
+            tr.className = index % 2 ? "theme-inner" : "";
+            tr.style.borderTop = "1px solid var(--border-color)";
+            header.forEach((_, cellIndex) => {
+              const cell = document.createElement("td");
+              cell.className = "px-4 py-3 whitespace-nowrap";
+              cell.textContent = row[cellIndex] || "—";
+              if (cellIndex === 0) cell.classList.add("font-semibold");
+              tr.appendChild(cell);
+            });
+            tbody.appendChild(tr);
+          });
+          tableWrap.classList.remove("hidden");
+          status.classList.add("hidden");
+          updated.textContent = "Last fetched: " + new Date(data.fetchedAt).toLocaleString();
+        } catch (error) {
+          tableWrap.classList.add("hidden");
+          status.textContent = error.message + " You can still open the original IST timetable below.";
+          status.classList.remove("hidden");
+          updated.textContent = "Timetable unavailable";
+        } finally {
+          refreshButton.disabled = false;
+          refreshButton.textContent = "↻ Refresh";
+        }
+      }
+
+      refreshButton.addEventListener("click", loadTimetable);
+      loadTimetable();
     }
 
     function renderLivePage() {
