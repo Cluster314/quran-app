@@ -393,6 +393,26 @@
 
     /* The Arabic words live inside this wrapper, so distribute the words
        themselves across the full reading width (not just the wrapper). */
+    .arabic-aligned-page .arabic-line-measure {
+      position:absolute;
+      visibility:hidden;
+      pointer-events:none;
+      display:flex;
+      flex-wrap:nowrap;
+      gap:0;
+      width:max-content;
+      max-width:none;
+      white-space:nowrap;
+      direction:rtl;
+      inset-inline-start:0;
+      top:0;
+    }
+    .arabic-aligned-page .arabic-line-measure .mushaf-word {
+      flex:0 0 auto;
+      margin:0 !important;
+      padding:0 !important;
+    }
+
     .arabic-aligned-page .mushaf-line-content {
       display: flex;
       align-items: baseline;
@@ -6841,12 +6861,25 @@
 
     function fitArabicAlignedWordPadding() {
       document.querySelectorAll(".arabic-aligned-page .mushaf-line").forEach(line => {
-        const words = line.querySelectorAll(".mushaf-word");
+        const content = line.querySelector(".mushaf-line-content");
+        const words = content ? [...content.querySelectorAll(":scope > .mushaf-word")] : [];
         if (!words.length) return;
 
         let margin = 0.10;
         line.style.setProperty("--arabic-word-margin", margin + "em");
-        // Reduce the horizontal margin between words all the way to zero if needed.
+        const partial = line.dataset.partialLine === "true" && !line.classList.contains("surah-ending-line");
+        if (partial) {
+          const measure = content.querySelector(".arabic-line-measure");
+          if (measure) {
+            const fullWords = [...measure.children];
+            const totalWordWidth = fullWords.reduce((sum, word) => sum + word.getBoundingClientRect().width, 0);
+            const fullWordCount = Number(line.dataset.fullWordCount) || fullWords.length;
+            const naturalGap = fullWordCount > 1 ? Math.max(0, (line.clientWidth - totalWordWidth - margin * 2 * fullWordCount * parseFloat(getComputedStyle(line).fontSize) * 0.1) / (fullWordCount - 1)) : 0;
+            content.style.justifyContent = "flex-start";
+            content.style.columnGap = naturalGap.toFixed(2) + "px";
+          }
+        }
+        // Reduce word margins only if the visible words would otherwise overflow.
         while (line.scrollWidth > line.clientWidth + 1 && margin > 0) {
           margin = Math.max(0, margin - 0.01);
           line.style.setProperty("--arabic-word-margin", margin.toFixed(2) + "em");
@@ -6934,32 +6967,30 @@
       let lastWordText = "";
       const arabicWordData = getSelectedArabicWordData();
 
+      const allLineWords = [];
       const wordsHtml = data.map((wordText, index) => {
         const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
         const entry = Number.isFinite(wordId) ? indopakWordById.get(wordId) : null;
         const wordVerseKey = getMushafVerseKey(entry);
-        if (allowedVerseKeys && (!wordVerseKey || !allowedVerseKeys.has(wordVerseKey))) return "";
-        if (!verseKey && entry) verseKey = wordVerseKey;
-        if (entry && wordVerseKey) lastWordVerseKey = wordVerseKey;
-
         const location = entry && (entry.location || entry.location_key) ? (entry.location || entry.location_key) : "";
         const selectedEntry = arabicWordData && location ? arabicWordData[location] : null;
         const displayedWordText = selectedEntry && selectedEntry.text ? selectedEntry.text : wordText;
+        const safeWord = escapeHtml(displayedWordText);
+        const tajweedFontStyle = getTajweedFontStyle(wordId);
+        allLineWords.push(`<span class="mushaf-word" ${tajweedFontStyle}>${safeWord}</span>`);
+        if (allowedVerseKeys && (!wordVerseKey || !allowedVerseKeys.has(wordVerseKey))) return "";
+        if (!verseKey && entry) verseKey = wordVerseKey;
+        if (entry && wordVerseKey) lastWordVerseKey = wordVerseKey;
         lastWordText = displayedWordText;
 
         const translation = getMushafEntryTranslation(entry);
         const safeTranslation = escapeHtml(translation);
-        const safeWord = escapeHtml(displayedWordText);
         const isAyahEnd = isAyahEndWord(displayedWordText);
-        const tooltipAttributes = translation && !isAyahEnd
-          ? `data-translation="${safeTranslation}"`
-          : "";
-        const wordLocation = location;
-        const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
+        const tooltipAttributes = translation && !isAyahEnd ? `data-translation="${safeTranslation}"` : "";
+        const wordAudioUrl = getWordAudioUrl(location, entry && entry.audio_url);
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
-        const wordLocationAttribute = wordLocation && !isAyahEnd ? `data-word-location="${wordLocation}"` : "";
-        const tajweedFontStyle = getTajweedFontStyle(wordId);
+        const wordLocationAttribute = location && !isAyahEnd ? `data-word-location="${location}"` : "";
         return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" ${wordLocationAttribute} data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes} ${tajweedFontStyle}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
 
@@ -6986,7 +7017,9 @@
         endsSurah ? "surah-ending-line" : "",
         startsJuz ? "juz-start-line" : ""
       ].filter(Boolean).join(" ");
-      return `<div class="mushaf-line ${alignmentClass}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}</span></div>`;
+      const isPartialLine = wordsHtml.split('class="mushaf-word').length - 1 < data.length;
+      const measureWords = compactWords && isPartialLine ? `<span class="arabic-line-measure" aria-hidden="true">${allLineWords.join("")}</span>` : "";
+      return `<div class="mushaf-line ${alignmentClass}" data-full-word-count="${data.length}" data-partial-line="${isPartialLine ? "true" : "false"}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}${measureWords}</span></div>`;
     }
 
     function fitMushafPageLines() {
