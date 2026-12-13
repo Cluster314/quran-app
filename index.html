@@ -5258,7 +5258,7 @@
         } else if (hash.includes("-")) {
           setNavMode('range');
           const cleanHash = hash.startsWith('/') ? hash.slice(1) : hash;
-          const normalizedRange = cleanHash.replace(/^(\\d+)\\/(\\d+)-(\\d+)$/, "$1:$2-$3");
+          const normalizedRange = cleanHash.replace(/^(\d+)\/(\d+)-(\d+)$/, "$1:$2-$3");
           const [startPart, endPart] = normalizedRange.split("-");
           const [fromS, fromA] = startPart.includes(":") ? startPart.split(":").map(Number) : startPart.split("/").map(Number);
 
@@ -5277,7 +5277,7 @@
 
           await renderCrossSurahRange(fromS, fromA, toS, toA);
         } else {
-          const colonAyah = hash.match(/^\\/?(\\d+):(\\d+)$/);
+          const colonAyah = hash.match(/^\/?(\d+):(\d+)$/);
           if (colonAyah) {
             const id = Number(colonAyah[1]);
             const ayahNum = Number(colonAyah[2]);
