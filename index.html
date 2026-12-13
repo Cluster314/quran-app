@@ -2056,8 +2056,18 @@
 
 
         .indopak-text { font-size: calc(1em * var(--quran-font-scale, 1)); }
+    .reading-wrapper {
+      width: max-content;
+      max-width: 100%;
+      margin-inline: auto;
+    }
     .arabic-aligned-page .mushaf-line { font-size: calc(clamp(.9rem, 4vmin, 1.3rem) * var(--quran-font-scale, 1)) !important; }
     .mushaf-page .mushaf-line { font-size: calc(clamp(1rem, 2.45vw, 1.8rem) * var(--quran-font-scale, 1)); }
+    #quranContent .verse-arabic-text {
+      width: max-content;
+      max-width: 100%;
+      margin-inline-start: auto;
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -2185,7 +2195,7 @@
       </label>
         <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
           <span class="flex items-center justify-between"><span>Quran font size</span><span id="quranFontSizeValue" class="theme-accent-text tabular-nums">100%</span></span>
-          <input id="quranFontSizeSlider" type="range" min="75" max="150" step="5" value="100" oninput="changeQuranFontSize(this.value)" class="w-full accent-[var(--accent)]">
+          <input id="quranFontSizeSlider" type="range" min="75" max="250" step="5" value="100" oninput="changeQuranFontSize(this.value)" class="w-full accent-[var(--accent)]">
           <span class="text-xs theme-text-muted font-normal">Adjust the Arabic Quran text size.</span>
         </label>
       </div>
@@ -3848,7 +3858,7 @@
     }
 
     function changeQuranFontSize(value) {
-      const size = Math.max(75, Math.min(150, Number(value) || 100));
+      const size = Math.max(75, Math.min(250, Number(value) || 100));
       document.documentElement.style.setProperty("--quran-font-scale", String(size / 100));
       localStorage.setItem("quran_font_size", String(size));
       const slider = document.getElementById("quranFontSizeSlider");
@@ -7166,7 +7176,7 @@
                     <button id="tafsir-btn-${v.verse_key.replace(":", "-")}" onclick="toggleTafsir('${v.verse_key}')" aria-expanded="false" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">📖 Tafsir</button>
                   </div>
                 </div>
-                <div translate="no" class="text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
+                <div translate="no" class="verse-arabic-text text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
                 ${translatedText ? `<div class="text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>` : ''}
               </div>
             `;
