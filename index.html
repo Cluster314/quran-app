@@ -7769,6 +7769,7 @@
           signedIn: !!user,
           submitterUid: user?.uid || null,
           username: user ? currentUserProfile?.username || null : null,
+          email: user?.email || null,
           status: "new",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
@@ -7805,7 +7806,7 @@
             '<div class="flex flex-wrap items-center gap-2 mb-2"><span class="text-xs font-bold uppercase theme-accent-text">' + safe(d.type === "bug" ? "Problem report" : "Feature request") + '</span><span class="text-xs rounded-full px-2 py-1 border">' + safe(d.status || "new") + '</span></div>' +
             '<h2 class="font-bold text-lg">' + safe(d.title) + '</h2><p class="text-sm theme-text-muted mt-2 whitespace-pre-wrap">' + safe(d.details) + '</p>' +
             '<div class="text-xs theme-text-muted mt-3">From: <strong>' + safe(d.displayName || "Anonymous") + '</strong> · ' + (d.signedIn ? 'Signed in' : 'Guest / signed out') + (d.username ? ' · @' + safe(d.username) : '') + ' · ' + safe(date) + '</div>' +
-            (d.signedIn ? '<p class="text-xs theme-accent-text mt-2">This person had a Mishkat account when submitting. You can identify their account, but there is no in-app messaging inbox yet.</p>' : '<p class="text-xs theme-text-muted mt-2">Guest submission — no account to message.</p>') +
+            (d.signedIn ? (d.email ? '<a class="inline-block text-xs theme-accent-text mt-2 hover:underline" href="mailto:' + safe(d.email) + '?subject=' + encodeURIComponent('About your Mishkat feedback') + '">Message this user by email ↗</a>' : '<p class="text-xs theme-text-muted mt-2">Signed-in user, but no email address is available.</p>') : '<p class="text-xs theme-text-muted mt-2">Guest submission — no account or reply address, so you cannot message them back.</p>') +
             '<div class="flex flex-wrap gap-2 mt-3"><select class="theme-card border rounded-lg px-3 py-2 text-sm feedback-status"><option value="new" ' + (d.status==="new"?"selected":"") + '>New</option><option value="in-progress" ' + (d.status==="in-progress"?"selected":"") + '>In Progress</option><option value="resolved" ' + (d.status==="resolved"?"selected":"") + '>Resolved</option></select><button class="custom-btn-primary rounded-lg px-3 py-2 text-sm" onclick="window.updateMishkatFeedbackStatus(\'' + item.id + '\',this.previousElementSibling.value)">Save status</button></div></article>';
         }).join("");
       } catch (error) {
