@@ -1739,7 +1739,15 @@
       font-family: var(--quran-font-family) !important;
     }
 
-      .mushaf-page { position:relative; }
+      /* Invert QPC V4 Tajweed glyph colors on dark surfaces so dark glyphs remain visible. */
+    :root[data-theme="dark"] .indopak-text [style*="QPCV4TajweedPage"],
+    :root[data-theme="dark"] .mushaf-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="oled"] .indopak-text [style*="QPCV4TajweedPage"],
+    :root[data-theme="oled"] .mushaf-word[style*="QPCV4TajweedPage"] {
+      filter: invert(1);
+    }
+
+    .mushaf-page { position:relative; }
     .mushaf-meta-header {
       position:absolute; top:clamp(9px,1.25vw,15px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px);
       display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px;
