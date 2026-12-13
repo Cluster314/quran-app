@@ -2165,6 +2165,7 @@
         <select id="quranFontSelect" onchange="changeQuranFont(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
           <option value="indopak">Indo-Pak Nastaleeq</option>
           <option value="qpc">QPC Uthmani Hafs</option>
+          <option value="tajweed">QPC V4 Tajweed</option>
         </select>
       </label>
       <label class="flex items-center justify-between gap-5 theme-text-muted text-sm font-semibold cursor-pointer">
@@ -3060,11 +3061,25 @@
     const QURAN_FONT_OPTIONS = {
       indopak: "'IndoPakQuran', serif",
       qpc: "'QPC Uthmani Hafs', serif",
+      tajweed: "'QPC Uthmani Hafs', serif",
     };
 
     async function changeQuranFont(fontKey, refresh = true) {
       if (!Object.prototype.hasOwnProperty.call(QURAN_FONT_OPTIONS, fontKey)) {
         fontKey = "indopak";
+      }
+
+      if (fontKey === "tajweed") {
+        try {
+          showToast("Loading QPC V4 Tajweed fonts...", "۞");
+          await loadTajweedData();
+        } catch (error) {
+          const previousFont = localStorage.getItem("quran_font") || "indopak";
+          const select = document.getElementById("quranFontSelect");
+          if (select) select.value = previousFont;
+          showToast("Tajweed fonts could not be loaded.", "⚠️");
+          return;
+        }
       }
 
       const fontFamily = QURAN_FONT_OPTIONS[fontKey];
@@ -4557,6 +4572,10 @@
     // Both local word datasets use the same Surah:Ayah:Word location keys.
     let indopakWordData = null;
     let qpcWordData = null;
+    let qpcV4TajweedWordData = null;
+    let qpcV4TajweedFontPageByWordId = null;
+    let qpcV4TajweedPromise = null;
+    let tajweedFontFacesAdded = new Set();
     let englishWbwData = null;
     let wordDataPromise = null;
 
@@ -4703,8 +4722,95 @@
 
     function getSelectedArabicWordData() {
       const selectedFont = localStorage.getItem("quran_font");
+      if (selectedFont === "tajweed") return qpcV4TajweedWordData;
       if (selectedFont === "qpc") return qpcWordData;
       return indopakWordData;
+    }
+
+    function ensureTajweedFontFace(fontPage) {
+      const page = Number(fontPage);
+      if (!Number.isInteger(page) || page < 1 || page > 604 || tajweedFontFacesAdded.has(page)) return;
+      let style = document.getElementById("qpcV4TajweedFontFaces");
+      if (!style) {
+        style = document.createElement("style");
+        style.id = "qpcV4TajweedFontFaces";
+        document.head.appendChild(style);
+      }
+      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}`;
+      tajweedFontFacesAdded.add(page);
+    }
+
+    function getTajweedFontStyle(wordId) {
+      if (localStorage.getItem("quran_font") !== "tajweed" || !qpcV4TajweedFontPageByWordId) return "";
+      const fontPage = qpcV4TajweedFontPageByWordId[Number(wordId)];
+      if (!fontPage) return "";
+      ensureTajweedFontFace(fontPage);
+      return `style="font-family:'QPCV4TajweedPage${fontPage}',serif;"`;
+    }
+
+    async function loadTajweedData() {
+      if (qpcV4TajweedWordData && qpcV4TajweedFontPageByWordId) return true;
+      if (qpcV4TajweedPromise) return qpcV4TajweedPromise;
+
+      qpcV4TajweedPromise = (async () => {
+        try {
+          const [wordResponse, pageResponse] = await Promise.all([
+            fetch("./tajweed_font/qpc-v4.json"),
+            fetch("./tajweed_font/qpc-v4-tajweed-15-lines.json")
+          ]);
+          if (!wordResponse.ok) throw new Error(`QPC V4 word map: HTTP ${wordResponse.status}`);
+          if (!pageResponse.ok) throw new Error(`QPC V4 page map: HTTP ${pageResponse.status}`);
+
+          const [wordData, pageData] = await Promise.all([
+            wordResponse.json(),
+            pageResponse.json()
+          ]);
+          const rows = pageData && pageData.tables && pageData.tables.pages && pageData.tables.pages.rows;
+          if (!wordData || typeof wordData !== "object" || !Array.isArray(rows)) {
+            throw new Error("The QPC V4 Tajweed files have an unexpected format.");
+          }
+
+          let maxWordId = 0;
+          Object.values(wordData).forEach(entry => {
+            const id = Number(entry && entry.id);
+            if (Number.isInteger(id) && id > maxWordId) maxWordId = id;
+          });
+          if (!maxWordId) throw new Error("No QPC V4 word IDs were found.");
+
+          const fontPageByWordId = new Uint16Array(maxWordId + 1);
+          rows.forEach(row => {
+            if (String(row.line_type).toLowerCase() !== "ayah") return;
+            const page = Number(row.page_number);
+            const first = Number(row.first_word_id);
+            const last = Number(row.last_word_id);
+            if (!Number.isInteger(page) || page < 1 || page > 604 ||
+                !Number.isInteger(first) || !Number.isInteger(last) ||
+                first < 1 || last < first || last > maxWordId) return;
+            for (let id = first; id <= last; id++) fontPageByWordId[id] = page;
+          });
+
+          let unmapped = 0;
+          Object.values(wordData).forEach(entry => {
+            const id = Number(entry && entry.id);
+            if (!Number.isInteger(id) || !fontPageByWordId[id]) unmapped++;
+          });
+          if (unmapped) throw new Error(`${unmapped} QPC V4 words have no Tajweed font page.`);
+
+          qpcV4TajweedWordData = wordData;
+          qpcV4TajweedFontPageByWordId = fontPageByWordId;
+          console.info(`Loaded ${Object.keys(wordData).length} QPC V4 Tajweed words across 604 font pages.`);
+          return true;
+        } catch (error) {
+          qpcV4TajweedWordData = null;
+          qpcV4TajweedFontPageByWordId = null;
+          console.error("QPC V4 Tajweed data could not be loaded.", error);
+          throw error;
+        } finally {
+          qpcV4TajweedPromise = null;
+        }
+      })();
+
+      return qpcV4TajweedPromise;
     }
 
     function isAyahEndWord(text) {
@@ -4984,6 +5090,7 @@
           text,
           translation,
           location,
+          wordId: localArabicWord && localArabicWord.id,
           isWaqf: false,
           audioUrl: getWordAudioUrl(location)
         });
@@ -4998,6 +5105,7 @@
           normalWords.push({
             text: marker.text,
             translation: `(${ayahNum})`,
+            wordId: marker.id,
             isWaqf: false,
             isAyahEnd: true
           });
@@ -5012,7 +5120,8 @@
           : "";
         const safeTranslation = escapeHtml(item.translation);
         const wordLocationAttribute = item.location ? `data-word-location="${item.location}"` : "";
-        return `<span class="${classList}" ${markerAttributes} ${wordLocationAttribute} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}" title="${safeTranslation}">${safeText}</span>`;
+        const tajweedFontStyle = getTajweedFontStyle(item.wordId);
+        return `<span class="${classList}" ${markerAttributes} ${wordLocationAttribute} ${tajweedFontStyle} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}" title="${safeTranslation}">${safeText}</span>`;
       });
 
       return {
@@ -6595,7 +6704,8 @@
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
         const wordLocationAttribute = wordLocation && !isAyahEnd ? `data-word-location="${wordLocation}"` : "";
-        return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" ${wordLocationAttribute} data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes}>${safeWord}</span>`;
+        const tajweedFontStyle = getTajweedFontStyle(wordId);
+        return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" ${wordLocationAttribute} data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes} ${tajweedFontStyle}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
 
       if (!wordsHtml) return "";
