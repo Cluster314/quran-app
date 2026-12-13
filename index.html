@@ -197,9 +197,7 @@
       transition: filter 0.3s ease;
     }
 
-    .indopak-text { font-size: calc(1em * var(--quran-font-scale, 1)); }
-    .arabic-aligned-page .mushaf-line { font-size: calc(clamp(.9rem, 4vmin, 1.3rem) * var(--quran-font-scale, 1)) !important; }
-    .mushaf-page .mushaf-line { font-size: calc(clamp(1rem, 2.45vw, 1.8rem) * var(--quran-font-scale, 1)); }
+
 
     .word-tooltip {
       position: relative;
@@ -2056,6 +2054,10 @@
     #wordStudyPopup .word-study-loading {text-align:center;color:var(--text-muted);padding:30px 5px;direction:ltr}
     @media(max-width:600px){#wordStudyPopup{padding:10px}#wordStudyPopup .word-study-dialog{padding:18px 13px;border-radius:16px;max-height:92vh}}
 
+
+        .indopak-text { font-size: calc(1em * var(--quran-font-scale, 1)); }
+    .arabic-aligned-page .mushaf-line { font-size: calc(clamp(.9rem, 4vmin, 1.3rem) * var(--quran-font-scale, 1)) !important; }
+    .mushaf-page .mushaf-line { font-size: calc(clamp(1rem, 2.45vw, 1.8rem) * var(--quran-font-scale, 1)); }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
