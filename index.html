@@ -6480,40 +6480,45 @@
     function getSurahByRevelationOrder(n) { const id = REVELATION_ORDER[Number(n) - 1]; return Number.isInteger(id) ? chaptersData.find(c => c.id === id) || null : null; }
     function appendChronologicalNextSurahCard(order) {
       const app = document.getElementById("app");
-      const nextSurah = getSurahByRevelationOrder(order + 1);
-      const card = document.createElement(nextSurah ? "a" : "div");
-      card.className = "theme-card border rounded-2xl p-4 sm:p-5 mt-8 flex items-center justify-between gap-4";
-      card.style.borderColor = "var(--accent-subtle)";
-      if (nextSurah) {
-        const nextOrder = order + 1;
-        card.href = "/chronological/" + nextOrder;
-        card.classList.add("group", "hover:border-[var(--accent)]", "transition");
-        card.addEventListener("click", event => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1) return; event.preventDefault(); setCurrentRoute("/chronological/" + nextOrder); });
-      }
-      const details = document.createElement("div");
-      details.className = "min-w-0";
-      const label = document.createElement("div");
-      label.className = "theme-accent-text text-2xs font-bold uppercase tracking-wider mb-1";
-      label.textContent = nextSurah ? "Next surah in revelation order · #" + (order + 1) : "End of the revelation order";
-      const name = document.createElement("div");
-      name.className = "font-bold text-base sm:text-lg";
-      name.textContent = nextSurah ? nextSurah.name_simple : "You have reached An-Nasr, the final surah in this chronology.";
-      details.append(label, name);
-      if (nextSurah) {
-        const meta = document.createElement("div");
-        meta.className = "theme-text-muted text-xs";
-        meta.textContent = nextSurah.verses_count + " verses · Surah " + nextSurah.id + " in the Mushaf";
-        details.appendChild(meta);
+      const navigation = document.createElement("div");
+      navigation.className = "grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8";
+      function makeCard(surah, targetOrder, direction) {
+        const card = document.createElement(surah ? "a" : "div");
+        card.className = "theme-card border rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 min-w-0";
+        card.style.borderColor = "var(--accent-subtle)";
+        if (surah) {
+          card.href = "/chronological/" + targetOrder;
+          card.classList.add("group", "hover:border-[var(--accent)]", "transition");
+          card.addEventListener("click", event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1) return;
+            event.preventDefault();
+            setCurrentRoute("/chronological/" + targetOrder);
+          });
+        } else { card.classList.add("opacity-60"); }
         const arrow = document.createElement("span");
         arrow.className = "theme-accent-text text-2xl shrink-0";
-        arrow.textContent = "→";
+        arrow.textContent = direction === "previous" ? "←" : "→";
         arrow.setAttribute("aria-hidden", "true");
-        card.append(details, arrow);
-      } else {
-        card.classList.add("text-center");
-        card.appendChild(details);
+        const details = document.createElement("div");
+        details.className = "min-w-0 " + (direction === "previous" ? "text-left" : "text-right");
+        const label = document.createElement("div");
+        label.className = "theme-accent-text text-2xs font-bold uppercase tracking-wider mb-1";
+        label.textContent = surah ? (direction === "previous" ? "Previous surah in revelation order · #" : "Next surah in revelation order · #") + targetOrder : (direction === "previous" ? "Beginning of the revelation order" : "End of the revelation order");
+        const name = document.createElement("div");
+        name.className = "font-bold text-base sm:text-lg";
+        name.textContent = surah ? surah.name_simple : (direction === "previous" ? "Al-Alaq is the first surah." : "You have reached An-Nasr, the final surah in this chronology.");
+        details.append(label, name);
+        if (surah) {
+          const meta = document.createElement("div");
+          meta.className = "theme-text-muted text-xs";
+          meta.textContent = surah.verses_count + " verses · Surah " + surah.id + " in the Mushaf";
+          details.appendChild(meta);
+        }
+        if (direction === "previous") card.append(arrow, details); else card.append(details, arrow);
+        return card;
       }
-      app.appendChild(card);
+      navigation.append(makeCard(getSurahByRevelationOrder(order - 1), order - 1, "previous"), makeCard(getSurahByRevelationOrder(order + 1), order + 1, "next"));
+      app.appendChild(navigation);
     }
     function renderHome() {
       const app = document.getElementById("app");
@@ -6867,7 +6872,7 @@
 
         let margin = 0.10;
         line.style.setProperty("--arabic-word-margin", margin + "em");
-        const partial = line.dataset.partialLine === "true" && !line.classList.contains("surah-ending-line");
+        const partial = line.dataset.partialLine === "true";
         if (partial) {
           const measure = content.querySelector(".arabic-line-measure");
           if (measure) {
@@ -6875,7 +6880,7 @@
             const totalWordWidth = fullWords.reduce((sum, word) => sum + word.getBoundingClientRect().width, 0);
             const fullWordCount = Number(line.dataset.fullWordCount) || fullWords.length;
             const naturalGap = fullWordCount > 1 ? Math.max(0, (line.clientWidth - totalWordWidth - margin * 2 * fullWordCount * parseFloat(getComputedStyle(line).fontSize)) / (fullWordCount - 1)) : 0;
-            content.style.justifyContent = "flex-start";
+            content.style.justifyContent = "center";
             content.style.columnGap = naturalGap.toFixed(2) + "px";
           }
         }
