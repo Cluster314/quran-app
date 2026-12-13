@@ -5255,7 +5255,7 @@
             document.getElementById("pageSelect").value = pageNum;
             await renderPage(pageNum);
           } else { render404(); }
-        } else if (/^\\/?\\d+:\\d+(?:-\\d+(?::\\d+)?)?$/.test(hash) || /^\\/?\\d+\\/\\d+-\\d+$/.test(hash) || hash.includes("-")) {
+        } else if (hash.includes("-")) {
           setNavMode('range');
           const cleanHash = hash.startsWith('/') ? hash.slice(1) : hash;
           const normalizedRange = cleanHash.replace(/^(\\d+)\\/(\\d+)-(\\d+)$/, "$1:$2-$3");
