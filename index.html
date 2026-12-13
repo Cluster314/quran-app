@@ -125,6 +125,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    body.info-page #mainNavigationTabs,
+    body.info-page #mainNavigationControls,
+    body.info-page #displayModeSelect { display:none !important; }
+
     .theme-header { 
       background-color: var(--bg-header); 
       border-color: var(--accent-subtle); 
@@ -2351,8 +2355,8 @@
         <nav aria-label="About and feedback">
           <h2 class="font-bold text-sm mb-4">About</h2>
           <ul class="space-y-3 text-sm theme-text-muted">
-            <li><a href="https://github.com/Cluster314/quran-app#readme" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">About Mishkat</a></li>
-            <li><a href="https://github.com/Cluster314/quran-app#update-timeline" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Changelog</a></li>
+            <li><a href="/about" onclick="event.preventDefault();navigate('/about')" class="hover:theme-accent-text">About Mishkat</a></li>
+            <li><a href="/changelog" onclick="event.preventDefault();navigate('/changelog')" class="hover:theme-accent-text">Changelog</a></li>
             <li><a href="https://github.com/Cluster314/quran-app/issues/new?title=Bug%20report" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Report a Problem</a></li>
             <li><a href="https://github.com/Cluster314/quran-app/issues/new?title=Feature%20request" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Request a Feature</a></li>
             <li><a href="https://github.com/Cluster314/quran-app#built-with" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">Credits &amp; Sources</a></li>
@@ -5149,15 +5153,160 @@
     window.addEventListener("popstate", () => router());
     window.addEventListener("hashchange", () => router());
 
+    function renderAboutPage() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <section class="max-w-5xl mx-auto w-full space-y-6">
+          <div class="theme-card border rounded-3xl p-6 sm:p-10 overflow-hidden relative">
+            <div class="relative z-10 max-w-3xl">
+              <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-3">About the project</p>
+              <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight">Mishkat <span class="font-normal">مشكاة</span></h1>
+              <p class="text-lg sm:text-xl theme-text-muted mt-5 leading-relaxed">A calm, accessible space to read, listen to, study, and connect with the Quran.</p>
+              <p class="theme-text-muted mt-4 leading-relaxed">The name Mishkat comes from the Light Verse, Surah An-Nur 24:35. Its motto, <span class="font-semibold theme-accent-text">نُّورٌ عَلَىٰ نُورٍ</span> — “Light upon light” — reflects the hope behind the project: making the Quran easier to approach in everyday life.</p>
+              <div class="flex flex-wrap gap-3 mt-7">
+                <button onclick="navigate('/')" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold">Start reading</button>
+                <button onclick="navigate('/changelog')" class="theme-inner border rounded-xl px-5 py-3 text-sm font-bold">View changelog</button>
+              </div>
+            </div>
+            <div class="absolute -right-10 -bottom-16 opacity-[0.06] text-[13rem] leading-none pointer-events-none" aria-hidden="true">۞</div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <article class="theme-card border rounded-2xl p-5 sm:p-6">
+              <div class="text-2xl mb-3">📖</div>
+              <h2 class="font-bold text-lg mb-2">Read comfortably</h2>
+              <p class="theme-text-muted text-sm leading-relaxed">Explore the Quran with IndoPak Arabic script, verse-by-verse reading, Arabic reading, translations, and 13-line or 15-line page-aligned layouts.</p>
+            </article>
+            <article class="theme-card border rounded-2xl p-5 sm:p-6">
+              <div class="text-2xl mb-3">🎧</div>
+              <h2 class="font-bold text-lg mb-2">Listen and revise</h2>
+              <p class="theme-text-muted text-sm leading-relaxed">Listen to recitations, repeat ayahs or ranges, and use word-level audio and highlighting where supported.</p>
+            </article>
+            <article class="theme-card border rounded-2xl p-5 sm:p-6">
+              <div class="text-2xl mb-3">🔎</div>
+              <h2 class="font-bold text-lg mb-2">Explore and study</h2>
+              <p class="theme-text-muted text-sm leading-relaxed">Search Quran text, browse Topics and Ayah Themes, and explore translations, footnotes, and word study features.</p>
+            </article>
+            <article class="theme-card border rounded-2xl p-5 sm:p-6">
+              <div class="text-2xl mb-3">☁️</div>
+              <h2 class="font-bold text-lg mb-2">Keep your place</h2>
+              <p class="theme-text-muted text-sm leading-relaxed">Use bookmarks, collections, reading progress, and streaks. Optional accounts can sync supported data across devices.</p>
+            </article>
+          </div>
+
+          <div class="theme-card border rounded-2xl p-6 sm:p-8">
+            <h2 class="text-xl font-extrabold mb-3">Built with care, kept accessible</h2>
+            <p class="theme-text-muted text-sm leading-relaxed">Mishkat is developed as a student-friendly project with a $0 infrastructure budget. It uses HTML, CSS, JavaScript, Tailwind CSS, local Quran text and layout assets, Quran data services, Firebase for optional accounts and cloud sync, and Cloudflare Pages for hosting. Free services have usage limits, and some features depend on external services being available.</p>
+            <p class="theme-text-muted text-sm leading-relaxed mt-4">The goal is not to add complexity for its own sake. Features should help make Quran reading, listening, memorization, study, or navigation easier.</p>
+          </div>
+
+          <div class="theme-card border rounded-2xl p-6 sm:p-8">
+            <h2 class="text-xl font-extrabold mb-3">Project links</h2>
+            <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+              <a class="theme-accent-text hover:underline" href="https://github.com/Cluster314/quran-app" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
+              <a class="theme-accent-text hover:underline" href="https://discord.gg/3q59pthzD8" target="_blank" rel="noopener noreferrer">Join the Discord ↗</a>
+              <a class="theme-accent-text hover:underline" href="https://github.com/Cluster314/quran-app/issues/new?title=Bug%20report" target="_blank" rel="noopener noreferrer">Report a problem ↗</a>
+              <a class="theme-accent-text hover:underline" href="https://github.com/Cluster314/quran-app/issues/new?title=Feature%20request" target="_blank" rel="noopener noreferrer">Request a feature ↗</a>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function renderChangelogPage() {
+      const app = document.getElementById("app");
+      const entries = [
+        { date: "December 12, 2026", title: "Quran Topics, Ayah Themes, and Mishkat's identity", items: [
+          "Added Quran Topics browsing with a local topics dataset and Quran-order ayah lists.",
+          "Added a separate Ayah Themes section with search, progressive loading, and theme detail pages.",
+          "Featured the complete Light Verse (An-Nur 24:35) on the homepage and established نُّورٌ عَلَىٰ نُورٍ as Mishkat's motto.",
+          "Added custom Arabic calligraphy artwork and a site-wide footer connecting the Mishkat name to the Light Verse.",
+          "Improved topic navigation, theme matching, and preservation of the topic list's scroll position."
+        ]},
+        { date: "December 11, 2026", title: "Search, sharing, and reading habits", items: [
+          "Added a dedicated Quran search results page and expanded global search.",
+          "Added a daily reading streak and quick Surah search.",
+          "Added shareable Mishkat page links with route-aware preview metadata.",
+          "Improved Cloudflare Pages routing and cross-device sync reliability."
+        ]},
+        { date: "December 10, 2026", title: "Mishkat identity and accounts", items: [
+          "Rebranded the app as Mishkat (مشكاة).",
+          "Added Mishkat accounts with Firebase authentication and cloud data synchronization.",
+          "Added account deletion controls, bookmark collections, and a dedicated appreciation page."
+        ]},
+        { date: "December 7–9, 2026", title: "Refinement and a simpler reader", items: [
+          "Removed the experimental Mushaf mode from the main reader.",
+          "Added a reading progress bar and improved scroll restoration.",
+          "Added a keyboard shortcut to reveal the navigation bar without shifting the reading layout.",
+          "Refined Surah names, Basmala rendering, Juz highlighting, Arabic typography, and ayah navigation."
+        ]},
+        { date: "December 1–6, 2026", title: "Study details and reading options", items: [
+          "Added translation footnotes and clickable footnote popups in supported reading modes.",
+          "Added Quran font selection and the QPC Uthmani Hafs option.",
+          "Refined Arabic reading layout, audio highlighting, and ayah actions.",
+          "Added the 13-line IndoPak page layout alongside the 15-line layout."
+        ]},
+        { date: "November 2026", title: "Reading, audio, and navigation grow", items: [
+          "Expanded Arabic reading layouts and IndoPak typography.",
+          "Added word-by-word translation data, word-level audio, and improved playback highlighting.",
+          "Expanded navigation between Surahs, Juz, pages, ayahs, and ranges.",
+          "Added bookmarks, richer Quran search, and tafsir support to ayah views."
+        ]},
+        { date: "September–October 2026", title: "Building the foundation", items: [
+          "Continued developing the core reader and its interface.",
+          "Added and refined Quran fonts and local Quran data assets.",
+          "Improved reading presentation, installable-web-app metadata, and basic navigation."
+        ]},
+        { date: "August 2026", title: "The project begins", items: [
+          "Created the Quran app repository and first working app files.",
+          "Established the initial browser-based Quran reader and project documentation."
+        ]}
+      ];
+      app.innerHTML = `
+        <section class="max-w-4xl mx-auto w-full">
+          <div class="mb-8">
+            <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-2">What's new</p>
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight">Changelog</h1>
+            <p class="theme-text-muted mt-3 text-base sm:text-lg">The milestones, improvements, and new features that have shaped Mishkat.</p>
+          </div>
+          <div class="space-y-5">
+            ${entries.map((entry, index) => `
+              <article class="theme-card border rounded-2xl p-5 sm:p-7">
+                <div class="flex flex-wrap items-center gap-3 mb-2">
+                  <span class="theme-accent-text text-xs font-bold uppercase tracking-wider">${entry.date}</span>
+                  ${index === 0 ? '<span class="text-xs px-2 py-1 rounded-full theme-inner border">Latest</span>' : ''}
+                </div>
+                <h2 class="text-xl font-extrabold mb-4">${entry.title}</h2>
+                <ul class="space-y-2 text-sm theme-text-muted list-disc pl-5">${entry.items.map(item => `<li>${item}</li>`).join("")}</ul>
+              </article>
+            `).join("")}
+          </div>
+          <div class="text-center mt-8">
+            <a href="https://github.com/Cluster314/quran-app/commits/main/" target="_blank" rel="noopener noreferrer" class="theme-accent-text text-sm font-semibold hover:underline">View every code commit on GitHub ↗</a>
+          </div>
+        </section>`;
+    }
+
     async function router() {
       const app = document.getElementById("app");
       try {
         const rawHash = getCurrentRoute() || '/';
         const [hash, queryPart] = rawHash.split('?');
         const urlParams = new URLSearchParams(queryPart || '');
+        const isInfoPage = ["/about", "/about/", "/changelog", "/changelog/"].includes(hash);
+        document.body.classList.toggle("info-page", isInfoPage);
         document.body.classList.toggle("thanks-page", hash === "/thanks/" || hash === "/thanks");
         if (hash === "/thanks/" || hash === "/thanks") {
           renderQulThanksPage();
+          return;
+        }
+        if (hash === "/about" || hash === "/about/") {
+          resetNavControls();
+          renderAboutPage();
+          return;
+        }
+        if (hash === "/changelog" || hash === "/changelog/") {
+          resetNavControls();
+          renderChangelogPage();
           return;
         }
         if (urlParams.has('mode')) displayMode = urlParams.get('mode');
