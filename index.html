@@ -2298,10 +2298,60 @@
     </div>
   </main>
 
-  <footer class="w-full px-4 py-7 text-center border-t theme-inner">
-    <div class="theme-accent-text font-semibold" lang="ar" dir="rtl" style="font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.55rem;">نُّورٌ عَلَىٰ نُورٍ</div>
-    <p class="theme-text-muted text-xs mt-1">Surah An-Nur · 24:35</p>
-    <p class="theme-text-muted text-2xs mt-3">Mishkat (مشكاة) · A light-inspired Quran reading experience</p>
+  <footer id="mishkatFooter" class="w-full mt-12 border-t theme-inner" style="background:var(--bg-card);">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-7">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
+        <div class="lg:col-span-2">
+          <button type="button" onclick="navigate('/')" class="flex items-center gap-3 text-left mb-4">
+            <span class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl font-bold" style="background:var(--accent-glow);color:var(--accent);">م</span>
+            <span>
+              <span class="block text-lg font-extrabold tracking-tight">Mishkat <span class="theme-accent-text">(مشكاة)</span></span>
+              <span class="block text-xs theme-text-muted">A light-inspired Quran experience</span>
+            </span>
+          </button>
+          <p class="theme-text-muted text-sm leading-6 max-w-sm">Read, listen to, and study the Noble Quran. Explore its words, roots, themes, and connections at your own pace.</p>
+          <div class="mt-5 rounded-xl p-4 theme-inner border" style="border-color:var(--border-color);">
+            <p class="text-right theme-accent-text text-2xl mb-1" lang="ar" dir="rtl" style="font-family:'Amiri','Noto Naskh Arabic',serif;">نُّورٌ عَلَىٰ نُورٍ</p>
+            <p class="theme-text-muted text-xs">“Light upon light.” · An-Nur 24:35</p>
+          </div>
+        </div>
+
+        <nav aria-label="Quran navigation">
+          <h2 class="font-bold text-sm mb-4">Quran</h2>
+          <ul class="space-y-3 text-sm theme-text-muted">
+            <li><button type="button" onclick="navigate('/')" class="hover:theme-accent-text text-left">Read the Quran</button></li>
+            <li><button type="button" onclick="navigate('/1')" class="hover:theme-accent-text text-left">Al-Fatihah</button></li>
+            <li><button type="button" onclick="navigate('/2')" class="hover:theme-accent-text text-left">Al-Baqarah</button></li>
+            <li><button type="button" onclick="navigate('/search')" class="hover:theme-accent-text text-left">Search the Quran</button></li>
+            <li><button type="button" onclick="navigate('/bookmarks')" class="hover:theme-accent-text text-left">Bookmarks</button></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Study tools">
+          <h2 class="font-bold text-sm mb-4">Study</h2>
+          <ul class="space-y-3 text-sm theme-text-muted">
+            <li><button type="button" onclick="navigate('/themes')" class="hover:theme-accent-text text-left">Ayah Themes</button></li>
+            <li><button type="button" onclick="navigate('/topics')" class="hover:theme-accent-text text-left">Topics</button></li>
+            <li><button type="button" onclick="navigate('/')" class="hover:theme-accent-text text-left">Word Study</button></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Mishkat information">
+          <h2 class="font-bold text-sm mb-4">Mishkat</h2>
+          <ul class="space-y-3 text-sm theme-text-muted">
+            <li><button type="button" onclick="openAccountPopup()" class="hover:theme-accent-text text-left">Your Account</button></li>
+            <li><button type="button" onclick="toggleSettingsPopup(true)" class="hover:theme-accent-text text-left">Settings</button></li>
+            <li><a href="https://github.com/Cluster314/quran-app" target="_blank" rel="noopener noreferrer" class="hover:theme-accent-text">GitHub Project</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="mt-9 pt-5 border-t flex flex-col sm:flex-row items-center justify-between gap-3" style="border-color:var(--border-color);">
+        <p class="theme-text-muted text-xs text-center sm:text-left">© <span id="mishkatFooterYear"></span> Mishkat (مشكاة). All rights reserved.</p>
+        <p class="theme-text-muted text-xs text-center">Made to make Quran reading and study more accessible.</p>
+        <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="text-xs font-semibold theme-accent-text hover:underline">Back to top ↑</button>
+      </div>
+    </div>
   </footer>
 
   <!-- Floating Audio Controller Button -->
@@ -7486,5 +7536,6 @@
     });
   </script>
 
+  <script>document.getElementById("mishkatFooterYear").textContent = new Date().getFullYear();</script>
 </body>
 </html>
