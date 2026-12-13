@@ -544,6 +544,15 @@
       display: block;
       line-height: 1.5;
     }
+    .translation-font-scaled .translation-ayah-inline {
+      display: inline;
+      white-space: normal;
+      margin: 0;
+      padding: 0;
+    }
+    .translation-font-scaled .translation-ayah-inline > strong {
+      display: inline;
+    }
     #quranContent .translation-font-scaled > div[data-verse-key] {
       display: inline;
       line-height: inherit;
@@ -7301,7 +7310,7 @@
         const [, ayahNum] = v.verse_key.split(":").map(Number);
         const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
         const translatedText = getTranslationText(translationValue);
-        if (translatedText) items.push(`<div id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><p><strong class="theme-accent-text">[${v.verse_key}]</strong> ${renderTranslationDetails(translationValue, v.verse_key)}</p></div>`);
+        if (translatedText) items.push(`<span id="verse-${v.verse_key}" data-verse-key="${v.verse_key}" class="translation-ayah-inline"><strong class="theme-accent-text">[${v.verse_key}]</strong> ${renderTranslationDetails(translationValue, v.verse_key)} </span>`);
       });
       return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6"><div class="translation-font-scaled text-left text-xs sm:text-sm leading-relaxed space-y-2.5">${items.join("")}</div></div>`;
     }
