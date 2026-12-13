@@ -2822,6 +2822,19 @@
           console.warn("Attached-pronoun data could not be loaded; showing translations without attached-pronoun annotations.", pronounSuffixError);
         }
         const location = String(word.dataset.wordLocation || "");
+        const selectedFont = localStorage.getItem("quran_font") || "indopak";
+        if (selectedFont === "tajweed") await loadTajweedData();
+        const selectedArabicData = getSelectedArabicWordData();
+        const selectedArabicEntry = selectedArabicData && selectedArabicData[location];
+        const selectedWordText = (selectedArabicEntry && selectedArabicEntry.text) || word.textContent.trim();
+        const selectedWordId = selectedArabicEntry && selectedArabicEntry.id;
+        let selectedWordFontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
+        if (selectedFont === "qpc") selectedWordFontStyle = "font-family:'QPC Uthmani Hafs',serif;";
+        else if (selectedFont === "tajweed" && selectedWordId) {
+          const tajweedStyle = getTajweedFontStyle(selectedWordId);
+          const fontMatch = tajweedStyle.match(/font-family:'([^']+)'/);
+          if (fontMatch) selectedWordFontStyle = "font-family:'" + fontMatch[1] + "',serif;";
+        }
         const localTranslation = englishWbwData && englishWbwData[location];
         const translation = typeof localTranslation === "string"
           ? localTranslation
@@ -2842,10 +2855,18 @@
           const relatedByForm = new Map();
           locations.forEach(itemLocation => {
             const itemKey = String(itemLocation);
-            const form = data.exactFormByLocation.get(itemKey) ||
-              (indopakWordData && indopakWordData[itemKey] && indopakWordData[itemKey].text) ||
-              itemKey;
-            if (!relatedByForm.has(form)) relatedByForm.set(form, { form, count: 0, location: itemKey });
+            const selectedEntry = selectedArabicData && selectedArabicData[itemKey];
+            const fallbackEntry = indopakWordData && indopakWordData[itemKey];
+            const form = (selectedEntry && selectedEntry.text) || data.exactFormByLocation.get(itemKey) ||
+              (fallbackEntry && fallbackEntry.text) || itemKey;
+            let fontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
+            if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
+            else if (selectedFont === "tajweed" && selectedEntry && selectedEntry.id) {
+              const tajweedStyle = getTajweedFontStyle(selectedEntry.id);
+              const fontMatch = tajweedStyle.match(/font-family:'([^']+)'/);
+              if (fontMatch) fontStyle = "font-family:'" + fontMatch[1] + "',serif;";
+            }
+            if (!relatedByForm.has(form)) relatedByForm.set(form, { form, count: 0, location: itemKey, fontStyle });
             relatedByForm.get(form).count++;
           });
           const related = Array.from(relatedByForm.values());
@@ -2859,13 +2880,13 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}</div>
-              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word">${escapeHtml(item.form)}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></button>`).join("")}</div>
+              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></button>`).join("")}</div>
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
         dialog.innerHTML = `
           <div class="word-study-heading">
-            <div><div class="word-study-label">Word study</div><button type="button" class="word-study-selected-word text-2xl font-bold mt-1" data-word-study-audio="${escapeHtml(getWordAudioUrl(location))}" aria-label="Play selected word" style="direction:rtl;font-family:'IndoPakQuran','Amiri',serif">${escapeHtml(word.textContent.trim())}</button></div>
+            <div><div class="word-study-label">Word study</div><button type="button" class="word-study-selected-word text-2xl font-bold mt-1" data-word-study-audio="${escapeHtml(getWordAudioUrl(location))}" aria-label="Play selected word" style="direction:rtl;${escapeHtml(selectedWordFontStyle)}">${escapeHtml(selectedWordText)}</button></div>
             <button type="button" class="word-study-close" aria-label="Close">✕</button>
           </div>
           <div class="word-study-translation" dir="ltr">${studyTranslation ? escapeHtml(studyTranslation) : "Translation unavailable"}</div>
@@ -5135,7 +5156,7 @@
         const safeTranslation = escapeHtml(item.translation);
         const wordLocationAttribute = item.location ? `data-word-location="${item.location}"` : "";
         const tajweedFontStyle = getTajweedFontStyle(item.wordId);
-        return `<span class="${classList}" ${markerAttributes} ${wordLocationAttribute} ${tajweedFontStyle} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}" title="${safeTranslation}">${safeText}</span>`;
+        return `<span class="${classList}" ${markerAttributes} ${wordLocationAttribute} ${tajweedFontStyle} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}">${safeText}</span>`;
       });
 
       return {
@@ -6711,7 +6732,7 @@
         const safeWord = escapeHtml(displayedWordText);
         const isAyahEnd = isAyahEndWord(displayedWordText);
         const tooltipAttributes = translation && !isAyahEnd
-          ? `data-translation="${safeTranslation}" title="${safeTranslation}"`
+          ? `data-translation="${safeTranslation}"`
           : "";
         const wordLocation = location;
         const wordAudioUrl = getWordAudioUrl(wordLocation, entry && entry.audio_url);
