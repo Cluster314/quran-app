@@ -5765,6 +5765,16 @@
         if (hash === "/" || hash === "") {
           setNavMode('surah');
           renderHome();
+        } else if (/^\/chronological\/\d+\/?$/.test(hash)) {
+          const chronologicalIndex = Number(hash.split("/")[2]);
+          const chronologicalSurah = getSurahByRevelationOrder(chronologicalIndex);
+          if (chronologicalSurah) {
+            setNavMode("surah");
+            document.getElementById("surahSelect").value = chronologicalSurah.id;
+            await renderSurah(chronologicalSurah.id, chronologicalIndex);
+          } else {
+            render404();
+          }
         } else if (hash.startsWith("/juz/")) {
           await loadJuzMappings();
           setNavMode('juz');
@@ -6448,6 +6458,43 @@
     function setHomeSurahOrder(order) { homeSurahOrder = order === "chronological" ? "chronological" : "normal"; localStorage.setItem("mishkat_home_surah_order", homeSurahOrder); renderHome(); }
     function getHomeSurahCards() { if (homeSurahOrder !== "chronological") return chaptersData.map(c => ({ ...c, revelationOrder: null })); return REVELATION_ORDER.map((id, i) => { const c = chaptersData.find(x => x.id === id); return c ? { ...c, revelationOrder: i + 1 } : null; }).filter(Boolean); }
     function getSurahByRevelationOrder(n) { const id = REVELATION_ORDER[Number(n) - 1]; return Number.isInteger(id) ? chaptersData.find(c => c.id === id) || null : null; }
+    function appendChronologicalNextSurahCard(order) {
+      const app = document.getElementById("app");
+      const nextSurah = getSurahByRevelationOrder(order + 1);
+      const card = document.createElement(nextSurah ? "a" : "div");
+      card.className = "theme-card border rounded-2xl p-4 sm:p-5 mt-8 flex items-center justify-between gap-4";
+      card.style.borderColor = "var(--accent-subtle)";
+      if (nextSurah) {
+        const nextOrder = order + 1;
+        card.href = "/chronological/" + nextOrder;
+        card.classList.add("group", "hover:border-[var(--accent)]", "transition");
+        card.addEventListener("click", event => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1) return; event.preventDefault(); setCurrentRoute("/chronological/" + nextOrder); });
+      }
+      const details = document.createElement("div");
+      details.className = "min-w-0";
+      const label = document.createElement("div");
+      label.className = "theme-accent-text text-2xs font-bold uppercase tracking-wider mb-1";
+      label.textContent = nextSurah ? "Next surah in revelation order · #" + (order + 1) : "End of the revelation order";
+      const name = document.createElement("div");
+      name.className = "font-bold text-base sm:text-lg";
+      name.textContent = nextSurah ? nextSurah.name_simple : "You have reached An-Nasr, the final surah in this chronology.";
+      details.append(label, name);
+      if (nextSurah) {
+        const meta = document.createElement("div");
+        meta.className = "theme-text-muted text-xs";
+        meta.textContent = nextSurah.verses_count + " verses · Surah " + nextSurah.id + " in the Mushaf";
+        details.appendChild(meta);
+        const arrow = document.createElement("span");
+        arrow.className = "theme-accent-text text-2xl shrink-0";
+        arrow.textContent = "→";
+        arrow.setAttribute("aria-hidden", "true");
+        card.append(details, arrow);
+      } else {
+        card.classList.add("text-center");
+        card.appendChild(details);
+      }
+      app.appendChild(card);
+    }
     function renderHome() {
       const app = document.getElementById("app");
       updateDiscordEmbed({ title: "Mishkat Quran — Read & Listen", description: "Browse and read the Quran in Mishkat with Indo-Pak script.", path: "" });
@@ -6532,7 +6579,7 @@
       `;
     }
 
-    async function renderSurah(surahId) {
+    async function renderSurah(surahId, chronologicalIndex = null) {
       const app = document.getElementById("app");
       const surahMeta = chaptersData.find(c => c.id === surahId);
       updateDiscordEmbed({ title: `Surah ${surahMeta.name_simple}`, description: `Reading Surah ${surahMeta.name_simple}`, path: `${surahId}` });
@@ -6560,6 +6607,7 @@
         </div>
         ${renderContent(verses, translations)}
       `;
+      if (chronologicalIndex !== null) appendChronologicalNextSurahCard(chronologicalIndex);
       initScrollObserver();
       restoreScrollPosition();
       appendNextNavigationButton();
