@@ -2068,6 +2068,26 @@
       max-width: 100%;
       margin-inline-start: auto;
     }
+
+    /* Arabic Mode's reading column grows together with the selected Quran font size. */
+    .arabic-aligned-flow {
+      width: min(calc(980px * var(--quran-font-scale, 1)), 100%);
+      max-width: min(calc(980px * var(--quran-font-scale, 1)), 100%);
+    }
+    .arabic-aligned-page .mushaf-line {
+      width: min(calc(600px * var(--quran-font-scale, 1)), 100%);
+      max-width: min(calc(600px * var(--quran-font-scale, 1)), 100%);
+    }
+    @media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+      .arabic-aligned-flow {
+        width: min(calc(520px * var(--quran-font-scale, 1)), calc(100vw - 12px));
+        max-width: min(calc(520px * var(--quran-font-scale, 1)), calc(100vw - 12px));
+      }
+      .arabic-aligned-flow .mushaf-line {
+        width: min(calc(520px * var(--quran-font-scale, 1)), 100%);
+        max-width: min(calc(520px * var(--quran-font-scale, 1)), 100%);
+      }
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
