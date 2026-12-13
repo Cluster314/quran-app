@@ -2325,7 +2325,7 @@
             <li><button type="button" onclick="navigate('/55')" class="hover:theme-accent-text text-left">Ar-Rahman</button></li>
             <li><button type="button" onclick="navigate('/67')" class="hover:theme-accent-text text-left">Al-Mulk</button></li>
             <li><button type="button" onclick="navigate('/2/255')" class="hover:theme-accent-text text-left">Ayat al-Kursi</button></li>
-            <li><button type="button" onclick="navigate('/2/285')" class="hover:theme-accent-text text-left">Last Two Ayahs</button></li>
+            <li><button type="button" onclick="navigate('/2/285')" class="hover:theme-accent-text text-left">Last 2 Ayahs of Al-Baqarah</button></li>
             <li><button type="button" onclick="navigate('/search')" class="hover:theme-accent-text text-left">Search the Quran</button></li>
             <li><button type="button" onclick="navigate('/bookmarks')" class="hover:theme-accent-text text-left">Bookmarks</button></li>
           </ul>
@@ -5255,12 +5255,13 @@
             document.getElementById("pageSelect").value = pageNum;
             await renderPage(pageNum);
           } else { render404(); }
-        } else if (hash.includes("-")) {
+        } else if (/^\\/?\\d+:\\d+(?:-\\d+(?::\\d+)?)?$/.test(hash) || /^\\/?\\d+\\/\\d+-\\d+$/.test(hash) || hash.includes("-")) {
           setNavMode('range');
           const cleanHash = hash.startsWith('/') ? hash.slice(1) : hash;
-          const [startPart, endPart] = cleanHash.split("-");
-          const [fromS, fromA] = startPart.split(":").map(Number);
-          
+          const normalizedRange = cleanHash.replace(/^(\\d+)\\/(\\d+)-(\\d+)$/, "$1:$2-$3");
+          const [startPart, endPart] = normalizedRange.split("-");
+          const [fromS, fromA] = startPart.includes(":") ? startPart.split(":").map(Number) : startPart.split("/").map(Number);
+
           let toS, toA;
           if (endPart.includes(":")) {
             [toS, toA] = endPart.split(":").map(Number);
@@ -5276,6 +5277,19 @@
 
           await renderCrossSurahRange(fromS, fromA, toS, toA);
         } else {
+          const colonAyah = hash.match(/^\\/?(\\d+):(\\d+)$/);
+          if (colonAyah) {
+            const id = Number(colonAyah[1]);
+            const ayahNum = Number(colonAyah[2]);
+            if (id >= 1 && id <= 114) {
+              setNavMode('singleAyah');
+              document.getElementById("singleSurahSelect").value = id;
+              document.getElementById("singleAyahInput").value = ayahNum;
+              await renderCrossSurahRange(id, ayahNum, id, ayahNum, `Surah ${id}:${ayahNum}`);
+            } else {
+              render404();
+            }
+          } else {
           const parts = hash.split("/").filter(Boolean);
           const id = parseInt(parts[0]);
           if (!isNaN(id) && id >= 1 && id <= 114) {
@@ -5291,6 +5305,7 @@
               await renderSurah(id);
             }
           } else { renderHome(); }
+          }
         }
         const activeAudioItem = currentAudioVerses && currentAudioVerses[currentAudioIndex];
         if (!quranRadioActive && isPlayingAudio && activeAudioItem && !activeAudioItem.isBismillah && audioObject.src) {
