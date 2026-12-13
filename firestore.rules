@@ -35,7 +35,7 @@ service cloud.firestore {
     match /feedback/{feedbackId} {
       allow create: if request.resource.data.keys().hasOnly([
           "type", "title", "details", "displayName", "signedIn",
-          "submitterUid", "username", "status", "createdAt", "updatedAt"
+          "submitterUid", "username", "email", "status", "createdAt", "updatedAt"
         ])
         && request.resource.data.type in ["bug", "feature"]
         && request.resource.data.title is string
@@ -46,6 +46,7 @@ service cloud.firestore {
         && request.resource.data.details.size() <= 5000
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 50
+        && (request.resource.data.email == null || (request.resource.data.email is string && request.resource.data.email.size() <= 254))
         && request.resource.data.signedIn == (request.auth != null)
         && request.resource.data.submitterUid == (request.auth == null ? null : request.auth.uid)
         && request.resource.data.status == "new";
