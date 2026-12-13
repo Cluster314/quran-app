@@ -197,6 +197,10 @@
       transition: filter 0.3s ease;
     }
 
+    .indopak-text { font-size: calc(1em * var(--quran-font-scale, 1)); }
+    .arabic-aligned-page .mushaf-line { font-size: calc(clamp(.9rem, 4vmin, 1.3rem) * var(--quran-font-scale, 1)) !important; }
+    .mushaf-page .mushaf-line { font-size: calc(clamp(1rem, 2.45vw, 1.8rem) * var(--quran-font-scale, 1)); }
+
     .word-tooltip {
       position: relative;
       display: inline-block;
@@ -2114,6 +2118,11 @@
         <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
       </div>
 
+      <div class="flex gap-2 mb-4 p-1 rounded-xl theme-inner border" role="tablist" aria-label="Settings sections">
+        <button type="button" id="settingsAppearanceTabButton" role="tab" aria-selected="true" aria-controls="settingsAppearanceTab" onclick="switchSettingsTab('appearance')" class="flex-1 rounded-lg px-3 py-2 text-sm font-semibold theme-accent-text">Appearance</button>
+        <button type="button" id="settingsAccountTabButton" role="tab" aria-selected="false" aria-controls="settingsAccountTab" onclick="switchSettingsTab('account')" class="flex-1 rounded-lg px-3 py-2 text-sm font-semibold theme-text-muted">Account</button>
+      </div>
+      <div id="settingsAppearanceTab" role="tabpanel" aria-labelledby="settingsAppearanceTabButton" class="space-y-3">
       <section class="theme-inner border rounded-xl p-3 mb-3" style="border-color:var(--border-color);">
         <div class="flex items-center justify-between gap-3">
           <div>
@@ -2127,36 +2136,6 @@
         </div>
         <div class="flex justify-between gap-3 mt-3 pt-3 border-t text-xs theme-text-muted" style="border-color:var(--border-color);">
           <span>Best streak</span><strong id="readingStreakBest" class="theme-accent-text">0 days</strong>
-        </div>
-      </section>
-
-      <section id="settingsAccountSection" class="theme-inner border rounded-xl p-3 mt-2 space-y-3">
-        <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm theme-accent-text">Mishkat Account</h3><span id="accountStatusLabel" class="text-xs theme-text-muted">Guest</span></div>
-        <p id="settingsAccountEmail" class="text-xs theme-text-muted">You're using Mishkat as a guest.</p>
-        <div id="settingsAccountEdit" class="hidden space-y-2">
-          <label class="block text-xs font-semibold theme-text-muted">Username<input id="settingsAccountUsername" readonly class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm opacity-70"></label>
-          <label class="block text-xs font-semibold theme-text-muted">Display name<input id="settingsAccountDisplayName" maxlength="40" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm"></label>
-          <button type="button" onclick="saveMishkatDisplayName()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold">Save display name</button>
-          <button type="button" onclick="openAccountPopup()" class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Account options</button>
-
-        <div id="accountDangerZone" class="border border-red-500/40 rounded-xl p-3 space-y-2 mt-3">
-          <h4 class="text-sm font-bold text-red-400">Danger Zone</h4>
-          <p class="text-xs theme-text-muted">Deleting your account permanently removes your Mishkat account and its cloud data. Your current device's local data will remain available in guest mode.</p>
-          <button id="deleteAccountStart" type="button" onclick="beginMishkatAccountDeletion()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Delete Account</button>
-          <div id="deleteAccountUsernameStep" class="hidden space-y-2">
-            <label class="block text-xs font-semibold theme-text-muted">Type your username to continue
-              <input id="deleteAccountUsername" autocomplete="off" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your username">
-            </label>
-            <button type="button" onclick="continueMishkatAccountDeletion()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Continue</button>
-          </div>
-          <div id="deleteAccountReauthStep" class="hidden space-y-2">
-            <p id="deleteAccountReauthDescription" class="text-xs theme-text-muted">Please sign in again to confirm it's you.</p>
-            <input id="deleteAccountPassword" type="password" autocomplete="current-password" class="hidden w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your Mishkat password">
-            <p id="deleteAccountError" class="text-xs text-red-400" role="alert"></p>
-            <button type="button" onclick="reauthenticateAndDeleteMishkatAccount()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Reauthenticate and delete</button>
-            <button type="button" onclick="cancelMishkatAccountDeletion()" class="theme-inner border rounded-lg px-3 py-2 text-xs">Cancel</button>
-          </div>
-        </div>
         </div>
       </section>
 
@@ -2202,6 +2181,43 @@
         <span>Toggle glow</span>
         <input id="glowToggle" type="checkbox" checked onchange="setGlowEnabled(this.checked)" class="h-4 w-4 accent-[var(--accent)]">
       </label>
+        <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
+          <span class="flex items-center justify-between"><span>Quran font size</span><span id="quranFontSizeValue" class="theme-accent-text tabular-nums">100%</span></span>
+          <input id="quranFontSizeSlider" type="range" min="75" max="150" step="5" value="100" oninput="changeQuranFontSize(this.value)" class="w-full accent-[var(--accent)]">
+          <span class="text-xs theme-text-muted font-normal">Adjust the Arabic Quran text size.</span>
+        </label>
+      </div>
+      <div id="settingsAccountTab" role="tabpanel" aria-labelledby="settingsAccountTabButton" class="hidden">
+      <section id="settingsAccountSection" class="theme-inner border rounded-xl p-3 mt-2 space-y-3">
+        <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm theme-accent-text">Mishkat Account</h3><span id="accountStatusLabel" class="text-xs theme-text-muted">Guest</span></div>
+        <p id="settingsAccountEmail" class="text-xs theme-text-muted">You're using Mishkat as a guest.</p>
+        <div id="settingsAccountEdit" class="hidden space-y-2">
+          <label class="block text-xs font-semibold theme-text-muted">Username<input id="settingsAccountUsername" readonly class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm opacity-70"></label>
+          <label class="block text-xs font-semibold theme-text-muted">Display name<input id="settingsAccountDisplayName" maxlength="40" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm"></label>
+          <button type="button" onclick="saveMishkatDisplayName()" class="custom-btn-primary rounded-lg px-3 py-2 text-xs font-bold">Save display name</button>
+          <button type="button" onclick="openAccountPopup()" class="theme-inner border rounded-lg px-3 py-2 text-xs font-semibold">Account options</button>
+
+        <div id="accountDangerZone" class="border border-red-500/40 rounded-xl p-3 space-y-2 mt-3">
+          <h4 class="text-sm font-bold text-red-400">Danger Zone</h4>
+          <p class="text-xs theme-text-muted">Deleting your account permanently removes your Mishkat account and its cloud data. Your current device's local data will remain available in guest mode.</p>
+          <button id="deleteAccountStart" type="button" onclick="beginMishkatAccountDeletion()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Delete Account</button>
+          <div id="deleteAccountUsernameStep" class="hidden space-y-2">
+            <label class="block text-xs font-semibold theme-text-muted">Type your username to continue
+              <input id="deleteAccountUsername" autocomplete="off" class="mt-1 w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your username">
+            </label>
+            <button type="button" onclick="continueMishkatAccountDeletion()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Continue</button>
+          </div>
+          <div id="deleteAccountReauthStep" class="hidden space-y-2">
+            <p id="deleteAccountReauthDescription" class="text-xs theme-text-muted">Please sign in again to confirm it's you.</p>
+            <input id="deleteAccountPassword" type="password" autocomplete="current-password" class="hidden w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="Your Mishkat password">
+            <p id="deleteAccountError" class="text-xs text-red-400" role="alert"></p>
+            <button type="button" onclick="reauthenticateAndDeleteMishkatAccount()" class="border border-red-500/60 text-red-400 rounded-lg px-3 py-2 text-xs font-bold">Reauthenticate and delete</button>
+            <button type="button" onclick="cancelMishkatAccountDeletion()" class="theme-inner border rounded-lg px-3 py-2 text-xs">Cancel</button>
+          </div>
+        </div>
+        </div>
+      </section>
+      </div>
     </section>
   </div>
 
@@ -3813,12 +3829,40 @@
       if (event.key === "Escape") closeGlobalSearch();
     });
 
+    function switchSettingsTab(tab) {
+      const account = tab === "account";
+      const appearancePanel = document.getElementById("settingsAppearanceTab");
+      const accountPanel = document.getElementById("settingsAccountTab");
+      const appearanceButton = document.getElementById("settingsAppearanceTabButton");
+      const accountButton = document.getElementById("settingsAccountTabButton");
+      appearancePanel?.classList.toggle("hidden", account);
+      accountPanel?.classList.toggle("hidden", !account);
+      appearanceButton?.setAttribute("aria-selected", String(!account));
+      accountButton?.setAttribute("aria-selected", String(account));
+      appearanceButton?.classList.toggle("theme-accent-text", !account);
+      appearanceButton?.classList.toggle("theme-text-muted", account);
+      accountButton?.classList.toggle("theme-accent-text", account);
+      accountButton?.classList.toggle("theme-text-muted", !account);
+    }
+
+    function changeQuranFontSize(value) {
+      const size = Math.max(75, Math.min(150, Number(value) || 100));
+      document.documentElement.style.setProperty("--quran-font-scale", String(size / 100));
+      localStorage.setItem("quran_font_size", String(size));
+      const slider = document.getElementById("quranFontSizeSlider");
+      const label = document.getElementById("quranFontSizeValue");
+      if (slider && slider.value !== String(size)) slider.value = String(size);
+      if (label) label.textContent = size + "%";
+    }
+
     function toggleSettingsPopup(show) {
       const popup = document.getElementById("settingsPopup");
       if (!popup) return;
       if (show) closeAyahActionPanel();
       popup.classList.toggle("hidden", !show);
       if (show) {
+        switchSettingsTab("appearance");
+        changeQuranFontSize(localStorage.getItem("quran_font_size") || 100);
         const toggle = document.getElementById("glowToggle");
         if (toggle) toggle.checked = !document.documentElement.classList.contains("glow-disabled");
         const fontSelect = document.getElementById("quranFontSelect");
