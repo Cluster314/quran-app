@@ -34,7 +34,7 @@ service cloud.firestore {
 
     match /feedback/{feedbackId} {
       allow create: if request.resource.data.keys().hasOnly([
-          "type", "title", "details", "displayName", "signedIn",
+          "type", "title", "details", "images", "displayName", "signedIn",
           "submitterUid", "username", "email", "status", "createdAt", "updatedAt"
         ])
         && request.resource.data.type in ["bug", "feature"]
@@ -44,6 +44,7 @@ service cloud.firestore {
         && request.resource.data.details is string
         && request.resource.data.details.size() > 0
         && request.resource.data.details.size() <= 5000
+        && (!("images" in request.resource.data) || (request.resource.data.images is list && request.resource.data.images.size() <= 3))
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 50
         && (request.resource.data.email == null || (request.resource.data.email is string && request.resource.data.email.size() <= 254))
