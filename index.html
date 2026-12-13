@@ -1739,15 +1739,6 @@
       font-family: var(--quran-font-family) !important;
     }
 
-    /* Keep QPC V4 Tajweed glyphs readable against dark theme surfaces. */
-    :root[data-theme="dark"] .indopak-text [style*="QPCV4TajweedPage"],
-    :root[data-theme="dark"] .mushaf-word[style*="QPCV4TajweedPage"],
-    :root[data-theme="oled"] .indopak-text [style*="QPCV4TajweedPage"],
-    :root[data-theme="oled"] .mushaf-word[style*="QPCV4TajweedPage"] {
-      color: var(--text-arabic) !important;
-      -webkit-text-fill-color: var(--text-arabic) !important;
-    }
-
       .mushaf-page { position:relative; }
     .mushaf-meta-header {
       position:absolute; top:clamp(9px,1.25vw,15px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px);
