@@ -78,61 +78,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname.replace(/\/$/, "") === "/api/ist-prayer-times") {
-      if (request.method !== "GET" && request.method !== "HEAD") {
-        return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET, HEAD" } });
-      }
-
-      const sourceUrl = "https://galaxystream.com/apps/pt.asp?org=Islamic+Society+of+Toronto&uid=6";
-      try {
-        const sourceResponse = await fetch(sourceUrl, {
-          headers: { "User-Agent": "MishkatPrayerTimes/1.0", "Accept": "text/html" }
-        });
-        if (!sourceResponse.ok) {
-          return Response.json({ error: "The official timetable provider returned HTTP " + sourceResponse.status }, { status: 502 });
-        }
-
-        const html = await sourceResponse.text();
-        const tableMatch = html.match(/<table\b[^>]*>[\s\S]*?<\/table>/i);
-        if (!tableMatch) {
-          return Response.json({ error: "The official timetable provider did not return a readable table." }, { status: 502 });
-        }
-
-        const decode = value => value
-          .replace(/<br\s*\/?>/gi, " ")
-          .replace(/<[^>]*>/g, " ")
-          .replace(/&nbsp;|&#160;/gi, " ")
-          .replace(/&amp;/gi, "&")
-          .replace(/&lt;/gi, "<")
-          .replace(/&gt;/gi, ">")
-          .replace(/&quot;/gi, '"')
-          .replace(/&#39;|&apos;/gi, "'")
-          .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-          .replace(/\s+/g, " ")
-          .trim();
-
-        const rows = [...tableMatch[0].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
-          .map(([, row]) => [...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(([, cell]) => decode(cell)))
-          .filter(row => row.length >= 2 && row.some(Boolean));
-
-        if (rows.length < 2) {
-          return Response.json({ error: "The timetable was empty or had an unexpected format." }, { status: 502 });
-        }
-
-        const headers = {
-          "Cache-Control": "public, max-age=300, s-maxage=300",
-          "Access-Control-Allow-Origin": "*"
-        };
-        return new Response(request.method === "HEAD" ? null : JSON.stringify({
-          rows,
-          fetchedAt: new Date().toISOString(),
-          source: sourceUrl
-        }), { status: 200, headers: { ...headers, "Content-Type": "application/json; charset=utf-8" } });
-      } catch (error) {
-        return Response.json({ error: "Unable to retrieve the official timetable right now." }, { status: 502 });
-      }
-    }
-
     if (request.method !== "GET" && request.method !== "HEAD") {
       return env.ASSETS.fetch(request);
     }
