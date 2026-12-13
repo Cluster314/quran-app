@@ -5,8 +5,12 @@ service cloud.firestore {
 
     function isMishkatDeveloper() {
       return request.auth != null
-        && exists(/databases/$(database)/documents/usernames/cluster314)
-        && get(/databases/$(database)/documents/usernames/cluster314).data.uid == request.auth.uid;
+        && (
+          (exists(/databases/$(database)/documents/usernames/cluster314)
+            && get(/databases/$(database)/documents/usernames/cluster314).data.uid == request.auth.uid)
+          || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == "cluster314")
+        );
     }
 
     match /users/{userId} {
