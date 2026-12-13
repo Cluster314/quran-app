@@ -2355,6 +2355,7 @@
         <nav aria-label="About and feedback">
           <h2 class="font-bold text-sm mb-4">About</h2>
           <ul class="space-y-3 text-sm theme-text-muted">
+            <li><a href="/live">Masjid DarusSalam Live</a></li>
             <li><a href="/about" onclick="event.preventDefault();navigate('/about')" class="hover:theme-accent-text">About Mishkat</a></li>
             <li><a href="/changelog" onclick="event.preventDefault();navigate('/changelog')" class="hover:theme-accent-text">Changelog</a></li>
             <li><a href="/report-problem" onclick="event.preventDefault();navigate('/report-problem')" class="hover:theme-accent-text">Report a Problem</a></li>
@@ -5153,6 +5154,16 @@
     window.addEventListener("popstate", () => router());
     window.addEventListener("hashchange", () => router());
 
+    function renderLivePage() {
+      const app = document.getElementById("app");
+      app.innerHTML = '<section class="max-w-4xl mx-auto w-full space-y-6">' +
+        '<div class="theme-card border rounded-3xl p-6 sm:p-9"><p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-3">Mishkat Live</p><h1 class="text-3xl sm:text-4xl font-extrabold">Masjid DarusSalam</h1><p class="theme-text-muted mt-3">Listen to the Masjid DarusSalam broadcast without leaving Mishkat.</p></div>' +
+        '<div class="theme-card border rounded-2xl p-3 sm:p-5"><div class="flex items-center justify-between gap-3 mb-3"><h2 class="font-bold text-lg">Live audio</h2><span class="text-xs theme-text-muted">Powered by Mixlr</span></div>' +
+        '<div class="rounded-xl overflow-hidden border theme-inner"><iframe src="https://masjid-darus-salaam.mixlr.com/events/5486543" title="Masjid DarusSalam live broadcast on Mixlr" allow="autoplay; encrypted-media" style="display:block;width:100%;height:620px;border:0;background:var(--bg-inner)" loading="lazy"></iframe></div>' +
+        '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4"><p class="text-xs theme-text-muted">If the player does not load inside Mishkat, open the broadcast directly on Mixlr.</p><a href="https://masjid-darus-salaam.mixlr.com/events/5486543" target="_blank" rel="noopener noreferrer" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold text-center">Open on Mixlr ↗</a></div></div>' +
+        '<div class="theme-inner border rounded-2xl p-5"><p class="text-sm theme-text-muted">This page is dedicated to Masjid DarusSalam. The broadcast is hosted by the masjid on Mixlr.</p></div></section>';
+    }
+
     function renderAboutPage() {
       const app = document.getElementById("app");
       app.innerHTML = `
@@ -5215,6 +5226,7 @@
     function renderChangelogPage() {
       const app = document.getElementById("app");
       const entries = [
+        { date: "December 12, 2026", title: "Mishkat Live — Masjid DarusSalam", items: ["Added a dedicated Mishkat Live page for the Masjid DarusSalam Mixlr broadcast.", "Added an in-page listening view with a direct Mixlr fallback."]},
         { date: "December 12, 2026", title: "Quran Topics, Ayah Themes, and Mishkat's identity", items: [
           "Added Quran Topics browsing with a local topics dataset and Quran-order ayah lists.",
           "Added a separate Ayah Themes section with search, progressive loading, and theme detail pages.",
@@ -5325,11 +5337,16 @@
         const rawHash = getCurrentRoute() || '/';
         const [hash, queryPart] = rawHash.split('?');
         const urlParams = new URLSearchParams(queryPart || '');
-        const isInfoPage = ["/about", "/about/", "/changelog", "/changelog/", "/report-problem", "/request-feature", "/dev"].includes(hash);
+        const isInfoPage = ["/about", "/about/", "/changelog", "/changelog/", "/report-problem", "/request-feature", "/dev", "/live", "/live/"].includes(hash);
         document.body.classList.toggle("info-page", isInfoPage);
         document.body.classList.toggle("thanks-page", hash === "/thanks/" || hash === "/thanks");
         if (hash === "/thanks/" || hash === "/thanks") {
           renderQulThanksPage();
+          return;
+        }
+        if (hash === "/live" || hash === "/live/") {
+          resetNavControls();
+          renderLivePage();
           return;
         }
         if (hash === "/about" || hash === "/about/") {
