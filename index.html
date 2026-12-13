@@ -1762,6 +1762,13 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, .9), 0 0 8px var(--accent-glow);
     }
 
+    /* Tajweed glyph filters also affect their pseudo-element tooltips.
+       Apply the inverse filter to the tooltip so its OLED colors stay correct. */
+    :root[data-theme="oled"] .word-tooltip[style*="QPCV4TajweedPage"]::after,
+    :root[data-theme="oled"] .mushaf-word[style*="QPCV4TajweedPage"]::after {
+      filter: invert(1) hue-rotate(180deg) saturate(.333333);
+    }
+
     .mushaf-page { position:relative; }
     .mushaf-meta-header {
       position:absolute; top:clamp(9px,1.25vw,15px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px);
