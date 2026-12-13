@@ -7182,7 +7182,6 @@
         applyingCloudData = true;
         try { Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value)); }
         finally { applyingCloudData = false; }
-        scheduleCloudSync();
       });
       installLocalStorageSync();
     }
