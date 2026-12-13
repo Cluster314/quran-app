@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isMishkatDeveloper() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/usernames/cluster314)
+        && get(/databases/$(database)/documents/usernames/cluster314).data.uid == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+
+      match /appData/{documentId} {
+        allow read, write: if request.auth != null
+          && request.auth.uid == userId;
+      }
+    }
+
+    match /usernames/{username} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+
+      allow update: if false;
+
+      allow delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+    }
+
+    match /feedback/{feedbackId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          "type", "title", "details", "displayName", "signedIn",
+          "submitterUid", "username", "status", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.type in ["bug", "feature"]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.details is string
+        && request.resource.data.details.size() > 0
+        && request.resource.data.details.size() <= 5000
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 50
+        && request.resource.data.signedIn == (request.auth != null)
+        && request.resource.data.submitterUid == (request.auth == null ? null : request.auth.uid)
+        && request.resource.data.status == "new";
+
+      allow get, list: if isMishkatDeveloper();
+      allow update, delete: if isMishkatDeveloper();
+    }
+  }
+}
