@@ -425,10 +425,10 @@
     }
 
     .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
-      width: fit-content;
+      width: 100%;
       max-width: 100%;
       justify-content: center;
-      margin-inline: auto;
+      margin-inline: 0;
     }
 
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
@@ -6831,7 +6831,13 @@
       const allowedVerseKeys = new Set((verses || []).map(v => v.verse_key));
       if (!allowedVerseKeys.size) return "";
 
-      requestAnimationFrame(fitArabicAlignedWordPadding);
+      requestAnimationFrame(() => {
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => requestAnimationFrame(fitArabicAlignedWordPadding));
+        } else {
+          fitArabicAlignedWordPadding();
+        }
+      });
       return `
         <div class="arabic-aligned-flow indopak-text" dir="rtl" translate="no">
           <div class="arabic-aligned-text-pages">
@@ -7023,8 +7029,9 @@
         startsJuz ? "juz-start-line" : ""
       ].filter(Boolean).join(" ");
       const isPartialLine = wordsHtml.split('class="mushaf-word').length - 1 < data.length;
-      const measureWords = compactWords && isPartialLine ? `<span class="arabic-line-measure" aria-hidden="true">${allLineWords.join("")}</span>` : "";
-      return `<div class="mushaf-line ${alignmentClass}" data-full-word-count="${data.length}" data-partial-line="${isPartialLine ? "true" : "false"}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}${measureWords}</span></div>`;
+      const needsMeasuredSpacing = isPartialLine || endsSurah;
+      const measureWords = compactWords && needsMeasuredSpacing ? `<span class="arabic-line-measure" aria-hidden="true">${allLineWords.join("")}</span>` : "";
+      return `<div class="mushaf-line ${alignmentClass}" data-full-word-count="${data.length}" data-partial-line="${needsMeasuredSpacing ? "true" : "false"}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}${measureWords}</span></div>`;
     }
 
     function fitMushafPageLines() {
