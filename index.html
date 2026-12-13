@@ -510,6 +510,10 @@
       line-height: 1.2;
     }
 
+    .arabic-aligned-page .quran-common-surah-header { height: calc(2.8em * var(--font-size-scale, 1)); }
+    .arabic-aligned-page .quran-common-surah-header-frame { font-size: calc(3.6rem * var(--font-size-scale, 1)); }
+    .arabic-aligned-page .quran-common-surah-header-name { font-size: calc(2rem * var(--font-size-scale, 1)); }
+    .arabic-aligned-page .mushaf-surah-name { font-size: calc(clamp(1.7rem, 4.2vw, 2.8rem) * var(--font-size-scale, 1)); }
     .arabic-aligned-page .mushaf-basmala-line.quran-common-bismillah {
       display: flex;
       align-items: center;
@@ -519,11 +523,13 @@
       margin: 0 auto;
       direction: rtl;
       font-family: 'QuranCommon', serif !important;
-      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-size: calc(clamp(1.8rem, 4vw, 2.4rem) * var(--font-size-scale, 1));
       line-height: 1.25;
       text-align: center;
       white-space: nowrap;
     }
+    .translation-font-scaled { font-size: calc(1em * var(--font-size-scale, 1)) !important; }
+    .translation-font-scaled .translation-text { font-size: inherit; }
 
     .arabic-aligned-page-number {
       display: block;
@@ -2222,9 +2228,9 @@
         <input id="glowToggle" type="checkbox" checked onchange="setGlowEnabled(this.checked)" class="h-4 w-4 accent-[var(--accent)]">
       </label>
         <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
-          <span class="flex items-center justify-between"><span>Quran font size</span><span id="quranFontSizeValue" class="theme-accent-text tabular-nums">100%</span></span>
-          <input id="quranFontSizeSlider" type="range" min="100" max="250" step="5" value="100" oninput="changeQuranFontSize(this.value)" class="w-full accent-[var(--accent)]">
-          <span class="text-xs theme-text-muted font-normal">Adjust the Arabic Quran text size.</span>
+          <span class="flex items-center justify-between"><span>Font size</span><span id="quranFontSizeValue" class="theme-accent-text tabular-nums">100%</span></span>
+          <input id="quranFontSizeSlider" type="range" min="1" max="10" step="1" value="1" oninput="changeQuranFontSize(this.value)" class="w-full accent-[var(--accent)]">
+          <span class="text-xs theme-text-muted font-normal">Adjust the text size from 100% to 200%.</span>
         </label>
       </div>
       <div id="settingsAccountTab" role="tabpanel" aria-labelledby="settingsAccountTabButton" class="hidden">
@@ -3886,13 +3892,17 @@
     }
 
     function changeQuranFontSize(value) {
-      const size = Math.max(100, Math.min(250, Number(value) || 100));
-      document.documentElement.style.setProperty("--quran-font-scale", String(size / 50));
-      localStorage.setItem("quran_font_size", String(size));
+      let level = Number(value) || 1;
+      if (level > 10) level = Math.round(1 + (Math.min(250, Math.max(100, level)) - 100) * 9 / 150);
+      level = Math.max(1, Math.min(10, Math.round(level)));
+      const multiplier = 1 + (level - 1) / 9;
+      document.documentElement.style.setProperty("--font-size-scale", String(multiplier));
+      document.documentElement.style.setProperty("--quran-font-scale", String(multiplier * 2));
+      localStorage.setItem("quran_font_size", String(level));
       const slider = document.getElementById("quranFontSizeSlider");
       const label = document.getElementById("quranFontSizeValue");
-      if (slider && slider.value !== String(size)) slider.value = String(size);
-      if (label) label.textContent = size + "%";
+      if (slider && slider.value !== String(level)) slider.value = String(level);
+      if (label) label.textContent = Math.round(100 + (level - 1) * 100 / 9) + "%";
     }
 
     function toggleSettingsPopup(show) {
@@ -3902,7 +3912,7 @@
       popup.classList.toggle("hidden", !show);
       if (show) {
         switchSettingsTab("appearance");
-        changeQuranFontSize(localStorage.getItem("quran_font_size") || 100);
+        changeQuranFontSize(localStorage.getItem("quran_font_size") || 1);
         const toggle = document.getElementById("glowToggle");
         if (toggle) toggle.checked = !document.documentElement.classList.contains("glow-disabled");
         const fontSelect = document.getElementById("quranFontSelect");
@@ -7205,7 +7215,7 @@
                   </div>
                 </div>
                 <div translate="no" class="verse-arabic-text text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
-                ${translatedText ? `<div class="text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>` : ''}
+                ${translatedText ? `<div class="translation-font-scaled text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>` : ''}
               </div>
             `;
           }).join("")}
@@ -7252,7 +7262,7 @@
         const translatedText = getTranslationText(translationValue);
         if (translatedText) items.push(`<div id="verse-${v.verse_key}" data-verse-key="${v.verse_key}"><p><strong class="theme-accent-text">[${v.verse_key}]</strong> ${renderTranslationDetails(translationValue, v.verse_key)}</p></div>`);
       });
-      return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6"><div class="text-left text-xs sm:text-sm leading-relaxed space-y-2.5">${items.join("")}</div></div>`;
+      return `<div class="w-full theme-card border rounded-2xl p-4 sm:p-6"><div class="translation-font-scaled text-left text-xs sm:text-sm leading-relaxed space-y-2.5">${items.join("")}</div></div>`;
     }
 
 
