@@ -7240,7 +7240,7 @@
       localStorage.removeItem = function(key) {
         originalRemoveItem(key);
         if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
-        if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_") || String(key).startsWith("scroll_position_")) scheduleCloudSync();
+        if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_")) scheduleCloudSync();
       };
     }
 
