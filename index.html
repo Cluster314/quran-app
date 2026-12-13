@@ -3106,6 +3106,9 @@
       try {
         if (pageLayout === "13") {
           await load13LineLayoutData();
+          if (localStorage.getItem("quran_font") === "tajweed") {
+            await loadTajweedData();
+          }
           mushafLayoutData = mushafLayoutData13;
           MAX_PAGES = INDOPAK_13_LINE_PAGE_COUNT;
         } else {
@@ -5041,6 +5044,9 @@
     async function loadSelectedPageLayout() {
       if (pageLayout === "13") {
         await load13LineLayoutData();
+        if (localStorage.getItem("quran_font") === "tajweed") {
+          await loadTajweedData();
+        }
         mushafLayoutData = mushafLayoutData13;
         MAX_PAGES = INDOPAK_13_LINE_PAGE_COUNT;
       } else {
