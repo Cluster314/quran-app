@@ -1747,6 +1747,21 @@
       filter: invert(1) hue-rotate(180deg) saturate(3);
     }
 
+    :root[data-theme="dark"] #wordStudyPopup .word-study-selected-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="dark"] #wordStudyPopup .word-study-related-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="oled"] #wordStudyPopup .word-study-selected-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="oled"] #wordStudyPopup .word-study-related-word[style*="QPCV4TajweedPage"] {
+      filter: invert(1) hue-rotate(180deg) saturate(3);
+    }
+
+    :root[data-theme="oled"] .word-tooltip::after,
+    :root[data-theme="oled"] .mushaf-word::after {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .9), 0 0 8px var(--accent-glow);
+    }
+
     .mushaf-page { position:relative; }
     .mushaf-meta-header {
       position:absolute; top:clamp(9px,1.25vw,15px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px);
