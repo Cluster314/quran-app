@@ -7838,6 +7838,7 @@
             window.mishkatFeedbackIdentity = { displayName: currentUserProfile.displayName, signedIn: true };
             renderAccountState(user);
             await migrateAndLoadUserData(user);
+            if (["/dev", "/dev/"].includes(getCurrentRoute().split("?")[0])) window.loadMishkatDevFeedback?.();
           }
         } catch (error) {
           console.error("Mishkat account initialization failed:", error);
