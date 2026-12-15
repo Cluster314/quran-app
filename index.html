@@ -1860,19 +1860,12 @@
       font-family: var(--quran-font-family) !important;
     }
 
-      /* Invert QPC V4 Tajweed glyph colors on dark surfaces so dark glyphs remain visible. */
-    :root[data-theme="dark"] .indopak-text [style*="QPCV4TajweedPage"],
-    :root[data-theme="dark"] .mushaf-word[style*="QPCV4TajweedPage"],
-    :root[data-theme="oled"] .indopak-text [style*="QPCV4TajweedPage"],
-    :root[data-theme="oled"] .mushaf-word[style*="QPCV4TajweedPage"] {
-      filter: invert(1) hue-rotate(180deg) saturate(3);
-    }
-
-    :root[data-theme="dark"] #wordStudyPopup .word-study-selected-word[style*="QPCV4TajweedPage"],
-    :root[data-theme="dark"] #wordStudyPopup .word-study-related-word[style*="QPCV4TajweedPage"],
-    :root[data-theme="oled"] #wordStudyPopup .word-study-selected-word[style*="QPCV4TajweedPage"],
-    :root[data-theme="oled"] #wordStudyPopup .word-study-related-word[style*="QPCV4TajweedPage"] {
-      filter: invert(1) hue-rotate(180deg) saturate(3);
+      /* Keep QPC V4 Tajweed's original rule colors identical in every theme. */
+    .indopak-text [style*="QPCV4TajweedPage"],
+    .mushaf-word[style*="QPCV4TajweedPage"],
+    #wordStudyPopup .word-study-selected-word[style*="QPCV4TajweedPage"],
+    #wordStudyPopup .word-study-related-word[style*="QPCV4TajweedPage"] {
+      filter: none !important;
     }
 
     :root[data-theme="oled"] .word-tooltip::after,
@@ -1881,13 +1874,6 @@
       color: #ffffff !important;
       border-color: var(--accent) !important;
       box-shadow: 0 4px 14px rgba(0, 0, 0, .9), 0 0 8px var(--accent-glow);
-    }
-
-    /* Tajweed glyph filters also affect their pseudo-element tooltips.
-       Apply the inverse filter to the tooltip so its OLED colors stay correct. */
-    :root[data-theme="oled"] .word-tooltip[style*="QPCV4TajweedPage"]::after,
-    :root[data-theme="oled"] .mushaf-word[style*="QPCV4TajweedPage"]::after {
-      filter: invert(1) hue-rotate(180deg) saturate(.333333);
     }
 
     .mushaf-page { position:relative; }
