@@ -3938,7 +3938,9 @@
       }
       container.innerHTML = '<div class="theme-card border rounded-xl p-5 text-center text-sm theme-text-muted">Loading ' + surahId + ':' + ayahNumber + '…</div>';
       try {
-        const [verses, translations] = await Promise.all([fetchChapterVerses(surahId), fetchSurahTranslation(surahId)]);
+        const versesPromise = fetchChapterVerses(surahId);
+      const translationsPromise = displayMode === "reading-arabic" ? Promise.resolve({}) : fetchSurahTranslation(surahId);
+      const [verses, translations] = await Promise.all([versesPromise, translationsPromise]);
         const key = surahId + ":" + ayahNumber;
         const verse = verses.find(item => item.verse_key === key);
         if (!verse) {
