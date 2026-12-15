@@ -171,6 +171,26 @@
     .theme-text-muted { color: var(--text-muted); }
     .theme-accent-text { color: var(--accent); }
 
+    /* Make the selected accent color a clearer part of the whole interface. */
+    .theme-header { border-bottom: 3px solid var(--accent) !important; }
+    .theme-card { border-color: color-mix(in srgb, var(--accent) 42%, transparent); }
+    .theme-inner { border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+    .theme-card:hover, .theme-inner:focus-within {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 1px var(--accent-subtle);
+    }
+    a:not([class*="theme-text-muted"]):not([class*="text-white"]),
+    button:hover:not(.custom-btn-primary):not(.active-tab-btn) {
+      text-decoration-color: var(--accent);
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent) !important;
+      outline-offset: 2px;
+    }
+    input[type="checkbox"], input[type="radio"], input[type="range"] {
+      accent-color: var(--accent);
+    }
+
     :root[data-theme="dark"] .mishkat-calligraphy,
     :root[data-theme="oled"] .mishkat-calligraphy {
       filter: invert(1) brightness(1.15);
