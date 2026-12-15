@@ -4042,6 +4042,8 @@
       return Math.max(1, Math.min(5, Math.round(1 + (legacyLevel - 1) * 4 / 9)));
     }
 
+    changeQuranFontSize(getQuranFontSizeLevel());
+
     function setWideScreenMode(enabled) {
       const isEnabled = Boolean(enabled);
       document.documentElement.classList.toggle("wide-screen-mode", isEnabled);
