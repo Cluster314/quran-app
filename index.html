@@ -2222,6 +2222,7 @@
             <label class="block text-xs font-semibold theme-text-muted mb-1" for="accountPassword">Password</label>
             <input id="accountPassword" required type="password" minlength="6" autocomplete="new-password" class="w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="At least 6 characters">
           </div>
+          <button id="accountForgotPassword" type="button" onclick="mishkatSendPasswordReset()" class="hidden text-xs theme-accent-text underline">Forgot password?</button>
           <p id="accountAuthError" class="text-xs text-red-400" role="alert"></p>
           <button id="accountSubmitButton" type="submit" class="custom-btn-primary rounded-lg py-2.5 w-full text-sm font-bold">Create account</button>
         </form>
@@ -2237,6 +2238,14 @@
       </div>
       <div id="accountSignedInPanel" class="hidden space-y-3">
         <p id="accountSignedInText" class="text-sm theme-text-muted"></p>
+        <div id="accountAddPasswordPanel" class="hidden theme-inner border rounded-xl p-3 space-y-2">
+          <p class="text-sm font-semibold">Add a Mishkat password</p>
+          <p class="text-xs theme-text-muted">You can use this password to log in without Google. It is separate from your Google password.</p>
+          <input id="accountNewPassword" type="password" minlength="6" autocomplete="new-password" class="w-full theme-inner border rounded-lg px-3 py-2 text-sm" placeholder="At least 6 characters">
+          <p id="accountPasswordLinkError" class="text-xs text-red-400" role="alert"></p>
+          <button type="button" onclick="mishkatAddPassword()" class="custom-btn-primary rounded-lg py-2 w-full text-sm font-bold">Add password</button>
+        </div>
+        <p id="accountPasswordLinked" class="hidden text-xs theme-text-muted">A Mishkat email/password sign-in is already linked to this account. If you forgot it, sign out and use “Forgot password?” on the login screen.</p>
         <button type="button" onclick="closeAccountPopup();toggleSettingsPopup(true)" class="custom-btn-primary rounded-lg py-2.5 w-full text-sm font-bold">Account settings</button>
         <button type="button" onclick="mishkatSignOut()" class="theme-inner border rounded-lg py-2.5 w-full text-sm font-semibold">Sign out</button>
       </div>
@@ -7744,7 +7753,7 @@
     import {
       getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
       signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup,
-      signOut, updateProfile, EmailAuthProvider, linkWithCredential, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser
+      signOut, updateProfile, EmailAuthProvider, linkWithCredential, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser, sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, runTransaction, onSnapshot, serverTimestamp, deleteDoc, collection, addDoc, getDocs, query, orderBy, updateDoc
@@ -7963,6 +7972,7 @@
       displayNameInput.required = signup;
       document.getElementById("accountPassword").autocomplete = signup ? "new-password" : "current-password";
       document.getElementById("accountSubmitButton").textContent = signup ? "Create account" : "Log in";
+      document.getElementById("accountForgotPassword").classList.toggle("hidden", signup);
       showAuthError("");
     }
 
@@ -8003,6 +8013,11 @@
       document.getElementById("settingsAccountUsername").value = currentUserProfile?.username || "";
       document.getElementById("settingsAccountDisplayName").value = currentUserProfile?.displayName || user.displayName || "";
       document.getElementById("settingsAccountEdit").classList.toggle("hidden", !currentUserProfile?.username);
+      const hasPasswordProvider = user.providerData.some(provider => provider.providerId === "password");
+      document.getElementById("accountAddPasswordPanel").classList.toggle("hidden", hasPasswordProvider);
+      document.getElementById("accountPasswordLinked").classList.toggle("hidden", !hasPasswordProvider);
+      document.getElementById("accountNewPassword").value = "";
+      document.getElementById("accountPasswordLinkError").textContent = "";
     }
 
     document.getElementById("accountAuthForm").addEventListener("submit", async event => {
@@ -8063,6 +8078,45 @@
         await finishExistingSignIn(result.user);
       } catch (error) {
         showAuthError(friendlyAuthError(error));
+      }
+    }
+
+    async function mishkatSendPasswordReset() {
+      const email = document.getElementById("accountEmail").value.trim();
+      if (!email) {
+        showAuthError("Enter your account email first, then choose Forgot password.");
+        document.getElementById("accountEmail").focus();
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthError("If an email/password account exists for that address, Firebase has sent a password-reset link. Check your inbox and spam folder.");
+      } catch (error) {
+        showAuthError(friendlyAuthError(error));
+      }
+    }
+
+    async function mishkatAddPassword() {
+      const user = auth.currentUser;
+      const password = document.getElementById("accountNewPassword").value;
+      const errorEl = document.getElementById("accountPasswordLinkError");
+      errorEl.textContent = "";
+      if (!user || !user.email) {
+        errorEl.textContent = "Please sign in with Google again.";
+        return;
+      }
+      if (password.length < 6) {
+        errorEl.textContent = "Choose a password with at least 6 characters.";
+        return;
+      }
+      try {
+        const credential = EmailAuthProvider.credential(user.email, password);
+        await linkWithCredential(user, credential);
+        await user.reload();
+        renderAccountState(auth.currentUser);
+        showToast("Mishkat password added! You can now log in with your email and password.", "✓");
+      } catch (error) {
+        errorEl.textContent = friendlyAuthError(error);
       }
     }
 
@@ -8202,7 +8256,9 @@
         "auth/invalid-credential": "Email or password is incorrect.",
         "auth/popup-closed-by-user": "Google sign-in was closed.",
         "auth/account-exists-with-different-credential": "An account already exists with this email using another sign-in method. Log in with that method first.",
-        "auth/credential-already-in-use": "That email already belongs to another Mishkat account."
+        "auth/credential-already-in-use": "That email already belongs to another Mishkat account.",
+        "auth/too-many-requests": "Too many attempts. Please wait a while and try again.",
+        "auth/network-request-failed": "Network error. Check your connection and try again."
       };
       return messages[error?.code] || error?.message || "Something went wrong. Please try again.";
     }
@@ -8211,6 +8267,8 @@
     window.closeAccountPopup = closeAccountPopup;
     window.setAccountTab = setAccountTab;
     window.mishkatGoogleSignIn = mishkatGoogleSignIn;
+    window.mishkatSendPasswordReset = mishkatSendPasswordReset;
+    window.mishkatAddPassword = mishkatAddPassword;
     window.finishGoogleAccountSetup = finishGoogleAccountSetup;
     window.saveMishkatDisplayName = saveMishkatDisplayName;
     window.mishkatSignOut = mishkatSignOut;
