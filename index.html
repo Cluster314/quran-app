@@ -1868,6 +1868,19 @@
       filter: none !important;
     }
 
+    /* In dark themes, recolor only the font's foreground (normally black)
+       while leaving its embedded Tajweed rule colors untouched. */
+    :root[data-theme="dark"] .indopak-text [style*="QPCV4TajweedPage"],
+    :root[data-theme="dark"] .mushaf-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="dark"] #wordStudyPopup .word-study-selected-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="dark"] #wordStudyPopup .word-study-related-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="oled"] .indopak-text [style*="QPCV4TajweedPage"],
+    :root[data-theme="oled"] .mushaf-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="oled"] #wordStudyPopup .word-study-selected-word[style*="QPCV4TajweedPage"],
+    :root[data-theme="oled"] #wordStudyPopup .word-study-related-word[style*="QPCV4TajweedPage"] {
+      color: #ffffff !important;
+    }
+
     :root[data-theme="oled"] .word-tooltip::after,
     :root[data-theme="oled"] .mushaf-word::after {
       background-color: #000000 !important;
