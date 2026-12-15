@@ -1604,7 +1604,15 @@
 
     @media (min-width: 900px) {
       html.wide-screen-mode #app {
-        max-width: 1600px !important;
+        max-width: 1800px !important;
+      }
+      html.wide-screen-mode #app :where([class*="max-w-"]) {
+        max-width: 1800px !important;
+      }
+      html.wide-screen-mode #app .arabic-aligned-flow,
+      html.wide-screen-mode #app .arabic-aligned-page,
+      html.wide-screen-mode #app .arabic-aligned-page .mushaf-line {
+        max-width: revert !important;
       }
     }
 
