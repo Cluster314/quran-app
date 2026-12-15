@@ -2347,9 +2347,9 @@
         <input id="glowToggle" type="checkbox" checked onchange="setGlowEnabled(this.checked)" class="h-4 w-4 accent-[var(--accent)]">
       </label>
         <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
-          <span class="flex items-center justify-between"><span>Font size</span><span id="quranFontSizeValue" class="theme-accent-text tabular-nums">1</span></span>
+          <span class="flex items-center justify-between"><span>Font size</span><span id="quranFontSizeValue" class="theme-accent-text tabular-nums">2</span></span>
           <input id="quranFontSizeSlider" type="range" min="1" max="5" step="1" value="1" oninput="changeQuranFontSize(this.value)" class="w-full accent-[var(--accent)]">
-          <span class="text-xs theme-text-muted font-normal">Choose a size from 1 to 5.</span>
+          <span class="text-xs theme-text-muted font-normal">Choose a size from 1 to 10.</span>
         </label>
       </div>
       <div id="settingsAccountTab" role="tabpanel" aria-labelledby="settingsAccountTabButton" class="hidden">
@@ -4020,7 +4020,7 @@
       const slider = document.getElementById("quranFontSizeSlider");
       const label = document.getElementById("quranFontSizeValue");
       if (slider && slider.value !== String(level)) slider.value = String(level);
-      if (label) label.textContent = String(level);
+      if (label) label.textContent = String(Math.round(level * 2));
     }
 
     function getQuranFontSizeLevel() {
