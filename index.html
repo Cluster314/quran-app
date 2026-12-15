@@ -6193,8 +6193,8 @@
 
     /* CACHED SURAH VERSES FETCH WITH TIMEOUT & RETRY */
     async function fetchChapterVerses(surahId) {
-      const cached = await quranCache.get("verses-ruku-v1", surahId);
-      if (cached) return cached;
+      const cached = await quranCache.get("verses", surahId);
+      if (cached && cached.length && cached.every(verse => Number(verse.ruku_number) > 0)) return cached;
 
       try {
         const controller = new AbortController();
@@ -6210,7 +6210,7 @@
         const data = await res.json();
         const mappedVerses = data.verses.map(v => ({ verse_key: v.verse_key, words: v.words, ruku_number: Number(v.ruku_number || v.ruku?.ruku_number || 0) || null }));
         
-        await quranCache.set("verses-ruku-v1", surahId, mappedVerses);
+        await quranCache.set("verses", surahId, mappedVerses);
         return mappedVerses;
       } catch (err) {
         console.error(`Error loading Surah ${surahId}:`, err);
