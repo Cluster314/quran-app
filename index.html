@@ -8019,6 +8019,9 @@
       applyingCloudData = true;
       try {
         Object.entries(merged).forEach(([key, value]) => localStorage.setItem(key, value));
+        if (Object.prototype.hasOwnProperty.call(merged, "quran_font_size")) {
+          changeQuranFontSize(getQuranFontSizeLevel());
+        }
       } finally {
         applyingCloudData = false;
       }
@@ -8041,8 +8044,12 @@
           combined.quran_bookmarks_v1 = JSON.stringify(syncedBookmarks.filter(item => !item || !item.group || validGroups.has(item.group)));
         }
         applyingCloudData = true;
-        try { Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value)); }
-        finally { applyingCloudData = false; }
+        try {
+          Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value));
+          if (Object.prototype.hasOwnProperty.call(combined, "quran_font_size")) {
+            changeQuranFontSize(getQuranFontSizeLevel());
+          }
+        } finally { applyingCloudData = false; }
       });
       installLocalStorageSync();
       updateAppearanceSyncControls();
