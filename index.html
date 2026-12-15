@@ -6248,7 +6248,7 @@
           const num = parseInt(v.verse_key.split(":")[1]);
           return num >= startFilter && num <= endFilter;
         }).map(v => ({ verse_key: v.verse_key, surah_id: sId, ayah_num: parseInt(v.verse_key.split(":")[1]), words: v.words }));
-        pageVerses.push(...filtered);
+        pageVerses.push(...filtered.map(verse => ({ ...verse, ruku_number: verses.find(source => source.verse_key === verse.verse_key)?.ruku_number || null })));
       });
       return pageVerses;
     }
