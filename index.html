@@ -2424,6 +2424,7 @@
       <button onclick="setNavMode('surah')" id="tabSurah" class="px-2.5 py-1 rounded-md border active-tab-btn font-semibold whitespace-nowrap transition shrink-0">Surah</button>
       <button onclick="setNavMode('juz')" id="tabJuz" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Juz</button>
       <button onclick="setNavMode('page')" id="tabPage" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Page</button>
+      <button onclick="setNavMode('ruku')" id="tabRuku" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Rukūʿ</button>
       <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
       <button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
@@ -2450,6 +2451,13 @@
         <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Page:</span>
         <select id="pageSelect" onchange="if(this.value) navigate('page/' + this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
           <option value="">Select Page (1-610)...</option>
+        </select>
+      </div>
+
+      <div id="controlsRuku" class="hidden items-center justify-center gap-2 w-full">
+        <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Rukūʿ:</span>
+        <select id="rukuSelect" onchange="navigateToRuku(this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
+          <option value="">Select Rukūʿ (1-558)...</option>
         </select>
       </div>
 
@@ -5925,8 +5933,16 @@
       }
     }
 
+    async function navigateToRuku(value) {
+      const rukuNumber = Number(value);
+      if (!Number.isInteger(rukuNumber) || rukuNumber < 1 || rukuNumber > 558) return;
+      const key = await getRukuStartVerseKey(rukuNumber);
+      if (key) navigate(key.replace(":", "/"));
+      else showToast("Could not load this Rukūʿ", "⚠️");
+    }
+
     function setNavMode(mode) {
-      ['surah', 'juz', 'page', 'range', 'singleAyah'].forEach(m => {
+      ['surah', 'juz', 'page', 'ruku', 'range', 'singleAyah'].forEach(m => {
         const tab = document.getElementById(`tab${m.charAt(0).toUpperCase() + m.slice(1)}`);
         const ctrl = document.getElementById(`controls${m.charAt(0).toUpperCase() + m.slice(1)}`);
         if (m === mode) {
@@ -5982,6 +5998,10 @@
       let pageOpts = `<option value="">Select Page...</option>`;
       for (let i = 1; i <= MAX_PAGES; i++) pageOpts += `<option value="${i}">Page ${i}</option>`;
       document.getElementById("pageSelect").innerHTML = pageOpts;
+
+      let rukuOpts = `<option value="">Select Rukūʿ...</option>`;
+      for (let i = 1; i <= 558; i++) rukuOpts += `<option value="${i}">Rukūʿ ${i}</option>`;
+      document.getElementById("rukuSelect").innerHTML = rukuOpts;
 
       let juzOpts = `<option value="">Select Juz...</option>`;
       for (let i = 1; i <= 30; i++) juzOpts += `<option value="${i}">Juz (Para) ${i}</option>`;
