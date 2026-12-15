@@ -2304,6 +2304,21 @@
         <span class="font-semibold">⏳ Total time spent on app</span>
         <span id="timeTrackerText" class="font-bold theme-accent-text tabular-nums">0m 0s</span>
       </div>
+      <section class="theme-inner border rounded-xl p-3 mt-5 space-y-3" style="border-color:var(--border-color);">
+        <div>
+          <h3 class="text-sm font-bold theme-accent-text">Appearance sync</h3>
+          <p class="text-xs theme-text-muted mt-1">Choose which appearance settings follow your account to other devices. Turn a setting off to keep it unique to this device.</p>
+        </div>
+        <div class="space-y-2 text-sm">
+          <label class="flex items-center justify-between gap-3"><span>Theme</span><input class="appearance-sync-toggle h-4 w-4 accent-[var(--accent)]" type="checkbox" data-sync-key="quran_theme" onchange="setAppearanceSync(this.dataset.syncKey,this.checked)"></label>
+          <label class="flex items-center justify-between gap-3"><span>Accent color</span><input class="appearance-sync-toggle h-4 w-4 accent-[var(--accent)]" type="checkbox" data-sync-key="quran_accent" onchange="setAppearanceSync(this.dataset.syncKey,this.checked)"></label>
+          <label class="flex items-center justify-between gap-3"><span>Quran font</span><input class="appearance-sync-toggle h-4 w-4 accent-[var(--accent)]" type="checkbox" data-sync-key="quran_font" onchange="setAppearanceSync(this.dataset.syncKey,this.checked)"></label>
+          <label class="flex items-center justify-between gap-3"><span>Quran page layout</span><input class="appearance-sync-toggle h-4 w-4 accent-[var(--accent)]" type="checkbox" data-sync-key="quran_page_layout" onchange="setAppearanceSync(this.dataset.syncKey,this.checked)"></label>
+          <label class="flex items-center justify-between gap-3"><span>Wide screen mode</span><input class="appearance-sync-toggle h-4 w-4 accent-[var(--accent)]" type="checkbox" data-sync-key="mishkat_wide_screen_mode" onchange="setAppearanceSync(this.dataset.syncKey,this.checked)"></label>
+          <label class="flex items-center justify-between gap-3"><span>Font size</span><input class="appearance-sync-toggle h-4 w-4 accent-[var(--accent)]" type="checkbox" data-sync-key="quran_font_size" onchange="setAppearanceSync(this.dataset.syncKey,this.checked)"></label>
+          <label class="flex items-center justify-between gap-3"><span>Glow</span><input class="appearance-sync-toggle h-4 w-4 accent-[var(--accent)]" type="checkbox" data-sync-key="quranGlowEnabled" onchange="setAppearanceSync(this.dataset.syncKey,this.checked)"></label>
+        </div>
+      </section>
       <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-5">
         <span>Quran page layout</span>
         <select id="pageLayoutSelect" onchange="changePageLayout(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
@@ -7782,17 +7797,62 @@
     const bookmarkSyncKeys = new Set(["quran_bookmarks_v1", "quran_bookmark_groups_v1"]);
     let googleSetupUser = null;
 
+    const appearanceSyncKey = "mishkat_appearance_sync_v1";
+    const appearanceSyncDefaults = {
+      quran_theme: true,
+      quran_accent: true,
+      quran_font: true,
+      quran_page_layout: true,
+      mishkat_wide_screen_mode: true,
+      quran_font_size: true,
+      quranGlowEnabled: true
+    };
+    const appearanceSyncKeys = new Set(Object.keys(appearanceSyncDefaults));
     const localDataKeys = new Set([
       "quran_theme", "quran_accent", "every_ayah_qari", "quran_total_time_seconds",
       "quran_page_layout", "quranGlowEnabled", "quran_font", "quran_playback_speed",
+      "mishkat_wide_screen_mode", "quran_font_size", appearanceSyncKey,
       "quran_bookmarks_v1", "quran_bookmark_groups_v1"
     ]);
+
+    function getAppearanceSyncPreferences(source = null) {
+      let stored = source?.[appearanceSyncKey];
+      if (stored == null) stored = localStorage.getItem(appearanceSyncKey);
+      const parsed = safeParse(stored, {});
+      return { ...appearanceSyncDefaults, ...(parsed && typeof parsed === "object" ? parsed : {}) };
+    }
+
+    function isAppearanceSettingSynced(key, preferences = getAppearanceSyncPreferences()) {
+      return !appearanceSyncKeys.has(key) || preferences[key] !== false;
+    }
+
+    function updateAppearanceSyncControls() {
+      const preferences = getAppearanceSyncPreferences();
+      document.querySelectorAll(".appearance-sync-toggle").forEach(toggle => {
+        toggle.checked = preferences[toggle.dataset.syncKey] !== false;
+      });
+    }
+
+    function setAppearanceSync(key, enabled) {
+      if (!appearanceSyncKeys.has(key)) return;
+      const preferences = getAppearanceSyncPreferences();
+      preferences[key] = !!enabled;
+      localStorage.setItem(appearanceSyncKey, JSON.stringify(preferences));
+      updateAppearanceSyncControls();
+      if (auth.currentUser) {
+        pendingCloudKeys.add(appearanceSyncKey);
+        if (enabled && localStorage.getItem(key) !== null) pendingCloudKeys.add(key);
+        else pendingCloudKeys.delete(key);
+        scheduleCloudSync();
+      }
+      showToast(enabled ? "This setting will sync across devices." : "This setting is now specific to this device.", "✓");
+    }
 
     function collectLocalData() {
       const data = {};
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (localDataKeys.has(key) || key.startsWith("last_verse_")) {
+        if ((localDataKeys.has(key) && isAppearanceSettingSynced(key)) || key === appearanceSyncKey || key.startsWith("last_verse_")) {
           data[key] = localStorage.getItem(key);
         }
       }
@@ -7800,7 +7860,13 @@
     }
 
     function mergeLocalAndCloud(local, cloud) {
+      const preferences = getAppearanceSyncPreferences({
+        [appearanceSyncKey]: local?.[appearanceSyncKey] ?? cloud?.[appearanceSyncKey]
+      });
       const merged = { ...cloud, ...local };
+      for (const key of appearanceSyncKeys) {
+        if (!isAppearanceSettingSynced(key, preferences)) delete merged[key];
+      }
       for (const key of Object.keys(cloud || {})) {
         if (!(key in local)) merged[key] = cloud[key];
       }
@@ -7815,6 +7881,9 @@
       }
       const localGroups = safeParse(local.quran_bookmark_groups_v1, []);
       const cloudGroups = safeParse(cloud.quran_bookmark_groups_v1, []);
+      if (Object.prototype.hasOwnProperty.call(local, appearanceSyncKey) || Object.prototype.hasOwnProperty.call(cloud, appearanceSyncKey)) {
+        merged[appearanceSyncKey] = JSON.stringify(preferences);
+      }
       if (Object.prototype.hasOwnProperty.call(local, "quran_bookmark_groups_v1")) {
         merged.quran_bookmark_groups_v1 = JSON.stringify(Array.isArray(localGroups) ? localGroups : []);
       } else if (Object.prototype.hasOwnProperty.call(cloud, "quran_bookmark_groups_v1")) {
@@ -7868,6 +7937,7 @@
         finally { applyingCloudData = false; }
       });
       installLocalStorageSync();
+      updateAppearanceSyncControls();
     }
 
     function scheduleCloudSync() {
@@ -8267,6 +8337,7 @@
     window.closeAccountPopup = closeAccountPopup;
     window.setAccountTab = setAccountTab;
     window.mishkatGoogleSignIn = mishkatGoogleSignIn;
+    window.setAppearanceSync = setAppearanceSync;
     window.mishkatSendPasswordReset = mishkatSendPasswordReset;
     window.mishkatAddPassword = mishkatAddPassword;
     window.finishGoogleAccountSetup = finishGoogleAccountSetup;
