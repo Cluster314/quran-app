@@ -7832,6 +7832,7 @@
         toggle.checked = preferences[toggle.dataset.syncKey] !== false;
       });
     }
+    updateAppearanceSyncControls();
 
     function setAppearanceSync(key, enabled) {
       if (!appearanceSyncKeys.has(key)) return;
@@ -7860,8 +7861,9 @@
     }
 
     function mergeLocalAndCloud(local, cloud) {
+      const pendingPreferences = pendingCloudKeys.has(appearanceSyncKey) ? localStorage.getItem(appearanceSyncKey) : null;
       const preferences = getAppearanceSyncPreferences({
-        [appearanceSyncKey]: local?.[appearanceSyncKey] ?? cloud?.[appearanceSyncKey]
+        [appearanceSyncKey]: pendingPreferences ?? local?.[appearanceSyncKey] ?? cloud?.[appearanceSyncKey]
       });
       const merged = { ...cloud, ...local };
       for (const key of appearanceSyncKeys) {
