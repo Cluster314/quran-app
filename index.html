@@ -1581,9 +1581,13 @@
       position: fixed !important;
       right: 1rem !important;
       bottom: 1rem !important;
-      z-index: 9999 !important;
+      z-index: 12001 !important;
       pointer-events: auto !important;
       isolation: isolate;
+      touch-action: manipulation;
+    }
+    #floatingAudioBtn * {
+      pointer-events: none;
     }
     #settingsPopup *,
     #audioModalOverlay *,
@@ -2616,7 +2620,7 @@
   </footer>
 
   <!-- Floating Audio Controller Button -->
-  <button onclick="toggleAudioModal(true)" id="floatingAudioBtn" class="fixed right-4 bottom-4 z-50 theme-card border px-4 py-3 rounded-full shadow-2xl flex items-center space-x-2.5 transition-all hover:scale-105" style="border-color: var(--accent); background: var(--bg-card);">
+  <button type="button" onclick="toggleAudioModal(true)" id="floatingAudioBtn" class="fixed right-4 bottom-4 z-50 theme-card border px-4 py-3 rounded-full shadow-2xl flex items-center space-x-2.5 transition-all hover:scale-105" style="border-color: var(--accent); background: var(--bg-card);">
     <span class="text-lg animate-pulse" id="floatingAudioIcon">🎧</span>
     <div class="flex flex-col text-left">
       <span class="text-3xs sm:text-2xs font-bold theme-accent-text" id="floatingAudioStatus">Audio Player</span>
@@ -3160,8 +3164,8 @@
     if (!window.wordStudyContextMenuHandlerAttached) {
       document.addEventListener("contextmenu", event => {
         if (displayMode === "reading-arabic") {
-          const ayahWord = event.target.closest(".arabic-aligned-page [data-verse-key]");
-          const verseKey = ayahWord && ayahWord.dataset.verseKey;
+          const ayahMarker = event.target.closest(".arabic-aligned-page [data-ayah-marker]");
+          const verseKey = ayahMarker && ayahMarker.dataset.ayahMarker;
           if (verseKey) {
             event.preventDefault();
             event.stopPropagation();
@@ -3171,7 +3175,7 @@
           }
         }
         const word = event.target.closest("[data-word-location]");
-        if (!word || word.closest("[data-ayah-marker]")) return;
+        if (!word) return;
         event.preventDefault();
         event.stopPropagation();
         showWordStudyPopup(word);
