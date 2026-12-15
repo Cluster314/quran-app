@@ -2675,7 +2675,7 @@
             <span class="theme-text-muted">Ayah Rep:</span>
             <button type="button" id="ayahToggleBtn" class="toggle-btn" onclick="toggleMode('ayah')">∞</button>
             <div id="ayahCountWrapper" class="hidden flex items-center space-x-1">
-              <input type="number" id="ayahRepeatCount" min="1" value="1" class="w-10 theme-card theme-text-muted border rounded px-1 py-0.5 text-center" />
+              <input type="number" id="ayahRepeatCount" min="1" value="1" onchange="saveAudioPreferences()" class="w-10 theme-card theme-text-muted border rounded px-1 py-0.5 text-center" />
             </div>
           </div>
 
@@ -2683,7 +2683,7 @@
             <span class="theme-text-muted">Range Rep:</span>
             <button type="button" id="rangeToggleBtn" class="toggle-btn" onclick="toggleMode('range')">∞</button>
             <div id="rangeCountWrapper" class="hidden flex items-center space-x-1">
-              <input type="number" id="rangeRepeatCount" min="1" value="1" class="w-10 theme-card theme-text-muted border rounded px-1 py-0.5 text-center" />
+              <input type="number" id="rangeRepeatCount" min="1" value="1" onchange="saveAudioPreferences()" class="w-10 theme-card theme-text-muted border rounded px-1 py-0.5 text-center" />
             </div>
           </div>
         </div>
@@ -2692,19 +2692,19 @@
           <span class="theme-text-muted font-semibold">Custom Audio Range:</span>
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <div class="flex items-center space-x-1 flex-1 min-w-[120px]">
-              <select id="audioStartSurahSelect" onchange="updateAudioStartAyahMax()" class="theme-card theme-text-muted border rounded px-1.5 py-1 flex-1 text-3xs sm:text-2xs">
+              <select id="audioStartSurahSelect" onchange="updateAudioStartAyahMax(); saveAudioPreferences()" class="theme-card theme-text-muted border rounded px-1.5 py-1 flex-1 text-3xs sm:text-2xs">
                 <option value="">Start Surah</option>
               </select>
-              <input type="number" id="audioStartAyahInput" placeholder="Ayah" min="1" value="1" class="w-10 theme-card theme-text-muted border rounded px-1 py-1 text-center text-3xs sm:text-2xs" />
+              <input type="number" id="audioStartAyahInput" placeholder="Ayah" min="1" value="1" onchange="saveAudioPreferences()" class="w-10 theme-card theme-text-muted border rounded px-1 py-1 text-center text-3xs sm:text-2xs" />
             </div>
             
             <span class="theme-accent-text font-bold text-xs shrink-0">➔</span>
             
             <div class="flex items-center space-x-1 flex-1 min-w-[120px]">
-              <select id="audioEndSurahSelect" onchange="updateAudioEndAyahMax()" class="theme-card theme-text-muted border rounded px-1.5 py-1 flex-1 text-3xs sm:text-2xs">
+              <select id="audioEndSurahSelect" onchange="updateAudioEndAyahMax(); saveAudioPreferences()" class="theme-card theme-text-muted border rounded px-1.5 py-1 flex-1 text-3xs sm:text-2xs">
                 <option value="">End Surah</option>
               </select>
-              <input type="number" id="audioEndAyahInput" placeholder="Ayah" min="1" value="1" class="w-10 theme-card theme-text-muted border rounded px-1 py-1 text-center text-3xs sm:text-2xs" />
+              <input type="number" id="audioEndAyahInput" placeholder="Ayah" min="1" value="1" onchange="saveAudioPreferences()" class="w-10 theme-card theme-text-muted border rounded px-1 py-1 text-center text-3xs sm:text-2xs" />
             </div>
             
             <button onclick="playSelectedAudioRange()" class="custom-btn-primary font-bold px-3 py-1 rounded transition shrink-0 text-3xs sm:text-2xs w-full sm:w-auto mt-1 sm:mt-0">Play Range</button>
@@ -3316,6 +3316,52 @@
         btn.classList.add('finite');
         wrapper.classList.remove('hidden');
       }
+      saveAudioPreferences();
+    }
+
+    function saveAudioPreferences() {
+      const preferences = {
+        startSurah: document.getElementById("audioStartSurahSelect")?.value || "",
+        startAyah: document.getElementById("audioStartAyahInput")?.value || "1",
+        endSurah: document.getElementById("audioEndSurahSelect")?.value || "",
+        endAyah: document.getElementById("audioEndAyahInput")?.value || "1",
+        ayahRepeatInfinite: repeatSettings.ayah.isInfinite,
+        ayahRepeatCount: document.getElementById("ayahRepeatCount")?.value || "1",
+        rangeRepeatInfinite: repeatSettings.range.isInfinite,
+        rangeRepeatCount: document.getElementById("rangeRepeatCount")?.value || "1"
+      };
+      try { localStorage.setItem("mishkat_audio_preferences_v1", JSON.stringify(preferences)); } catch (error) {}
+    }
+
+    function restoreAudioPreferences() {
+      let preferences;
+      try { preferences = JSON.parse(localStorage.getItem("mishkat_audio_preferences_v1") || "null"); } catch (error) {}
+      if (!preferences) return;
+      const startSurah = document.getElementById("audioStartSurahSelect");
+      const startAyah = document.getElementById("audioStartAyahInput");
+      const endSurah = document.getElementById("audioEndSurahSelect");
+      const endAyah = document.getElementById("audioEndAyahInput");
+      if (startSurah && preferences.startSurah) startSurah.value = preferences.startSurah;
+      if (endSurah && preferences.endSurah) endSurah.value = preferences.endSurah;
+      if (startAyah && preferences.startAyah) startAyah.value = preferences.startAyah;
+      if (endAyah && preferences.endAyah) endAyah.value = preferences.endAyah;
+      if (preferences.ayahRepeatInfinite !== undefined) repeatSettings.ayah.isInfinite = !!preferences.ayahRepeatInfinite;
+      if (preferences.rangeRepeatInfinite !== undefined) repeatSettings.range.isInfinite = !!preferences.rangeRepeatInfinite;
+      const ayahCount = document.getElementById("ayahRepeatCount");
+      const rangeCount = document.getElementById("rangeRepeatCount");
+      if (ayahCount && preferences.ayahRepeatCount) ayahCount.value = preferences.ayahRepeatCount;
+      if (rangeCount && preferences.rangeRepeatCount) rangeCount.value = preferences.rangeRepeatCount;
+      ["ayah", "range"].forEach(type => {
+        const infinite = repeatSettings[type].isInfinite;
+        const btn = document.getElementById(type + "ToggleBtn");
+        const wrapper = document.getElementById(type + "CountWrapper");
+        if (!btn || !wrapper) return;
+        btn.textContent = infinite ? "∞" : "Finite";
+        btn.classList.toggle("finite", !infinite);
+        wrapper.classList.toggle("hidden", infinite);
+      });
+      updateAudioStartAyahMax();
+      updateAudioEndAyahMax();
     }
 
     function getRepeatConfig() {
@@ -4243,6 +4289,7 @@
         startSurahSel.value = surah;
         updateAudioStartAyahMax();
         startAyahInp.value = ayah;
+        saveAudioPreferences();
         showToast(`Start: ${verseKey}`, "📍");
       }
     }
@@ -4255,6 +4302,7 @@
         endSurahSel.value = surah;
         updateAudioEndAyahMax();
         endAyahInp.value = ayah;
+        saveAudioPreferences();
         showToast(`End: ${verseKey}`, "🏁");
       }
     }
@@ -6060,6 +6108,7 @@
       let juzOpts = `<option value="">Select Juz...</option>`;
       for (let i = 1; i <= 30; i++) juzOpts += `<option value="${i}">Juz (Para) ${i}</option>`;
       document.getElementById("juzSelect").innerHTML = juzOpts;
+      restoreAudioPreferences();
     }
 
     function updateStartAyahMax() {
