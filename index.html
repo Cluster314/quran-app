@@ -2189,10 +2189,6 @@
       height: auto;
     }
     #mainNavigationTabs button { white-space: normal !important; flex: 0 1 auto; }
-    .ruku-navigation { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 1rem; }
-    .ruku-navigation.bottom { margin:1.5rem 0 0; }
-    .ruku-navigation button { flex:1 1 130px; min-width:0; white-space:normal; overflow-wrap:anywhere; border:1px solid var(--accent); border-radius:.7rem; padding:.55rem .75rem; background:var(--bg-card); color:var(--accent); font-size:.78rem; font-weight:600; line-height:1.35; }
-    .ruku-navigation button:disabled { opacity:.4; cursor:not-allowed; }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -2424,7 +2420,6 @@
       <button onclick="setNavMode('surah')" id="tabSurah" class="px-2.5 py-1 rounded-md border active-tab-btn font-semibold whitespace-nowrap transition shrink-0">Surah</button>
       <button onclick="setNavMode('juz')" id="tabJuz" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Juz</button>
       <button onclick="setNavMode('page')" id="tabPage" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Page</button>
-      <button onclick="setNavMode('ruku')" id="tabRuku" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Rukūʿ</button>
       <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
       <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
       <button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
@@ -2451,13 +2446,6 @@
         <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Page:</span>
         <select id="pageSelect" onchange="if(this.value) navigate('page/' + this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
           <option value="">Select Page (1-610)...</option>
-        </select>
-      </div>
-
-      <div id="controlsRuku" class="hidden items-center justify-center gap-2 w-full">
-        <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Rukūʿ:</span>
-        <select id="rukuSelect" onchange="navigateToRuku(this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
-          <option value="">Select Rukūʿ (1-558)...</option>
         </select>
       </div>
 
@@ -5933,16 +5921,8 @@
       }
     }
 
-    async function navigateToRuku(value) {
-      const rukuNumber = Number(value);
-      if (!Number.isInteger(rukuNumber) || rukuNumber < 1 || rukuNumber > 558) return;
-      const key = await getRukuStartVerseKey(rukuNumber);
-      if (key) navigate(key.replace(":", "/"));
-      else showToast("Could not load this Rukūʿ", "⚠️");
-    }
-
     function setNavMode(mode) {
-      ['surah', 'juz', 'page', 'ruku', 'range', 'singleAyah'].forEach(m => {
+      ['surah', 'juz', 'page', 'range', 'singleAyah'].forEach(m => {
         const tab = document.getElementById(`tab${m.charAt(0).toUpperCase() + m.slice(1)}`);
         const ctrl = document.getElementById(`controls${m.charAt(0).toUpperCase() + m.slice(1)}`);
         if (m === mode) {
@@ -5998,10 +5978,6 @@
       let pageOpts = `<option value="">Select Page...</option>`;
       for (let i = 1; i <= MAX_PAGES; i++) pageOpts += `<option value="${i}">Page ${i}</option>`;
       document.getElementById("pageSelect").innerHTML = pageOpts;
-
-      let rukuOpts = `<option value="">Select Rukūʿ...</option>`;
-      for (let i = 1; i <= 558; i++) rukuOpts += `<option value="${i}">Rukūʿ ${i}</option>`;
-      document.getElementById("rukuSelect").innerHTML = rukuOpts;
 
       let juzOpts = `<option value="">Select Juz...</option>`;
       for (let i = 1; i <= 30; i++) juzOpts += `<option value="${i}">Juz (Para) ${i}</option>`;
@@ -6214,13 +6190,13 @@
     /* CACHED SURAH VERSES FETCH WITH TIMEOUT & RETRY */
     async function fetchChapterVerses(surahId) {
       const cached = await quranCache.get("verses", surahId);
-      if (cached && cached.length && cached.every(verse => Number(verse.ruku_number) > 0)) return cached;
+      if (cached && cached.length) return cached;
 
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-        const res = await fetch(`${API_BASE}/verses/by_chapter/${surahId}?words=true&fields=ruku_number&word_fields=text_indopak,audio_url&per_page=300&word_translation_language=en`, {
+        const res = await fetch(`${API_BASE}/verses/by_chapter/${surahId}?words=true&word_fields=text_indopak,audio_url&per_page=300&word_translation_language=en`, {
           signal: controller.signal
         });
         clearTimeout(timeoutId);
@@ -6228,7 +6204,7 @@
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
 
         const data = await res.json();
-        const mappedVerses = data.verses.map(v => ({ verse_key: v.verse_key, words: v.words, ruku_number: Number(v.ruku_number || v.ruku?.ruku_number || 0) || null }));
+        const mappedVerses = data.verses.map(v => ({ verse_key: v.verse_key, words: v.words }));
         
         await quranCache.set("verses", surahId, mappedVerses);
         return mappedVerses;
@@ -6268,60 +6244,13 @@
           const num = parseInt(v.verse_key.split(":")[1]);
           return num >= startFilter && num <= endFilter;
         }).map(v => ({ verse_key: v.verse_key, surah_id: sId, ayah_num: parseInt(v.verse_key.split(":")[1]), words: v.words }));
-        pageVerses.push(...filtered.map(verse => ({ ...verse, ruku_number: verses.find(source => source.verse_key === verse.verse_key)?.ruku_number || null })));
+        pageVerses.push(...filtered);
       });
       return pageVerses;
     }
 
 
     const rukuStartCache = new Map();
-    async function getRukuStartVerseKey(rukuNumber) {
-      if (!Number.isInteger(rukuNumber) || rukuNumber < 1 || rukuNumber > 558) return null;
-      if (rukuStartCache.has(rukuNumber)) return rukuStartCache.get(rukuNumber);
-      try {
-        const response = await fetch(`${API_BASE}/verses/by_ruku/${rukuNumber}?per_page=1&words=false`);
-        if (!response.ok) throw new Error("Ruku lookup failed: " + response.status);
-        const data = await response.json();
-        const key = data.verses?.[0]?.verse_key || null;
-        rukuStartCache.set(rukuNumber, key);
-        return key;
-      } catch (error) {
-        console.warn("Could not load Ruku " + rukuNumber, error);
-        return null;
-      }
-    }
-
-    function appendRukuNavigation(position = "top") {
-      const app = document.getElementById("app");
-      if (!app || !Array.isArray(currentLoadedVerses) || !currentLoadedVerses.length) return;
-      const currentRuku = Number(currentLoadedVerses.find(verse => Number(verse.ruku_number) > 0)?.ruku_number || 0);
-      if (!currentRuku) return;
-      const nav = document.createElement("div");
-      nav.className = "ruku-navigation" + (position === "bottom" ? " bottom" : "");
-      const previous = document.createElement("button");
-      const next = document.createElement("button");
-      previous.type = next.type = "button";
-      previous.textContent = currentRuku > 1 ? "← Last Rukūʿ · " + (currentRuku - 1) : "Beginning of Quran";
-      next.textContent = currentRuku < 558 ? "Next Rukūʿ · " + (currentRuku + 1) + " →" : "End of Quran";
-      previous.disabled = currentRuku <= 1;
-      next.disabled = currentRuku >= 558;
-      previous.addEventListener("click", async () => {
-        previous.disabled = true;
-        const key = await getRukuStartVerseKey(currentRuku - 1);
-        if (key) navigate(key.replace(":", "/"));
-        else previous.disabled = false;
-      });
-      next.addEventListener("click", async () => {
-        next.disabled = true;
-        const key = await getRukuStartVerseKey(currentRuku + 1);
-        if (key) navigate(key.replace(":", "/"));
-        else next.disabled = false;
-      });
-      nav.append(previous, next);
-      if (position === "top") app.prepend(nav);
-      else app.append(nav);
-    }
-
     function appendNextNavigationButton() {
       const app = document.getElementById("app");
       if (!app) return;
@@ -6756,8 +6685,6 @@
 
       if (displayMode === "mushaf") {
         app.innerHTML = renderMushafModeForPages([pageNum], pageNum);
-        appendRukuNavigation("top");
-        appendRukuNavigation("bottom");
         initScrollObserver();
         restoreScrollPosition();
         appendNextNavigationButton();
@@ -6772,8 +6699,6 @@
           </div>
           ${renderAlignedArabicModeForVerses(pageVerses, false, pageLayout === "13" ? [pageNum] : null)}
         `;
-        appendRukuNavigation("top");
-        appendRukuNavigation("bottom");
         initScrollObserver();
         restoreScrollPosition();
         appendNextNavigationButton();
@@ -6821,8 +6746,6 @@
       });
 
       app.innerHTML = html;
-      appendRukuNavigation("top");
-      appendRukuNavigation("bottom");
       initScrollObserver();
       restoreScrollPosition();
       appendNextNavigationButton();
