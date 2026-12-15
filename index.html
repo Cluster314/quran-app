@@ -2181,6 +2181,18 @@
         max-width: min(calc(520px * var(--quran-font-scale, 1) / 2), 100%);
       }
     }
+    #mainNavigationTabs {
+      flex-wrap: wrap !important;
+      align-items: center;
+      overflow-x: visible !important;
+      white-space: normal !important;
+      height: auto;
+    }
+    #mainNavigationTabs button { white-space: normal !important; flex: 0 1 auto; }
+    .ruku-navigation { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; width:100%; margin:0 0 1rem; }
+    .ruku-navigation.bottom { margin:1.5rem 0 0; }
+    .ruku-navigation button { flex:1 1 130px; min-width:0; white-space:normal; overflow-wrap:anywhere; border:1px solid var(--accent); border-radius:.7rem; padding:.55rem .75rem; background:var(--bg-card); color:var(--accent); font-size:.78rem; font-weight:600; line-height:1.35; }
+    .ruku-navigation button:disabled { opacity:.4; cursor:not-allowed; }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -6181,14 +6193,14 @@
 
     /* CACHED SURAH VERSES FETCH WITH TIMEOUT & RETRY */
     async function fetchChapterVerses(surahId) {
-      const cached = await quranCache.get("verses", surahId);
+      const cached = await quranCache.get("verses-ruku-v1", surahId);
       if (cached) return cached;
 
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-        const res = await fetch(`${API_BASE}/verses/by_chapter/${surahId}?words=true&word_fields=text_indopak,audio_url&per_page=300&word_translation_language=en`, {
+        const res = await fetch(`${API_BASE}/verses/by_chapter/${surahId}?words=true&fields=ruku_number&word_fields=text_indopak,audio_url&per_page=300&word_translation_language=en`, {
           signal: controller.signal
         });
         clearTimeout(timeoutId);
@@ -6196,9 +6208,9 @@
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
 
         const data = await res.json();
-        const mappedVerses = data.verses.map(v => ({ verse_key: v.verse_key, words: v.words }));
+        const mappedVerses = data.verses.map(v => ({ verse_key: v.verse_key, words: v.words, ruku_number: Number(v.ruku_number || v.ruku?.ruku_number || 0) || null }));
         
-        await quranCache.set("verses", surahId, mappedVerses);
+        await quranCache.set("verses-ruku-v1", surahId, mappedVerses);
         return mappedVerses;
       } catch (err) {
         console.error(`Error loading Surah ${surahId}:`, err);
@@ -6241,6 +6253,54 @@
       return pageVerses;
     }
 
+
+    const rukuStartCache = new Map();
+    async function getRukuStartVerseKey(rukuNumber) {
+      if (!Number.isInteger(rukuNumber) || rukuNumber < 1 || rukuNumber > 558) return null;
+      if (rukuStartCache.has(rukuNumber)) return rukuStartCache.get(rukuNumber);
+      try {
+        const response = await fetch(`${API_BASE}/verses/by_ruku/${rukuNumber}?per_page=1&words=false`);
+        if (!response.ok) throw new Error("Ruku lookup failed: " + response.status);
+        const data = await response.json();
+        const key = data.verses?.[0]?.verse_key || null;
+        rukuStartCache.set(rukuNumber, key);
+        return key;
+      } catch (error) {
+        console.warn("Could not load Ruku " + rukuNumber, error);
+        return null;
+      }
+    }
+
+    function appendRukuNavigation(position = "top") {
+      const app = document.getElementById("app");
+      if (!app || !Array.isArray(currentLoadedVerses) || !currentLoadedVerses.length) return;
+      const currentRuku = Number(currentLoadedVerses.find(verse => Number(verse.ruku_number) > 0)?.ruku_number || 0);
+      if (!currentRuku) return;
+      const nav = document.createElement("div");
+      nav.className = "ruku-navigation" + (position === "bottom" ? " bottom" : "");
+      const previous = document.createElement("button");
+      const next = document.createElement("button");
+      previous.type = next.type = "button";
+      previous.textContent = currentRuku > 1 ? "← Last Rukūʿ · " + (currentRuku - 1) : "Beginning of Quran";
+      next.textContent = currentRuku < 558 ? "Next Rukūʿ · " + (currentRuku + 1) + " →" : "End of Quran";
+      previous.disabled = currentRuku <= 1;
+      next.disabled = currentRuku >= 558;
+      previous.addEventListener("click", async () => {
+        previous.disabled = true;
+        const key = await getRukuStartVerseKey(currentRuku - 1);
+        if (key) navigate(key.replace(":", "/"));
+        else previous.disabled = false;
+      });
+      next.addEventListener("click", async () => {
+        next.disabled = true;
+        const key = await getRukuStartVerseKey(currentRuku + 1);
+        if (key) navigate(key.replace(":", "/"));
+        else next.disabled = false;
+      });
+      nav.append(previous, next);
+      if (position === "top") app.prepend(nav);
+      else app.append(nav);
+    }
 
     function appendNextNavigationButton() {
       const app = document.getElementById("app");
@@ -6676,6 +6736,8 @@
 
       if (displayMode === "mushaf") {
         app.innerHTML = renderMushafModeForPages([pageNum], pageNum);
+        appendRukuNavigation("top");
+        appendRukuNavigation("bottom");
         initScrollObserver();
         restoreScrollPosition();
         appendNextNavigationButton();
@@ -6690,6 +6752,8 @@
           </div>
           ${renderAlignedArabicModeForVerses(pageVerses, false, pageLayout === "13" ? [pageNum] : null)}
         `;
+        appendRukuNavigation("top");
+        appendRukuNavigation("bottom");
         initScrollObserver();
         restoreScrollPosition();
         appendNextNavigationButton();
@@ -6737,6 +6801,8 @@
       });
 
       app.innerHTML = html;
+      appendRukuNavigation("top");
+      appendRukuNavigation("bottom");
       initScrollObserver();
       restoreScrollPosition();
       appendNextNavigationButton();
