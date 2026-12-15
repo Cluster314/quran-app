@@ -3130,6 +3130,17 @@
 
     if (!window.wordStudyContextMenuHandlerAttached) {
       document.addEventListener("contextmenu", event => {
+        if (displayMode === "reading-arabic") {
+          const ayahWord = event.target.closest(".arabic-aligned-page [data-verse-key]");
+          const verseKey = ayahWord && ayahWord.dataset.verseKey;
+          if (verseKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeWordStudyPopup();
+            showAyahActionPanel(verseKey);
+            return;
+          }
+        }
         const word = event.target.closest("[data-word-location]");
         if (!word || word.closest("[data-ayah-marker]")) return;
         event.preventDefault();
@@ -7065,7 +7076,10 @@
 
         const translation = getMushafEntryTranslation(entry);
         const safeTranslation = escapeHtml(translation);
-        const isAyahEnd = isAyahEndWord(displayedWordText);
+        const nextEntry = Number.isFinite(wordId) ? indopakWordById.get(wordId + 1) : null;
+        const isAyahEnd = isAyahEndWord(wordText) ||
+          (Boolean(entry && nextEntry) && getMushafVerseKey(entry) !== getMushafVerseKey(nextEntry)) ||
+          (Boolean(entry) && !nextEntry && isAyahEndWord(displayedWordText));
         const tooltipAttributes = translation && !isAyahEnd ? `data-translation="${safeTranslation}"` : "";
         const wordAudioUrl = getWordAudioUrl(location, entry && entry.audio_url);
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
