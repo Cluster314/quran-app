@@ -2305,7 +2305,7 @@
         <span class="font-semibold">⏳ Total time spent on app</span>
         <span id="timeTrackerText" class="font-bold theme-accent-text tabular-nums">0m 0s</span>
       </div>
-      <section class="theme-inner border rounded-xl p-3 mt-5 space-y-3" style="border-color:var(--border-color);">
+      <section id="appearanceSyncPanel" class="hidden theme-inner border rounded-xl p-3 mt-5 space-y-3" style="border-color:var(--border-color);">
         <div>
           <h3 class="text-sm font-bold theme-accent-text">Appearance sync</h3>
           <p class="text-xs theme-text-muted mt-1">Choose which appearance settings follow your account to other devices. Turn a setting off to keep it unique to this device.</p>
@@ -8086,6 +8086,7 @@
       const signedPanel = document.getElementById("accountSignedInPanel");
       const setupPanel = document.getElementById("accountGoogleSetup");
       if (button) button.textContent = user ? "Account" : "Sign up / Log in";
+      document.getElementById("appearanceSyncPanel")?.classList.toggle("hidden", !user);
       if (!user) {
         authPanel?.classList.remove("hidden");
         signedPanel?.classList.add("hidden");
