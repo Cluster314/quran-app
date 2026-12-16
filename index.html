@@ -3055,8 +3055,7 @@
         if (selectedFont === "qpc") selectedWordFontStyle = "font-family:'QPC Uthmani Hafs',serif;";
         else if (selectedFont === "tajweed" && selectedWordId) {
           const tajweedStyle = getTajweedFontStyle(selectedWordId);
-          const fontMatch = tajweedStyle.match(/font-family:'([^']+)'/);
-          if (fontMatch) selectedWordFontStyle = "font-family:'" + fontMatch[1] + "',serif;";
+          if (tajweedStyle.startsWith('style="')) selectedWordFontStyle = tajweedStyle.slice(7, -1);
         }
         const localTranslation = englishWbwData && englishWbwData[location];
         const translation = typeof localTranslation === "string"
@@ -3086,11 +3085,14 @@
             if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
             else if (selectedFont === "tajweed" && selectedEntry && selectedEntry.id) {
               const tajweedStyle = getTajweedFontStyle(selectedEntry.id);
-              const fontMatch = tajweedStyle.match(/font-family:'([^']+)'/);
-              if (fontMatch) fontStyle = "font-family:'" + fontMatch[1] + "',serif;";
+              if (tajweedStyle.startsWith('style="')) fontStyle = tajweedStyle.slice(7, -1);
             }
-            if (!relatedByForm.has(form)) relatedByForm.set(form, { form, count: 0, location: itemKey, fontStyle });
+            const exactFormForLocation = data.exactFormByLocation.get(itemKey) || form;
+            const exactCopyLocations = data.exactWords[exactFormForLocation];
+            const directCount = Array.isArray(exactCopyLocations) ? exactCopyLocations.length : null;
+            if (!relatedByForm.has(form)) relatedByForm.set(form, { form, count: 0, directCount, location: itemKey, fontStyle });
             relatedByForm.get(form).count++;
+            if (directCount !== null) relatedByForm.get(form).directCount = Math.max(relatedByForm.get(form).directCount || 0, directCount);
           });
           const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
@@ -3103,7 +3105,7 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}</div>
-              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${item.count.toLocaleString()}×</span></button>`).join("")}</div>
+              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
