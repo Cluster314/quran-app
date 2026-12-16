@@ -3089,10 +3089,10 @@
             }
             const exactFormForLocation = data.exactFormByLocation.get(itemKey) || form;
             const exactCopyLocations = data.exactWords[exactFormForLocation];
-            const directCount = Array.isArray(exactCopyLocations) ? exactCopyLocations.length : null;
-            if (!relatedByForm.has(form)) relatedByForm.set(form, { form, count: 0, directCount, location: itemKey, fontStyle });
-            relatedByForm.get(form).count++;
-            if (directCount !== null) relatedByForm.get(form).directCount = Math.max(relatedByForm.get(form).directCount || 0, directCount);
+            const directCount = Array.isArray(exactCopyLocations) ? exactCopyLocations.length : 1;
+            if (!relatedByForm.has(exactFormForLocation)) {
+              relatedByForm.set(exactFormForLocation, { form, count: directCount, directCount, location: itemKey, fontStyle });
+            }
           });
           const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
