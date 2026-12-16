@@ -2143,6 +2143,8 @@
     #wordStudyPopup .word-study-source {font-size:.68rem;color:var(--text-muted);text-align:center;margin-top:3px;direction:ltr}
     #wordStudyPopup .word-study-source a {color:var(--accent);text-decoration:underline;text-underline-offset:2px}
     #wordStudyPopup .word-study-coordinate {font:600 .85rem 'Host Grotesk',sans-serif;direction:ltr;letter-spacing:.03em;margin-top:3px;color:var(--text-muted)}
+    #wordStudyPopup .word-study-view-ayah {display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:7px 13px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-inner);color:var(--text-main);font:600 .8rem 'Host Grotesk',sans-serif;text-decoration:none;transition:border-color .15s,background .15s}
+    #wordStudyPopup .word-study-view-ayah:hover {border-color:var(--accent);background:var(--bg-hover,var(--bg-inner));color:var(--accent)}
     #wordStudyPopup .word-study-direct-coordinates {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px;max-height:170px;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;direction:ltr}
     #wordStudyPopup .word-study-direct-coordinate {font:500 .78rem 'Host Grotesk',sans-serif;padding:4px 8px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-inner);color:var(--text-main)}
     #wordStudyPopup .word-study-label {font-size:11px;color:var(--text-muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center}
@@ -3069,6 +3071,10 @@
         const exactForm = data.exactFormByLocation.get(location) || word.textContent.trim();
         const exactLocations = data.exactWords[exactForm];
         const exactCount = Array.isArray(exactLocations) ? exactLocations.length : 1;
+        const [ayahSurah, ayahNumber] = location.split(":").map(Number);
+        const viewAyahUrl = Number.isInteger(ayahSurah) && ayahSurah > 0 && Number.isInteger(ayahNumber) && ayahNumber > 0
+          ? `/${ayahSurah}/${ayahNumber}`
+          : "";
         let rootHtml = '<div class="theme-text-muted text-sm">No root information is available for this word.</div>';
         if (rootId !== undefined) {
           const root = data.rootsById.get(rootId);
@@ -3117,6 +3123,7 @@
           <div class="word-study-translation" dir="ltr">${studyTranslation ? escapeHtml(studyTranslation) : "Translation unavailable"}</div>
           ${morphology ? `<div class="word-study-grammar" dir="ltr">${escapeHtml(morphology.description)}</div><div class="word-study-source" dir="ltr">Morphology: <a href="https://corpus.quran.com" target="_blank" rel="noopener noreferrer">Quranic Arabic Corpus</a></div>` : ""}
           <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
+          ${viewAyahUrl ? `<a class="word-study-view-ayah" href="${escapeHtml(viewAyahUrl)}" target="_blank" rel="noopener noreferrer">View full ayah ↗</a>` : ""}
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
             <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => { const coordinate = String(item).split(":").slice(0, 3).join(":"); return `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(coordinate)}">${escapeHtml(coordinate)}</button>`; }).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
