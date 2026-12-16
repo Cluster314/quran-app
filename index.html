@@ -2345,6 +2345,7 @@
           <option value="15">15 lines</option>
           <option value="13">13 lines</option>
         </select>
+        <span class="text-xs font-normal theme-text-muted">The 13-line Mushaf layout only works in Arabic mode.</span>
       </label>
       <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-5">
         <span>Quran font</span>
@@ -3427,7 +3428,11 @@
 
         const currentPath = getCurrentRoute().split("?")[0];
         if (refresh && currentPath && currentPath !== "/") await router();
-        showToast(pageLayout + "-line page layout selected.", "📄");
+        if (pageLayout === "13" && displayMode !== "reading-arabic") {
+          showToast("The 13-line Mushaf layout only works in Arabic mode.", "ℹ️");
+        } else {
+          showToast(pageLayout + "-line page layout selected.", "📄");
+        }
       } catch (error) {
         pageLayout = "15";
         localStorage.setItem("quran_page_layout", "15");
