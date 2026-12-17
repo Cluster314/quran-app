@@ -5584,12 +5584,17 @@
       for (const w of words) {
         const charType = String(w.char_type_name || "").toLowerCase();
         const apiWordText = w.text_indopak || w.text || "";
+        const nextLocation = `${surahId}:${ayahNum}:${localWordNumber + 1}`;
+        const nextIndopakEntry = indopakWordData && indopakWordData[nextLocation];
+        const nextIndopakText = String(nextIndopakEntry && nextIndopakEntry.text || "");
 
-        // End markers and waqf signs are not Quran words. Some API responses
-        // label the end marker as a normal word, so detect its glyph too.
+        // End markers and waqf signs are not Quran words. Check the local
+        // IndoPak map too: API responses can attach the marker to a word or
+        // label a standalone marker as an ordinary word.
         if (charType === "end" || charType === "waqf" ||
             charType === "symbol" || charType === "rub_el_hizb" ||
-            w.word_type === "waqf" || isAyahEndWord(apiWordText)) continue;
+            w.word_type === "waqf" || isAyahEndWord(apiWordText) ||
+            isAyahEndWord(nextIndopakText)) continue;
 
         localWordNumber++;
         const location = `${surahId}:${ayahNum}:${localWordNumber}`;
@@ -5644,7 +5649,7 @@
         const safeTranslation = escapeHtml(item.translation);
         const wordLocationAttribute = item.location ? `data-word-location="${item.location}"` : "";
         const tajweedFontStyle = item.isAyahEnd
-          ? (selectedFont === "indopak" ? "" : `style="font-family:'IndoPakQuran',serif;"`)
+          ? `style="font-family:'IndoPakQuran',serif !important;"`
           : (item.hasLocalArabicWord
             ? getTajweedFontStyle(item.wordId)
             : (selectedFont === "indopak" ? "" : `style="font-family:'IndoPakQuran',serif;"`));
