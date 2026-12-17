@@ -3382,7 +3382,10 @@
       tajweed: "'QPC Uthmani Hafs', serif",
     };
 
+    let quranFontChangeRequest = 0;
+
     async function changeQuranFont(fontKey, refresh = true, notify = true) {
+      const requestId = ++quranFontChangeRequest;
       if (!Object.prototype.hasOwnProperty.call(QURAN_FONT_OPTIONS, fontKey)) {
         fontKey = "indopak";
       }
@@ -3391,6 +3394,7 @@
         try {
           showToast("Loading QPC V4 Tajweed fonts...", "۞");
           await loadTajweedData();
+          if (requestId !== quranFontChangeRequest) return;
         } catch (error) {
           const previousFont = localStorage.getItem("quran_font") || "indopak";
           const select = document.getElementById("quranFontSelect");
@@ -3400,6 +3404,7 @@
         }
       }
 
+      if (requestId !== quranFontChangeRequest) return;
       const fontFamily = QURAN_FONT_OPTIONS[fontKey];
       document.documentElement.style.setProperty("--quran-font-family", fontFamily);
       localStorage.setItem("quran_font", fontKey);
@@ -5533,6 +5538,7 @@
       if (!words || !words.length) return { arabicHtml: "", plainText: "" };
 
       const [surahId] = verseKey.split(":").map(Number);
+      const selectedFont = localStorage.getItem("quran_font") || "indopak";
       const arabicWordData = getSelectedArabicWordData();
       let localWordNumber = 0;
       let lastWordNumber = 0;
@@ -5597,7 +5603,9 @@
           : "";
         const safeTranslation = escapeHtml(item.translation);
         const wordLocationAttribute = item.location ? `data-word-location="${item.location}"` : "";
-        const tajweedFontStyle = getTajweedFontStyle(item.wordId);
+        const tajweedFontStyle = localArabicWord
+          ? getTajweedFontStyle(item.wordId)
+          : (selectedFont === "indopak" ? "" : `style="font-family:'IndoPakQuran',serif;"`);
         return `<span class="${classList}" ${markerAttributes} ${wordLocationAttribute} ${tajweedFontStyle} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}">${safeText}</span>`;
       });
 
@@ -7245,7 +7253,10 @@
         const selectedEntry = arabicWordData && location ? arabicWordData[location] : null;
         const displayedWordText = selectedEntry && selectedEntry.text ? selectedEntry.text : wordText;
         const safeWord = escapeHtml(displayedWordText);
-        const tajweedFontStyle = getTajweedFontStyle(wordId);
+        const fallbackFontStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
+          ? `style="font-family:'IndoPakQuran',serif;"`
+          : "";
+        const tajweedFontStyle = selectedEntry ? getTajweedFontStyle(wordId) : fallbackFontStyle;
         allLineWords.push(`<span class="mushaf-word" ${tajweedFontStyle}>${safeWord}</span>`);
         if (allowedVerseKeys && (!wordVerseKey || !allowedVerseKeys.has(wordVerseKey))) return "";
         if (!verseKey && entry) verseKey = wordVerseKey;
@@ -7263,7 +7274,11 @@
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
         const wordLocationAttribute = location && !isAyahEnd ? `data-word-location="${location}"` : "";
-        return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" ${wordLocationAttribute} data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes} ${tajweedFontStyle}>${safeWord}</span>`;
+        const fallbackFontStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
+          ? `style="font-family:'IndoPakQuran',serif;"`
+          : "";
+        const wordFontStyle = selectedEntry ? getTajweedFontStyle(wordId) : fallbackFontStyle;
+        return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" ${wordLocationAttribute} data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes} ${wordFontStyle}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
 
       if (!wordsHtml) return "";
