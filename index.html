@@ -8135,7 +8135,8 @@
         if (!isAppearanceSettingSynced(key, preferences)) delete merged[key];
       }
       for (const key of Object.keys(cloud || {})) {
-        if (!(key in local)) merged[key] = cloud[key];
+        const isDeviceOnlyAppearanceSetting = appearanceSyncKeys.has(key) && !isAppearanceSettingSynced(key, preferences);
+        if (!(key in local) && !isDeviceOnlyAppearanceSetting) merged[key] = cloud[key];
       }
       const localBookmarks = safeParse(local.quran_bookmarks_v1, []);
       const cloudBookmarks = safeParse(cloud.quran_bookmarks_v1, []);
