@@ -4458,6 +4458,8 @@
       }
 
       currentAudioIndex = index;
+      playbackScrollLastTop = -1;
+      playbackScrollLastAt = 0;
       const item = currentAudioVerses[index];
       const verseKey = item.verse_key;
       
@@ -4625,6 +4627,52 @@
       const firstTarget = targets[0] || verseContainer;
       if (shouldScroll && firstTarget) firstTarget.scrollIntoView({ behavior: "smooth", block: "center" });
     }
+
+    let playbackScrollLastTop = -1;
+    let playbackScrollLastAt = 0;
+
+    function updatePlaybackScroll() {
+      if (!isPlayingAudio || quranRadioActive || !audioObject.duration || !Number.isFinite(audioObject.duration)) return;
+      const item = currentAudioVerses && currentAudioVerses[currentAudioIndex];
+      if (!item || item.isBismillah || !item.verse_key) return;
+      const progress = Math.min(1, Math.max(0, audioObject.currentTime / audioObject.duration));
+      let targetTop = null;
+
+      if (displayMode === "verse") {
+        const card = document.getElementById("verse-" + item.verse_key);
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          const cardTop = rect.top + window.scrollY;
+          const travel = Math.max(0, rect.height - window.innerHeight * 0.72);
+          targetTop = cardTop + travel * progress - window.innerHeight * 0.14;
+        }
+      } else if (displayMode === "reading-arabic") {
+        const words = [...document.querySelectorAll(".arabic-aligned-page [data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === item.verse_key);
+        const lines = [...new Set(words.map(word => word.closest(".mushaf-line")).filter(Boolean))];
+        if (lines.length) {
+          const linePosition = progress * Math.max(0, lines.length - 1);
+          const lowerIndex = Math.floor(linePosition);
+          const upperIndex = Math.min(lines.length - 1, lowerIndex + 1);
+          const fraction = linePosition - lowerIndex;
+          const lowerRect = lines[lowerIndex].getBoundingClientRect();
+          const upperRect = lines[upperIndex].getBoundingClientRect();
+          const lowerCenter = lowerRect.top + window.scrollY + lowerRect.height / 2;
+          const upperCenter = upperRect.top + window.scrollY + upperRect.height / 2;
+          const lineCenter = lowerCenter + (upperCenter - lowerCenter) * fraction;
+          targetTop = lineCenter - window.innerHeight * 0.48;
+        }
+      }
+
+      if (targetTop === null || !Number.isFinite(targetTop)) return;
+      targetTop = Math.max(0, Math.min(targetTop, document.documentElement.scrollHeight - window.innerHeight));
+      const now = performance.now();
+      if (Math.abs(targetTop - playbackScrollLastTop) < 24 || now - playbackScrollLastAt < 220) return;
+      playbackScrollLastTop = targetTop;
+      playbackScrollLastAt = now;
+      window.scrollTo({ top: targetTop, behavior: "smooth" });
+    }
+
+    audioObject.addEventListener("timeupdate", updatePlaybackScroll);
 
     function initScrollObserver() {
       if (scrollObserver) scrollObserver.disconnect();
