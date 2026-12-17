@@ -78,6 +78,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/.well-known/discord") {
+      return new Response("dh=c6274f224214e9aa0e8db65c90a69a8661f9e856", {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Content-Disposition": "inline",
+          "Cache-Control": "no-store"
+        }
+      });
+    }
+
     if (request.method !== "GET" && request.method !== "HEAD") {
       return env.ASSETS.fetch(request);
     }
