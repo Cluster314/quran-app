@@ -5583,18 +5583,19 @@
 
       for (const w of words) {
         const charType = String(w.char_type_name || "").toLowerCase();
+        const apiWordText = w.text_indopak || w.text || "";
 
-        // The local script stores waqf signs together with their Arabic word.
-        // Quran.com's API can return those signs as separate tokens, so they
-        // must not advance the local word number or shift later translations.
+        // End markers and waqf signs are not Quran words. Some API responses
+        // label the end marker as a normal word, so detect its glyph too.
         if (charType === "end" || charType === "waqf" ||
             charType === "symbol" || charType === "rub_el_hizb" ||
-            w.word_type === "waqf") continue;
+            w.word_type === "waqf" || isAyahEndWord(apiWordText)) continue;
 
         localWordNumber++;
-        lastWordNumber = localWordNumber;
         const location = `${surahId}:${ayahNum}:${localWordNumber}`;
         const localArabicWord = arabicWordData && arabicWordData[location];
+        const indopakEntry = indopakWordData && indopakWordData[location];
+        lastWordNumber = Number(indopakEntry && indopakEntry.word) || localWordNumber;
         const localEnglishWord = englishWbwData && englishWbwData[location];
 
         let text = (localArabicWord && localArabicWord.text) ||
@@ -5617,11 +5618,12 @@
         });
       }
 
-      // The local script stores the ayah-ending marker immediately after the
-      // final word. Use it directly so its numbering stays consistent too.
-      if (arabicWordData) {
+      // Ayah-end symbols come from the IndoPak dataset, even when another
+      // script is selected. The QPC/Tajweed word maps do not contain these
+      // separate marker glyphs, which otherwise appear as missing boxes.
+      if (indopakWordData && lastWordNumber > 0) {
         const markerLocation = `${surahId}:${ayahNum}:${lastWordNumber + 1}`;
-        const marker = arabicWordData[markerLocation];
+        const marker = indopakWordData[markerLocation];
         if (marker && typeof marker.text === "string" && marker.text) {
           normalWords.push({
             text: marker.text,
@@ -5641,9 +5643,11 @@
           : "";
         const safeTranslation = escapeHtml(item.translation);
         const wordLocationAttribute = item.location ? `data-word-location="${item.location}"` : "";
-        const tajweedFontStyle = item.hasLocalArabicWord
-          ? getTajweedFontStyle(item.wordId)
-          : (selectedFont === "indopak" ? "" : `style="font-family:'IndoPakQuran',serif;"`);
+        const tajweedFontStyle = item.isAyahEnd
+          ? (selectedFont === "indopak" ? "" : `style="font-family:'IndoPakQuran',serif;"`)
+          : (item.hasLocalArabicWord
+            ? getTajweedFontStyle(item.wordId)
+            : (selectedFont === "indopak" ? "" : `style="font-family:'IndoPakQuran',serif;"`));
         return `<span class="${classList}" ${markerAttributes} ${wordLocationAttribute} ${tajweedFontStyle} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}">${safeText}</span>`;
       });
 
