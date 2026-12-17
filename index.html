@@ -4676,11 +4676,7 @@
 
       if (targetTop === null || !Number.isFinite(targetTop)) return;
       targetTop = Math.max(0, Math.min(targetTop, document.documentElement.scrollHeight - window.innerHeight));
-      const currentTop = window.scrollY;
-      const distance = targetTop - currentTop;
-      if (Math.abs(distance) < 0.75) return;
-      const smoothedTop = currentTop + distance * 0.12;
-      window.scrollTo({ top: smoothedTop, left: 0, behavior: "instant" });
+      window.scrollTo({ top: targetTop, left: 0, behavior: "instant" });
     }
 
     function playbackScrollLoop() {
