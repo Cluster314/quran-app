@@ -8200,12 +8200,12 @@
       const originalRemoveItem = localStorage.removeItem.bind(localStorage);
       localStorage.setItem = function(key, value) {
         originalSetItem(key, value);
-        if (bookmarkSyncKeys.has(String(key)) || (appearanceSyncKeys.has(String(key)) && isAppearanceSettingSynced(String(key)))) pendingCloudKeys.add(String(key));
+        if (!applyingCloudData && (bookmarkSyncKeys.has(String(key)) || (appearanceSyncKeys.has(String(key)) && isAppearanceSettingSynced(String(key))))) pendingCloudKeys.add(String(key));
         if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_")) scheduleCloudSync();
       };
       localStorage.removeItem = function(key) {
         originalRemoveItem(key);
-        if (bookmarkSyncKeys.has(String(key)) || (appearanceSyncKeys.has(String(key)) && isAppearanceSettingSynced(String(key)))) pendingCloudKeys.add(String(key));
+        if (!applyingCloudData && (bookmarkSyncKeys.has(String(key)) || (appearanceSyncKeys.has(String(key)) && isAppearanceSettingSynced(String(key))))) pendingCloudKeys.add(String(key));
         if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_")) scheduleCloudSync();
       };
     }
