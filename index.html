@@ -7313,10 +7313,10 @@
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
         const wordLocationAttribute = location && !isAyahEnd ? `data-word-location="${location}"` : "";
-        const fallbackFontStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
+        const visibleFallbackFontStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
           ? `style="font-family:'IndoPakQuran',serif;"`
           : "";
-        const wordFontStyle = selectedEntry ? getTajweedFontStyle(wordId) : fallbackFontStyle;
+        const wordFontStyle = selectedEntry ? getTajweedFontStyle(wordId) : visibleFallbackFontStyle;
         return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" ${wordLocationAttribute} data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes} ${wordFontStyle}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
 
