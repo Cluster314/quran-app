@@ -5609,6 +5609,7 @@
           translation,
           location,
           wordId: localArabicWord && localArabicWord.id,
+          hasLocalArabicWord: !!localArabicWord,
           isWaqf: false,
           audioUrl: getWordAudioUrl(location)
         });
@@ -5638,7 +5639,7 @@
           : "";
         const safeTranslation = escapeHtml(item.translation);
         const wordLocationAttribute = item.location ? `data-word-location="${item.location}"` : "";
-        const tajweedFontStyle = localArabicWord
+        const tajweedFontStyle = item.hasLocalArabicWord
           ? getTajweedFontStyle(item.wordId)
           : (selectedFont === "indopak" ? "" : `style="font-family:'IndoPakQuran',serif;"`);
         return `<span class="${classList}" ${markerAttributes} ${wordLocationAttribute} ${tajweedFontStyle} data-translation="${safeTranslation}" data-word-audio="${item.audioUrl || ""}">${safeText}</span>`;
