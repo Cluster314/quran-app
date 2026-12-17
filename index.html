@@ -4106,9 +4106,9 @@
       const numericValue = Number(value);
       const level = Math.max(1, Math.min(5, Math.round((Number.isFinite(numericValue) ? numericValue : 1) * 2) / 2));
       const displayLevel = Math.round(level * 2);
-      const multiplier = level;
-      document.documentElement.style.setProperty("--font-size-scale", String(multiplier / 2));
-      document.documentElement.style.setProperty("--quran-font-scale", String(multiplier));
+      const multiplier = 1 + (level - 1) / 4;
+      document.documentElement.style.setProperty("--font-size-scale", String(multiplier));
+      document.documentElement.style.setProperty("--quran-font-scale", String(multiplier * 2));
       localStorage.setItem("quran_font_size", String(displayLevel));
       const slider = document.getElementById("quranFontSizeSlider");
       const label = document.getElementById("quranFontSizeValue");
