@@ -4641,8 +4641,7 @@
       if (shouldScroll && firstTarget) firstTarget.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    let playbackScrollLastTop = -1;
-    let playbackScrollLastAt = 0;
+    let playbackScrollFrame = 0;
 
     function updatePlaybackScroll() {
       if (!isPlayingAudio || quranRadioActive || !audioObject.duration || !Number.isFinite(audioObject.duration)) return;
@@ -4671,21 +4670,37 @@
           const upperRect = lines[upperIndex].getBoundingClientRect();
           const lowerCenter = lowerRect.top + window.scrollY + lowerRect.height / 2;
           const upperCenter = upperRect.top + window.scrollY + upperRect.height / 2;
-          const lineCenter = lowerCenter + (upperCenter - lowerCenter) * fraction;
-          targetTop = lineCenter - window.innerHeight * 0.48;
+          targetTop = lowerCenter + (upperCenter - lowerCenter) * fraction - window.innerHeight * 0.48;
         }
       }
 
       if (targetTop === null || !Number.isFinite(targetTop)) return;
       targetTop = Math.max(0, Math.min(targetTop, document.documentElement.scrollHeight - window.innerHeight));
-      const now = performance.now();
-      if (Math.abs(targetTop - playbackScrollLastTop) < 24 || now - playbackScrollLastAt < 220) return;
-      playbackScrollLastTop = targetTop;
-      playbackScrollLastAt = now;
-      window.scrollTo({ top: targetTop, behavior: "smooth" });
+      window.scrollTo({ top: targetTop, left: 0, behavior: "instant" });
     }
 
-    audioObject.addEventListener("timeupdate", updatePlaybackScroll);
+    function playbackScrollLoop() {
+      if (!isPlayingAudio || quranRadioActive) {
+        playbackScrollFrame = 0;
+        return;
+      }
+      updatePlaybackScroll();
+      playbackScrollFrame = requestAnimationFrame(playbackScrollLoop);
+    }
+
+    function startPlaybackScroll() {
+      if (playbackScrollFrame) cancelAnimationFrame(playbackScrollFrame);
+      playbackScrollFrame = requestAnimationFrame(playbackScrollLoop);
+    }
+
+    function stopPlaybackScroll() {
+      if (playbackScrollFrame) cancelAnimationFrame(playbackScrollFrame);
+      playbackScrollFrame = 0;
+    }
+
+    audioObject.addEventListener("play", startPlaybackScroll);
+    audioObject.addEventListener("pause", stopPlaybackScroll);
+    audioObject.addEventListener("ended", stopPlaybackScroll);
 
     function initScrollObserver() {
       if (scrollObserver) scrollObserver.disconnect();
