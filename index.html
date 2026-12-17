@@ -8131,6 +8131,9 @@
         if (Object.prototype.hasOwnProperty.call(merged, "quran_font_size")) {
           changeQuranFontSize(getQuranFontSizeLevel());
         }
+        if (Object.prototype.hasOwnProperty.call(merged, "quran_font")) {
+          await changeQuranFont(merged.quran_font, true, false);
+        }
       } finally {
         applyingCloudData = false;
       }
@@ -8159,7 +8162,7 @@
             changeQuranFontSize(getQuranFontSizeLevel());
           }
           if (Object.prototype.hasOwnProperty.call(combined, "quran_font")) {
-            await changeQuranFont(combined.quran_font, false, false);
+            await changeQuranFont(combined.quran_font, true, false);
           }
         } finally { applyingCloudData = false; }
       });
