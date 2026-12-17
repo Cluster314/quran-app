@@ -8121,7 +8121,11 @@
       const merged = { ...cloud, ...local };
       for (const key of ["quran_font", "quran_font_size"]) {
         const pendingKey = key + "_pending_local";
-        if (localStorage.getItem(pendingKey) === "true" && Object.prototype.hasOwnProperty.call(local, key)) {
+        if (!isAppearanceSettingSynced(key)) {
+          const deviceValue = localStorage.getItem(key);
+          if (deviceValue !== null) merged[key] = deviceValue;
+          else delete merged[key];
+        } else if (localStorage.getItem(pendingKey) === "true" && Object.prototype.hasOwnProperty.call(local, key)) {
           merged[key] = local[key];
         } else if (Object.prototype.hasOwnProperty.call(cloud || {}, key)) {
           merged[key] = cloud[key];
@@ -8195,7 +8199,11 @@
         const localNow = collectLocalData();
         const combined = mergeLocalAndCloud(remote, localNow);
         for (const key of new Set([...bookmarkSyncKeys, ...appearanceSyncKeys])) {
-          if (pendingCloudKeys.has(key) && Object.prototype.hasOwnProperty.call(localNow, key)) {
+          if (appearanceSyncKeys.has(key) && !isAppearanceSettingSynced(key)) {
+            const deviceValue = localStorage.getItem(key);
+            if (deviceValue !== null) combined[key] = deviceValue;
+            else delete combined[key];
+          } else if (pendingCloudKeys.has(key) && Object.prototype.hasOwnProperty.call(localNow, key)) {
             combined[key] = localNow[key];
           } else if (Object.prototype.hasOwnProperty.call(remote, key)) {
             combined[key] = remote[key];
