@@ -2370,7 +2370,7 @@
       </label>
         <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
           <span class="flex items-center justify-between"><span>Font size</span><span id="quranFontSizeValue" class="theme-accent-text tabular-nums">1</span></span>
-          <input id="quranFontSizeSlider" type="range" min="1" max="5" step="0.5" value="1" oninput="changeQuranFontSize(this.value)" class="w-full accent-[var(--accent)]">
+          <input id="quranFontSizeSlider" type="range" min="1" max="5" step="0.5" value="1" oninput="changeQuranFontSize(this.value, true)" class="w-full accent-[var(--accent)]">
           <span class="text-xs theme-text-muted font-normal">Choose a size from 1 to 10.</span>
         </label>
       </div>
@@ -3407,6 +3407,7 @@
       if (requestId !== quranFontChangeRequest) return;
       const fontFamily = QURAN_FONT_OPTIONS[fontKey];
       document.documentElement.style.setProperty("--quran-font-family", fontFamily);
+      if (notify) localStorage.setItem("quran_font_pending_local", "true");
       localStorage.setItem("quran_font", fontKey);
       const select = document.getElementById("quranFontSelect");
       if (select) select.value = fontKey;
@@ -4107,13 +4108,14 @@
       accountButton?.classList.toggle("theme-text-muted", !account);
     }
 
-    function changeQuranFontSize(value) {
+    function changeQuranFontSize(value, userInitiated = false) {
       const numericValue = Number(value);
       const level = Math.max(1, Math.min(5, Math.round((Number.isFinite(numericValue) ? numericValue : 1) * 2) / 2));
       const displayLevel = Math.max(1, Math.min(10, Math.round(((level - 1) / 4) * 9) + 1));
       const multiplier = 1 + (level - 1) / 4;
       document.documentElement.style.setProperty("--font-size-scale", String(multiplier));
       document.documentElement.style.setProperty("--quran-font-scale", String(multiplier * 2));
+      if (userInitiated) localStorage.setItem("quran_font_size_pending_local", "true");
       localStorage.setItem("quran_font_size", String(displayLevel));
       const slider = document.getElementById("quranFontSizeSlider");
       const label = document.getElementById("quranFontSizeValue");
@@ -8117,6 +8119,14 @@
         [appearanceSyncKey]: pendingPreferences ?? local?.[appearanceSyncKey] ?? cloud?.[appearanceSyncKey]
       });
       const merged = { ...cloud, ...local };
+      for (const key of ["quran_font", "quran_font_size"]) {
+        const pendingKey = key + "_pending_local";
+        if (localStorage.getItem(pendingKey) === "true" && Object.prototype.hasOwnProperty.call(local, key)) {
+          merged[key] = local[key];
+        } else if (Object.prototype.hasOwnProperty.call(cloud || {}, key)) {
+          merged[key] = cloud[key];
+        }
+      }
       for (const key of appearanceSyncKeys) {
         if (!isAppearanceSettingSynced(key, preferences)) delete merged[key];
       }
@@ -8243,7 +8253,11 @@
             await setDoc(stateRef, { data: merged, updatedAt: serverTimestamp() }, { merge: true });
           }
           for (const [key, value] of Object.entries(pendingValues)) {
-            if (localStorage.getItem(key) === value) pendingCloudKeys.delete(key);
+            if (localStorage.getItem(key) === value) {
+            pendingCloudKeys.delete(key);
+            if (key === "quran_font") localStorage.removeItem("quran_font_pending_local");
+            if (key === "quran_font_size") localStorage.removeItem("quran_font_size_pending_local");
+          }
           }
         } catch (error) {
           console.error("Mishkat cloud sync failed:", error);
