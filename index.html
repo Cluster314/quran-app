@@ -8174,7 +8174,12 @@
         applyingCloudData = false;
       }
       if (cloudUnsubscribe) cloudUnsubscribe();
+      let ignoreInitialCloudSnapshot = true;
       cloudUnsubscribe = onSnapshot(stateRef, async snapshot => {
+        if (ignoreInitialCloudSnapshot) {
+          ignoreInitialCloudSnapshot = false;
+          return;
+        }
         if (!snapshot.exists() || applyingCloudData) return;
         const remote = snapshot.data().data || {};
         const localNow = collectLocalData();
