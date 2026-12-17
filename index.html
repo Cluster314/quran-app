@@ -3382,7 +3382,7 @@
       tajweed: "'QPC Uthmani Hafs', serif",
     };
 
-    async function changeQuranFont(fontKey, refresh = true) {
+    async function changeQuranFont(fontKey, refresh = true, notify = true) {
       if (!Object.prototype.hasOwnProperty.call(QURAN_FONT_OPTIONS, fontKey)) {
         fontKey = "indopak";
       }
@@ -3410,7 +3410,7 @@
         const currentPath = getCurrentRoute().split("?")[0];
         if (currentPath && currentPath !== "/") await router();
       }
-      showToast("Quran font updated!", "Aa");
+      if (notify) showToast("Quran font updated!", "Aa");
     }
 
 
@@ -3455,7 +3455,7 @@
 
     async function restoreQuranFont() {
       const savedFont = localStorage.getItem("quran_font") || "indopak";
-      await changeQuranFont(savedFont, false);
+      await changeQuranFont(savedFont, false, false);
     }
 
     function localDateKey(date = new Date()) {
@@ -8120,12 +8120,12 @@
         applyingCloudData = false;
       }
       if (cloudUnsubscribe) cloudUnsubscribe();
-      cloudUnsubscribe = onSnapshot(stateRef, snapshot => {
+      cloudUnsubscribe = onSnapshot(stateRef, async snapshot => {
         if (!snapshot.exists() || applyingCloudData) return;
         const remote = snapshot.data().data || {};
         const localNow = collectLocalData();
         const combined = mergeLocalAndCloud(remote, localNow);
-        for (const key of bookmarkSyncKeys) {
+        for (const key of new Set([...bookmarkSyncKeys, ...appearanceSyncKeys])) {
           if (pendingCloudKeys.has(key) && Object.prototype.hasOwnProperty.call(localNow, key)) {
             combined[key] = localNow[key];
           } else if (Object.prototype.hasOwnProperty.call(remote, key)) {
@@ -8142,6 +8142,9 @@
           Object.entries(combined).forEach(([key, value]) => localStorage.setItem(key, value));
           if (Object.prototype.hasOwnProperty.call(combined, "quran_font_size")) {
             changeQuranFontSize(getQuranFontSizeLevel());
+          }
+          if (Object.prototype.hasOwnProperty.call(combined, "quran_font")) {
+            await changeQuranFont(combined.quran_font, false, false);
           }
         } finally { applyingCloudData = false; }
       });
@@ -8197,12 +8200,12 @@
       const originalRemoveItem = localStorage.removeItem.bind(localStorage);
       localStorage.setItem = function(key, value) {
         originalSetItem(key, value);
-        if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
+        if (bookmarkSyncKeys.has(String(key)) || (appearanceSyncKeys.has(String(key)) && isAppearanceSettingSynced(String(key)))) pendingCloudKeys.add(String(key));
         if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_")) scheduleCloudSync();
       };
       localStorage.removeItem = function(key) {
         originalRemoveItem(key);
-        if (bookmarkSyncKeys.has(String(key))) pendingCloudKeys.add(String(key));
+        if (bookmarkSyncKeys.has(String(key)) || (appearanceSyncKeys.has(String(key)) && isAppearanceSettingSynced(String(key)))) pendingCloudKeys.add(String(key));
         if (localDataKeys.has(String(key)) || String(key).startsWith("last_verse_")) scheduleCloudSync();
       };
     }
