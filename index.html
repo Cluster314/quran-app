@@ -4279,6 +4279,7 @@
               <button type="button" onclick="copyVerseText('${copyText}')" class="ayah-action-button">📋 Copy</button>
               <button type="button" onclick="shareMishkatVerse('${verseKey}')" class="ayah-action-button">↗ Share link</button>
               <button type="button" onclick="saveBookmark('${verseKey}')" class="ayah-action-button">🔖 Bookmark</button>
+              <button type="button" onclick="showTranslationComparison('${verseKey}')" class="ayah-action-button">⇄ Compare translations</button>
               <button type="button" onclick="toggleTafsir('${verseKey}')" class="ayah-action-button">📖 Tafsir</button>
             </div>
           </div>`;
@@ -5058,8 +5059,59 @@
       }
     }
 
+    function closeTranslationComparison() {
+      document.getElementById("translationComparisonPopup")?.remove();
+    }
+
+    async function showTranslationComparison(verseKey) {
+      closeAyahActionPanel();
+      closeTranslationComparison();
+      const popup = document.createElement("div");
+      popup.id = "translationComparisonPopup";
+      popup.className = "fixed inset-0 z-50 bg-black bg-opacity-70 flex items-center justify-center p-3 sm:p-6";
+      popup.innerHTML = `
+        <section class="theme-card border rounded-2xl shadow-2xl w-full max-w-3xl max-h-full flex flex-col" role="dialog" aria-modal="true" aria-labelledby="translationComparisonTitle">
+          <header class="flex items-center justify-between gap-3 p-4 border-b theme-inner">
+            <div><h2 id="translationComparisonTitle" class="font-bold text-base theme-accent-text">Compare translations</h2><p class="text-xs theme-text-muted mt-1">${escapeHtml(verseKey)}</p></div>
+            <button type="button" class="theme-inner rounded-lg px-3 py-1" data-close-comparison aria-label="Close translation comparison">✕</button>
+          </header>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 overflow-y-auto">
+            <article class="theme-inner border rounded-xl p-4"><h3 class="font-bold text-sm mb-2">The Clear Quran</h3><p class="text-xs theme-text-muted mb-3">Dr. Mustafa Khattab</p><p id="comparisonClearQuran" class="text-sm leading-relaxed">Loading…</p></article>
+            <article class="theme-inner border rounded-xl p-4"><h3 class="font-bold text-sm mb-2">Sahih International</h3><p class="text-xs theme-text-muted mb-3">Sahih International</p><p id="comparisonSahih" class="text-sm leading-relaxed">Loading…</p></article>
+          </div>
+          <p class="theme-text-muted text-xs px-4 pb-4">Translations are interpretations of meaning. Wording can differ between translators.</p>
+        </section>`;
+      popup.addEventListener("click", event => {
+        if (event.target === popup || event.target.closest("[data-close-comparison]")) closeTranslationComparison();
+      });
+      document.body.appendChild(popup);
+      try {
+        const [clearResponse, sahihResponse] = await Promise.all([
+          fetch(API_BASE + "/quran/translations/131?verse_key=" + encodeURIComponent(verseKey)),
+          fetch(API_BASE + "/quran/translations/20?verse_key=" + encodeURIComponent(verseKey))
+        ]);
+        if (!clearResponse.ok || !sahihResponse.ok) throw new Error("Translation service returned an error.");
+        const [clearData, sahihData] = await Promise.all([clearResponse.json(), sahihResponse.json()]);
+        const plainText = data => {
+          const item = data?.translations?.[0];
+          return item?.text ? new DOMParser().parseFromString(String(item.text), "text/html").body.textContent.trim() : "Translation unavailable.";
+        };
+        const clearNode = popup.querySelector("#comparisonClearQuran");
+        const sahihNode = popup.querySelector("#comparisonSahih");
+        if (clearNode) clearNode.textContent = plainText(clearData);
+        if (sahihNode) sahihNode.textContent = plainText(sahihData);
+      } catch (error) {
+        popup.querySelector("#comparisonClearQuran").textContent = "Could not load this translation. Please try again.";
+        popup.querySelector("#comparisonSahih").textContent = "Could not load this translation. Please try again.";
+        console.error("Translation comparison failed:", error);
+      }
+    }
+
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeTafsirPopup();
+      if (event.key === "Escape") {
+        closeTafsirPopup();
+        closeTranslationComparison();
+      }
     });
 
 
@@ -6832,9 +6884,13 @@ function renderAboutPage() {
       updateDiscordEmbed({ title: "Mishkat Quran — Read & Listen", description: "Browse and read the Quran in Mishkat with Indo-Pak script.", path: "" });
       currentLoadedVerses = [];
       app.innerHTML = `
-        <div class="mb-6 text-center max-w-2xl mx-auto py-2 space-y-1">
+        <div class="mb-6 text-center max-w-2xl mx-auto py-2 space-y-2">
           <h1 class="text-2xl sm:text-3xl font-extrabold">Mishkat Quran</h1>
-          <p class="theme-accent-text font-medium text-2xs sm:text-xs">15-Line Indo-Pakistani Layout</p>
+          <p class="theme-text-muted text-sm">Read, listen, and explore the Quran at your own pace.</p>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button type="button" onclick="navigate('/1')" class="custom-btn-primary rounded-lg px-4 py-2 text-sm font-bold">Start reading</button>
+            <button type="button" onclick="openGlobalSearch()" class="theme-card border rounded-lg px-4 py-2 text-sm font-semibold">Find an ayah</button>
+          </div>
         </div>
         <section class="mishkat-light-card theme-card border rounded-2xl p-3 sm:p-5 mb-5 text-center overflow-hidden" aria-labelledby="mishkat-light-verse-title" style="border-color:var(--accent);">
           <img src="nurun-ala-nur.png" alt="" aria-hidden="true" class="mishkat-light-bg" loading="eager" decoding="async" />
