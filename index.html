@@ -6094,13 +6094,17 @@ function renderAboutPage() {
 
     async function buildVocabularyQuizPool() {
       if (mishkatVocabularyQuizPool) return mishkatVocabularyQuizPool;
-      await Promise.all([loadWordData(), loadWordStudyData()]);
-      if (!qpcWordData || !englishWbwData) throw new Error("Quran word data could not be loaded.");
-      const study = await loadWordStudyData();
+      const [qpcResponse, englishResponse, study] = await Promise.all([
+        fetch(new URL("qpc-hafs-word-by-word.json", document.baseURI)),
+        fetch(new URL("english-wbw-translation.json", document.baseURI)),
+        loadWordStudyData()
+      ]);
+      if (!qpcResponse.ok || !englishResponse.ok) throw new Error("Quran word data could not be loaded.");
+      const [quizQpcData, quizEnglishData] = await Promise.all([qpcResponse.json(), englishResponse.json()]);
       const pool = [];
-      for (const [location, entry] of Object.entries(qpcWordData)) {
+      for (const [location, entry] of Object.entries(quizQpcData)) {
         const arabic = String(entry?.text || "").trim();
-        const meaning = englishWbwData[location];
+        const meaning = quizEnglishData[location];
         if (!arabic || isAyahEndWord(arabic) || typeof meaning !== "string" || !meaning.trim()) continue;
         const exactForm = study.exactFormByLocation.get(location) || arabic;
         const directCopies = (study.exactWords[exactForm] || []).length || 1;
