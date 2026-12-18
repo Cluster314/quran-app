@@ -24,6 +24,8 @@ The project is developed with a **$0 budget**, using free hosting and service ti
 - Playback controls that remain available while navigating.
 - Repeat an ayah or range, with a chosen repetition count or continuous repetition.
 - Word-level audio and playback highlighting where supported.
+- Clearer playback failure messages and safer resume handling.
+- Continuous Quran Radio playback with selectable reciters.
 
 ### Find and explore
 - Search Quran text and navigate to matching results.
@@ -42,8 +44,16 @@ The project is developed with a **$0 budget**, using free hosting and service ti
 - Dark, light, sepia, and OLED themes.
 - Accent color choices and reading appearance settings.
 - Responsive layouts for desktop and mobile.
+- Browser zoom support for readers who need larger page content.
+- Screen-reader announcements when the main reader content changes.
 - Reading progress indicator and convenient navigation controls.
 - Total app reading-time tracking.
+
+### Sources and attribution
+- The reader's English translation is The Clear Quran (Quran.com translation ID 131).
+- The tafsir popup uses Tafsir Ibn Kathir through Quran.com (tafsir ID 169).
+- Quran script fonts, word-by-word datasets, and page layouts are bundled separately.
+- Translations and tafsir are explanations of meaning, not the Quran text itself.
 
 ## Update timeline
 
