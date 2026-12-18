@@ -47,6 +47,8 @@ The project is developed with a **$0 budget**, using free hosting and service ti
 - Responsive layouts for desktop and mobile.
 - Browser zoom support for readers who need larger page content.
 - Screen-reader announcements when the main reader content changes.
+- Faster homepage startup by deferring the Quran page map until a reading route needs it.
+- Shared in-flight chapter requests to avoid duplicate downloads during navigation.
 - Reading progress indicator and convenient navigation controls.
 - Total app reading-time tracking.
 
