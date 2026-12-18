@@ -2254,6 +2254,33 @@
       color: var(--accent);
     }
 
+
+    /* Subtle motion throughout Mishkat, with extra visual identity for quiz rarities. */
+    @keyframes mishkat-page-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes mishkat-rarity-shimmer { 0%,100% { background-position: 0% 50%; filter: brightness(1); } 50% { background-position: 100% 50%; filter: brightness(1.22); } }
+    @keyframes mishkat-mythic-pulse { 0%,100% { box-shadow: 0 0 8px rgba(168,85,247,.25), inset 0 0 5px rgba(168,85,247,.08); } 50% { box-shadow: 0 0 22px rgba(168,85,247,.55), inset 0 0 12px rgba(168,85,247,.18); } }
+    @keyframes mishkat-rare-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    #app > * { animation: mishkat-page-enter .32s ease both; }
+    .theme-card, .theme-inner, button, a, input, select, textarea { transition: background-color .22s ease, border-color .22s ease, color .22s ease, box-shadow .22s ease, transform .22s ease; }
+    .theme-card:hover { transform: translateY(-1px); }
+    button:not(:disabled):active { transform: scale(.975); }
+    .vocab-quiz-word { font-size: clamp(3rem, 10vw, 5.5rem); line-height: 1.5; font-family: 'QPC Uthmani Hafs', 'IndoPakQuran', serif; animation: mishkat-page-enter .5s ease both; }
+    .vocab-rarity-badge { display:inline-flex; align-items:center; justify-content:center; border:1px solid currentColor; border-radius:999px; padding:5px 12px; font-size:.68rem; font-weight:900; letter-spacing:.08em; background-size:220% 220%; animation:mishkat-rarity-shimmer 3.5s ease-in-out infinite; }
+    .vocab-rarity-0 { color:#94a3b8; background-image:linear-gradient(110deg,rgba(148,163,184,.08),rgba(148,163,184,.24),rgba(148,163,184,.08)); }
+    .vocab-rarity-1 { color:#22c55e; background-image:linear-gradient(110deg,rgba(34,197,94,.08),rgba(34,197,94,.24),rgba(34,197,94,.08)); }
+    .vocab-rarity-2 { color:#38bdf8; background-image:linear-gradient(110deg,rgba(56,189,248,.08),rgba(56,189,248,.25),rgba(56,189,248,.08)); }
+    .vocab-rarity-3 { color:#a78bfa; background-image:linear-gradient(110deg,rgba(167,139,250,.08),rgba(167,139,250,.27),rgba(167,139,250,.08)); }
+    .vocab-rarity-4 { color:#f59e0b; background-image:linear-gradient(110deg,rgba(245,158,11,.08),rgba(245,158,11,.27),rgba(245,158,11,.08)); }
+    .vocab-rarity-5 { color:#e879f9; background-image:linear-gradient(110deg,rgba(126,34,206,.12),rgba(232,121,249,.35),rgba(126,34,206,.12)); animation:mishkat-rarity-shimmer 2.8s ease-in-out infinite,mishkat-mythic-pulse 2.8s ease-in-out infinite; }
+    .vocab-rarity-badge:has(+ .vocab-rarity-unique) { color:#fbbf24; }
+    .vocab-quiz-options button { animation:mishkat-page-enter .35s ease both; }
+    .vocab-quiz-options button:nth-child(2) { animation-delay:.04s; }
+    .vocab-quiz-options button:nth-child(3) { animation-delay:.08s; }
+    .vocab-quiz-options button:nth-child(4) { animation-delay:.12s; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
+
   </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
@@ -6077,7 +6104,7 @@ function renderAboutPage() {
     let mishkatVocabularyQuizAnswered = 0;
     let mishkatVocabularyQuizStreak = 0;
     let mishkatVocabularyQuizProgress = { tier: 0, answered: 0, correct: 0, recent: [], bestTier: 0 };
-    const vocabularyQuizTiers = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "ONCE IN THE QURAN"];
+    const vocabularyQuizTiers = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
     const vocabularyQuizProgressKey = "mishkat_vocabulary_quiz_progress_v1";
 
     function normalizeVocabularyAnswer(value) {
@@ -6085,7 +6112,7 @@ function renderAboutPage() {
     }
 
     function getVocabularyWordTier(directCopies, similarForms) {
-      if (directCopies === 1) return 6;
+      if (directCopies === 1) return 5;
       const familiarity = directCopies + Math.max(0, similarForms - 1) * 2;
       if (familiarity >= 180) return 0;
       if (familiarity >= 90) return 1;
@@ -6115,11 +6142,11 @@ function renderAboutPage() {
       if (progress && typeof progress === "object") {
         const recent = Array.isArray(progress.recent) ? progress.recent.filter(value => value === 0 || value === 1).slice(-20) : [];
         mishkatVocabularyQuizProgress = {
-          tier: Math.max(0, Math.min(6, Number(progress.tier) || 0)),
+          tier: Math.max(0, Math.min(5, Number(progress.tier) || 0)),
           answered: Math.max(0, Number(progress.answered) || 0),
           correct: Math.max(0, Number(progress.correct) || 0),
           recent,
-          bestTier: Math.max(0, Math.min(6, Number(progress.bestTier) || 0))
+          bestTier: Math.max(0, Math.min(5, Number(progress.bestTier) || 0))
         };
         mishkatVocabularyQuizScore = mishkatVocabularyQuizProgress.correct;
         mishkatVocabularyQuizAnswered = mishkatVocabularyQuizProgress.answered;
@@ -6134,7 +6161,7 @@ function renderAboutPage() {
       if (progress.recent.length > 20) progress.recent.shift();
       const sample = progress.recent.slice(-10);
       const accuracy = sample.reduce((sum, value) => sum + value, 0) / Math.max(1, sample.length);
-      if (sample.length >= 8 && accuracy >= 0.85 && progress.tier < 6) {
+      if (sample.length >= 8 && accuracy >= 0.85 && progress.tier < 5) {
         progress.tier++;
         progress.recent = [];
       } else if (sample.length >= 8 && accuracy <= 0.45 && progress.tier > 0) {
@@ -6181,7 +6208,7 @@ function renderAboutPage() {
           const forms = new Set((study.rootLocations.get(rootId) || []).map(item => study.exactFormByLocation.get(item)).filter(Boolean));
           similarForms = Math.max(1, forms.size);
         }
-        pool.push({ location, arabic, meaning: meaning.trim(), directCopies, similarForms, tier: getVocabularyWordTier(directCopies, similarForms) });
+        pool.push({ location, arabic, meaning: meaning.trim(), directCopies, similarForms, rootId, onceInQuran: directCopies === 1, tier: getVocabularyWordTier(directCopies, similarForms) });
       }
       if (!pool.length) throw new Error("No Quran vocabulary questions were found.");
       mishkatVocabularyQuizPool = pool;
@@ -6263,9 +6290,11 @@ function renderAboutPage() {
       }
       const options = shuffleVocabularyChoices([next.meaning, ...distractors]).slice(0, 4);
       mishkatVocabularyQuizCurrent = { ...next, options, answered: false };
+      const rarityClass = "vocab-rarity-" + next.tier;
+      const rarityLabel = next.onceInQuran ? "✦ ONCE IN THE QURAN ✦" : vocabularyQuizTiers[next.tier];
       const parts = next.location.split(":");
       const verse = parts[0] + ":" + parts[1];
-      area.innerHTML = '<div class="text-center"><div class="text-xs theme-text-muted mb-2">Choose the English meaning of this Quranic word</div><div class="vocab-quiz-word" lang="ar">' + escapeHtml(next.arabic) + '</div><div class="flex flex-wrap items-center justify-center gap-2 mt-2 mb-5"><span class="text-xs theme-text-muted">' + verse + '</span><span class="text-xs rounded-full border px-2 py-1 theme-accent-text">' + vocabularyQuizTiers[next.tier] + '</span><span class="text-xs theme-text-muted">' + next.directCopies.toLocaleString() + ' exact copies · ' + next.similarForms.toLocaleString() + ' related forms</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left" id="vocabQuizOptions">' + options.map((option,index) => '<button type="button" class="theme-inner border rounded-xl p-3 text-sm text-left transition hover:border-[var(--accent)]" onclick="checkVocabularyQuizChoice(' + index + ')">' + String.fromCharCode(65+index) + '. ' + escapeHtml(option) + '</button>').join("") + '</div><div id="vocabQuizFeedback" class="mt-4 text-sm" aria-live="polite"></div><div class="flex justify-center gap-2 mt-4"><button type="button" onclick="skipVocabularyQuizQuestion()" class="theme-card border rounded-lg px-4 py-2 text-xs font-semibold">Skip</button><button type="button" onclick="nextVocabularyQuizQuestion()" class="theme-card border rounded-lg px-4 py-2 text-xs font-semibold">Next word →</button></div></div>';
+      area.innerHTML = '<div class="text-center"><div class="text-xs theme-text-muted mb-2">Choose the English meaning of this Quranic word</div><div class="vocab-quiz-word" lang="ar">' + escapeHtml(next.arabic) + '</div><div class="flex flex-wrap items-center justify-center gap-2 mt-2 mb-5"><span class="text-xs theme-text-muted">' + verse + '</span><span class="vocab-rarity-badge ' + rarityClass + '">' + rarityLabel + '</span><span class="text-xs theme-text-muted">' + next.directCopies.toLocaleString() + ' exact copies · ' + next.similarForms.toLocaleString() + ' related forms</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left" id="vocabQuizOptions">' + options.map((option,index) => '<button type="button" class="theme-inner border rounded-xl p-3 text-sm text-left transition hover:border-[var(--accent)]" onclick="checkVocabularyQuizChoice(' + index + ')">' + String.fromCharCode(65+index) + '. ' + escapeHtml(option) + '</button>').join("") + '</div><div id="vocabQuizFeedback" class="mt-4 text-sm" aria-live="polite"></div><div class="flex justify-center gap-2 mt-4"><button type="button" onclick="skipVocabularyQuizQuestion()" class="theme-card border rounded-lg px-4 py-2 text-xs font-semibold">Skip</button><button type="button" onclick="nextVocabularyQuizQuestion()" class="theme-card border rounded-lg px-4 py-2 text-xs font-semibold">Next word →</button></div></div>';
       if (status) status.textContent = vocabularyQuizTiers[mishkatVocabularyQuizProgress.tier] + ' · ' + mishkatVocabularyQuizProgress.correct + '/' + mishkatVocabularyQuizProgress.answered + ' correct';
     }
 
