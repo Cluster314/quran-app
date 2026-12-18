@@ -498,16 +498,13 @@
     .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content,
     .arabic-aligned-page .mushaf-line.last-reading-line .mushaf-line-content,
     .arabic-aligned-page .mushaf-line[data-partial-line="true"] .mushaf-line-content {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: baseline !important;
-      justify-content: space-between !important;
+      display: block !important;
       width: 100% !important;
       max-width: 100% !important;
       margin-inline: 0 !important;
-      text-align: start !important;
-      text-align-last: auto !important;
-      column-gap: 0 !important;
+      text-align: justify !important;
+      text-align-last: justify !important;
+      -moz-text-align-last: justify !important;
     }
 
     .arabic-aligned-page .sajdah-symbol {
@@ -7679,12 +7676,10 @@ function renderAboutPage() {
         line.style.setProperty("--arabic-word-margin", margin + "em");
         const partial = line.dataset.partialLine === "true";
         if (partial || line.matches(".para-ending-line, .surah-ending-line, .last-reading-line")) {
-          content.style.display = "flex";
-          content.style.flexDirection = "row";
-          content.style.alignItems = "baseline";
-          content.style.justifyContent = "space-between";
+          content.style.display = "block";
           content.style.width = "100%";
-          content.style.columnGap = "0px";
+          content.style.textAlign = "justify";
+          content.style.textAlignLast = "justify";
         }
         // Reduce word margins only if the visible words would otherwise overflow.
         while (line.scrollWidth > line.clientWidth + 1 && margin > 0) {
