@@ -7621,7 +7621,7 @@ function renderAboutPage() {
         }
       });
       return `
-        <div class="arabic-aligned-flow indopak-text" dir="rtl" translate="no">
+        <div class="arabic-aligned-flow" dir="rtl" translate="no" style="font-family:var(--quran-font-family, 'IndoPakQuran', serif);">
           <div class="arabic-aligned-text-pages">
             ${pages.map(pageNumber => {
               const page = mushafLayoutData[String(pageNumber)];
@@ -7816,12 +7816,12 @@ function renderAboutPage() {
           MUSHAF_PARA_STARTS.has(getMushafVerseKey(entry))
         );
       });
+      const isPartialLine = wordsHtml.split('class="mushaf-word').length - 1 < data.length;
       const alignmentClass = [
-        alignment === "justify" ? "mushaf-justified" : "",
+        alignment === "justify" || (compactWords && isPartialLine) ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : "",
         startsJuz ? "juz-start-line" : ""
       ].filter(Boolean).join(" ");
-      const isPartialLine = wordsHtml.split('class="mushaf-word').length - 1 < data.length;
       const needsMeasuredSpacing = isPartialLine || endsSurah;
       const measureWords = compactWords && needsMeasuredSpacing ? `<span class="arabic-line-measure" aria-hidden="true">${allLineWords.join("")}</span>` : "";
       return `<div class="mushaf-line ${alignmentClass}" data-full-word-count="${data.length}" data-partial-line="${needsMeasuredSpacing ? "true" : "false"}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}${measureWords}</span></div>`;
