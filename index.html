@@ -6236,9 +6236,16 @@ function renderAboutPage() {
       const status = document.getElementById("vocabQuizStatus");
       if (!area) return;
       const pool = mishkatVocabularyQuizPool || [];
-      const eligible = pool.filter(item => item.tier === mishkatVocabularyQuizProgress.tier);
+      let eligible = pool.filter(item => item.tier === mishkatVocabularyQuizProgress.tier);
+      if (!eligible.length && pool.length) {
+        const availableTiers = [...new Set(pool.map(item => item.tier))].sort((a, b) => a - b);
+        const nearestTier = availableTiers.reduce((best, tier) => Math.abs(tier - mishkatVocabularyQuizProgress.tier) < Math.abs(best - mishkatVocabularyQuizProgress.tier) ? tier : best, availableTiers[0]);
+        mishkatVocabularyQuizProgress.tier = nearestTier;
+        await persistVocabularyQuizProgress();
+        eligible = pool.filter(item => item.tier === nearestTier);
+      }
       if (!eligible.length) {
-        area.innerHTML = '<p class="theme-text-muted text-sm text-center py-8">No questions are available for this difficulty.</p>';
+        area.innerHTML = '<p class="theme-text-muted text-sm text-center py-8">No questions are available right now. Please try again later.</p>';
         return;
       }
       const dueIndex = mishkatVocabularyQuizMissedQueue.findIndex(entry => entry.dueAfter <= mishkatVocabularyQuizAnswered && eligible.some(item => item.location === entry.item.location));
