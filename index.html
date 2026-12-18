@@ -7785,10 +7785,10 @@ function renderAboutPage() {
           /۩/gu,
           '<span class="sajdah-symbol">۩</span>'
         );
-        const indopakFallbackStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
-          ? `style="font-family:'IndoPakQuran',serif;"`
+        const indopakFallbackStyle = isIndopakMarker || (!selectedEntry && localStorage.getItem("quran_font") !== "indopak")
+          ? `style="font-family:'IndoPakQuran',serif !important;"`
           : "";
-        const tajweedFontStyle = selectedEntry
+        const tajweedFontStyle = selectedEntry && !isIndopakMarker
           ? getTajweedFontStyle(wordId)
           : indopakFallbackStyle;
         allLineWords.push(`<span class="mushaf-word" ${tajweedFontStyle}>${safeWord}</span>`);
@@ -7808,10 +7808,10 @@ function renderAboutPage() {
         const isJuzStartWord = Boolean(entry && Number(entry.word) === 1 && MUSHAF_PARA_STARTS.has(wordVerseKey));
         const markerAttributes = isAyahEnd && wordVerseKey ? `data-ayah-marker="${wordVerseKey}" role="button" tabindex="0" aria-label="Open Ayah ${wordVerseKey} actions"` : "";
         const wordLocationAttribute = location && !isAyahEnd ? `data-word-location="${location}"` : "";
-        const visibleFallbackFontStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
-          ? `style="font-family:'IndoPakQuran',serif;"`
+        const visibleFallbackFontStyle = isAyahEnd || (!selectedEntry && localStorage.getItem("quran_font") !== "indopak")
+          ? `style="font-family:'IndoPakQuran',serif !important;"`
           : "";
-        const wordFontStyle = selectedEntry
+        const wordFontStyle = selectedEntry && !isAyahEnd
           ? getTajweedFontStyle(wordId)
           : visibleFallbackFontStyle;
         return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" ${wordLocationAttribute} data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes} ${wordFontStyle}>${safeWord}</span>`;
