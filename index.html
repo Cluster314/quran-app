@@ -7770,7 +7770,10 @@ function renderAboutPage() {
         const displayedWordText = isIndopakMarker
           ? (entry && entry.text ? entry.text : wordText)
           : (selectedEntry && selectedEntry.text ? selectedEntry.text : wordText);
-        const safeWord = escapeHtml(displayedWordText);
+        const safeWord = escapeHtml(displayedWordText).replace(
+          /۩/gu,
+          '<span class="sajdah-symbol" style="font-family:\'IndoPakQuran\',serif !important;">۩</span>'
+        );
         const indopakFallbackStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
           ? `style="font-family:'IndoPakQuran',serif;"`
           : "";
