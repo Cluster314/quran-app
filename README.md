@@ -29,6 +29,7 @@ The project is developed with a **$0 budget**, using free hosting and service ti
 
 ### Find and explore
 - Search Quran text and navigate to matching results.
+- Side-by-side comparison of The Clear Quran and Sahih International for an ayah.
 - Quick navigation for Surahs, Juz, pages, and ayahs.
 - Browse Quran topics and open the ayahs associated with a topic.
 - Topic ayahs are ordered by their position in the Quran.
@@ -107,7 +108,13 @@ This timeline records the major product milestones rather than every tiny code c
 - Added shareable Mishkat page links with route-aware preview metadata.
 - Improved Cloudflare Pages routing and cross-device sync reliability.
 
-### December 17, 2026 — Cleanup
+### December 17, 2026 — Usability, study, accessibility, and trust
+- Added clear homepage entry points to start reading and find an ayah.
+- Added side-by-side comparison of The Clear Quran and Sahih International from the ayah action panel.
+- Restored browser zoom support and improved screen-reader announcements for reader updates.
+- Improved audio playback error messages and resume failure handling.
+- Clarified Quran Radio's continuous playback behavior.
+- Added source attribution for the reader's translation and tafsir, with a note distinguishing them from Quran text.
 - Removed the dedicated Masjid DarusSalam live broadcast page and its navigation link.
 
 ### December 12, 2026 — Quran Topics, Ayah Themes, and Mishkat's identity
