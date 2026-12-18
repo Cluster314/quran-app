@@ -6102,10 +6102,24 @@ function renderAboutPage() {
       if (!qpcResponse.ok || !englishResponse.ok) throw new Error("Quran word data could not be loaded.");
       const [quizQpcData, quizEnglishData] = await Promise.all([qpcResponse.json(), englishResponse.json()]);
       const pool = [];
+      const ambiguousGroupedTranslations = new Set();
+      for (const [location, meaning] of Object.entries(quizEnglishData)) {
+        if (typeof meaning !== "string" || meaning.trim().split(/\\s+/).length < 2) continue;
+        const parts = location.split(":").map(Number);
+        if (parts.length !== 3 || parts.some(number => !Number.isFinite(number))) continue;
+        const normalizedMeaning = normalizeVocabularyAnswer(meaning);
+        for (const adjacentWord of [parts[2] - 1, parts[2] + 1]) {
+          const adjacentLocation = parts[0] + ":" + parts[1] + ":" + adjacentWord;
+          if (normalizeVocabularyAnswer(quizEnglishData[adjacentLocation] || "") === normalizedMeaning) {
+            ambiguousGroupedTranslations.add(location);
+            ambiguousGroupedTranslations.add(adjacentLocation);
+          }
+        }
+      }
       for (const [location, entry] of Object.entries(quizQpcData)) {
         const arabic = String(entry?.text || "").trim();
         const meaning = quizEnglishData[location];
-        if (!arabic || isAyahEndWord(arabic) || typeof meaning !== "string" || !meaning.trim()) continue;
+        if (!arabic || isAyahEndWord(arabic) || ambiguousGroupedTranslations.has(location) || typeof meaning !== "string" || !meaning.trim()) continue;
         const exactForm = study.exactFormByLocation.get(location) || arabic;
         const directCopies = (study.exactWords[exactForm] || []).length || 1;
         const rootId = study.rootIdByLocation.get(location);
