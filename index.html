@@ -1160,6 +1160,23 @@
       }
     }
 
+    @keyframes mishkat-ambient-drift { 0%,100% { transform:translate3d(0,0,0) scale(1); } 50% { transform:translate3d(2.5vw,-2vh,0) scale(1.08); } }
+    @keyframes mishkat-border-flow { 0% { background-position:0% 50%; } 100% { background-position:200% 50%; } }
+    @keyframes mishkat-orbit { from { transform:rotate(0deg) translateX(5px) rotate(0deg); } to { transform:rotate(360deg) translateX(5px) rotate(-360deg); } }
+    body::before, body::after { content:""; position:fixed; z-index:-1; width:38vw; height:38vw; max-width:520px; max-height:520px; border-radius:50%; pointer-events:none; filter:blur(75px); opacity:.10; background:radial-gradient(circle,var(--accent) 0%,transparent 68%); animation:mishkat-ambient-drift 16s ease-in-out infinite; }
+    body::before { top:8vh; left:-15vw; }
+    body::after { right:-16vw; bottom:4vh; animation-delay:-8s; }
+    .theme-card { position:relative; }
+    .theme-card:hover { box-shadow:0 8px 28px var(--accent-subtle),0 0 0 1px var(--accent-subtle); }
+    .vocab-quiz-word { text-shadow:0 0 24px var(--accent-glow); }
+    .vocab-rarity-badge { position:relative; overflow:hidden; }
+    .vocab-rarity-badge::after { content:""; position:absolute; inset:-2px; background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.32) 48%,transparent 70%); transform:translateX(-130%); animation:mishkat-border-flow 3.8s linear infinite; background-size:200% 100%; pointer-events:none; }
+    .vocab-rarity-5::before, .vocab-rarity-unique::before { content:"✦"; display:inline-block; margin-right:6px; animation:mishkat-orbit 5s linear infinite; }
+    .vocab-rarity-5 { box-shadow:0 0 16px rgba(168,85,247,.22); }
+    .vocab-rarity-unique { box-shadow:0 0 16px rgba(245,158,11,.22); }
+    .vocab-quiz-options button:hover:not(:disabled) { transform:translateY(-3px); box-shadow:0 7px 18px var(--accent-subtle); }
+    .vocab-quiz-options button:disabled { opacity:.86; }
+    #app { isolation:isolate; }
     @media (prefers-reduced-motion: reduce) {
       .mushaf-book-page-slot.turning-forward,
       .mushaf-book-page-slot.turning-backward {
@@ -6127,18 +6144,25 @@ function renderAboutPage() {
     }
 
     async function persistVocabularyQuizProgress() {
-      const progress = getVocabularyQuizProgressSnapshot();
-      try { localStorage.setItem(vocabularyQuizProgressKey, JSON.stringify(progress)); } catch {}
-      try { await window.saveVocabularyQuizProgress?.(progress); }
-      catch (error) { console.error("Could not save Quran vocabulary quiz progress:", error); }
+      const progress = { ...getVocabularyQuizProgressSnapshot(), savedAt: Date.now() };
+      try { localStorage.setItem(vocabularyQuizProgressKey, JSON.stringify(progress)); } catch (error) { console.warn("Could not save local Quran quiz progress:", error); }
+      try {
+        if (window.saveVocabularyQuizProgress) await window.saveVocabularyQuizProgress(progress);
+      } catch (error) {
+        console.error("Could not save Quran vocabulary quiz progress to the cloud:", error);
+      }
+      return progress;
     }
 
     async function loadVocabularyQuizProgress() {
-      let progress = null;
-      try { progress = await window.loadVocabularyQuizProgress?.(); } catch (error) { console.error("Could not load Quran vocabulary quiz progress:", error); }
-      if (!progress) {
-        try { progress = JSON.parse(localStorage.getItem(vocabularyQuizProgressKey) || "null"); } catch {}
-      }
+      let localProgress = null;
+      let cloudProgress = null;
+      try { localProgress = JSON.parse(localStorage.getItem(vocabularyQuizProgressKey) || "null"); } catch {}
+      try { cloudProgress = await window.loadVocabularyQuizProgress?.(); }
+      catch (error) { console.error("Could not load Quran vocabulary quiz progress from the cloud:", error); }
+      const localTime = Number(localProgress?.savedAt) || 0;
+      const cloudTime = Number(cloudProgress?.savedAt) || 0;
+      const progress = localTime > cloudTime ? localProgress : (cloudProgress || localProgress);
       if (progress && typeof progress === "object") {
         const recent = Array.isArray(progress.recent) ? progress.recent.filter(value => value === 0 || value === 1).slice(-20) : [];
         mishkatVocabularyQuizProgress = {
@@ -6150,6 +6174,11 @@ function renderAboutPage() {
         };
         mishkatVocabularyQuizScore = mishkatVocabularyQuizProgress.correct;
         mishkatVocabularyQuizAnswered = mishkatVocabularyQuizProgress.answered;
+        try { localStorage.setItem(vocabularyQuizProgressKey, JSON.stringify({ ...getVocabularyQuizProgressSnapshot(), savedAt: Math.max(localTime, cloudTime) })); } catch {}
+        if (localTime > cloudTime && window.saveVocabularyQuizProgress) {
+          try { await window.saveVocabularyQuizProgress({ ...getVocabularyQuizProgressSnapshot(), savedAt: localTime }); }
+          catch (error) { console.error("Could not restore local quiz progress to the cloud:", error); }
+        }
       }
     }
 
@@ -8482,9 +8511,11 @@ function renderAboutPage() {
       return snapshot.exists() ? snapshot.data() : null;
     };
     window.saveVocabularyQuizProgress = async progress => {
+      await mishkatAuthReady;
       const user = auth.currentUser;
-      if (!user) return;
+      if (!user) return false;
       await setDoc(doc(db, "users", user.uid, "appData", "vocabularyQuiz"), { ...progress, updatedAt: serverTimestamp() }, { merge: true });
+      return true;
     };
     const storage = getStorage(app);
     const googleProvider = new GoogleAuthProvider();
