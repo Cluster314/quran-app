@@ -2272,7 +2272,7 @@
     .vocab-rarity-3 { color:#a78bfa; background-image:linear-gradient(110deg,rgba(167,139,250,.08),rgba(167,139,250,.27),rgba(167,139,250,.08)); }
     .vocab-rarity-4 { color:#f59e0b; background-image:linear-gradient(110deg,rgba(245,158,11,.08),rgba(245,158,11,.27),rgba(245,158,11,.08)); }
     .vocab-rarity-5 { color:#e879f9; background-image:linear-gradient(110deg,rgba(126,34,206,.12),rgba(232,121,249,.35),rgba(126,34,206,.12)); animation:mishkat-rarity-shimmer 2.8s ease-in-out infinite,mishkat-mythic-pulse 2.8s ease-in-out infinite; }
-    .vocab-rarity-badge:has(+ .vocab-rarity-unique) { color:#fbbf24; }
+    .vocab-rarity-unique { color:#fbbf24; border-color:#f59e0b; background-image:linear-gradient(110deg,rgba(120,53,15,.12),rgba(251,191,36,.34),rgba(120,53,15,.12)); animation:mishkat-rarity-shimmer 2.2s ease-in-out infinite,mishkat-mythic-pulse 2.8s ease-in-out infinite; }
     .vocab-quiz-options button { animation:mishkat-page-enter .35s ease both; }
     .vocab-quiz-options button:nth-child(2) { animation-delay:.04s; }
     .vocab-quiz-options button:nth-child(3) { animation-delay:.08s; }
@@ -6290,7 +6290,7 @@ function renderAboutPage() {
       }
       const options = shuffleVocabularyChoices([next.meaning, ...distractors]).slice(0, 4);
       mishkatVocabularyQuizCurrent = { ...next, options, answered: false };
-      const rarityClass = "vocab-rarity-" + next.tier;
+      const rarityClass = next.onceInQuran ? "vocab-rarity-unique" : "vocab-rarity-" + next.tier;
       const rarityLabel = next.onceInQuran ? "✦ ONCE IN THE QURAN ✦" : vocabularyQuizTiers[next.tier];
       const parts = next.location.split(":");
       const verse = parts[0] + ":" + parts[1];
