@@ -6266,6 +6266,104 @@ function renderAboutPage() {
     window.skipVocabularyQuizQuestion = skipVocabularyQuizQuestion;
     window.setVocabularyQuizDifficulty = setVocabularyQuizDifficulty;
 
+    let mishkatVocabularyQuizMissedQueue = [];
+
+    function renderVocabularyQuizQuestion() {
+      const area = document.getElementById("vocabQuizQuestionArea");
+      const status = document.getElementById("vocabQuizStatus");
+      if (!area) return;
+      const pool = mishkatVocabularyQuizPool || [];
+      const eligible = pool.filter(item => mishkatVocabularyQuizDifficulty === "all" || item.difficulty === mishkatVocabularyQuizDifficulty);
+      if (!eligible.length) {
+        area.innerHTML = '<p class="theme-text-muted text-sm text-center py-8">No questions are available for this difficulty.</p>';
+        return;
+      }
+      const dueIndex = mishkatVocabularyQuizMissedQueue.findIndex(entry => entry.dueAfter <= mishkatVocabularyQuizAnswered && eligible.some(item => item.location === entry.item.location));
+      let next;
+      if (dueIndex >= 0) next = mishkatVocabularyQuizMissedQueue.splice(dueIndex, 1)[0].item;
+      else {
+        const candidates = eligible.filter(item => item.location !== mishkatVocabularyQuizCurrent?.location);
+        next = candidates[Math.floor(Math.random() * candidates.length)] || eligible[Math.floor(Math.random() * eligible.length)];
+      }
+      const distinct = [...new Map(eligible.filter(item => item.location !== next.location && normalizeVocabularyAnswer(item.meaning) !== normalizeVocabularyAnswer(next.meaning)).map(item => [normalizeVocabularyAnswer(item.meaning), item.meaning])).values()];
+      const distractors = shuffleVocabularyChoices(distinct).slice(0, 3);
+      if (distractors.length < 3) {
+        const extras = shuffleVocabularyChoices([...new Map(pool.filter(item => normalizeVocabularyAnswer(item.meaning) !== normalizeVocabularyAnswer(next.meaning)).map(item => [normalizeVocabularyAnswer(item.meaning), item.meaning])).values()]);
+        for (const value of extras) if (distractors.length < 3 && !distractors.some(x => normalizeVocabularyAnswer(x) === normalizeVocabularyAnswer(value))) distractors.push(value);
+      }
+      const options = shuffleVocabularyChoices([next.meaning, ...distractors]).slice(0, 4);
+      mishkatVocabularyQuizCurrent = { ...next, options, answered: false };
+      const parts = next.location.split(":");
+      const verse = parts[0] + ":" + parts[1];
+      area.innerHTML = '<div class="text-center"><div class="text-xs theme-text-muted mb-2">Choose the English meaning of this Quranic word</div><div class="vocab-quiz-word" lang="ar">' + escapeHtml(next.arabic) + '</div><div class="flex flex-wrap items-center justify-center gap-2 mt-2 mb-5"><span class="text-xs theme-text-muted">' + verse + '</span><span class="text-xs rounded-full border px-2 py-1 theme-accent-text">' + next.difficulty[0].toUpperCase() + next.difficulty.slice(1) + '</span><span class="text-xs theme-text-muted">' + next.directCopies.toLocaleString() + ' exact copies · ' + next.similarForms.toLocaleString() + ' related forms</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left" id="vocabQuizOptions">' + options.map((option,index) => '<button type="button" class="theme-inner border rounded-xl p-3 text-sm text-left transition hover:border-[var(--accent)]" onclick="checkVocabularyQuizChoice(' + index + ')">' + String.fromCharCode(65+index) + '. ' + escapeHtml(option) + '</button>').join("") + '</div><div id="vocabQuizFeedback" class="mt-4 text-sm" aria-live="polite"></div><div class="flex justify-center gap-2 mt-4"><button type="button" onclick="skipVocabularyQuizQuestion()" class="theme-card border rounded-lg px-4 py-2 text-xs font-semibold">Skip</button><button type="button" onclick="nextVocabularyQuizQuestion()" class="theme-card border rounded-lg px-4 py-2 text-xs font-semibold">Next word →</button></div></div>';
+      if (status) status.textContent = 'Score: ' + mishkatVocabularyQuizScore + '/' + mishkatVocabularyQuizAnswered + ' · Streak: ' + mishkatVocabularyQuizStreak;
+    }
+
+    async function getVocabularyQuizDetails(item) {
+      const study = await loadWordStudyData();
+      if (item.rootId === undefined) return '';
+      const root = study.rootsById.get(item.rootId);
+      const rootText = root?.arabic_trilateral || root?.english_trilateral || '';
+      const locations = [...new Set((study.rootLocations.get(item.rootId) || []).map(location => location.split(':').slice(0,2).join(':')))];
+      const shown = locations.slice(0, 12);
+      return '<div class="theme-inner border rounded-xl p-3 mt-4 text-left text-sm">' +
+        (rootText ? '<div><span class="theme-text-muted">Root:</span> <strong lang="ar" dir="rtl" class="text-lg">' + escapeHtml(rootText) + '</strong> <span class="theme-text-muted text-xs">(' + escapeHtml(root?.english_trilateral || '') + ')</span></div>' : '') +
+        '<div class="theme-text-muted text-xs mt-1">Word location: ' + escapeHtml(item.location.split(':').slice(0,2).join(':')) + '</div>' +
+        (shown.length ? '<div class="mt-2"><div class="theme-text-muted text-xs mb-1">Related Quran occurrences (' + locations.length + ')</div><div class="flex flex-wrap gap-1">' + shown.map(location => '<span class="theme-inner border rounded-md px-2 py-1 text-xs">' + escapeHtml(location) + '</span>').join('') + (locations.length > shown.length ? '<span class="theme-text-muted text-xs px-1 py-1">+' + (locations.length-shown.length) + ' more</span>' : '') + '</div></div>' : '') +
+        '</div>';
+    }
+
+    async function checkVocabularyQuizChoice(index) {
+      const current = mishkatVocabularyQuizCurrent;
+      const feedback = document.getElementById("vocabQuizFeedback");
+      if (!current || current.answered || !feedback) return;
+      const selected = current.options[index];
+      if (typeof selected !== 'string') return;
+      current.answered = true;
+      const correct = normalizeVocabularyAnswer(selected) === normalizeVocabularyAnswer(current.meaning);
+      mishkatVocabularyQuizAnswered++;
+      if (correct) {
+        mishkatVocabularyQuizScore++;
+        mishkatVocabularyQuizStreak++;
+      } else {
+        mishkatVocabularyQuizStreak = 0;
+        if (!mishkatVocabularyQuizMissedQueue.some(entry => entry.item.location === current.location)) {
+          mishkatVocabularyQuizMissedQueue.push({ item: { ...current }, dueAfter: mishkatVocabularyQuizAnswered + 2 });
+        }
+      }
+      document.querySelectorAll("#vocabQuizOptions button").forEach((button,i) => {
+        button.disabled = true;
+        if (normalizeVocabularyAnswer(current.options[i]) === normalizeVocabularyAnswer(current.meaning)) {
+          button.style.borderColor = "#16a34a";
+          button.style.backgroundColor = "rgba(22,163,74,.12)";
+        } else if (i === index && !correct) {
+          button.style.borderColor = "#ef4444";
+          button.style.backgroundColor = "rgba(239,68,68,.10)";
+        }
+      });
+      const details = await getVocabularyQuizDetails(current);
+      feedback.innerHTML = '<div class="font-bold" style="color:' + (correct ? '#16a34a' : '#ef4444') + '">' + (correct ? 'Correct! Great job.' : 'Not quite — the correct answer is:') + '</div><div class="theme-text-muted mt-1">' + escapeHtml(current.meaning) + '</div>' + details + (!correct ? '<div class="theme-text-muted text-xs mt-2">This word will return later so you can try again.</div>' : '');
+      const status = document.getElementById("vocabQuizStatus");
+      if (status) status.textContent = 'Score: ' + mishkatVocabularyQuizScore + '/' + mishkatVocabularyQuizAnswered + ' · Streak: ' + mishkatVocabularyQuizStreak;
+    }
+
+    async function skipVocabularyQuizQuestion() {
+      const current = mishkatVocabularyQuizCurrent;
+      if (!current || current.answered) return;
+      current.answered = true;
+      mishkatVocabularyQuizStreak = 0;
+      if (!mishkatVocabularyQuizMissedQueue.some(entry => entry.item.location === current.location)) {
+        mishkatVocabularyQuizMissedQueue.push({ item: { ...current }, dueAfter: mishkatVocabularyQuizAnswered + 2 });
+      }
+      document.querySelectorAll("#vocabQuizOptions button").forEach(button => { button.disabled = true; });
+      const feedback = document.getElementById("vocabQuizFeedback");
+      if (feedback) feedback.innerHTML = '<div class="theme-text-muted">Skipped. Meaning: <strong class="text-main">' + escapeHtml(current.meaning) + '</strong></div>' + await getVocabularyQuizDetails(current) + '<div class="theme-text-muted text-xs mt-2">This word will return later so you can try again.</div>';
+    }
+
+    window.checkVocabularyQuizChoice = checkVocabularyQuizChoice;
+    window.nextVocabularyQuizQuestion = nextVocabularyQuizQuestion;
+    window.skipVocabularyQuizQuestion = skipVocabularyQuizQuestion;
+
     async function router() {
       const app = document.getElementById("app");
       try {
