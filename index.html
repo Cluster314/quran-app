@@ -442,12 +442,13 @@
 
     .arabic-aligned-page .mushaf-line-content {
       display: flex;
+      flex: 1 1 100%;
       align-items: baseline;
       justify-content: space-between;
       direction: rtl;
       width: 100%;
       max-width: 100%;
-      min-width: 0;
+      min-width: 100%;
       box-sizing: border-box;
     }
 
@@ -492,6 +493,19 @@
       text-align: justify !important;
       text-align-last: justify !important;
       justify-content: space-between !important;
+    }
+
+    /* Keep the inner word row stretched across the full line, including
+       the final filtered lines of a Surah/Juz reading range. */
+    .arabic-aligned-page .mushaf-line.para-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.last-reading-line .mushaf-line-content {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      justify-content: space-between !important;
+      margin-inline: 0 !important;
     }
 
     /* Ending and partial lines inherit the same word distribution as every other line. */
