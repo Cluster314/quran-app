@@ -28,6 +28,7 @@
   
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
 
+  <link rel="preconnect" href="https://api.quran.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet">
@@ -6131,7 +6132,7 @@ function renderAboutPage() {
           await renderSearchPage(urlParams.get("query") || "", Number(urlParams.get("page") || 1));
           return;
         }
-        if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
+        if (hash !== "/" && Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
           if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
           else await loadWordData();
@@ -6510,30 +6511,38 @@ function renderAboutPage() {
       return '<div class="translation-text">' + safeText + '</div>' + panel;
     }
 
-    /* CACHED SURAH VERSES FETCH WITH TIMEOUT & RETRY */
+    /* Cache completed chapters and share in-flight requests between readers. */
+    const chapterVerseRequests = new Map();
     async function fetchChapterVerses(surahId) {
-      const cached = await quranCache.get("verses", surahId);
+      const chapterId = Number(surahId);
+      const cached = await quranCache.get("verses", chapterId);
       if (cached && cached.length) return cached;
+      if (chapterVerseRequests.has(chapterId)) return chapterVerseRequests.get(chapterId);
 
-      try {
+      const request = (async () => {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000);
-
-        const res = await fetch(`${API_BASE}/verses/by_chapter/${surahId}?words=true&word_fields=text_indopak,audio_url&per_page=300&word_translation_language=en`, {
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-
-        const data = await res.json();
-        const mappedVerses = data.verses.map(v => ({ verse_key: v.verse_key, words: v.words }));
-        
-        await quranCache.set("verses", surahId, mappedVerses);
-        return mappedVerses;
-      } catch (err) {
-        console.error(`Error loading Surah ${surahId}:`, err);
-        return [];
+        try {
+          const res = await fetch(`${API_BASE}/verses/by_chapter/${chapterId}?words=true&word_fields=text_indopak,audio_url&per_page=300&word_translation_language=en`, {
+            signal: controller.signal
+          });
+          if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+          const data = await res.json();
+          const mappedVerses = data.verses.map(v => ({ verse_key: v.verse_key, words: v.words }));
+          await quranCache.set("verses", chapterId, mappedVerses);
+          return mappedVerses;
+        } catch (err) {
+          console.error(`Error loading Surah ${chapterId}:`, err);
+          return [];
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      })();
+      chapterVerseRequests.set(chapterId, request);
+      try {
+        return await request;
+      } finally {
+        if (chapterVerseRequests.get(chapterId) === request) chapterVerseRequests.delete(chapterId);
       }
     }
 
