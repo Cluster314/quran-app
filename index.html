@@ -482,6 +482,25 @@
       justify-content: space-between !important;
     }
 
+    .arabic-aligned-page .mushaf-line.para-ending-line,
+    .arabic-aligned-page .mushaf-line.surah-ending-line {
+      width: min(600px, 100%) !important;
+      max-width: 600px !important;
+      justify-self: center !important;
+      margin: 0 auto !important;
+      text-align: justify !important;
+      text-align-last: justify !important;
+      justify-content: space-between !important;
+    }
+
+    .arabic-aligned-page .mushaf-line.para-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
+      width: 100% !important;
+      max-width: 100% !important;
+      justify-content: space-between !important;
+      margin-inline: 0 !important;
+    }
+
     /* Use a left-to-right grid container so RTL text cannot shift page 2. */
     .arabic-aligned-page {
       direction: ltr;
@@ -7609,7 +7628,10 @@ function renderAboutPage() {
               const renderedLines = lineEntries.map(([lineNumber, line]) =>
                 renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true)
               ).filter(Boolean).map((html, index, allLines) => {
-                const positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
+                let positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
+                if (allLines[index + 1]?.includes("juz-start-line")) {
+                  positioned = positioned.replace('class="mushaf-line ', 'class="mushaf-line para-ending-line ');
+                }
                 return centerFinalLine && pageNumber === pages[pages.length - 1] && index === allLines.length - 1
                   ? positioned.replace('class="mushaf-line ', 'class="mushaf-line last-reading-line ')
                   : positioned;
