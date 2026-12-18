@@ -5623,12 +5623,10 @@
         });
       }
 
-      // Tajweed's final-word glyph already includes its working ayah-end
-      // symbol, just like Arabic reading mode. Reuse that glyph instead of
-      // appending the separate IndoPak marker (which renders as a box).
-      if (selectedFont === "tajweed" && normalWords.length) {
-        normalWords[normalWords.length - 1].isAyahEnd = true;
-      } else if (indopakWordData && lastWordNumber > 0) {
+      // Ayah-end symbols come from the IndoPak dataset, even when another
+      // script is selected. The QPC/Tajweed word maps do not contain these
+      // separate marker glyphs, which otherwise appear as missing boxes.
+      if (indopakWordData && lastWordNumber > 0) {
         const markerLocation = `${surahId}:${ayahNum}:${lastWordNumber + 1}`;
         const marker = indopakWordData[markerLocation];
         if (marker && typeof marker.text === "string" && marker.text) {
@@ -5649,7 +5647,7 @@
           ? `data-ayah-marker="${verseKey}" role="button" tabindex="0" aria-label="Open Ayah ${verseKey} actions"`
           : "";
         const safeTranslation = escapeHtml(item.translation);
-        const wordLocationAttribute = item.location && !item.isAyahEnd ? `data-word-location="${item.location}"` : "";
+        const wordLocationAttribute = item.location ? `data-word-location="${item.location}"` : "";
         const tajweedFontStyle = item.isAyahEnd
           ? `style="font-family:'IndoPakQuran',serif !important;"`
           : (item.hasLocalArabicWord
