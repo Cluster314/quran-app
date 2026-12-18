@@ -1856,9 +1856,13 @@
     .indopak-text,
     .mushaf-line,
     .mushaf-basmala,
-    .mushaf-page .mushaf-basmala-line,
-    #tafsirPopupContent .tafsir-indopak {
+    .mushaf-page .mushaf-basmala-line {
       font-family: var(--quran-font-family) !important;
+    }
+
+    /* Tafsir Arabic always uses IndoPak, regardless of the reader's selected font. */
+    #tafsirPopupContent .tafsir-indopak {
+      font-family: 'IndoPakQuran', serif !important;
     }
 
       /* Keep QPC V4 Tajweed's original rule colors identical in every theme. */
