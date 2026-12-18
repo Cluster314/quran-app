@@ -3664,7 +3664,6 @@
     let quranThemesData = null;
     let quranThemesLoadPromise = null;
     let themesListScrollPosition = 0;
-    let themesVisibleCount = 100;
 
     async function loadQuranThemes() {
       if (quranThemesData) return quranThemesData;
@@ -3705,15 +3704,13 @@
       const input = document.getElementById("themesSearchInput");
       const list = document.getElementById("themesList");
       if (!input || !list || !quranThemesData) return;
-      if (resetCount) themesVisibleCount = 100;
       const query = input.value.trim().toLocaleLowerCase();
       const matches = quranThemesData.filter(theme =>
         theme.name.toLocaleLowerCase().includes(query) ||
         theme.keywords.toLocaleLowerCase().includes(query) ||
         String(theme.surah).includes(query)
       );
-      const visible = matches.slice(0, themesVisibleCount);
-      list.innerHTML = visible.map(theme => {
+      list.innerHTML = matches.map(theme => {
         const chapter = chaptersData.find(item => Number(item.id) === theme.surah);
         const surahName = chapter?.name_simple || ("Surah " + theme.surah);
         const range = theme.from === theme.to ? String(theme.from) : theme.from + "–" + theme.to;
@@ -3723,16 +3720,8 @@
           ${theme.keywords ? `<span class="theme-text-muted text-2xs mt-1 block">Keywords: ${escapeHtml(theme.keywords.split(",").join(", "))}</span>` : ""}
         </button>`;
       }).join("") || '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No matching themes found.</div>';
-      if (matches.length > visible.length) {
-        list.insertAdjacentHTML("beforeend", `<button type="button" onclick="showMoreQuranThemes()" class="custom-btn-primary rounded-xl px-5 py-3 text-sm font-bold mx-auto block">Show more (${(matches.length - visible.length).toLocaleString()} remaining)</button>`);
-      }
       const count = document.getElementById("themesResultCount");
-      if (count) count.textContent = `Showing ${visible.length.toLocaleString()} of ${matches.length.toLocaleString()} themes`;
-    }
-
-    function showMoreQuranThemes() {
-      themesVisibleCount += 100;
-      filterQuranThemes(false);
+      if (count) count.textContent = `${matches.length.toLocaleString()} ${matches.length === 1 ? "theme" : "themes"}${query ? " found" : " available"}`;
     }
 
     async function renderThemesPage() {
@@ -3752,7 +3741,7 @@
       try {
         await loadQuranThemes();
         filterQuranThemes();
-        requestAnimationFrame(() => window.scrollTo(0, themesListScrollPosition));
+        requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, themesListScrollPosition)));
       } catch (error) {
         console.error("Themes loading failed:", error);
         document.getElementById("themesList").innerHTML = '<div class="theme-card border rounded-xl p-6 text-center text-red-400">Could not load ayah themes. Please refresh and try again.</div>';
