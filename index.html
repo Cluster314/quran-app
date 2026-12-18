@@ -3700,7 +3700,7 @@
       setCurrentRoute("/themes/" + themeId);
     }
 
-    function filterQuranThemes(resetCount = true) {
+    function filterQuranThemes() {
       const input = document.getElementById("themesSearchInput");
       const list = document.getElementById("themesList");
       if (!input || !list || !quranThemesData) return;
