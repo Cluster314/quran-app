@@ -2260,6 +2260,7 @@
       </div>
       <div id="accountSignedInPanel" class="hidden space-y-3">
         <p id="accountSignedInText" class="text-sm theme-text-muted"></p>
+        <button id="accountDevPanelLink" type="button" onclick="closeAccountPopup();navigate('/dev')" class="hidden theme-inner border rounded-lg px-3 py-2.5 w-full text-sm font-semibold text-left">🛠️ Open Dev Panel</button>
         <div id="accountAddPasswordPanel" class="hidden theme-inner border rounded-xl p-3 space-y-2">
           <p class="text-sm font-semibold">Add a Mishkat password</p>
           <p class="text-xs theme-text-muted">You can use this password to log in without Google. It is separate from your Google password.</p>
@@ -8375,6 +8376,7 @@ function renderAboutPage() {
       signedPanel?.classList.remove("hidden");
       const display = currentUserProfile?.displayName || user.displayName || user.email || "Mishkat user";
       document.getElementById("accountSignedInText").textContent = "Signed in as " + display + (currentUserProfile?.username ? " (@" + currentUserProfile.username + ")" : "");
+      document.getElementById("accountDevPanelLink")?.classList.toggle("hidden", String(currentUserProfile?.username || "").toLowerCase() !== "cluster314");
       document.getElementById("accountStatusLabel").textContent = "Signed in";
       document.getElementById("settingsAccountEmail").textContent = user.email || "Google account";
       document.getElementById("settingsAccountUsername").value = currentUserProfile?.username || "";
