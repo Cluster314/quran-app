@@ -494,18 +494,7 @@
       justify-content: space-between !important;
     }
 
-    .arabic-aligned-page .mushaf-line.para-ending-line .mushaf-line-content,
-    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content,
-    .arabic-aligned-page .mushaf-line.last-reading-line .mushaf-line-content,
-    .arabic-aligned-page .mushaf-line[data-partial-line="true"] .mushaf-line-content {
-      display: block !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      margin-inline: 0 !important;
-      text-align: justify !important;
-      text-align-last: justify !important;
-      -moz-text-align-last: justify !important;
-    }
+    /* Ending and partial lines inherit the same word distribution as every other line. */
 
     .arabic-aligned-page .sajdah-symbol {
       font-family: 'IndoPakQuran', serif !important;
@@ -7674,13 +7663,7 @@ function renderAboutPage() {
 
         let margin = 0.10;
         line.style.setProperty("--arabic-word-margin", margin + "em");
-        const partial = line.dataset.partialLine === "true";
-        if (partial || line.matches(".para-ending-line, .surah-ending-line, .last-reading-line")) {
-          content.style.display = "block";
-          content.style.width = "100%";
-          content.style.textAlign = "justify";
-          content.style.textAlignLast = "justify";
-        }
+
         // Reduce word margins only if the visible words would otherwise overflow.
         while (line.scrollWidth > line.clientWidth + 1 && margin > 0) {
           margin = Math.max(0, margin - 0.01);
