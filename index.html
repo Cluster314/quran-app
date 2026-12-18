@@ -6262,6 +6262,10 @@ function renderAboutPage() {
       if (status) status.textContent = vocabularyQuizTiers[mishkatVocabularyQuizProgress.tier] + ' · ' + mishkatVocabularyQuizProgress.correct + '/' + mishkatVocabularyQuizProgress.answered + ' correct';
     }
 
+    function nextVocabularyQuizQuestion() {
+      renderVocabularyQuizQuestion();
+    }
+
     async function getVocabularyQuizDetails(item) {
       const study = await loadWordStudyData();
       if (item.rootId === undefined) return '';
@@ -6308,7 +6312,7 @@ function renderAboutPage() {
       const details = await getVocabularyQuizDetails(current);
       feedback.innerHTML = '<div class="font-bold" style="color:' + (correct ? '#16a34a' : '#ef4444') + '">' + (correct ? 'Correct! Great job.' : 'Not quite — the correct answer is:') + '</div><div class="theme-text-muted mt-1">' + escapeHtml(current.meaning) + '</div>' + details + (!correct ? '<div class="theme-text-muted text-xs mt-2">This word will return later so you can try again.</div>' : '');
       const status = document.getElementById("vocabQuizStatus");
-      if (status) status.textContent = 'Score: ' + mishkatVocabularyQuizScore + '/' + mishkatVocabularyQuizAnswered + ' · Streak: ' + mishkatVocabularyQuizStreak;
+      if (status) status.textContent = vocabularyQuizTiers[mishkatVocabularyQuizProgress.tier] + ' · ' + mishkatVocabularyQuizProgress.correct + '/' + mishkatVocabularyQuizProgress.answered + ' correct';
     }
 
     async function skipVocabularyQuizQuestion() {
