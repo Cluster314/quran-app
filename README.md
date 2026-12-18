@@ -16,7 +16,7 @@ The project is developed with a **$0 budget**, using free hosting and service ti
 - 13-line and 15-line page-aligned reading layouts.
 - Word-by-word translation support in supported modes.
 - Quran font choices where supported.
-- Surah, Juz, page, ayah, rukūʿ, and custom-range navigation.
+- Surah, Juz, page, ayah, and custom-range navigation.
 
 ### Listen and memorize
 - Recitation from a large selection of Qaris.
@@ -97,8 +97,7 @@ This timeline records the major product milestones rather than every tiny code c
 - Added shareable Mishkat page links with route-aware preview metadata.
 - Improved Cloudflare Pages routing and cross-device sync reliability.
 
-### December 17, 2026 — Reader navigation and cleanup
-- Added rukūʿ navigation to make it easier to move through the Quran by section.
+### December 17, 2026 — Cleanup
 - Removed the dedicated Masjid DarusSalam live broadcast page and its navigation link.
 
 ### December 12, 2026 — Quran Topics, Ayah Themes, and Mishkat's identity
