@@ -5858,7 +5858,12 @@ function renderAboutPage() {
     function renderChangelogPage() {
       const app = document.getElementById("app");
       const entries = [
-        { date: "December 17, 2026", title: "Cleanup", items: [
+        { date: "December 17, 2026", title: "Accessibility, audio, and cleanup", items: [
+          "Restored browser pinch-zoom support for readers who need to enlarge the page.",
+          "Improved screen-reader announcements when the main reader content changes.",
+          "Made audio playback failures clearer and added error handling when resuming playback.",
+          "Clarified that Quran Radio provides continuous playback rather than a live broadcast.",
+          "Added source attribution and a note distinguishing translation and tafsir from Quran text.",
           "Removed the dedicated Masjid DarusSalam live broadcast page and its navigation link."
         ]},
         { date: "December 12, 2026", title: "Quran Topics, Ayah Themes, and Mishkat's identity", items: [
