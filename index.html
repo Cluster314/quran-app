@@ -482,6 +482,12 @@
       justify-content: space-between !important;
     }
 
+    .arabic-aligned-page .mushaf-line.mushaf-justified .mushaf-line-content {
+      justify-content: space-between !important;
+      text-align: justify !important;
+      text-align-last: justify !important;
+    }
+
     .arabic-aligned-page .mushaf-line.para-ending-line,
     .arabic-aligned-page .mushaf-line.surah-ending-line,
     .arabic-aligned-page .mushaf-line.last-reading-line {
@@ -5496,6 +5502,7 @@
     let mushafLayout13Promise = null;
     let mushafLayoutPromise = null;
     let indopakWordById = new Map();
+    let indopakAyahEndMarkerByVerse = new Map();
 
     async function loadWordData() {
       if (indopakWordData && qpcWordData && englishWbwData) return true;
@@ -5525,6 +5532,12 @@
           }
 
           indopakWordData = indopakData;
+          indopakAyahEndMarkerByVerse = new Map();
+          for (const entry of Object.values(indopakData)) {
+            if (!entry || !isAyahEndWord(entry.text)) continue;
+            const verseKey = `${entry.surah}:${entry.ayah}`;
+            indopakAyahEndMarkerByVerse.set(verseKey, entry.text);
+          }
           qpcWordData = qpcData;
           englishWbwData = englishData;
           console.info("Loaded separate IndoPak, QPC Uthmani, and English word-by-word datasets.");
@@ -7753,20 +7766,24 @@ function renderAboutPage() {
       const arabicWordData = getSelectedArabicWordData();
 
       const allLineWords = [];
+      let visibleWordCount = 0;
       const wordsHtml = data.map((wordText, index) => {
         const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
         const entry = Number.isFinite(wordId) ? indopakWordById.get(wordId) : null;
         const wordVerseKey = getMushafVerseKey(entry);
         const location = entry && (entry.location || entry.location_key) ? (entry.location || entry.location_key) : "";
         const selectedEntry = arabicWordData && location ? arabicWordData[location] : null;
+        const isSajdahMarker = String(wordText || "").includes("۩");
         const isIndopakMarker = isAyahEndWord(wordText) || isAyahEndWord(entry && entry.text);
-        const displayedWordText = isIndopakMarker
-          ? (entry && entry.text ? entry.text : wordText)
-          : (selectedEntry && selectedEntry.text ? selectedEntry.text : wordText);
-        const safeWord = escapeHtml(displayedWordText).replace(
-          /۩/gu,
-          '<span class="sajdah-symbol">۩</span>'
-        );
+        const indopakAyahEndMarker = wordVerseKey
+          ? indopakAyahEndMarkerByVerse.get(wordVerseKey)
+          : "";
+        const displayedWordText = isSajdahMarker
+          ? (indopakAyahEndMarker || (entry && entry.text) || wordText)
+          : (isIndopakMarker
+            ? (entry && entry.text ? entry.text : wordText)
+            : (selectedEntry && selectedEntry.text ? selectedEntry.text : wordText));
+        const safeWord = escapeHtml(displayedWordText);
         const indopakFallbackStyle = isIndopakMarker || (!selectedEntry && localStorage.getItem("quran_font") !== "indopak")
           ? `style="font-family:'IndoPakQuran',serif !important;"`
           : "";
@@ -7775,6 +7792,7 @@ function renderAboutPage() {
           : indopakFallbackStyle;
         allLineWords.push(`<span class="mushaf-word" ${tajweedFontStyle}>${safeWord}</span>`);
         if (allowedVerseKeys && (!wordVerseKey || !allowedVerseKeys.has(wordVerseKey))) return "";
+        visibleWordCount++;
         if (!verseKey && entry) verseKey = wordVerseKey;
         if (entry && wordVerseKey) lastWordVerseKey = wordVerseKey;
         lastWordText = displayedWordText;
@@ -7816,7 +7834,7 @@ function renderAboutPage() {
           MUSHAF_PARA_STARTS.has(getMushafVerseKey(entry))
         );
       });
-      const isPartialLine = wordsHtml.split('class="mushaf-word').length - 1 < data.length;
+      const isPartialLine = compactWords && visibleWordCount < data.length;
       const alignmentClass = [
         alignment === "justify" || (compactWords && isPartialLine) ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : "",
