@@ -108,7 +108,8 @@ This timeline records the major product milestones rather than every tiny code c
 - Sorted each topic's ayahs in Quran order.
 - Added a separate Ayah Themes section using the 2,098-entry local themes dataset.
 - Added theme search by title, keyword, and Surah number, displaying all matching themes at once.
-- Added theme detail pages that display the corresponding ayah range and translations.\n- Preserved the Ayah Themes list scroll position when opening a theme and returning to the list.
+- Added theme detail pages that display the corresponding ayah range and translations.
+- Preserved the Ayah Themes list scroll position when opening a theme and returning to the list.
 - Featured the complete Light Verse (An-Nur 24:35) on the homepage and added **نُّورٌ عَلَىٰ نُورٍ** as Mishkat's motto.
 - Added custom Arabic calligraphy artwork for **نُّورٌ عَلَىٰ نُورٍ** to the homepage Light Verse section.
 - Adjusted the Light Verse card to be more compact and made the calligraphy visible in dark and OLED themes.
