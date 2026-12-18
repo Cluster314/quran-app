@@ -6268,6 +6268,15 @@ function renderAboutPage() {
 
     let mishkatVocabularyQuizMissedQueue = [];
 
+    function shuffleVocabularyChoices(items) {
+      const shuffled = [...items];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
     function renderVocabularyQuizQuestion() {
       const area = document.getElementById("vocabQuizQuestionArea");
       const status = document.getElementById("vocabQuizStatus");
