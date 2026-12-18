@@ -2221,7 +2221,40 @@
       height: auto;
     }
     #mainNavigationTabs button { white-space: normal !important; flex: 0 1 auto; }
-</style>
+
+    .vocab-quiz-word {
+      font-family: 'QPC Uthmani Hafs', 'IndoPakQuran', 'Amiri', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      line-height: 1.8;
+      color: var(--text-arabic);
+    }
+    .vocab-quiz-answer {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--bg-inner);
+      color: var(--text-main);
+      font: inherit;
+    }
+    .vocab-quiz-choice {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--text-muted);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .vocab-quiz-choice.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+  </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
 
@@ -2483,6 +2516,7 @@
       <button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
       <button onclick="setCurrentRoute('/topics')" id="tabTopics" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">📚 Topics</button>
       <button onclick="setCurrentRoute('/themes')" id="tabThemes" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🧭 Themes</button>
+      <button onclick="setCurrentRoute('/quiz')" id="tabQuiz" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">📝 Quiz</button>
     </div>
 
     <div id="mainNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
@@ -6036,6 +6070,198 @@ function renderAboutPage() {
       window.loadMishkatDevFeedback?.();
     }
 
+
+    let mishkatVocabularyQuizPool = null;
+    let mishkatVocabularyQuizCurrent = null;
+    let mishkatVocabularyQuizScore = 0;
+    let mishkatVocabularyQuizAnswered = 0;
+    let mishkatVocabularyQuizStreak = 0;
+    let mishkatVocabularyQuizDifficulty = "all";
+
+    function normalizeVocabularyAnswer(value) {
+      return String(value || "").toLowerCase()
+        .replace(/[()[\]{}]/g, " ")
+        .replace(/[^a-z0-9' ]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getVocabularyWordDifficulty(directCopies, similarForms) {
+      if (directCopies >= 25 || similarForms >= 8) return "easy";
+      if (directCopies >= 5 || similarForms >= 3) return "medium";
+      return "hard";
+    }
+
+    async function buildVocabularyQuizPool() {
+      if (mishkatVocabularyQuizPool) return mishkatVocabularyQuizPool;
+      await Promise.all([loadWordData(), loadWordStudyData()]);
+      if (!qpcWordData || !englishWbwData) throw new Error("Quran word data could not be loaded.");
+      const study = await loadWordStudyData();
+      const pool = [];
+      for (const [location, entry] of Object.entries(qpcWordData)) {
+        const arabic = String(entry?.text || "").trim();
+        const meaning = englishWbwData[location];
+        if (!arabic || isAyahEndWord(arabic) || typeof meaning !== "string" || !meaning.trim()) continue;
+        const exactForm = study.exactFormByLocation.get(location) || arabic;
+        const directCopies = (study.exactWords[exactForm] || []).length || 1;
+        const rootId = study.rootIdByLocation.get(location);
+        let similarForms = 1;
+        if (rootId !== undefined) {
+          const forms = new Set((study.rootLocations.get(rootId) || []).map(item => study.exactFormByLocation.get(item)).filter(Boolean));
+          similarForms = Math.max(1, forms.size);
+        }
+        pool.push({
+          location,
+          arabic,
+          meaning: meaning.trim(),
+          directCopies,
+          similarForms,
+          difficulty: getVocabularyWordDifficulty(directCopies, similarForms)
+        });
+      }
+      if (!pool.length) throw new Error("No Quran vocabulary questions were found.");
+      mishkatVocabularyQuizPool = pool;
+      return pool;
+    }
+
+    function renderVocabularyQuizQuestion() {
+      const area = document.getElementById("vocabQuizQuestionArea");
+      const status = document.getElementById("vocabQuizStatus");
+      if (!area) return;
+      const pool = mishkatVocabularyQuizPool || [];
+      const eligible = pool.filter(item => mishkatVocabularyQuizDifficulty === "all" || item.difficulty === mishkatVocabularyQuizDifficulty);
+      if (!eligible.length) {
+        area.innerHTML = '<p class="theme-text-muted text-sm text-center py-8">No questions are available for this difficulty.</p>';
+        return;
+      }
+      let next = eligible[Math.floor(Math.random() * eligible.length)];
+      if (eligible.length > 1 && mishkatVocabularyQuizCurrent) {
+        let attempts = 0;
+        while (next.location === mishkatVocabularyQuizCurrent.location && attempts++ < 8) next = eligible[Math.floor(Math.random() * eligible.length)];
+      }
+      mishkatVocabularyQuizCurrent = next;
+      const [surah, ayah] = next.location.split(":").map(Number);
+      area.innerHTML = `
+        <div class="text-center">
+          <div class="text-xs theme-text-muted mb-2">What does this Quranic word mean?</div>
+          <div class="vocab-quiz-word" lang="ar">${escapeHtml(next.arabic)}</div>
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-2 mb-5">
+            <span class="text-xs theme-text-muted">${surah}:${ayah}</span>
+            <span class="text-xs rounded-full border px-2 py-1 theme-accent-text">${next.difficulty[0].toUpperCase() + next.difficulty.slice(1)}</span>
+            <span class="text-xs theme-text-muted">${next.directCopies.toLocaleString()} exact copies · ${next.similarForms.toLocaleString()} related forms</span>
+          </div>
+          <form id="vocabQuizAnswerForm" class="max-w-xl mx-auto flex flex-col gap-3" onsubmit="event.preventDefault();checkVocabularyQuizAnswer();">
+            <input id="vocabQuizAnswer" class="vocab-quiz-answer" type="text" autocomplete="off" placeholder="Type the English meaning…" aria-label="English meaning" />
+            <button type="submit" class="custom-btn-primary rounded-xl px-4 py-3 font-bold">Check answer</button>
+          </form>
+          <div id="vocabQuizFeedback" class="mt-4 text-sm" aria-live="polite"></div>
+          <div class="flex justify-center gap-2 mt-4">
+            <button type="button" onclick="skipVocabularyQuizQuestion()" class="theme-card border rounded-lg px-4 py-2 text-xs font-semibold">Skip</button>
+            <button type="button" onclick="nextVocabularyQuizQuestion()" class="theme-card border rounded-lg px-4 py-2 text-xs font-semibold">Next word →</button>
+          </div>
+        </div>`;
+      if (status) status.textContent = `Score: ${mishkatVocabularyQuizScore}/${mishkatVocabularyQuizAnswered} · Streak: ${mishkatVocabularyQuizStreak}`;
+      const input = document.getElementById("vocabQuizAnswer");
+      input?.focus();
+    }
+
+    function checkVocabularyQuizAnswer() {
+      const input = document.getElementById("vocabQuizAnswer");
+      const feedback = document.getElementById("vocabQuizFeedback");
+      if (!input || !feedback || !mishkatVocabularyQuizCurrent) return;
+      const answer = normalizeVocabularyAnswer(input.value);
+      if (!answer) {
+        feedback.textContent = "Type your guess first.";
+        feedback.className = "mt-4 text-sm theme-text-muted";
+        input.focus();
+        return;
+      }
+      const correct = normalizeVocabularyAnswer(mishkatVocabularyQuizCurrent.meaning);
+      const isCorrect = answer === correct;
+      mishkatVocabularyQuizAnswered++;
+      if (isCorrect) {
+        mishkatVocabularyQuizScore++;
+        mishkatVocabularyQuizStreak++;
+        feedback.innerHTML = '<div class="font-bold" style="color:#16a34a">Correct! Great job.</div><div class="theme-text-muted mt-1">Meaning: ' + escapeHtml(mishkatVocabularyQuizCurrent.meaning) + '</div>';
+      } else {
+        mishkatVocabularyQuizStreak = 0;
+        feedback.innerHTML = '<div class="font-bold" style="color:#ef4444">Not quite!</div><div class="theme-text-muted mt-1">Correct meaning: <strong class="text-main">' + escapeHtml(mishkatVocabularyQuizCurrent.meaning) + '</strong></div>';
+      }
+      input.disabled = true;
+      const submit = document.querySelector("#vocabQuizAnswerForm button[type='submit']");
+      if (submit) submit.disabled = true;
+      const status = document.getElementById("vocabQuizStatus");
+      if (status) status.textContent = `Score: ${mishkatVocabularyQuizScore}/${mishkatVocabularyQuizAnswered} · Streak: ${mishkatVocabularyQuizStreak}`;
+    }
+
+    function nextVocabularyQuizQuestion() {
+      renderVocabularyQuizQuestion();
+    }
+
+    function skipVocabularyQuizQuestion() {
+      if (!mishkatVocabularyQuizCurrent) return;
+      mishkatVocabularyQuizStreak = 0;
+      const feedback = document.getElementById("vocabQuizFeedback");
+      if (feedback) {
+        feedback.innerHTML = '<div class="theme-text-muted">Skipped. Meaning: <strong class="text-main">' + escapeHtml(mishkatVocabularyQuizCurrent.meaning) + '</strong></div>';
+      }
+      const input = document.getElementById("vocabQuizAnswer");
+      if (input) input.disabled = true;
+      const submit = document.querySelector("#vocabQuizAnswerForm button[type='submit']");
+      if (submit) submit.disabled = true;
+      const status = document.getElementById("vocabQuizStatus");
+      if (status) status.textContent = `Score: ${mishkatVocabularyQuizScore}/${mishkatVocabularyQuizAnswered} · Streak: ${mishkatVocabularyQuizStreak}`;
+    }
+
+    async function renderVocabularyQuiz() {
+      const app = document.getElementById("app");
+      updateDiscordEmbed({ title: "Quran Vocabulary Quiz — Mishkat", description: "Test your knowledge of Quranic Arabic vocabulary.", path: "quiz" });
+      app.innerHTML = `
+        <section class="max-w-3xl mx-auto">
+          <div class="mb-5">
+            <button type="button" onclick="setCurrentRoute('/')" class="theme-text-muted text-xs hover:text-[var(--accent)]">← Home</button>
+            <h1 class="text-2xl sm:text-3xl font-extrabold mt-3">Quran Vocabulary Quiz</h1>
+            <p class="theme-text-muted text-sm mt-1">Guess the English meaning of a word from the Quran.</p>
+          </div>
+          <div class="theme-card border rounded-2xl p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="text-sm font-bold">Difficulty</div>
+              <div id="vocabQuizStatus" class="text-xs theme-accent-text font-semibold">Loading questions…</div>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-5" role="group" aria-label="Quiz difficulty">
+              <button type="button" class="vocab-quiz-choice ${mishkatVocabularyQuizDifficulty === "all" ? "active" : ""}" onclick="setVocabularyQuizDifficulty('all')">All levels</button>
+              <button type="button" class="vocab-quiz-choice ${mishkatVocabularyQuizDifficulty === "easy" ? "active" : ""}" onclick="setVocabularyQuizDifficulty('easy')">Easy</button>
+              <button type="button" class="vocab-quiz-choice ${mishkatVocabularyQuizDifficulty === "medium" ? "active" : ""}" onclick="setVocabularyQuizDifficulty('medium')">Medium</button>
+              <button type="button" class="vocab-quiz-choice ${mishkatVocabularyQuizDifficulty === "hard" ? "active" : ""}" onclick="setVocabularyQuizDifficulty('hard')">Hard</button>
+            </div>
+            <div id="vocabQuizQuestionArea" class="theme-inner border rounded-xl p-4 sm:p-6">
+              <p class="theme-text-muted text-sm text-center py-8">Preparing Quran vocabulary questions…</p>
+            </div>
+          </div>
+          <p class="theme-text-muted text-xs leading-relaxed mt-4">Difficulty is estimated from Quranic word repetition and related forms sharing the same Arabic root. More repetitions and related forms make a word easier to recognize.</p>
+        </section>`;
+      try {
+        await buildVocabularyQuizPool();
+        renderVocabularyQuizQuestion();
+      } catch (error) {
+        console.error("Vocabulary quiz failed to load:", error);
+        const area = document.getElementById("vocabQuizQuestionArea");
+        if (area) area.innerHTML = '<p class="text-sm text-red-400 text-center py-8">Could not load the quiz data. Please refresh and try again.</p>';
+      }
+    }
+
+    function setVocabularyQuizDifficulty(difficulty) {
+      mishkatVocabularyQuizDifficulty = ["all", "easy", "medium", "hard"].includes(difficulty) ? difficulty : "all";
+      const buttons = document.querySelectorAll(".vocab-quiz-choice");
+      buttons.forEach(button => button.classList.toggle("active", button.textContent.trim().toLowerCase().replace(" levels", "") === mishkatVocabularyQuizDifficulty || (mishkatVocabularyQuizDifficulty === "all" && button.textContent.trim() === "All levels")));
+      renderVocabularyQuizQuestion();
+    }
+
+    window.checkVocabularyQuizAnswer = checkVocabularyQuizAnswer;
+    window.nextVocabularyQuizQuestion = nextVocabularyQuizQuestion;
+    window.skipVocabularyQuizQuestion = skipVocabularyQuizQuestion;
+    window.setVocabularyQuizDifficulty = setVocabularyQuizDifficulty;
+
     async function router() {
       const app = document.getElementById("app");
       try {
@@ -6127,6 +6353,11 @@ function renderAboutPage() {
           populateEveryAyahQariDropdown();
           resetNavControls();
           await renderTopicDetail(hash.split("/")[2]);
+          return;
+        }
+        if (hash === "/quiz" || hash === "/quiz/") {
+          resetNavControls();
+          await renderVocabularyQuiz();
           return;
         }
         if (hash === "/bookmarks" || hash === "/bookmarks/") {
@@ -6959,6 +7190,14 @@ function renderAboutPage() {
             <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">Explore the Quran</div>
             <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">Ayah Themes</div>
             <div class="theme-text-muted text-xs mt-1">Browse 2,098 themes and explore the ayahs they cover.</div>
+          </div>
+          <span class="theme-accent-text text-xl flex-shrink-0" aria-hidden="true">→</span>
+        </a>
+        <a href="/quiz" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;setCurrentRoute('/quiz'); return false;" class="theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent);">
+          <div class="min-w-0 text-left">
+            <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">Test your Quran vocabulary</div>
+            <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">Quran Vocabulary Quiz</div>
+            <div class="theme-text-muted text-xs mt-1">See an Arabic word and guess its English meaning. Difficulty adapts to the word.</div>
           </div>
           <span class="theme-accent-text text-xl flex-shrink-0" aria-hidden="true">→</span>
         </a>
