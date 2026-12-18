@@ -483,7 +483,8 @@
     }
 
     .arabic-aligned-page .mushaf-line.para-ending-line,
-    .arabic-aligned-page .mushaf-line.surah-ending-line {
+    .arabic-aligned-page .mushaf-line.surah-ending-line,
+    .arabic-aligned-page .mushaf-line.last-reading-line {
       width: min(600px, 100%) !important;
       max-width: 600px !important;
       justify-self: center !important;
@@ -494,11 +495,18 @@
     }
 
     .arabic-aligned-page .mushaf-line.para-ending-line .mushaf-line-content,
-    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
+    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.last-reading-line .mushaf-line-content {
       width: 100% !important;
       max-width: 100% !important;
       justify-content: space-between !important;
+      column-gap: 0 !important;
       margin-inline: 0 !important;
+    }
+
+    .arabic-aligned-page .sajdah-symbol {
+      font-family: inherit !important;
+      font-palette: inherit;
     }
 
     /* Use a left-to-right grid container so RTL text cannot shift page 2. */
@@ -7660,16 +7668,9 @@ function renderAboutPage() {
         let margin = 0.10;
         line.style.setProperty("--arabic-word-margin", margin + "em");
         const partial = line.dataset.partialLine === "true";
-        if (partial) {
-          const measure = content.querySelector(".arabic-line-measure");
-          if (measure) {
-            const fullWords = [...measure.children];
-            const totalWordWidth = fullWords.reduce((sum, word) => sum + word.getBoundingClientRect().width, 0);
-            const fullWordCount = Number(line.dataset.fullWordCount) || fullWords.length;
-            const naturalGap = fullWordCount > 1 ? Math.max(0, (line.clientWidth - totalWordWidth - margin * 2 * fullWordCount * parseFloat(getComputedStyle(line).fontSize)) / (fullWordCount - 1)) : 0;
-            content.style.justifyContent = "center";
-            content.style.columnGap = naturalGap.toFixed(2) + "px";
-          }
+        if (partial || line.matches(".para-ending-line, .surah-ending-line, .last-reading-line")) {
+          content.style.justifyContent = "space-between";
+          content.style.columnGap = "0px";
         }
         // Reduce word margins only if the visible words would otherwise overflow.
         while (line.scrollWidth > line.clientWidth + 1 && margin > 0) {
@@ -7772,7 +7773,7 @@ function renderAboutPage() {
           : (selectedEntry && selectedEntry.text ? selectedEntry.text : wordText);
         const safeWord = escapeHtml(displayedWordText).replace(
           /۩/gu,
-          '<span class="sajdah-symbol" style="font-family:\'IndoPakQuran\',serif !important;">۩</span>'
+          '<span class="sajdah-symbol">۩</span>'
         );
         const indopakFallbackStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
           ? `style="font-family:'IndoPakQuran',serif;"`
