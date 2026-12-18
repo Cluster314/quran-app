@@ -7298,12 +7298,17 @@
         const wordVerseKey = getMushafVerseKey(entry);
         const location = entry && (entry.location || entry.location_key) ? (entry.location || entry.location_key) : "";
         const selectedEntry = arabicWordData && location ? arabicWordData[location] : null;
-        const displayedWordText = selectedEntry && selectedEntry.text ? selectedEntry.text : wordText;
+        const isIndopakMarker = isAyahEndWord(wordText) || isAyahEndWord(entry && entry.text);
+        const displayedWordText = isIndopakMarker
+          ? (entry && entry.text ? entry.text : wordText)
+          : (selectedEntry && selectedEntry.text ? selectedEntry.text : wordText);
         const safeWord = escapeHtml(displayedWordText);
         const indopakFallbackStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
           ? `style="font-family:'IndoPakQuran',serif;"`
           : "";
-        const tajweedFontStyle = selectedEntry ? getTajweedFontStyle(wordId) : indopakFallbackStyle;
+        const tajweedFontStyle = isIndopakMarker
+          ? `style="font-family:'IndoPakQuran',serif !important;"`
+          : (selectedEntry ? getTajweedFontStyle(wordId) : indopakFallbackStyle);
         allLineWords.push(`<span class="mushaf-word" ${tajweedFontStyle}>${safeWord}</span>`);
         if (allowedVerseKeys && (!wordVerseKey || !allowedVerseKeys.has(wordVerseKey))) return "";
         if (!verseKey && entry) verseKey = wordVerseKey;
@@ -7324,7 +7329,9 @@
         const visibleFallbackFontStyle = !selectedEntry && localStorage.getItem("quran_font") !== "indopak"
           ? `style="font-family:'IndoPakQuran',serif;"`
           : "";
-        const wordFontStyle = selectedEntry ? getTajweedFontStyle(wordId) : visibleFallbackFontStyle;
+        const wordFontStyle = isAyahEnd
+          ? `style="font-family:'IndoPakQuran',serif !important;"`
+          : (selectedEntry ? getTajweedFontStyle(wordId) : visibleFallbackFontStyle);
         return `<span class="mushaf-word ${isAyahEnd ? "ayah-number-symbol" : ""} ${isJuzStartWord ? "juz-start-word" : ""}" data-verse-key="${wordVerseKey}" ${wordLocationAttribute} data-word-audio="${wordAudioUrl}" ${markerAttributes} ${tooltipAttributes} ${wordFontStyle}>${safeWord}</span>`;
       }).filter(Boolean).join(compactWords ? "" : " ");
 
