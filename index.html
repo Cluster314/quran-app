@@ -5534,7 +5534,7 @@
           indopakWordData = indopakData;
           indopakAyahEndMarkerByVerse = new Map();
           for (const entry of Object.values(indopakData)) {
-            if (!entry || !isAyahEndWord(entry.text)) continue;
+            if (!entry || !(String(entry.text || "").includes("۟") || isAyahEndWord(entry.text))) continue;
             const verseKey = `${entry.surah}:${entry.ayah}`;
             indopakAyahEndMarkerByVerse.set(verseKey, entry.text);
           }
@@ -7774,7 +7774,7 @@ function renderAboutPage() {
         const location = entry && (entry.location || entry.location_key) ? (entry.location || entry.location_key) : "";
         const selectedEntry = arabicWordData && location ? arabicWordData[location] : null;
         const isSajdahMarker = String(wordText || "").includes("۩");
-        const isIndopakMarker = isAyahEndWord(wordText) || isAyahEndWord(entry && entry.text);
+        const isIndopakMarker = isSajdahMarker || isAyahEndWord(wordText) || isAyahEndWord(entry && entry.text);
         const indopakAyahEndMarker = wordVerseKey
           ? indopakAyahEndMarkerByVerse.get(wordVerseKey)
           : "";
