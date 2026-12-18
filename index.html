@@ -8442,8 +8442,11 @@ function renderAboutPage() {
     };
     const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    let resolveMishkatAuthReady;
+    const mishkatAuthReady = new Promise(resolve => { resolveMishkatAuthReady = resolve; });
     const db = getFirestore(app);
     window.loadVocabularyQuizProgress = async () => {
+      await mishkatAuthReady;
       const user = auth.currentUser;
       if (!user) return null;
       const snapshot = await getDoc(doc(db, "users", user.uid, "appData", "vocabularyQuiz"));
@@ -9166,6 +9169,7 @@ function renderAboutPage() {
     };
 
     onAuthStateChanged(auth, async user => {
+      resolveMishkatAuthReady(user);
       window.mishkatFeedbackIdentity = { displayName: user ? (currentUserProfile?.displayName || user.displayName || "") : "", signedIn: !!user };
       renderAccountState(user);
       if (user) {
