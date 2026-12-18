@@ -451,10 +451,14 @@
       box-sizing: border-box;
     }
 
-    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
+    /* Ending lines must distribute their visible words across the same
+       reading width as the other lines, rather than bunching them in the center. */
+    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.para-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.last-reading-line .mushaf-line-content {
       width: 100%;
       max-width: 100%;
-      justify-content: center;
+      justify-content: space-between;
       margin-inline: 0;
     }
 
