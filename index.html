@@ -511,8 +511,12 @@
     }
 
     .arabic-aligned-page .sajdah-symbol {
-      font-family: inherit !important;
-      font-palette: inherit;
+      font-family: 'IndoPakQuran', serif !important;
+      font-palette: normal;
+    }
+
+    .arabic-aligned-page .ayah-number-symbol {
+      font-family: 'IndoPakQuran', serif !important;
     }
 
     /* Use a left-to-right grid container so RTL text cannot shift page 2. */
@@ -5497,8 +5501,8 @@
     }
 
     function isAyahEndWord(text) {
-      const value = String(text || "");
-      return /^[۟۝]/u.test(value) || /^[٠-٩۰-۹]+$/u.test(value);
+      const value = String(text || "").trimStart();
+      return /^[۟۝۩۞]/u.test(value) || /^[٠-٩۰-۹]+$/u.test(value);
     }
     let mushafLayoutData = null;
     let mushafLayoutData15 = null;
@@ -7823,8 +7827,7 @@ function renderAboutPage() {
       const lastSurah = chaptersData.find(chapter => Number(chapter.id) === lastSurahId);
       const endsSurah = Boolean(
         lastSurah &&
-        lastAyahNumber === Number(lastSurah.verses_count) &&
-        isAyahEndWord(lastWordText)
+        lastAyahNumber === Number(lastSurah.verses_count)
       );
       // Highlight the complete layout line containing the first word of a Juz.
       const startsJuz = data.some((wordText, index) => {
