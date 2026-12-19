@@ -5479,8 +5479,8 @@
     }
 
     function isAyahEndWord(text) {
-      const value = String(text || "").trimStart();
-      return /^[۟۝۩۞]/u.test(value) || /^[٠-٩۰-۹]+$/u.test(value);
+      const value = String(text || "");
+      return /[۟۝۩۞]/u.test(value) || /^[٠-٩۰-۹]+$/u.test(value);
     }
     let mushafLayoutData = null;
     let mushafLayoutData15 = null;
@@ -7761,8 +7761,9 @@ function renderAboutPage() {
         const selectedEntry = arabicWordData && location ? arabicWordData[location] : null;
         const isSajdahMarker = String(wordText || "").includes("۩");
         const isIndopakMarker = isSajdahMarker || isAyahEndWord(wordText) || isAyahEndWord(entry && entry.text);
-        const indopakAyahEndMarker = wordVerseKey
-          ? indopakAyahEndMarkerByVerse.get(wordVerseKey)
+        const sajdahVerseKey = wordVerseKey || lastWordVerseKey || verseKey;
+        const indopakAyahEndMarker = sajdahVerseKey
+          ? indopakAyahEndMarkerByVerse.get(sajdahVerseKey)
           : "";
         // Sajdah layout glyphs are placeholders. Replace them with the exact
         // IndoPak marker text stored in indopak-nastaleeq.json for this ayah.
