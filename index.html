@@ -2598,6 +2598,18 @@
       justify-content:space-between !important;
       margin:0 !important;
     }
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line.ending-section-tail-line-3 {
+      width:min(calc(750px * var(--quran-font-scale, 2) / 2), 100%) !important;
+      max-width:min(calc(750px * var(--quran-font-scale, 2) / 2), 100%) !important;
+    }
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line.ending-section-tail-line-2 {
+      width:min(calc(675px * var(--quran-font-scale, 2) / 2), 100%) !important;
+      max-width:min(calc(675px * var(--quran-font-scale, 2) / 2), 100%) !important;
+    }
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line.ending-section-tail-line-1 {
+      width:min(calc(600px * var(--quran-font-scale, 2) / 2), 100%) !important;
+      max-width:min(calc(600px * var(--quran-font-scale, 2) / 2), 100%) !important;
+    }
   </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
@@ -8005,10 +8017,11 @@ function renderAboutPage() {
                 finalTextLine.includes("surah-ending-line") ||
                 finalTextLine.includes("para-ending-line");
               if (isSurahOrParaEndingPage && Number(pageNumber) > 2) {
-                textLineIndexes.slice(-4).forEach(lineIndex => {
+                textLineIndexes.slice(-4).forEach((lineIndex, tailIndex) => {
+                  const linePosition = 4 - tailIndex;
                   renderedLines[lineIndex] = renderedLines[lineIndex].replace(
                     'class="mushaf-line ',
-                    'class="mushaf-line ending-section-tail-line '
+                    `class="mushaf-line ending-section-tail-line ending-section-tail-line-${linePosition} `
                   );
                 });
               }
