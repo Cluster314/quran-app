@@ -7764,10 +7764,14 @@ function renderAboutPage() {
         const indopakAyahEndMarker = wordVerseKey
           ? indopakAyahEndMarkerByVerse.get(wordVerseKey)
           : "";
-        // Match Verse Mode exactly: use the IndoPak dataset's own ayah-end
-        // character for this word ID before falling back to the verse lookup.
+        // Use the identical marker location that processVerseWords() uses:
+        // the IndoPak marker is stored immediately after the final Quran word.
+        const entryWordNumber = Number(entry && entry.word);
+        const sajdahMarkerEntry = entry && wordVerseKey && Number.isFinite(entryWordNumber)
+          ? indopakWordData[wordVerseKey + ":" + (entryWordNumber + (isAyahEndWord(entry.text) ? 0 : 1))]
+          : null;
         const displayedWordText = isSajdahMarker
-          ? ((entry && entry.text) || indopakAyahEndMarker || wordText)
+          ? ((sajdahMarkerEntry && sajdahMarkerEntry.text) || indopakAyahEndMarker || wordText)
           : (isIndopakMarker
             ? (entry && entry.text ? entry.text : wordText)
             : (selectedEntry && selectedEntry.text ? selectedEntry.text : wordText));
