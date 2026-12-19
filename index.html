@@ -2356,9 +2356,20 @@
       margin-right:auto !important;
       float:none !important;
     }
+    .arabic-aligned-page.arabic-aligned-opening-page {
+      justify-items: center !important;
+      align-items: start !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-tail-line-"] {
+      justify-self: center !important;
+      margin-inline: auto !important;
+    }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-tail-line-"] .mushaf-line-content {
+      display: flex !important;
       width:100% !important;
       max-width:100% !important;
+      justify-content: space-between !important;
+      margin-inline: auto !important;
     }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content > .mushaf-word {
       flex-shrink: 0 !important;
