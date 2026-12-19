@@ -2531,7 +2531,6 @@
     .sidebar-read-controls button { width:100%; }
     .mishkat-sidebar-chevron { margin-left:auto; transition:transform .2s; }
     body.sidebar-read-open .mishkat-sidebar-chevron { transform:rotate(180deg); }
-    body.sidebar-collapsed .sidebar-read-menu { display:none !important; }
     .mishkat-sidebar-icon { width:1.25rem; text-align:center; font-size:1rem; }
     .mishkat-sidebar-bottom { margin-top:auto; padding:.85rem; border:1px solid rgba(128,128,128,.16); border-radius:1rem; background:rgba(128,128,128,.045); }
     body.mishkat-layout > header { width:100%; }
@@ -2885,10 +2884,7 @@
 
   <header class="sticky top-0 z-40 theme-header border-b px-2 sm:px-6 py-2 flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-      <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
-        <span>📖</span>
-        <span class="truncate">Mishkat</span>
-      </a>
+
 
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
         <button type="button" onclick="shareMishkatRoute()" title="Share this Mishkat page" class="theme-card theme-text-muted text-xs font-bold border rounded-lg px-3 py-2 hover:border-[var(--accent)] transition">↗ Share</button>
@@ -9259,6 +9255,12 @@ function renderAboutPage() {
     }
 
     function toggleSidebarReadMenu() {
+      if (document.body.classList.contains("sidebar-collapsed")) {
+        document.body.classList.remove("sidebar-collapsed");
+        try { localStorage.setItem("mishkat_sidebar_collapsed", "false"); } catch (_) {}
+        const collapseButton = document.querySelector(".mishkat-sidebar-toggle");
+        if (collapseButton) { collapseButton.textContent = "‹"; collapseButton.setAttribute("aria-label", "Collapse sidebar"); collapseButton.title = "Collapse sidebar"; }
+      }
       const menu = document.getElementById("sidebarReadMenu");
       const open = menu?.classList.toggle("hidden") === false;
       document.body.classList.toggle("sidebar-read-open", open);
