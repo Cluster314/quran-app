@@ -7202,27 +7202,11 @@ function renderAboutPage() {
       if (chapterVerseKeyCache.has(chapterId)) return chapterVerseKeyCache.get(chapterId);
       if (chapterVerseKeyRequests.has(chapterId)) return chapterVerseKeyRequests.get(chapterId);
       const request = (async () => {
-        const cacheKey = "keys:" + chapterId;
-        try {
-          const cached = await quranCache.get("verses", cacheKey);
-          if (cached && cached.length) {
-            chapterVerseKeyCache.set(chapterId, cached);
-            return cached;
-          }
-        } catch (error) {}
-        let keys;
-        try {
-          const response = await fetch(API_BASE + "/verses/by_chapter/" + chapterId + "?fields=verse_key&per_page=300");
-          if (!response.ok) throw new Error("HTTP error! status: " + response.status);
-          const data = await response.json();
-          keys = (data.verses || []).map(verse => ({ verse_key: verse.verse_key }));
-        } catch (error) {
-          console.warn("Lightweight ayah list failed; using the full chapter response:", error);
-          const fullVerses = await fetchChapterVerses(chapterId);
-          keys = fullVerses.map(verse => ({ verse_key: verse.verse_key }));
-        }
+        const response = await fetch(API_BASE + "/verses/by_chapter/" + chapterId + "?fields=verse_key&per_page=300");
+        if (!response.ok) throw new Error("HTTP error! status: " + response.status);
+        const data = await response.json();
+        const keys = (data.verses || []).map(verse => ({ verse_key: verse.verse_key }));
         chapterVerseKeyCache.set(chapterId, keys);
-        try { await quranCache.set("verses", cacheKey, keys); } catch (error) {}
         return keys;
       })();
       chapterVerseKeyRequests.set(chapterId, request);
