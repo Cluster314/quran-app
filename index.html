@@ -4465,7 +4465,7 @@
 
     function changeQuranFontSize(value, userInitiated = false) {
       const displayLevel = Math.max(1, Math.min(10, Math.round(Number(value) || 1)));
-      const multiplier = displayLevel * 0.7;
+      const multiplier = 1 + ((displayLevel - 1) / 9);
       document.documentElement.style.setProperty("--font-size-scale", String(multiplier));
       document.documentElement.style.setProperty("--quran-font-scale", String(multiplier * 2));
       if (userInitiated) localStorage.setItem("quran_font_size_pending_local", "true");
@@ -4483,7 +4483,7 @@
       if (!Number.isFinite(stored)) return 1;
       if (stored > 10) {
         const legacyScale = 1 + (Math.min(250, Math.max(100, stored)) - 100) * 9 / 150;
-        return Math.max(1, Math.min(10, Math.round(legacyScale / 0.7)));
+        return Math.max(1, Math.min(10, Math.round(legacyScale)));
       }
       return Math.max(1, Math.min(10, Math.round(stored)));
     }
