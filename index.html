@@ -2307,9 +2307,14 @@
     /* Opening pages keep the normal Arabic font size, but their lines use
        their natural content width instead of stretching across the reading column. */
     .arabic-aligned-page.arabic-aligned-opening-page {
-      width: fit-content !important;
-      max-width: 100% !important;
+      /* Give percentage-width taper lines a definite, centered reference box. */
+      display: grid !important;
+      width: 100% !important;
+      max-width: 980px !important;
+      min-width: 0 !important;
       justify-self: center !important;
+      margin-inline: auto !important;
+      box-sizing: border-box !important;
     }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified,
