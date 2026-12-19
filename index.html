@@ -392,7 +392,16 @@
 
     /* The opening pages have a denser Mushaf layout, so keep their lines closer together. */
     .arabic-aligned-page.arabic-aligned-opening-page {
+      --arabic-opening-page-max-width: 900px;
+      width: min(var(--arabic-opening-page-max-width), 100%);
+      max-width: var(--arabic-opening-page-max-width);
       row-gap: calc(.55rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
+    }
+
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified {
+      width: 100% !important;
+      max-width: 100% !important;
     }
 
     .arabic-aligned-page .mushaf-line {
