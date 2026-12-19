@@ -488,6 +488,21 @@
       margin:0 !important;
     }
 
+    .arabic-aligned-page .mushaf-line.same-spacing-as-previous {
+      justify-content:flex-start !important;
+    }
+    .arabic-aligned-page .mushaf-line.same-spacing-as-previous .mushaf-line-content {
+      display:flex !important;
+      flex-wrap:nowrap !important;
+      justify-content:flex-start !important;
+      column-gap:var(--ending-word-gap, 0px) !important;
+      text-align:initial !important;
+      text-align-last:initial !important;
+    }
+    .arabic-aligned-page .mushaf-line.same-spacing-as-previous .mushaf-line-content > .mushaf-word {
+      margin-inline:0 !important;
+    }
+
     .arabic-aligned-page .sajdah-symbol {
       font-family: 'IndoPakQuran', serif !important;
       font-palette: normal;
@@ -7668,6 +7683,31 @@ function renderAboutPage() {
           margin = Math.max(0, margin - 0.01);
           line.style.setProperty("--arabic-word-margin", margin.toFixed(2) + "em");
         }
+      });
+
+      // Ending lines inherit the actual inter-word gap from the line immediately
+      // above, instead of distributing their fewer words across the whole width.
+      document.querySelectorAll(
+        ".arabic-aligned-page .mushaf-line.para-ending-line, " +
+        ".arabic-aligned-page .mushaf-line.surah-ending-line, " +
+        ".arabic-aligned-page .mushaf-line.last-reading-line"
+      ).forEach(line => {
+        const previousLine = line.previousElementSibling;
+        const previousWords = previousLine
+          ? [...previousLine.querySelectorAll(".mushaf-line-content > .mushaf-word")]
+          : [];
+        const content = line.querySelector(".mushaf-line-content");
+        if (!content || previousWords.length < 2) return;
+
+        const rects = previousWords.map(word => word.getBoundingClientRect())
+          .sort((a, b) => a.left - b.left);
+        const gaps = [];
+        for (let i = 1; i < rects.length; i++) {
+          gaps.push(Math.max(0, rects[i].left - rects[i - 1].right));
+        }
+        const gap = gaps.reduce((sum, value) => sum + value, 0) / gaps.length;
+        line.style.setProperty("--ending-word-gap", gap.toFixed(2) + "px");
+        line.classList.add("same-spacing-as-previous");
       });
     }
 
