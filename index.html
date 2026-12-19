@@ -6847,7 +6847,7 @@ function renderAboutPage() {
           const chronologicalSurah = getSurahByRevelationOrder(chronologicalIndex);
           if (chronologicalSurah) {
             setNavMode("surah");
-            document.getElementById("surahSelect").value = chronologicalSurah.id;
+            document.getElementById("surahStartSelect").value = chronologicalSurah.id;
             await renderSurah(chronologicalSurah.id, chronologicalIndex);
           } else {
             render404();
@@ -6907,26 +6907,25 @@ function renderAboutPage() {
             await renderCrossSurahRange(from,1,to,last.verses_count,`Surahs ${from}–${to}`);
           } else render404();
         } else if (hash.includes("-")) {
-          setNavMode('range');
-          const cleanHash = hash.startsWith('/') ? hash.slice(1) : hash;
-          const normalizedRange = cleanHash.replace(/^(\d+)\/(\d+)-(\d+)$/, "$1:$2-$3");
-          const [startPart, endPart] = normalizedRange.split("-");
-          const [fromS, fromA] = startPart.includes(":") ? startPart.split(":").map(Number) : startPart.split("/").map(Number);
-
-          let toS, toA;
-          if (endPart.includes(":")) {
-            [toS, toA] = endPart.split(":").map(Number);
-          } else {
-            toS = fromS;
-            toA = Number(endPart);
+          setNavMode("ayah");
+          const clean = hash.replace(/^\//, "");
+          const match = clean.match(/^(\d+):(\d+)-(?:((\d+):)?(\d+))$/);
+          if (!match) { render404(); }
+          else {
+            const fromS = Number(match[1]), fromA = Number(match[2]);
+            const toS = Number(match[4] || fromS), toA = Number(match[5]);
+            const startMeta = chaptersData.find(c => c.id === fromS);
+            const endMeta = chaptersData.find(c => c.id === toS);
+            if (!startMeta || !endMeta || toS < fromS || fromA < 1 || fromA > startMeta.verses_count || toA < 1 || toA > endMeta.verses_count || (fromS === toS && toA < fromA)) render404();
+            else {
+              document.getElementById("ayahStartSurah").value = fromS;
+              document.getElementById("ayahStartNumber").value = fromA;
+              document.getElementById("ayahEndSurah").value = toS;
+              document.getElementById("ayahEndNumber").value = toA;
+              setNavRangeMode("range");
+              await renderCrossSurahRange(fromS, fromA, toS, toA, `Surah ${fromS}:${fromA}–${toS === fromS ? toA : toS + ":" + toA}`);
+            }
           }
-
-          document.getElementById("startSurahSelect").value = fromS;
-          document.getElementById("startAyahInput").value = fromA;
-          document.getElementById("endSurahSelect").value = toS;
-          document.getElementById("endAyahInput").value = toA;
-
-          await renderCrossSurahRange(fromS, fromA, toS, toA);
         } else {
           const colonAyah = hash.match(/^\/?(\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/);
           if (colonAyah) {
@@ -6956,7 +6955,7 @@ function renderAboutPage() {
               await renderCrossSurahRange(id, ayahNum, id, ayahNum, `Surah ${id}:${ayahNum}`);
             } else {
               setNavMode('surah');
-              document.getElementById("surahSelect").value = id;
+              document.getElementById("surahStartSelect").value = id;
               await renderSurah(id);
             }
           } else { renderHome(); }
