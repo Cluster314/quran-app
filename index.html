@@ -478,12 +478,29 @@
 
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line {
       width:100% !important;
-      max-width:600px !important;
-      justify-self:center !important;
-      margin:0 auto !important;
+      max-width:100% !important;
+      min-width:0 !important;
+      justify-self:stretch !important;
+      margin:0 !important;
+      padding:0 !important;
       justify-content:space-between !important;
       text-align:justify !important;
       text-align-last:justify !important;
+      font-size:clamp(.58rem, 1.35vw, 1rem) !important;
+      letter-spacing:-.035em !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
+      width:100% !important;
+      max-width:100% !important;
+      min-width:0 !important;
+      gap:0 !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content > .mushaf-word {
+      margin-inline:0 !important;
+      padding-inline:0 !important;
+      flex-shrink:1 !important;
+      transform:scaleX(.88);
+      transform-origin:center;
     }
 
     /* Surah/Para ending lines must use the exact same full reading width as
@@ -2268,7 +2285,7 @@
       width: min(980px, 100%) !important;
       max-width: 980px !important;
       margin-inline: auto !important;
-      padding-inline: 18px;
+      padding-inline: 8px !important;
       box-sizing: border-box;
     }
     .arabic-aligned-page .mushaf-line {
