@@ -2670,9 +2670,29 @@
       width:min(calc(600px * var(--quran-font-scale, 2) / 2), 100%) !important;
       max-width:min(calc(600px * var(--quran-font-scale, 2) / 2), 100%) !important;
     }
-  </style>
+  
+    @media (max-width: 700px) {
+      #mishkat-small-screen-notice {
+        position:fixed; inset:0; z-index:2147483000; display:flex; align-items:center; justify-content:center;
+        padding:2rem 1.5rem; background:var(--bg-primary,#0b1110); color:var(--text-primary,#f5f5f5);
+        text-align:center;
+      }
+      #mishkat-small-screen-notice .notice-content { width:min(100%,26rem); }
+      #mishkat-small-screen-notice .notice-mark { font-size:2.8rem; line-height:1; margin-bottom:1.5rem; }
+      #mishkat-small-screen-notice h1 { font-size:1.65rem; line-height:1.25; font-weight:800; margin:0 0 .8rem; }
+      #mishkat-small-screen-notice p { color:var(--text-secondary,#a1a1aa); font-size:1rem; line-height:1.65; margin:0; }
+    }
+</style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
+  <div id="mishkat-small-screen-notice" role="status" aria-live="polite">
+    <div class="notice-content">
+      <div class="notice-mark" aria-hidden="true">📖</div>
+      <h1>Mishkat isn't available on small screens yet.</h1>
+      <p>Please open Mishkat on a larger screen. We're working on making the experience better for smaller devices.</p>
+    </div>
+  </div>
+
 
 
   <div id="accountPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAccountPopup()">
