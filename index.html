@@ -390,18 +390,30 @@
       overflow: hidden;
     }
 
-    /* The opening pages have a denser Mushaf layout, so keep their lines closer together. */
+    /* Opening pages use the full available page width; every line is compressed
+       into that width instead of being constrained by a separate max-width. */
     .arabic-aligned-page.arabic-aligned-opening-page {
-      --arabic-opening-page-max-width: 900px;
-      width: min(var(--arabic-opening-page-max-width), 100%);
-      max-width: var(--arabic-opening-page-max-width);
+      width: 100% !important;
+      max-width: none !important;
       row-gap: calc(.55rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
     }
 
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified {
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.para-ending-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.surah-ending-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.last-reading-line {
       width: 100% !important;
       max-width: 100% !important;
+      min-width: 0 !important;
+      justify-self: stretch !important;
+      margin-inline: 0 !important;
+    }
+
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
     }
 
     .arabic-aligned-page .mushaf-line {
