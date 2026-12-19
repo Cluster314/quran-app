@@ -2371,6 +2371,12 @@
       justify-content: space-between !important;
       margin-inline: auto !important;
     }
+    /* The two narrow end lines need a tiny optical correction to sit centered. */
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-1 {
+      position: relative !important;
+      left: 1.5% !important;
+    }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content > .mushaf-word {
       flex-shrink: 0 !important;
       transform: none !important;
