@@ -7764,8 +7764,10 @@ function renderAboutPage() {
         const indopakAyahEndMarker = wordVerseKey
           ? indopakAyahEndMarkerByVerse.get(wordVerseKey)
           : "";
+        // Match Verse Mode exactly: use the IndoPak dataset's own ayah-end
+        // character for this word ID before falling back to the verse lookup.
         const displayedWordText = isSajdahMarker
-          ? (indopakAyahEndMarker || (entry && entry.text) || wordText)
+          ? ((entry && entry.text) || indopakAyahEndMarker || wordText)
           : (isIndopakMarker
             ? (entry && entry.text ? entry.text : wordText)
             : (selectedEntry && selectedEntry.text ? selectedEntry.text : wordText));
