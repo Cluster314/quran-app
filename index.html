@@ -2342,12 +2342,12 @@
 
     /* Shape the final six text lines on opening pages into a gentle,
        centered taper rather than giving every line the same width. */
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6 { width:78% !important; max-width:78% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-5 { width:88% !important; max-width:88% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-4 { width:96% !important; max-width:96% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-3 { width:100% !important; max-width:100% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-2 { width:90% !important; max-width:90% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-1 { width:82% !important; max-width:82% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6 { width:65% !important; max-width:65% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-5 { width:75% !important; max-width:75% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-4 { width:85% !important; max-width:85% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-3 { width:85% !important; max-width:85% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-2 { width:75% !important; max-width:75% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-1 { width:65% !important; max-width:65% !important; }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-tail-line-"] {
       display:flex !important;
       justify-self:center !important;
@@ -7879,16 +7879,26 @@ function renderAboutPage() {
                 if (allLines[index + 1]?.includes("juz-start-line")) {
                   positioned = positioned.replace('class="mushaf-line ', 'class="mushaf-line para-ending-line ');
                 }
-                if (Number(pageNumber) <= 2 && positioned.includes('class="mushaf-line ')) {
-                  const textLinesAfter = allLines.slice(index + 1).filter(item => item.includes('class="mushaf-line ')).length;
-                  if (textLinesAfter < 6) {
-                    positioned = positioned.replace('class="mushaf-line ', `class="mushaf-line opening-tail-line-${textLinesAfter + 1} `);
-                  }
-                }
-                return centerFinalLine && pageNumber === pages[pages.length - 1] && index === allLines.length - 1
-                  ? positioned.replace('class="mushaf-line ', 'class="mushaf-line last-reading-line ')
-                  : positioned;
+                return positioned;
               });
+              const textLineIndexes = renderedLines
+                .map((html, index) => html.includes('class="mushaf-line ') ? index : -1)
+                .filter(index => index >= 0);
+              if (Number(pageNumber) <= 2) {
+                const tailStart = Math.max(0, textLineIndexes.length - 6);
+                textLineIndexes.slice(tailStart).forEach((lineIndex, tailIndex) => {
+                  const html = renderedLines[lineIndex];
+                  renderedLines[lineIndex] = html.replace(
+                    'class="mushaf-line ',
+                    `class="mushaf-line opening-tail-line-${6 - tailIndex} `
+                  );
+                });
+              }
+              renderedLines = renderedLines.map((positioned, index) =>
+                centerFinalLine && pageNumber === pages[pages.length - 1] && index === renderedLines.length - 1
+                  ? positioned.replace('class="mushaf-line ', 'class="mushaf-line last-reading-line ')
+                  : positioned
+              );
               if (!renderedLines.length) return "";
               return `
                 <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
