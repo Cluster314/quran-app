@@ -8209,7 +8209,7 @@ function renderAboutPage() {
       });
       const isPartialLine = compactWords && visibleWordCount < data.length;
       const alignmentClass = [
-        alignment === "justify" || (compactWords && isPartialLine) ? "mushaf-justified" : "",
+        alignment === "justify" && !isPartialLine && !endsSurah ? "mushaf-justified" : "",
         endsSurah ? "surah-ending-line" : "",
         startsJuz ? "juz-start-line" : ""
       ].filter(Boolean).join(" ");
