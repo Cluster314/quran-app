@@ -7764,14 +7764,12 @@ function renderAboutPage() {
         const indopakAyahEndMarker = wordVerseKey
           ? indopakAyahEndMarkerByVerse.get(wordVerseKey)
           : "";
-        // Use the identical marker location that processVerseWords() uses:
-        // the IndoPak marker is stored immediately after the final Quran word.
-        const entryWordNumber = Number(entry && entry.word);
-        const sajdahMarkerEntry = entry && wordVerseKey && Number.isFinite(entryWordNumber)
-          ? indopakWordData[wordVerseKey + ":" + (entryWordNumber + (isAyahEndWord(entry.text) ? 0 : 1))]
-          : null;
+        // Sajdah layout glyphs are placeholders. Replace them with the exact
+        // IndoPak marker text stored in indopak-nastaleeq.json for this ayah.
+        // The dataset's marker record is keyed by its own word position, so do
+        // not calculate a position from the layout entry's word number.
         const displayedWordText = isSajdahMarker
-          ? ((sajdahMarkerEntry && sajdahMarkerEntry.text) || indopakAyahEndMarker || wordText)
+          ? (indopakAyahEndMarker || wordText)
           : (isIndopakMarker
             ? (entry && entry.text ? entry.text : wordText)
             : (selectedEntry && selectedEntry.text ? selectedEntry.text : wordText));
