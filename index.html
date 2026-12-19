@@ -506,8 +506,8 @@
     .arabic-aligned-page .mushaf-line.para-ending-line,
     .arabic-aligned-page .mushaf-line.surah-ending-line,
     .arabic-aligned-page .mushaf-line.last-reading-line {
-      width:min(calc(1100px * var(--quran-font-scale, 1) / 2), 100%) !important;
-      max-width:min(calc(1100px * var(--quran-font-scale, 1) / 2), 100%) !important;
+      width:min(calc(750px * var(--quran-font-scale, 1) / 2), 100%) !important;
+      max-width:min(calc(750px * var(--quran-font-scale, 1) / 2), 100%) !important;
       justify-self:center !important;
       margin:0 auto !important;
       justify-content:space-between !important;
@@ -1427,7 +1427,7 @@
     .active-tab-btn { border-color: var(--accent) !important; background-color: var(--accent); color: var(--accent-contrast) !important; }
 
     /* Two-page Mushaf spread */
-    .mushaf-book { width:100%; max-width:1100px; margin:0 auto; }
+    .mushaf-book { width:100%; max-width:750px; margin:0 auto; }
     .mushaf-book-stage {
       position:relative; display:flex; align-items:center; justify-content:center;
       min-height:0; padding:18px 54px; perspective:2200px; touch-action:pan-y;
@@ -2161,7 +2161,7 @@
 
   .qul-thanks-art{
     display:flex;align-items:center;justify-content:center;
-    perspective:1100px;
+    perspective:750px;
     background:
       radial-gradient(ellipse at 50% 50%,rgba(0,230,168,.13),transparent 55%),
       linear-gradient(145deg,#0b211a,#04110d 72%);
@@ -2555,8 +2555,8 @@
        Re-measure word spacing whenever the slider changes so enlarged words do
        not spill outside their line or get clipped by the page. */
     .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line:not(.para-ending-line):not(.surah-ending-line):not(.last-reading-line) {
-      width: min(calc(1100px * var(--quran-font-scale, 2) / 2), 100%) !important;
-      max-width: min(calc(1100px * var(--quran-font-scale, 2) / 2), 100%) !important;
+      width: min(calc(750px * var(--quran-font-scale, 2) / 2), 100%) !important;
+      max-width: min(calc(750px * var(--quran-font-scale, 2) / 2), 100%) !important;
       box-sizing: border-box !important;
     }
 
