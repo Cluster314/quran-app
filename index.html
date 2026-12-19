@@ -488,20 +488,6 @@
       margin:0 !important;
     }
 
-    .arabic-aligned-page .mushaf-line.same-spacing-as-previous {
-      justify-content:flex-start !important;
-    }
-    .arabic-aligned-page .mushaf-line.same-spacing-as-previous .mushaf-line-content {
-      display:flex !important;
-      flex-wrap:nowrap !important;
-      justify-content:flex-start !important;
-      column-gap:var(--ending-word-gap, 0px) !important;
-      text-align:initial !important;
-      text-align-last:initial !important;
-    }
-    .arabic-aligned-page .mushaf-line.same-spacing-as-previous .mushaf-line-content > .mushaf-word {
-      margin-inline:0 !important;
-    }
 
     .arabic-aligned-flow .mushaf-word,
     .arabic-aligned-flow .mushaf-word:hover {
@@ -510,16 +496,6 @@
       transform:none !important;
       scale:none !important;
       zoom:1 !important;
-    }
-    .arabic-aligned-page .mushaf-line.same-spacing-as-previous {
-      max-width:min(calc(720px * var(--quran-font-scale, 1) / 2), 100%) !important;
-      overflow:hidden !important;
-    }
-    .arabic-aligned-page .mushaf-line.same-spacing-as-previous .mushaf-line-content {
-      min-width:0 !important;
-      max-width:100% !important;
-      overflow:hidden !important;
-      box-sizing:border-box !important;
     }
 
     .arabic-aligned-page .sajdah-symbol {
@@ -7704,36 +7680,7 @@ function renderAboutPage() {
         }
       });
 
-      // Ending lines inherit the actual inter-word gap from the line immediately
-      // above, instead of distributing their fewer words across the whole width.
-      document.querySelectorAll(
-        ".arabic-aligned-page .mushaf-line.para-ending-line, " +
-        ".arabic-aligned-page .mushaf-line.surah-ending-line, " +
-        ".arabic-aligned-page .mushaf-line.last-reading-line"
-      ).forEach(line => {
-        const previousLine = line.previousElementSibling;
-        const previousWords = previousLine
-          ? [...previousLine.querySelectorAll(".mushaf-line-content > .mushaf-word")]
-          : [];
-        const content = line.querySelector(".mushaf-line-content");
-        if (!content || previousWords.length < 2) return;
 
-        const rects = previousWords.map(word => word.getBoundingClientRect())
-          .sort((a, b) => a.left - b.left);
-        const gaps = [];
-        for (let i = 1; i < rects.length; i++) {
-          gaps.push(Math.max(0, rects[i].left - rects[i - 1].right));
-        }
-        const previousGap = gaps.reduce((sum, value) => sum + value, 0) / gaps.length;
-        const endingWords = [...content.querySelectorAll(":scope > .mushaf-word")];
-        const endingWordWidth = endingWords.reduce((sum, word) => sum + word.getBoundingClientRect().width, 0);
-        const availableWidth = Math.max(0, line.clientWidth - endingWordWidth);
-        const fittingGap = endingWords.length > 1
-          ? Math.min(previousGap, availableWidth / (endingWords.length - 1))
-          : 0;
-        line.style.setProperty("--ending-word-gap", fittingGap.toFixed(2) + "px");
-        line.classList.add("same-spacing-as-previous");
-      });
     }
 
     function getMushafAlignment(alignment) {
