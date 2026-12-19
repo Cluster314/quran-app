@@ -418,89 +418,64 @@
       flex: 0 0 auto;
     }
 
-    /* The Arabic words live inside this wrapper, so distribute the words
-       themselves across the full reading width (not just the wrapper). */
-    .arabic-aligned-page .arabic-line-measure {
-      position:absolute;
-      visibility:hidden;
-      pointer-events:none;
+    .arabic-aligned-page .mushaf-line {
       display:flex;
-      flex-wrap:nowrap;
-      gap:0;
-      width:max-content;
-      max-width:none;
-      white-space:nowrap;
+      align-items:baseline;
+      justify-content:space-between;
       direction:rtl;
-      inset-inline-start:0;
-      top:0;
-    }
-    .arabic-aligned-page .arabic-line-measure .mushaf-word {
-      flex:0 0 auto;
-      margin:0 !important;
-      padding:0 !important;
+      width:100%;
+      max-width:600px;
+      min-width:0;
+      box-sizing:border-box;
+      padding:0;
+      margin:0 auto;
+      color:var(--text-arabic);
+      font-size:clamp(1.1rem, 2.7vw, 1.9rem);
+      line-height:1.3;
+      white-space:nowrap !important;
+      overflow-wrap:normal;
+      word-break:normal;
     }
 
     .arabic-aligned-page .mushaf-line-content {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      direction: rtl;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between !important;
+      direction:rtl;
+      width:100%;
+      max-width:100%;
+      min-width:0;
+      box-sizing:border-box;
     }
 
-    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
-      width: 100%;
-      max-width: 100%;
-      justify-content: center;
-      margin-inline: 0;
+    .arabic-aligned-page .mushaf-line-content > .mushaf-word {
+      display:inline-block;
+      flex:0 0 auto;
+      padding-inline:0;
+      margin-inline:var(--arabic-word-margin, .10em);
     }
 
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
-      width: fit-content;
-      max-width: 100%;
-      justify-content: center;
-      margin-inline: auto;
-    }
-
-    /* Do not stretch the final line of a Surah to the full reading width. */
-    .arabic-aligned-page .mushaf-line.surah-ending-line {
-      width: min(600px, 100%) !important;
-      max-width: 600px;
-      justify-self: center !important;
-      margin: 0 auto !important;
-      justify-content: center !important;
-      text-align: center !important;
-      text-align-last: center !important;
-    }
-
-    .arabic-aligned-page .mushaf-line.mushaf-justified {
-      text-align: justify !important;
-      text-align-last: justify !important;
-      justify-content: space-between !important;
-    }
-
-    .arabic-aligned-page .mushaf-line.mushaf-justified .mushaf-line-content {
-      justify-content: space-between !important;
-      text-align: justify !important;
-      text-align-last: justify !important;
-    }
-
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
     .arabic-aligned-page .mushaf-line.para-ending-line,
     .arabic-aligned-page .mushaf-line.surah-ending-line,
     .arabic-aligned-page .mushaf-line.last-reading-line {
-      width: min(600px, 100%) !important;
-      max-width: 600px !important;
-      justify-self: center !important;
-      margin: 0 auto !important;
-      text-align: justify !important;
-      text-align-last: justify !important;
-      justify-content: space-between !important;
+      width:100% !important;
+      max-width:600px !important;
+      justify-self:center !important;
+      margin:0 auto !important;
+      justify-content:space-between !important;
+      text-align:justify !important;
+      text-align-last:justify !important;
     }
 
-    /* Ending and partial lines inherit the same word distribution as every other line. */
+    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.para-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.last-reading-line .mushaf-line-content {
+      width:100% !important;
+      max-width:100% !important;
+      justify-content:space-between !important;
+      margin:0 !important;
+    }
 
     .arabic-aligned-page .sajdah-symbol {
       font-family: 'IndoPakQuran', serif !important;
@@ -7840,9 +7815,7 @@ function renderAboutPage() {
         endsSurah ? "surah-ending-line" : "",
         startsJuz ? "juz-start-line" : ""
       ].filter(Boolean).join(" ");
-      const needsMeasuredSpacing = isPartialLine || endsSurah;
-      const measureWords = compactWords && needsMeasuredSpacing ? `<span class="arabic-line-measure" aria-hidden="true">${allLineWords.join("")}</span>` : "";
-      return `<div class="mushaf-line ${alignmentClass}" data-full-word-count="${data.length}" data-partial-line="${needsMeasuredSpacing ? "true" : "false"}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}${measureWords}</span></div>`;
+      return `<div class="mushaf-line ${alignmentClass}" data-full-word-count="${data.length}" data-partial-line="${isPartialLine ? "true" : "false"}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}</span></div>`;
     }
 
     function fitMushafPageLines() {
