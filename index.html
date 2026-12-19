@@ -2342,6 +2342,16 @@
 
     /* Shape the final six text lines on opening pages into a gentle,
        centered taper rather than giving every line the same width. */
+
+    :root[data-quran-font-size="8"] .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6,
+    :root[data-quran-font-size="8"] .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-1 { width:80% !important; max-width:80% !important; }
+    :root[data-quran-font-size="8"] .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-5,
+    :root[data-quran-font-size="8"] .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-2 { width:85% !important; max-width:85% !important; }
+    :root[data-quran-font-size="8"] .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-4,
+    :root[data-quran-font-size="8"] .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-3 { width:90% !important; max-width:90% !important; }
+    :root[data-quran-font-size="9"] .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-tail-line-"] { width:95% !important; max-width:95% !important; }
+    :root[data-quran-font-size="10"] .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-tail-line-"] { width:100% !important; max-width:100% !important; }
+
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6 { width:60% !important; max-width:60% !important; }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-5 { width:70% !important; max-width:70% !important; }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-4 { width:80% !important; max-width:80% !important; }
@@ -4465,6 +4475,7 @@
 
     function changeQuranFontSize(value, userInitiated = false) {
       const displayLevel = Math.max(1, Math.min(10, Math.round(Number(value) || 1)));
+      document.documentElement.dataset.quranFontSize = String(displayLevel);
       const multiplier = 1 + ((displayLevel - 1) / 9);
       document.documentElement.style.setProperty("--font-size-scale", String(multiplier));
       document.documentElement.style.setProperty("--quran-font-scale", String(multiplier * 2));
