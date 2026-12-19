@@ -2543,6 +2543,15 @@
       body.mishkat-layout > header { position:sticky; top:0; }
       body.mishkat-layout > #app { margin-left:auto; margin-right:auto; }
     }
+
+    /* Keep ordinary Arabic reading lines proportional to the selected font size.
+       Re-measure word spacing whenever the slider changes so enlarged words do
+       not spill outside their line or get clipped by the page. */
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line:not(.para-ending-line):not(.surah-ending-line):not(.last-reading-line) {
+      width: min(calc(600px * var(--quran-font-scale, 2) / 2), 100%) !important;
+      max-width: min(calc(600px * var(--quran-font-scale, 2) / 2), 100%) !important;
+      box-sizing: border-box !important;
+    }
   </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
@@ -4485,6 +4494,12 @@
       const label = document.getElementById("quranFontSizeValue");
       if (slider && Number(slider.value) !== displayLevel) slider.value = String(displayLevel);
       if (label) label.textContent = String(displayLevel);
+      requestAnimationFrame(() => {
+        document.querySelectorAll(".arabic-aligned-page").forEach(page => {
+          page.querySelectorAll(".mushaf-line").forEach(line => line.style.removeProperty("--arabic-word-margin"));
+          if (typeof fitArabicAlignedWordPadding === "function") fitArabicAlignedWordPadding(page);
+        });
+      });
     }
 
     function getQuranFontSizeLevel() {
