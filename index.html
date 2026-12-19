@@ -7638,9 +7638,19 @@ function renderAboutPage() {
               const lineEntries = Object.entries(page.lines)
                 .sort((a, b) => Number(a[0]) - Number(b[0]));
               // Compact the surviving lines so filtered-out verses do not leave huge gaps.
-              const renderedLines = lineEntries.map(([lineNumber, line]) =>
-                renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true)
-              ).filter(Boolean).map((html, index, allLines) => {
+              const renderedLines = lineEntries.map(([lineNumber, line], lineIndex) => {
+                const lineType = String(line.type || "").toLowerCase();
+                if (lineType.includes("basmal") || lineType.includes("bismillah")) {
+                  const nextAyahLine = lineEntries.slice(lineIndex + 1).find(([, candidate]) =>
+                    String(candidate.type || "").toLowerCase() === "ayah"
+                  );
+                  const nextFirstWordId = nextAyahLine ? Number(nextAyahLine[1].first_word_id) : NaN;
+                  const nextEntry = Number.isFinite(nextFirstWordId) ? indopakWordById.get(nextFirstWordId) : null;
+                  const nextVerseKey = getMushafVerseKey(nextEntry);
+                  if (!nextVerseKey || !allowedVerseKeys.has(nextVerseKey) || !nextVerseKey.endsWith(":1")) return "";
+                }
+                return renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true);
+              }).filter(Boolean).map((html, index, allLines) => {
                 let positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
                 if (allLines[index + 1]?.includes("juz-start-line")) {
                   positioned = positioned.replace('class="mushaf-line ', 'class="mushaf-line para-ending-line ');
