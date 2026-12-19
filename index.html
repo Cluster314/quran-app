@@ -2287,6 +2287,40 @@
       padding-inline: 8px !important;
       box-sizing: border-box;
     }
+    /* Opening pages keep the normal Arabic font size, but their lines use
+       their natural content width instead of stretching across the reading column. */
+    .arabic-aligned-page.arabic-aligned-opening-page {
+      width: fit-content !important;
+      max-width: 100% !important;
+      justify-self: center !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.para-ending-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.surah-ending-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.last-reading-line {
+      width: fit-content !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      justify-self: center !important;
+      margin-inline: auto !important;
+      justify-content: center !important;
+      text-align: center !important;
+      text-align-last: center !important;
+      font-size: clamp(1.1rem, 2.7vw, 1.9rem) !important;
+      letter-spacing: normal !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
+      width: fit-content !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      justify-content: center !important;
+      gap: 0 !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content > .mushaf-word {
+      flex-shrink: 0 !important;
+      transform: none !important;
+    }
     .arabic-aligned-page .mushaf-line {
       width: min(calc(720px * var(--quran-font-scale, 1) / 2), 100%);
       max-width: min(calc(720px * var(--quran-font-scale, 1) / 2), 100%);
