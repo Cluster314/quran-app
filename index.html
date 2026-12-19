@@ -2532,6 +2532,9 @@
     #scrollProgressBar{height:100%;width:0%;background:var(--accent);transition:width .08s linear}
     #readingModeCorner{position:fixed;top:12px;right:14px;z-index:12040}
     #readingModeCorner select{max-width:min(44vw,190px);padding:.48rem .7rem;border:1px solid var(--border-color);border-radius:.7rem;background:var(--bg-card);color:var(--text-primary);font-size:.75rem;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.12)}
+    #quranReadingRange{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:12039;max-width:min(54vw,520px);padding:.48rem .9rem;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-card);color:var(--text-primary);font-size:.76rem;font-weight:750;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 14px rgba(0,0,0,.1);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+    #quranReadingRange.hidden{display:none !important}
+    @media(max-width:600px){#quranReadingRange{top:54px;max-width:calc(100vw - 24px);font-size:.7rem;padding:.4rem .75rem}}
     #mobileSidebarEdge{display:none}
     #mishkatSidebar {
       position:fixed; inset:0 auto 0 0; z-index:45; width:252px; transition:width .22s ease,padding .22s ease;
@@ -2931,6 +2934,7 @@
       <option value="verse">Verse</option><option value="reading-arabic">Arabic</option><option value="reading-translation">Translation</option>
     </select>
   </div>
+  <div id="quranReadingRange" class="hidden" aria-live="polite"></div>
   <div id="mobileSidebarEdge" aria-hidden="true"></div>
   <aside id="mishkatSidebar" aria-label="Main navigation">
     <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/');return false;" class="mishkat-sidebar-brand">
@@ -5207,6 +5211,32 @@
     let restoringExactScroll = false;
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
+    function updateQuranReadingRange() {
+      const element = document.getElementById("quranReadingRange");
+      if (!element) return;
+      const current = getCurrentRoute();
+      const path = current.split("?")[0].replace(/\/$/, "") || "/";
+      const chapterName = id => chaptersData.find(chapter => Number(chapter.id) === Number(id))?.name_simple || ("Surah " + id);
+      let label = "";
+      let match;
+      if ((match = path.match(/^\/(\d+)(?:-(\d+))?$/))) {
+        const first = Number(match[1]), last = Number(match[2] || match[1]);
+        label = first === last ? chapterName(first) : chapterName(first) + " – " + chapterName(last);
+      } else if ((match = path.match(/^\/juz\/(\d+)(?:-(\d+))?$/))) {
+        label = match[1] === (match[2] || match[1]) ? "Juz " + match[1] : "Juz " + match[1] + "–" + match[2];
+      } else if ((match = path.match(/^\/page\/(\d+)(?:-(\d+))?$/))) {
+        label = match[1] === (match[2] || match[1]) ? "Page " + match[1] : "Pages " + match[1] + "–" + match[2];
+      } else if ((match = path.match(/^\/(\d+):(\d+)(?:-(?:(\d+):(\d+)|(\d+)))?$/))) {
+        const startSurah = Number(match[1]), startAyah = Number(match[2]);
+        const endSurah = Number(match[3] || startSurah), endAyah = Number(match[4] || match[5] || startAyah);
+        const start = chapterName(startSurah) + " " + startSurah + ":" + startAyah;
+        const end = chapterName(endSurah) + " " + endSurah + ":" + endAyah;
+        label = startSurah === endSurah && startAyah === endAyah ? start : start + " – " + end;
+      }
+      element.textContent = label;
+      element.classList.toggle("hidden", !label);
+    }
+
     function isArabicQuranReadingRoute() {
       const current = getCurrentRoute();
       const [path, query] = current.split("?");
@@ -6825,6 +6855,7 @@ function renderAboutPage() {
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
+        updateQuranReadingRange();
         if (hash === "/themes" || hash === "/themes/") {
           if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
           if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
