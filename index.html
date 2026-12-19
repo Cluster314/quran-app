@@ -4376,6 +4376,7 @@
         if (requestId !== ayahActionRequestId) return;
         const verse = chapterVerses.find(item => item.verse_key === verseKey);
         if (!verse) throw new Error("Ayah could not be loaded.");
+        await loadWordData();
         const processed = processVerseWords(verse.words, ayahNum, verseKey);
         const translationValue = translations && translations[ayahNum] ? translations[ayahNum] : "";
         const translatedText = getTranslationText(translationValue) || "Translation unavailable.";
@@ -5789,21 +5790,16 @@
         });
       }
 
-      // Ayah-end symbols come from the IndoPak dataset, even when another
-      // script is selected. The QPC/Tajweed word maps do not contain these
-      // separate marker glyphs, which otherwise appear as missing boxes.
-      if (indopakWordData && lastWordNumber > 0) {
-        const markerLocation = `${surahId}:${ayahNum}:${lastWordNumber + 1}`;
-        const marker = indopakWordData[markerLocation];
-        if (marker && typeof marker.text === "string" && marker.text) {
-          normalWords.push({
-            text: marker.text,
-            translation: `(${ayahNum})`,
-            wordId: marker.id,
-            isWaqf: false,
-            isAyahEnd: true
-          });
-        }
+      // Use the verse-keyed IndoPak marker map so the action card always
+      // gets the exact ayah-end glyph, independent of word-position offsets.
+      const ayahEndMarker = indopakAyahEndMarkerByVerse.get(verseKey);
+      if (ayahEndMarker) {
+        normalWords.push({
+          text: ayahEndMarker,
+          translation: "(" + ayahNum + ")",
+          isWaqf: false,
+          isAyahEnd: true
+        });
       }
 
       const renderedWordsHtml = normalWords.map(item => {
