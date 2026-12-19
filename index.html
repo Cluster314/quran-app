@@ -2263,13 +2263,23 @@
       max-width: 100%;
       margin-inline: auto;
     }
-    .arabic-aligned-page .mushaf-line { font-size: calc(clamp(1.1rem, 2.7vw, 1.9rem) * var(--quran-font-scale, 1)) !important; }
+    .arabic-aligned-page .mushaf-line { font-size: calc(clamp(1.1rem, 2.7vw, 1.9rem) * var(--quran-font-scale, 1) * 0.5) !important; }
+    /* The opening pages need the normal reading font size, unlike the
+       deliberately half-scaled default used by the other aligned pages. */
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-word {
+      font-size: calc(clamp(1.1rem, 2.7vw, 1.9rem) * var(--quran-font-scale, 1)) !important;
+    }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line .mushaf-word {
     }
 
     @media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
       .arabic-aligned-page .mushaf-line {
+        font-size: calc(clamp(1.1rem, 4.5vmin, 1.7rem) * var(--quran-font-scale, 1) * 0.5) !important;
+      }
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-word {
         font-size: calc(clamp(1.1rem, 4.5vmin, 1.7rem) * var(--quran-font-scale, 1)) !important;
       }
     }
