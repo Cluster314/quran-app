@@ -2520,6 +2520,14 @@
       background:var(--bg-card); border-right:1px solid var(--border-color,rgba(128,128,128,.2));
       box-shadow:8px 0 32px rgba(0,0,0,.035);
     }
+    .mishkat-nav-tab{padding:.45rem .2rem;border:1px solid var(--border-color);border-radius:.55rem;font-size:.72rem;font-weight:700;color:var(--text-muted)}
+    .mishkat-nav-tab.active-tab-btn{color:var(--accent);border-color:var(--accent);background:rgba(0,230,168,.09)}
+    .mishkat-nav-mode{flex:1;padding:.4rem;border-radius:.45rem;font-size:.72rem;font-weight:700;color:var(--text-muted)}
+    .mishkat-nav-mode.active{background:var(--accent);color:var(--accent-contrast)}
+    .mishkat-nav-control{display:flex;flex-direction:column;gap:.45rem}
+    .mishkat-nav-input{width:100%;min-width:0;padding:.55rem .65rem;border:1px solid var(--border-color);border-radius:.55rem;background:var(--bg-inner);color:var(--text-primary);font-size:.76rem}
+    .mishkat-sidebar-utility{flex:1;text-align:center;padding:.5rem .35rem;border:1px solid var(--border-color);border-radius:.55rem;font-size:.68rem;font-weight:700;color:var(--text-muted)}
+    body.mishkat-layout #mishkatSidebar{gap:.8rem}
     .mishkat-sidebar-brand { display:flex; align-items:center; gap:.7rem; padding:.25rem .45rem .9rem; border-bottom:1px solid rgba(128,128,128,.16); }
     .mishkat-sidebar-brand-mark { width:2.5rem; height:2.5rem; display:grid; place-items:center; border-radius:.9rem; color:var(--accent); background:rgba(0,230,168,.1); font-size:1.35rem; }
     .mishkat-sidebar-label { padding:0 .65rem; margin-bottom:.45rem; color:var(--text-muted); font-size:.64rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
@@ -2532,22 +2540,22 @@
     .mishkat-sidebar-link.primary { color:var(--accent); background:rgba(0,230,168,.09); border-color:rgba(0,230,168,.2); }
     .mishkat-sidebar-icon { width:1.25rem; text-align:center; font-size:1rem; }
     .mishkat-sidebar-bottom { margin-top:auto; padding:.85rem; border:1px solid rgba(128,128,128,.16); border-radius:1rem; background:rgba(128,128,128,.045); }
-    body.mishkat-layout > header { width:100%; }
+    body.mishkat-layout > header { display:none !important; }
     body.mishkat-layout > #app { width:100%; max-width: min(100%, 1480px); padding-left:clamp(1rem,2.4vw,2.5rem); padding-right:clamp(1rem,2.4vw,2.5rem); }
     body.mishkat-layout > #mishkatFooter { width:100%; }
-    body.mishkat-layout > header { padding-left:clamp(1rem,2.4vw,2.5rem); padding-right:clamp(1rem,2.4vw,2.5rem); }
-    body.mishkat-layout > header { backdrop-filter:blur(18px); }
+    
+    
     #app > .theme-card.border.rounded-2xl:first-child { box-shadow:0 12px 36px rgba(0,0,0,.045); }
     #app .theme-card.border.rounded-xl, #app .theme-card.border.rounded-2xl { transition:border-color .18s,box-shadow .18s,transform .18s; }
     #app a.theme-card.border.rounded-xl:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.055); }
     @media (max-width: 900px) {
       body.mishkat-layout { padding-left:0; }
-      #mishkatSidebar { display:none; }
+      #mishkatSidebar { position:relative; inset:auto; width:100%; max-height:55vh; padding:1rem; border-right:0; border-bottom:1px solid var(--border-color); }
       body.mishkat-layout > #app { padding-left:.75rem; padding-right:.75rem; }
-      body.mishkat-layout > header { padding-left:.75rem; padding-right:.75rem; }
+      
     }
     @media (min-width: 901px) {
-      body.mishkat-layout > header { position:sticky; top:0; }
+      
       body.mishkat-layout > #app { margin-left:auto; margin-right:auto; }
     }
 
@@ -2840,6 +2848,58 @@
       <span class="min-w-0 mishkat-sidebar-brand-copy"><span class="block font-extrabold tracking-tight text-base theme-accent-text">Mishkat</span><span class="block text-2xs theme-text-muted">A light-inspired Quran experience</span></span>
     </a>
     <button type="button" class="mishkat-sidebar-toggle" onclick="toggleMishkatSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">‹</button>
+    <section class="mishkat-sidebar-navigation theme-inner border rounded-xl p-3 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="mishkat-sidebar-label !p-0 !m-0">Quran navigation</span>
+        <button type="button" onclick="shareMishkatRoute()" class="text-xs theme-accent-text font-semibold">↗ Share</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1" id="mainNavigationTabs">
+        <button onclick="setNavMode('surah')" id="tabSurah" class="mishkat-nav-tab active-tab-btn">Surah</button>
+        <button onclick="setNavMode('juz')" id="tabJuz" class="mishkat-nav-tab">Juz</button>
+        <button onclick="setNavMode('page')" id="tabPage" class="mishkat-nav-tab">Page</button>
+        <button onclick="setNavMode('ayah')" id="tabAyah" class="mishkat-nav-tab">Ayah</button>
+      </div>
+      <div class="flex items-center gap-1 rounded-lg p-1 theme-card border">
+        <button type="button" id="navSingleButton" class="mishkat-nav-mode active" onclick="setNavRangeMode('single')">Single</button>
+        <button type="button" id="navRangeButton" class="mishkat-nav-mode" onclick="setNavRangeMode('range')">Range</button>
+      </div>
+      <div id="mainNavigationControls" class="space-y-2">
+        <div id="controlsSurah" class="mishkat-nav-control">
+          <select id="surahStartSelect" class="mishkat-nav-input"><option value="">Select Surah...</option></select>
+          <select id="surahEndSelect" class="mishkat-nav-input hidden"><option value="">End Surah...</option></select>
+        </div>
+        <div id="controlsJuz" class="mishkat-nav-control hidden">
+          <input id="juzStartInput" class="mishkat-nav-input" type="number" min="1" max="30" placeholder="Juz (1–30)" value="1">
+          <input id="juzEndInput" class="mishkat-nav-input hidden" type="number" min="1" max="30" placeholder="End Juz" value="2">
+        </div>
+        <div id="controlsPage" class="mishkat-nav-control hidden">
+          <input id="pageStartInput" class="mishkat-nav-input" type="number" min="1" max="610" placeholder="Page" value="1">
+          <input id="pageEndInput" class="mishkat-nav-input hidden" type="number" min="1" max="610" placeholder="End page" value="2">
+        </div>
+        <div id="controlsAyah" class="mishkat-nav-control hidden">
+          <select id="ayahStartSurah" class="mishkat-nav-input"><option value="">Surah...</option></select>
+          <input id="ayahStartNumber" class="mishkat-nav-input" type="number" min="1" placeholder="Ayah" value="1">
+          <div id="ayahRangeEnd" class="hidden grid grid-cols-2 gap-2">
+            <select id="ayahEndSurah" class="mishkat-nav-input"><option value="">End Surah...</option></select>
+            <input id="ayahEndNumber" class="mishkat-nav-input" type="number" min="1" placeholder="End ayah" value="1">
+          </div>
+        </div>
+        <button type="button" onclick="applySidebarNavigation()" class="custom-btn-primary w-full rounded-lg py-2 text-sm font-bold">Go</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border-color)">
+        <label class="text-xs theme-text-muted" for="displayModeSelect">Reading mode</label>
+        <select id="displayModeSelect" onchange="changeDisplayMode(this.value)" class="mishkat-nav-input !w-auto">
+          <option value="verse">Verse</option><option value="reading-arabic">Arabic</option><option value="reading-translation">Translation</option>
+        </select>
+      </div>
+      <div class="flex gap-2">
+        <a id="quranComLink" href="https://quran.com" target="_blank" rel="noopener noreferrer" class="mishkat-sidebar-utility">quran.com ↗</a>
+        <button id="mishkatAccountButton" type="button" onclick="openAccountPopup()" class="mishkat-sidebar-utility">Sign up / Log in</button>
+      </div>
+      <div id="scrollProgressTrack" aria-label="Page reading progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:5px;width:100%;background:rgba(128,128,128,.28);overflow:hidden;border-radius:999px">
+        <div id="scrollProgressBar" style="height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .08s linear"></div>
+      </div>
+    </section>
     <div>
       <div class="mishkat-sidebar-label">Discover</div>
       <nav class="space-y-1" aria-label="Explore Mishkat">
@@ -2877,101 +2937,7 @@
     })();
   </script>
 
-  <header class="sticky top-0 z-40 theme-header border-b px-2 sm:px-6 py-2 flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
-    <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-      <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
-        <span>📖</span>
-        <span class="truncate">Mishkat</span>
-      </a>
 
-      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-        <a id="quranComLink" href="https://quran.com" target="_blank" rel="noopener noreferrer" title="Open this location on Quran.com" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1 flex items-center space-x-1 hover:border-[var(--accent)] transition">
-          <span>↗</span><span>quran.com</span>
-        </a>
-        <button type="button" onclick="shareMishkatRoute()" title="Share this Mishkat page" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1 hover:border-[var(--accent)] transition">↗ Share</button>
-
-
-
-        <button id="mishkatAccountButton" type="button" onclick="openAccountPopup()" class="theme-card theme-text-muted text-3xs sm:text-xs font-bold border rounded-lg px-2 py-1">Sign up / Log in</button>
-
-        <select id="displayModeSelect" onchange="changeDisplayMode(this.value)" class="theme-card theme-text-muted text-3xs sm:text-xs font-semibold border rounded-lg px-1.5 py-1 focus:outline-none">
-          <option value="verse">🔢 Verse</option>
-          <option value="reading-arabic">📜 Arabic</option>
-          <option value="reading-translation">🌐 Translation</option>
-        </select>
-
-        <button type="button" onclick="toggleSettingsPopup(true)" aria-haspopup="dialog" aria-controls="settingsPopup"
-          class="settings-icon-button" title="Settings" aria-label="Settings">⚙️</button>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div id="mainNavigationTabs" class="flex items-center space-x-1.5 text-3xs sm:text-xs overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
-      <button onclick="setNavMode('surah')" id="tabSurah" class="px-2.5 py-1 rounded-md border active-tab-btn font-semibold whitespace-nowrap transition shrink-0">Surah</button>
-      <button onclick="setNavMode('juz')" id="tabJuz" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Juz</button>
-      <button onclick="setNavMode('page')" id="tabPage" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Page</button>
-      <button onclick="setNavMode('range')" id="tabRange" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Range</button>
-      <button onclick="setNavMode('singleAyah')" id="tabSingleAyah" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">Single</button>
-      <button onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('bookmarks/')" id="tabBookmarks" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🔖 Bookmarks</button>
-      <button onclick="setCurrentRoute('/topics')" id="tabTopics" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">📚 Topics</button>
-      <button onclick="setCurrentRoute('/themes')" id="tabThemes" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">🧭 Themes</button>
-      <button onclick="setCurrentRoute('/quiz')" id="tabQuiz" class="px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0">📝 Quiz</button>
-    </div>
-
-    <div id="mainNavigationControls" class="w-full theme-card border rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-xs max-w-full">
-      <div id="controlsSurah" class="flex items-center space-x-2 w-full justify-center">
-        <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Surah:</span>
-        <select id="surahSelect" onchange="if(this.value) navigate(this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
-          <option value="">Select Surah...</option>
-        </select>
-      </div>
-
-      <div id="controlsJuz" class="hidden items-center space-x-2 w-full justify-center">
-        <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Juz:</span>
-        <select id="juzSelect" onchange="if(this.value) navigate('juz/' + this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
-          <option value="">Select Juz (1-30)...</option>
-        </select>
-      </div>
-
-      <div id="controlsPage" class="hidden items-center space-x-2 w-full justify-center">
-        <span class="text-3xs sm:text-2xs theme-text-muted whitespace-nowrap">Page:</span>
-        <select id="pageSelect" onchange="if(this.value) navigate('page/' + this.value)" class="theme-inner theme-text-muted text-2xs sm:text-xs border rounded-lg px-2 py-1 w-full max-w-sm">
-          <option value="">Select Page (1-610)...</option>
-        </select>
-      </div>
-
-      <div id="controlsRange" class="hidden flex-wrap items-center justify-center gap-1.5 w-full">
-        <div class="flex items-center space-x-1">
-          <select id="startSurahSelect" onchange="updateStartAyahMax()" class="theme-inner theme-text-muted text-3xs sm:text-2xs border rounded px-1 py-1 max-w-xs">
-            <option value="">Start Surah</option>
-          </select>
-          <input type="number" id="startAyahInput" placeholder="Ayah" min="1" value="1" class="w-10 sm:w-12 theme-inner theme-text-muted text-3xs sm:text-2xs border rounded px-1 py-1 text-center" />
-        </div>
-        <span class="theme-accent-text font-bold text-xs">➔</span>
-        <div class="flex items-center space-x-1">
-          <select id="endSurahSelect" onchange="updateEndAyahMax()" class="theme-inner theme-text-muted text-3xs sm:text-2xs border rounded px-1 py-1 max-w-xs">
-            <option value="">End Surah</option>
-          </select>
-          <input type="number" id="endAyahInput" placeholder="Ayah" min="1" value="1" class="w-10 sm:w-12 theme-inner theme-text-muted text-3xs sm:text-2xs border rounded px-1 py-1 text-center" />
-        </div>
-        <button onclick="applyCrossSurahRange()" class="custom-btn-primary text-3xs sm:text-2xs px-2.5 py-1 rounded font-bold transition">Go</button>
-      </div>
-
-      <div id="controlsSingleAyah" class="hidden flex-wrap items-center justify-center gap-1.5 w-full">
-        <div class="flex items-center space-x-1">
-          <select id="singleSurahSelect" onchange="updateSingleAyahMax()" class="theme-inner theme-text-muted text-3xs sm:text-2xs border rounded px-1 py-1 max-w-xs">
-            <option value="">Surah</option>
-          </select>
-          <input type="number" id="singleAyahInput" placeholder="Ayah" min="1" value="1" class="w-12 sm:w-14 theme-inner theme-text-muted text-3xs sm:text-2xs border rounded px-1 py-1 text-center" />
-        </div>
-        <button onclick="applySingleAyahNavigate()" class="custom-btn-primary text-3xs sm:text-2xs px-2.5 py-1 rounded font-bold transition">Go</button>
-      </div>
-    </div>
-
-    <div id="scrollProgressTrack" aria-label="Page reading progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:7px;width:100%;background:rgba(128,128,128,.28);border:1px solid rgba(128,128,128,.32);overflow:hidden;border-radius:999px;box-shadow:inset 0 1px 2px rgba(0,0,0,.18);">
-      <div id="scrollProgressBar" style="height:100%;width:0%;background:var(--accent);border-radius:999px;box-shadow:0 0 7px var(--accent);transition:width .08s linear;"></div>
-    </div>
-  </header>
 
   <main id="app" class="flex-1 w-full px-2 sm:px-6 md:px-12 py-4 max-w-7xl mx-auto overflow-x-hidden" aria-live="polite">
     <div class="flex flex-col items-center justify-center py-20 space-y-3">
@@ -6886,14 +6852,18 @@ function renderAboutPage() {
           } else {
             render404();
           }
-        } else if (hash.startsWith("/juz/")) {
+        } else if (/^\/juz\/\d+(?:-\d+)?\/?$/.test(hash)) {
           await loadJuzMappings();
-          setNavMode('juz');
-          const juzId = parseInt(hash.split("/")[2]);
-          if (juzId >= 1 && juzId <= 30) {
-            document.getElementById("juzSelect").value = juzId;
-            await renderJuz(juzId);
-          } else { render404(); }
+          setNavMode("juz");
+          const match = hash.match(/^\/juz\/(\d+)(?:-(\d+))?\/?$/);
+          const from = Number(match[1]), to = Number(match[2] || match[1]);
+          if (from >= 1 && to >= from && to <= 30) {
+            document.getElementById("juzStartInput").value = from;
+            if (to !== from) {
+              const first = getJuzBoundariesFromPageMap()[from], last = getJuzBoundariesFromPageMap()[to];
+              await renderCrossSurahRange(first[0], first[1], last[2], last[3], `Juz (Para) ${from}–${to}`, true);
+            } else await renderJuz(from);
+          } else render404();
         } else if (/^\/mushaf\/\d+-\d+$/.test(hash)) {
           setNavMode("page");
           const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
@@ -6905,13 +6875,37 @@ function renderAboutPage() {
           } else {
             render404();
           }
-        } else if (hash.startsWith("/page/")) {
-          setNavMode('page');
-          const pageNum = parseInt(hash.split("/")[2]);
-          if (pageNum >= 1 && pageNum <= MAX_PAGES) {
-            document.getElementById("pageSelect").value = pageNum;
-            await renderPage(pageNum);
-          } else { render404(); }
+        } else if (/^\/page\/\d+(?:-\d+)?\/?$/.test(hash)) {
+          setNavMode("page");
+          const match = hash.match(/^\/page\/(\d+)(?:-(\d+))?\/?$/);
+          const from = Number(match[1]), to = Number(match[2] || match[1]);
+          if (from >= 1 && to >= from && to <= MAX_PAGES) {
+            document.getElementById("pageStartInput").value = from;
+            if (to === from) await renderPage(from);
+            else {
+              const all = [];
+              for (let p = from; p <= to; p++) all.push(...await fetchPageVerses(p));
+              currentLoadedVerses = all;
+              if (displayMode === "reading-arabic") app.innerHTML = renderAlignedArabicModeForVerses(all, true);
+              else if (displayMode === "mushaf") app.innerHTML = renderMushafModeForPages(Array.from({length:to-from+1},(_,i)=>from+i));
+              else {
+                const grouped = {};
+                all.forEach(v => (grouped[v.surah_id] ||= []).push(v));
+                const ids = Object.keys(grouped);
+                const translations = await Promise.all(ids.map(id => fetchSurahTranslation(Number(id))));
+                app.innerHTML = ids.map((id,i) => `<section class="mb-8"><h2 class="font-bold text-lg mb-3">${chaptersData.find(c=>c.id===Number(id))?.name_simple || "Surah"}</h2>${renderContent(grouped[id],translations[i])}</section>`).join("");
+              }
+              initScrollObserver(); restoreScrollPosition(); appendNextNavigationButton();
+            }
+          } else render404();
+        } else if (/^\/(\d+)-(\d+)\/?$/.test(hash)) {
+          const match = hash.match(/^\/(\d+)-(\d+)\/?$/);
+          const from = Number(match[1]), to = Number(match[2]);
+          setNavMode("surah");
+          if (from >= 1 && to >= from && to <= 114) {
+            const first = chaptersData.find(c=>c.id===from), last = chaptersData.find(c=>c.id===to);
+            await renderCrossSurahRange(from,1,to,last.verses_count,`Surahs ${from}–${to}`);
+          } else render404();
         } else if (hash.includes("-")) {
           setNavMode('range');
           const cleanHash = hash.startsWith('/') ? hash.slice(1) : hash;
@@ -6934,15 +6928,19 @@ function renderAboutPage() {
 
           await renderCrossSurahRange(fromS, fromA, toS, toA);
         } else {
-          const colonAyah = hash.match(/^\/?(\d+):(\d+)$/);
+          const colonAyah = hash.match(/^\/?(\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/);
           if (colonAyah) {
             const id = Number(colonAyah[1]);
             const ayahNum = Number(colonAyah[2]);
-            if (id >= 1 && id <= 114) {
-              setNavMode('singleAyah');
-              document.getElementById("singleSurahSelect").value = id;
-              document.getElementById("singleAyahInput").value = ayahNum;
-              await renderCrossSurahRange(id, ayahNum, id, ayahNum, `Surah ${id}:${ayahNum}`);
+            const endSurah = Number(colonAyah[3] || id);
+            const endAyah = Number(colonAyah[4] || ayahNum);
+            if (id >= 1 && id <= 114 && endSurah >= id && endSurah <= 114) {
+              setNavMode("ayah");
+              document.getElementById("ayahStartSurah").value = id;
+              document.getElementById("ayahStartNumber").value = ayahNum;
+              document.getElementById("ayahEndSurah").value = endSurah;
+              document.getElementById("ayahEndNumber").value = endAyah;
+              await renderCrossSurahRange(id, ayahNum, endSurah, endAyah, `Surah ${id}:${ayahNum}${endSurah===id ? "-" + endAyah : " → " + endSurah + ":" + endAyah}`);
             } else {
               render404();
             }
@@ -6952,9 +6950,9 @@ function renderAboutPage() {
           if (!isNaN(id) && id >= 1 && id <= 114) {
             const ayahNum = parts[1] ? parseInt(parts[1]) : null;
             if (ayahNum) {
-              setNavMode('singleAyah');
-              document.getElementById("singleSurahSelect").value = id;
-              document.getElementById("singleAyahInput").value = ayahNum;
+              setNavMode("ayah");
+              document.getElementById("ayahStartSurah").value = id;
+              document.getElementById("ayahStartNumber").value = ayahNum;
               await renderCrossSurahRange(id, ayahNum, id, ayahNum, `Surah ${id}:${ayahNum}`);
             } else {
               setNavMode('surah');
@@ -6976,24 +6974,59 @@ function renderAboutPage() {
       }
     }
 
+    let activeNavMode = "surah";
+    let navRangeMode = "single";
     function setNavMode(mode) {
-      ['surah', 'juz', 'page', 'range', 'singleAyah'].forEach(m => {
-        const tab = document.getElementById(`tab${m.charAt(0).toUpperCase() + m.slice(1)}`);
-        const ctrl = document.getElementById(`controls${m.charAt(0).toUpperCase() + m.slice(1)}`);
-        if (m === mode) {
-          if (tab) tab.className = "px-2.5 py-1 rounded-md border active-tab-btn font-semibold whitespace-nowrap transition shrink-0";
-          if (ctrl) { ctrl.classList.remove("hidden"); ctrl.classList.add("flex"); }
-        } else {
-          if (tab) tab.className = "px-2.5 py-1 rounded-md border theme-card theme-text-muted whitespace-nowrap transition shrink-0";
-          if (ctrl) { ctrl.classList.add("hidden"); ctrl.classList.remove("flex"); }
-        }
+      activeNavMode = mode;
+      ["surah","juz","page","ayah"].forEach(name => {
+        const tab = document.getElementById("tab" + name.charAt(0).toUpperCase() + name.slice(1));
+        const control = document.getElementById("controls" + name.charAt(0).toUpperCase() + name.slice(1));
+        if (tab) tab.classList.toggle("active-tab-btn", name === mode);
+        if (control) control.classList.toggle("hidden", name !== mode);
       });
+      syncSidebarNavigationMode();
+    }
+    function setNavRangeMode(mode) {
+      navRangeMode = mode === "range" ? "range" : "single";
+      syncSidebarNavigationMode();
+    }
+    function syncSidebarNavigationMode() {
+      document.getElementById("navSingleButton")?.classList.toggle("active", navRangeMode === "single");
+      document.getElementById("navRangeButton")?.classList.toggle("active", navRangeMode === "range");
+      ["surahEndSelect","juzEndInput","pageEndInput","ayahRangeEnd"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", navRangeMode !== "range");
+      });
+      document.getElementById("ayahStartNumber")?.classList.toggle("hidden", false);
+    }
+    function applySidebarNavigation() {
+      const value = id => document.getElementById(id)?.value;
+      if (activeNavMode === "surah") {
+        const a = Number(value("surahStartSelect")), b = Number(value("surahEndSelect") || a);
+        if (a < 1 || a > 114 || b < a || b > 114) return alert("Choose a valid Surah range.");
+        navigate(navRangeMode === "range" ? `${a}-${b}` : String(a));
+      } else if (activeNavMode === "juz") {
+        const a = Number(value("juzStartInput")), b = Number(value("juzEndInput") || a);
+        if (a < 1 || a > 30 || b < a || b > 30) return alert("Choose a valid Juz range.");
+        navigate(navRangeMode === "range" ? `juz/${a}-${b}` : `juz/${a}`);
+      } else if (activeNavMode === "page") {
+        const a = Number(value("pageStartInput")), b = Number(value("pageEndInput") || a);
+        if (a < 1 || a > MAX_PAGES || b < a || b > MAX_PAGES) return alert("Choose a valid page range.");
+        navigate(navRangeMode === "range" ? `page/${a}-${b}` : `page/${a}`);
+      } else {
+        const s1 = Number(value("ayahStartSurah")), a1 = Number(value("ayahStartNumber"));
+        const s2 = Number(value("ayahEndSurah") || s1), a2 = Number(value("ayahEndNumber") || a1);
+        const m1 = chaptersData.find(c => c.id === s1), m2 = chaptersData.find(c => c.id === s2);
+        if (!m1 || !m2 || a1 < 1 || a1 > m1.verses_count || a2 < 1 || a2 > m2.verses_count || s2 < s1 || (s1 === s2 && a2 < a1)) return alert("Choose a valid ayah range.");
+        if (navRangeMode === "single") navigate(`${s1}:${a1}`);
+        else navigate(s1 === s2 ? `${s1}:${a1}-${a2}` : `${s1}:${a1}-${s2}:${a2}`);
+      }
     }
 
     function resetNavControls() {
-      document.getElementById("surahSelect").value = "";
-      document.getElementById("pageSelect").value = "";
-      document.getElementById("juzSelect").value = "";
+      ["surahStartSelect","surahEndSelect","ayahStartSurah","ayahEndSurah"].forEach(id => { const el=document.getElementById(id); if(el) el.value=""; });
+      ["juzStartInput","pageStartInput","ayahStartNumber"].forEach(id => { const el=document.getElementById(id); if(el) el.value="1"; });
+      setNavRangeMode("single");
     }
 
     async function loadChapters() {
@@ -7020,24 +7053,12 @@ function renderAboutPage() {
     }
 
     function populateDropdowns() {
-      const options = `<option value="">Select Surah...</option>` + 
-        chaptersData.map(c => `<option value="${c.id}">${c.id}. ${c.name_simple} (${c.name_arabic})</option>`).join("");
-
-      document.getElementById("surahSelect").innerHTML = options;
-      document.getElementById("startSurahSelect").innerHTML = options;
-      document.getElementById("endSurahSelect").innerHTML = options;
-      document.getElementById("singleSurahSelect").innerHTML = options;
-      document.getElementById("audioStartSurahSelect").innerHTML = options;
-      document.getElementById("audioEndSurahSelect").innerHTML = options;
-
-      let pageOpts = `<option value="">Select Page...</option>`;
-      for (let i = 1; i <= MAX_PAGES; i++) pageOpts += `<option value="${i}">Page ${i}</option>`;
-      document.getElementById("pageSelect").innerHTML = pageOpts;
-
-      let juzOpts = `<option value="">Select Juz...</option>`;
-      for (let i = 1; i <= 30; i++) juzOpts += `<option value="${i}">Juz (Para) ${i}</option>`;
-      document.getElementById("juzSelect").innerHTML = juzOpts;
+      const options = `<option value="">Select Surah...</option>` + chaptersData.map(c => `<option value="${c.id}">${c.id}. ${c.name_simple} (${c.name_arabic})</option>`).join("");
+      ["surahStartSelect","surahEndSelect","ayahStartSurah","ayahEndSurah","audioStartSurahSelect","audioEndSurahSelect"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.innerHTML = options;
+      });
       restoreAudioPreferences();
+      syncSidebarNavigationMode();
     }
 
     function updateStartAyahMax() {
