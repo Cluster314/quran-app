@@ -5753,9 +5753,10 @@
         const apiWordText = w.text_indopak || w.text || "";
         // Skip marker entries themselves, but never skip a real Quran word
         // just because the following IndoPak record is its ayah-end marker.
+        const isStandaloneMarker = /^[۟۝۩۞٠-٩۰-۹]+$/u.test(String(apiWordText).trim());
         if (charType === "end" || charType === "waqf" ||
             charType === "symbol" || charType === "rub_el_hizb" ||
-            w.word_type === "waqf" || isAyahEndWord(apiWordText)) continue;
+            w.word_type === "waqf" || (isStandaloneMarker && isAyahEndWord(apiWordText))) continue;
 
         localWordNumber++;
         const location = `${surahId}:${ayahNum}:${localWordNumber}`;
