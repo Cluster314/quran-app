@@ -2693,7 +2693,7 @@
       </label>
         <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
           <span class="flex items-center justify-between"><span>Font size</span><span id="quranFontSizeValue" class="theme-accent-text tabular-nums">1</span></span>
-          <input id="quranFontSizeSlider" type="range" min="1" max="5" step="0.5" value="1" oninput="changeQuranFontSize(this.value, true)" class="w-full accent-[var(--accent)]">
+          <input id="quranFontSizeSlider" type="range" min="1" max="10" step="1" value="1" oninput="changeQuranFontSize(this.value, true)" class="w-full accent-[var(--accent)]">
           <span class="text-xs theme-text-muted font-normal">Choose a size from 1 to 10.</span>
         </label>
       </div>
@@ -4464,17 +4464,15 @@
     }
 
     function changeQuranFontSize(value, userInitiated = false) {
-      const numericValue = Number(value);
-      const level = Math.max(1, Math.min(5, Math.round((Number.isFinite(numericValue) ? numericValue : 1) * 2) / 2));
-      const displayLevel = Math.max(1, Math.min(10, Math.round(((level - 1) / 4) * 9) + 1));
-      const multiplier = 1 + (level - 1) / 4;
+      const displayLevel = Math.max(1, Math.min(10, Math.round(Number(value) || 1)));
+      const multiplier = displayLevel * 0.7;
       document.documentElement.style.setProperty("--font-size-scale", String(multiplier));
       document.documentElement.style.setProperty("--quran-font-scale", String(multiplier * 2));
       if (userInitiated) localStorage.setItem("quran_font_size_pending_local", "true");
       localStorage.setItem("quran_font_size", String(displayLevel));
       const slider = document.getElementById("quranFontSizeSlider");
       const label = document.getElementById("quranFontSizeValue");
-      if (slider && Number(slider.value) !== level) slider.value = String(level);
+      if (slider && Number(slider.value) !== displayLevel) slider.value = String(displayLevel);
       if (label) label.textContent = String(displayLevel);
     }
 
@@ -4485,11 +4483,9 @@
       if (!Number.isFinite(stored)) return 1;
       if (stored > 10) {
         const legacyScale = 1 + (Math.min(250, Math.max(100, stored)) - 100) * 9 / 150;
-        return Math.max(1, Math.min(5, Math.round(legacyScale * 2) / 2));
+        return Math.max(1, Math.min(10, Math.round(legacyScale / 0.7)));
       }
-      const displayedLevel = Math.max(1, Math.min(10, stored));
-      const sliderLevel = 1 + ((displayedLevel - 1) / 9) * 4;
-      return Math.max(1, Math.min(5, Math.round(sliderLevel * 2) / 2));
+      return Math.max(1, Math.min(10, Math.round(stored)));
     }
 
     changeQuranFontSize(getQuranFontSizeLevel());
