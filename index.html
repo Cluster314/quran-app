@@ -2262,6 +2262,15 @@
       width: min(calc(1160px * var(--quran-font-scale, 1) / 2), 100%);
       max-width: min(calc(1160px * var(--quran-font-scale, 1) / 2), 100%);
     }
+    /* Keep the opening pages inside the normal reading column. Their lines
+       fill and compress within this column, not across the browser viewport. */
+    .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
+      width: min(980px, 100%) !important;
+      max-width: 980px !important;
+      margin-inline: auto !important;
+      padding-inline: 18px;
+      box-sizing: border-box;
+    }
     .arabic-aligned-page .mushaf-line {
       width: min(calc(720px * var(--quran-font-scale, 1) / 2), 100%);
       max-width: min(calc(720px * var(--quran-font-scale, 1) / 2), 100%);
