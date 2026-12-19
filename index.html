@@ -360,8 +360,8 @@
 
     .arabic-aligned-page.layout-13-line {
       row-gap: calc(1.15rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
-      width: min(calc(1450px * var(--quran-font-scale, 1) / 2), 100%);
-      max-width: min(calc(1450px * var(--quran-font-scale, 1) / 2), 100%);
+      width: min(calc(1800px * var(--quran-font-scale, 1) / 2), 100%);
+      max-width: min(calc(1800px * var(--quran-font-scale, 1) / 2), 100%);
     }
     @media (max-width:640px) {
       .arabic-aligned-page.layout-13-line {
@@ -2292,8 +2292,8 @@
 
     /* Arabic Mode's reading column grows from its normal width at 100%. */
     .arabic-aligned-flow {
-      width: min(calc(1900px * var(--quran-font-scale, 1) / 2), 100%);
-      max-width: min(calc(1900px * var(--quran-font-scale, 1) / 2), 100%);
+      width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
+      max-width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
     }
     /* Keep the opening pages inside the normal reading column. Their lines
        fill and compress within this column, not across the browser viewport. */
@@ -3007,8 +3007,7 @@
       <div class="mt-9 pt-5 border-t flex flex-col sm:flex-row items-center justify-between gap-3" style="border-color:var(--border-color);">
         <p class="theme-text-muted text-xs text-center sm:text-left">© <span id="mishkatFooterYear"></span> Mishkat (مشكاة). All rights reserved.</p>
         <p class="theme-text-muted text-xs text-center">Made to make Quran reading and study more accessible.</p>
-        <span class="inline-flex items-center gap-1 text-xs font-semibold" style="color:var(--accent);"><span aria-hidden="true">✓</span> Verified</span>
-        <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="text-xs font-semibold theme-accent-text hover:underline">Back to top ↑</button>
+          <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="text-xs font-semibold theme-accent-text hover:underline">Back to top ↑</button>
       </div>
     </div>
   </footer>
