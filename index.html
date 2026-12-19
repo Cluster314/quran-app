@@ -6735,13 +6735,21 @@ function renderAboutPage() {
         area.innerHTML = '<p class="theme-text-muted text-sm text-center py-8">No questions are available right now. Please try again later.</p>';
         return;
       }
-      const dueIndex = mishkatVocabularyQuizMissedQueue.findIndex(entry => entry.dueAfter <= mishkatVocabularyQuizAnswered && eligible.some(item => item.location === entry.item.location));
+      const candidates = eligible.filter(item => item.location !== mishkatVocabularyQuizCurrent?.location);
+      let selectable = candidates.length ? candidates : eligible;
+      if (mishkatVocabularyQuizProgress.tier === 5) {
+        const onceInQuranWords = selectable.filter(item => item.onceInQuran);
+        const otherMythicWords = selectable.filter(item => !item.onceInQuran);
+        const showOnceInQuran = onceInQuranWords.length > 0 && (!otherMythicWords.length || Math.random() < 0.18);
+        selectable = showOnceInQuran ? onceInQuranWords : (otherMythicWords.length ? otherMythicWords : onceInQuranWords);
+      }
+      const dueIndex = mishkatVocabularyQuizMissedQueue.findIndex(entry =>
+        entry.dueAfter <= mishkatVocabularyQuizAnswered &&
+        selectable.some(item => item.location === entry.item.location)
+      );
       let next;
       if (dueIndex >= 0) next = mishkatVocabularyQuizMissedQueue.splice(dueIndex, 1)[0].item;
-      else {
-        const candidates = eligible.filter(item => item.location !== mishkatVocabularyQuizCurrent?.location);
-        next = candidates[Math.floor(Math.random() * candidates.length)] || eligible[Math.floor(Math.random() * eligible.length)];
-      }
+      else next = selectable[Math.floor(Math.random() * selectable.length)];
       const distinct = [...new Map(eligible.filter(item => item.location !== next.location && normalizeVocabularyAnswer(item.meaning) !== normalizeVocabularyAnswer(next.meaning)).map(item => [normalizeVocabularyAnswer(item.meaning), item.meaning])).values()];
       const distractors = shuffleVocabularyChoices(distinct).slice(0, 3);
       if (distractors.length < 3) {
