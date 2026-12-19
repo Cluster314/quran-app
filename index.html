@@ -5751,17 +5751,11 @@
       for (const w of words) {
         const charType = String(w.char_type_name || "").toLowerCase();
         const apiWordText = w.text_indopak || w.text || "";
-        const nextLocation = `${surahId}:${ayahNum}:${localWordNumber + 1}`;
-        const nextIndopakEntry = indopakWordData && indopakWordData[nextLocation];
-        const nextIndopakText = String(nextIndopakEntry && nextIndopakEntry.text || "");
-
-        // End markers and waqf signs are not Quran words. Check the local
-        // IndoPak map too: API responses can attach the marker to a word or
-        // label a standalone marker as an ordinary word.
+        // Skip marker entries themselves, but never skip a real Quran word
+        // just because the following IndoPak record is its ayah-end marker.
         if (charType === "end" || charType === "waqf" ||
             charType === "symbol" || charType === "rub_el_hizb" ||
-            w.word_type === "waqf" || isAyahEndWord(apiWordText) ||
-            isAyahEndWord(nextIndopakText)) continue;
+            w.word_type === "waqf" || isAyahEndWord(apiWordText)) continue;
 
         localWordNumber++;
         const location = `${surahId}:${ayahNum}:${localWordNumber}`;
