@@ -6269,7 +6269,7 @@ function renderAboutPage() {
           const forms = new Set((study.rootLocations.get(rootId) || []).map(item => study.exactFormByLocation.get(item)).filter(Boolean));
           similarForms = Math.max(1, forms.size);
         }
-        pool.push({ location, arabic, meaning: meaning.trim(), directCopies, similarForms, rootId, onceInQuran: directCopies === 1, tier: getVocabularyWordTier(directCopies, similarForms) });
+        pool.push({ location, arabic, meaning: meaning.trim(), directCopies, similarForms, rootId, onceInQuran: directCopies === 1, tier: rootId === undefined ? 0 : getVocabularyWordTier(directCopies, similarForms) });
       }
       if (!pool.length) throw new Error("No Quran vocabulary questions were found.");
       mishkatVocabularyQuizPool = pool;
