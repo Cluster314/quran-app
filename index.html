@@ -2816,39 +2816,9 @@
     </section>
   </div>
 
-  <div id="globalSearchPopup" class="search-backdrop hidden" role="presentation" onclick="if(event.target===this)closeGlobalSearch()">
-    <section class="search-dialog theme-card border rounded-2xl p-3 sm:p-4 shadow-2xl" role="dialog" aria-modal="true" aria-label="Search Mishkat">
-      <div class="flex items-center gap-2">
-        <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
-        <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search Surahs, Juz, pages, ayahs, Arabic, or translation…" oninput="renderGlobalSearchResults(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-sm py-2 theme-text-muted" />
-        <span class="search-shortcut">ESC</span>
-        <button type="button" onclick="closeGlobalSearch()" class="theme-text-muted px-2 py-1" aria-label="Close search">✕</button>
-      </div>
-      <div class="border-t my-2" style="border-color:var(--border-color);"></div>
-      <div id="globalSearchResults" class="search-results space-y-1">
-        <p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>
-      </div>
-      <div class="flex justify-between items-center gap-2 pt-2 mt-2 border-t text-3xs theme-text-muted" style="border-color:var(--border-color);">
-        <button type="button" onclick="submitGlobalSearch(document.getElementById('globalSearchInput')?.value)" class="theme-accent-text font-semibold hover:underline">View all results →</button>
-        <span><span class="search-shortcut">Enter</span> to search · <span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
-      </div>
-    </section>
-  </div>
-
-  <div id="ayahActionPanel" class="hidden" role="dialog" aria-label="Ayah actions"></div>
-  <div id="copyToast" class="fixed bottom-20 right-4 z-50 transform translate-y-10 opacity-0 pointer-events-none theme-card border px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2.5 transition-all" style="border-color: var(--accent);">
-    <span class="text-lg" id="toastIcon">📋</span>
-    <span class="text-xs font-semibold" id="toastText">Copied!</span>
-  </div>
-
-  <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
-  <aside id="mishkatSidebar" aria-label="Main navigation">
-    <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/');return false;" class="mishkat-sidebar-brand">
-      <span class="mishkat-sidebar-brand-mark" aria-hidden="true"><img src="favicon.ico" alt="" /></span>
-      <span class="min-w-0 mishkat-sidebar-brand-copy"><span class="block font-extrabold tracking-tight text-base theme-accent-text">Mishkat</span><span class="block text-2xs theme-text-muted">A light-inspired Quran experience</span></span>
-    </a>
-    <button type="button" class="mishkat-sidebar-toggle" onclick="toggleMishkatSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">‹</button>
-    <section class="mishkat-sidebar-navigation theme-inner border rounded-xl p-3 space-y-3">
+  <div id="quranNavigationPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeQuranNavigationPopup()">
+    <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-md space-y-4" role="dialog" aria-modal="true" aria-labelledby="quranNavigationTitle">
+      <div class="flex items-center justify-between gap-3"><h2 id="quranNavigationTitle" class="text-lg font-bold theme-accent-text">Read Quran</h2><button type="button" onclick="closeQuranNavigationPopup()" class="theme-text-muted rounded-lg px-2 py-1" aria-label="Close Quran navigation">✕</button></div>
       <div class="flex items-center justify-between gap-2">
         <span class="mishkat-sidebar-label !p-0 !m-0">Quran navigation</span>
         <button type="button" onclick="shareMishkatRoute()" class="text-xs theme-accent-text font-semibold">↗ Share</button>
@@ -2900,11 +2870,46 @@
         <div id="scrollProgressBar" style="height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .08s linear"></div>
       </div>
     </section>
+  </div>
+
+  <div id="globalSearchPopup" class="search-backdrop hidden" role="presentation" onclick="if(event.target===this)closeGlobalSearch()">
+    <section class="search-dialog theme-card border rounded-2xl p-3 sm:p-4 shadow-2xl" role="dialog" aria-modal="true" aria-label="Search Mishkat">
+      <div class="flex items-center gap-2">
+        <span class="theme-accent-text text-xl" aria-hidden="true">⌕</span>
+        <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search Surahs, Juz, pages, ayahs, Arabic, or translation…" oninput="renderGlobalSearchResults(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-sm py-2 theme-text-muted" />
+        <span class="search-shortcut">ESC</span>
+        <button type="button" onclick="closeGlobalSearch()" class="theme-text-muted px-2 py-1" aria-label="Close search">✕</button>
+      </div>
+      <div class="border-t my-2" style="border-color:var(--border-color);"></div>
+      <div id="globalSearchResults" class="search-results space-y-1">
+        <p class="text-xs theme-text-muted text-center py-5">Search Surahs, Juz, pages, ayah references, Arabic words, or translations.</p>
+      </div>
+      <div class="flex justify-between items-center gap-2 pt-2 mt-2 border-t text-3xs theme-text-muted" style="border-color:var(--border-color);">
+        <button type="button" onclick="submitGlobalSearch(document.getElementById('globalSearchInput')?.value)" class="theme-accent-text font-semibold hover:underline">View all results →</button>
+        <span><span class="search-shortcut">Enter</span> to search · <span class="search-shortcut">Ctrl</span> + <span class="search-shortcut">K</span></span>
+      </div>
+    </section>
+  </div>
+
+  <div id="ayahActionPanel" class="hidden" role="dialog" aria-label="Ayah actions"></div>
+  <div id="copyToast" class="fixed bottom-20 right-4 z-50 transform translate-y-10 opacity-0 pointer-events-none theme-card border px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2.5 transition-all" style="border-color: var(--accent);">
+    <span class="text-lg" id="toastIcon">📋</span>
+    <span class="text-xs font-semibold" id="toastText">Copied!</span>
+  </div>
+
+  <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
+  <aside id="mishkatSidebar" aria-label="Main navigation">
+    <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/');return false;" class="mishkat-sidebar-brand">
+      <span class="mishkat-sidebar-brand-mark" aria-hidden="true"><img src="favicon.ico" alt="" /></span>
+      <span class="min-w-0 mishkat-sidebar-brand-copy"><span class="block font-extrabold tracking-tight text-base theme-accent-text">Mishkat</span><span class="block text-2xs theme-text-muted">A light-inspired Quran experience</span></span>
+    </a>
+    <button type="button" class="mishkat-sidebar-toggle" onclick="toggleMishkatSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">‹</button>
+
     <div>
       <div class="mishkat-sidebar-label">Discover</div>
       <nav class="space-y-1" aria-label="Explore Mishkat">
         <button type="button" class="mishkat-sidebar-link primary" onclick="navigate('/')"><span class="mishkat-sidebar-icon">⌂</span><span class="mishkat-sidebar-link-label">Home</span></button>
-        <button type="button" class="mishkat-sidebar-link" onclick="navigate('/1')"><span class="mishkat-sidebar-icon">📖</span><span class="mishkat-sidebar-link-label">Read Quran</span></button>
+        <button type="button" class="mishkat-sidebar-link" onclick="openQuranNavigationPopup()"><span class="mishkat-sidebar-icon">📖</span><span class="mishkat-sidebar-link-label">Read Quran</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="openGlobalSearch()"><span class="mishkat-sidebar-icon">⌕</span><span class="mishkat-sidebar-link-label">Search</span></button>
       </nav>
     </div>
@@ -6973,6 +6978,9 @@ function renderAboutPage() {
       }
     }
 
+    function openQuranNavigationPopup() { document.getElementById("quranNavigationPopup")?.classList.remove("hidden"); setNavMode(activeNavMode || "surah"); syncSidebarNavigationMode(); }
+    function closeQuranNavigationPopup() { document.getElementById("quranNavigationPopup")?.classList.add("hidden"); }
+
     let activeNavMode = "surah";
     let navRangeMode = "single";
     function setNavMode(mode) {
@@ -7020,6 +7028,7 @@ function renderAboutPage() {
         if (navRangeMode === "single") navigate(`${s1}:${a1}`);
         else navigate(s1 === s2 ? `${s1}:${a1}-${a2}` : `${s1}:${a1}-${s2}:${a2}`);
       }
+      closeQuranNavigationPopup();
     }
 
     function resetNavControls() {
