@@ -2334,6 +2334,19 @@
       justify-content: center !important;
       gap: 0 !important;
     }
+
+    /* Shape the final six text lines on opening pages into a gentle,
+       centered taper rather than giving every line the same width. */
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6 { width:78% !important; max-width:78% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-5 { width:88% !important; max-width:88% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-4 { width:96% !important; max-width:96% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-3 { width:100% !important; max-width:100% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-2 { width:90% !important; max-width:90% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-1 { width:82% !important; max-width:82% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-tail-line-"] .mushaf-line-content {
+      width:100% !important;
+      max-width:100% !important;
+    }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content > .mushaf-word {
       flex-shrink: 0 !important;
       transform: none !important;
@@ -7852,6 +7865,12 @@ function renderAboutPage() {
                 let positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
                 if (allLines[index + 1]?.includes("juz-start-line")) {
                   positioned = positioned.replace('class="mushaf-line ', 'class="mushaf-line para-ending-line ');
+                }
+                if (Number(pageNumber) <= 2 && positioned.includes('class="mushaf-line ')) {
+                  const textLinesAfter = allLines.slice(index + 1).filter(item => item.includes('class="mushaf-line ')).length;
+                  if (textLinesAfter < 6) {
+                    positioned = positioned.replace('class="mushaf-line ', `class="mushaf-line opening-tail-line-${textLinesAfter + 1} `);
+                  }
                 }
                 return centerFinalLine && pageNumber === pages[pages.length - 1] && index === allLines.length - 1
                   ? positioned.replace('class="mushaf-line ', 'class="mushaf-line last-reading-line ')
