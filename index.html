@@ -2290,6 +2290,13 @@
       margin-inline-start: auto;
     }
 
+    /* Let Arabic reading mode expand beyond the app's normal 1480px shell. */
+    @media (min-width: 901px) {
+      body.mishkat-layout > #app:has(.arabic-aligned-flow) {
+        width:100% !important;
+        max-width:min(2400px, calc(100vw - 3rem)) !important;
+      }
+    }
     /* Arabic Mode's reading column grows from its normal width at 100%. */
     .arabic-aligned-flow {
       width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
