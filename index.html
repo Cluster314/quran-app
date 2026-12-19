@@ -2298,8 +2298,8 @@
     /* Keep the opening pages inside the normal reading column. Their lines
        fill and compress within this column, not across the browser viewport. */
     .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
-      width: min(980px, 100%) !important;
-      max-width: 980px !important;
+      width: min(930px, 95%) !important;
+      max-width: 930px !important;
       margin-inline: auto !important;
       padding-inline: 8px !important;
       box-sizing: border-box;
@@ -2309,8 +2309,8 @@
     .arabic-aligned-page.arabic-aligned-opening-page {
       /* Give percentage-width taper lines a definite, centered reference box. */
       display: grid !important;
-      width: 100% !important;
-      max-width: 980px !important;
+      width: 95% !important;
+      max-width: 930px !important;
       min-width: 0 !important;
       justify-self: center !important;
       margin-inline: auto !important;
@@ -2342,12 +2342,12 @@
 
     /* Shape the final six text lines on opening pages into a gentle,
        centered taper rather than giving every line the same width. */
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6 { width:65% !important; max-width:65% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-5 { width:75% !important; max-width:75% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-4 { width:85% !important; max-width:85% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-3 { width:85% !important; max-width:85% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-2 { width:75% !important; max-width:75% !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-1 { width:65% !important; max-width:65% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6 { width:60% !important; max-width:60% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-5 { width:70% !important; max-width:70% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-4 { width:80% !important; max-width:80% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-3 { width:80% !important; max-width:80% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-2 { width:70% !important; max-width:70% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-1 { width:60% !important; max-width:60% !important; }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-tail-line-"] {
       display:flex !important;
       justify-self:center !important;
