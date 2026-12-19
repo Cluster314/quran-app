@@ -2510,9 +2510,28 @@
     .mishkat-sidebar-brand-mark { overflow:hidden; padding:0; background:transparent; }
     .mishkat-sidebar-brand-mark img { width:100%; height:100%; object-fit:contain; border-radius:.65rem; }
     @media (max-width: 900px) {
+      body.mishkat-layout{padding-left:0 !important}
+      #mishkatSidebar{width:min(100vw,430px);max-width:100vw;transform:translateX(-101%);transition:transform .24s ease,width .24s ease;z-index:13000;padding-top:max(1rem,env(safe-area-inset-top));}
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar{width:100vw;transform:translateX(0);max-width:none}
+      body.mishkat-layout.mobile-sidebar-open{overflow:hidden}
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-brand-copy,
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-label,
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-link-label,
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-bottom-copy{display:initial}
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-link{justify-content:flex-start;width:100%;height:auto;padding:.72rem .8rem}
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-brand{justify-content:flex-start}
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-toggle{display:grid}
+      #mobileSidebarEdge{display:block;position:fixed;left:0;top:0;bottom:0;width:22px;z-index:12999;touch-action:pan-y}
+      #readingModeCorner{top:max(10px,env(safe-area-inset-top));right:10px}
+      #scrollProgressTrack{height:3px}
       body.mishkat-layout.sidebar-collapsed { padding-left:0; }
       body.mishkat-layout > #app { margin-top:.6rem; margin-bottom:.8rem; border-radius:1rem; min-height:calc(100vh - 6rem); }
     }
+    #scrollProgressTrack{position:fixed;top:0;left:0;right:0;z-index:12050;height:4px;width:100%;background:rgba(128,128,128,.22);overflow:hidden;pointer-events:none}
+    #scrollProgressBar{height:100%;width:0%;background:var(--accent);transition:width .08s linear}
+    #readingModeCorner{position:fixed;top:12px;right:14px;z-index:12040}
+    #readingModeCorner select{max-width:min(44vw,190px);padding:.48rem .7rem;border:1px solid var(--border-color);border-radius:.7rem;background:var(--bg-card);color:var(--text-primary);font-size:.75rem;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.12)}
+    #mobileSidebarEdge{display:none}
     #mishkatSidebar {
       position:fixed; inset:0 auto 0 0; z-index:45; width:252px; transition:width .22s ease,padding .22s ease;
       display:flex; flex-direction:column; gap:1.25rem;
@@ -2887,6 +2906,12 @@
   </div>
 
   <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
+  <div id="readingModeCorner" aria-label="Reading mode">
+    <select id="displayModeSelect" onchange="changeDisplayMode(this.value)" aria-label="Reading mode">
+      <option value="verse">Verse</option><option value="reading-arabic">Arabic</option><option value="reading-translation">Translation</option>
+    </select>
+  </div>
+  <div id="mobileSidebarEdge" aria-hidden="true"></div>
   <aside id="mishkatSidebar" aria-label="Main navigation">
     <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/');return false;" class="mishkat-sidebar-brand">
       <span class="mishkat-sidebar-brand-mark" aria-hidden="true"><img src="favicon.ico" alt="" /></span>
@@ -2894,21 +2919,9 @@
     </a>
     <button type="button" class="mishkat-sidebar-toggle" onclick="toggleMishkatSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">‹</button>
 
-    <section class="mishkat-sidebar-navigation theme-inner border rounded-xl p-3 space-y-3">
-      <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border-color)">
-        <label class="text-xs theme-text-muted" for="displayModeSelect">Reading mode</label>
-        <select id="displayModeSelect" onchange="changeDisplayMode(this.value)" class="mishkat-nav-input !w-auto">
-          <option value="verse">Verse</option><option value="reading-arabic">Arabic</option><option value="reading-translation">Translation</option>
-        </select>
-      </div>
-      <div class="flex gap-2">
-        <a id="quranComLink" href="https://quran.com" target="_blank" rel="noopener noreferrer" class="mishkat-sidebar-utility">quran.com ↗</a>
-        <button id="mishkatAccountButton" type="button" onclick="openAccountPopup()" class="mishkat-sidebar-utility">Sign up / Log in</button>
-      </div>
-      <div id="scrollProgressTrack" aria-label="Page reading progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:5px;width:100%;background:rgba(128,128,128,.28);overflow:hidden;border-radius:999px">
-        <div id="scrollProgressBar" style="height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .08s linear"></div>
-      </div>
-    </section>
+    <div id="scrollProgressTrack" aria-label="Page reading progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="scrollProgressBar"></div>
+    </div>
     <div>
       <div class="mishkat-sidebar-label">Discover</div>
       <nav class="space-y-1" aria-label="Explore Mishkat">
@@ -2924,23 +2937,42 @@
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/topics')"><span class="mishkat-sidebar-icon">📚</span><span class="mishkat-sidebar-link-label">Topics</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/themes')"><span class="mishkat-sidebar-icon">✧</span><span class="mishkat-sidebar-link-label">Ayah Themes</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/quiz')"><span class="mishkat-sidebar-icon">✎</span><span class="mishkat-sidebar-link-label">Vocabulary Quiz</span></button>
+        <button type="button" class="mishkat-sidebar-link" onclick="toggleSettingsPopup(true)"><span class="mishkat-sidebar-icon">⚙</span><span class="mishkat-sidebar-link-label">Settings</span></button>
       </nav>
     </div>
-    <div class="mishkat-sidebar-bottom">
-      <div class="mishkat-sidebar-bottom-copy"><div class="font-bold text-xs mb-1">Make it yours</div>
-      <p class="theme-text-muted text-2xs leading-relaxed mb-3">Choose your reading style, script and appearance.</p></div>
-      <button type="button" onclick="toggleSettingsPopup(true)" class="custom-btn-primary w-full rounded-lg px-3 py-2 text-xs font-bold">⚙ Settings</button>
-    </div>
+
   </aside>
   <script>
     (function(){
       try { if(localStorage.getItem("mishkat_sidebar_collapsed") === "true") document.body.classList.add("sidebar-collapsed"); } catch (_) {}
       window.toggleMishkatSidebar = function(){
+        if(window.matchMedia("(max-width: 900px)").matches){
+          document.body.classList.remove("mobile-sidebar-open");
+          return;
+        }
         const collapsed = document.body.classList.toggle("sidebar-collapsed");
         try { localStorage.setItem("mishkat_sidebar_collapsed", collapsed ? "true" : "false"); } catch (_) {}
         const button = document.querySelector(".mishkat-sidebar-toggle");
         if(button){ button.textContent = collapsed ? "›" : "‹"; button.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar"); button.title = collapsed ? "Expand sidebar" : "Collapse sidebar"; }
       };
+      (function(){
+        let startX=null,startY=null,tracking=false;
+        const edge=document.getElementById("mobileSidebarEdge");
+        function begin(x,y){if(!window.matchMedia("(max-width: 900px)").matches)return;startX=x;startY=y;tracking=true;}
+        function finish(x,y){
+          if(!tracking)return;
+          const dx=x-startX,dy=y-startY;tracking=false;
+          if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
+          if(dx>0&&startX<=28)document.body.classList.add("mobile-sidebar-open");
+          else if(dx<0&&document.body.classList.contains("mobile-sidebar-open"))document.body.classList.remove("mobile-sidebar-open");
+        }
+        edge?.addEventListener("touchstart",e=>{const t=e.changedTouches[0];begin(t.clientX,t.clientY);},{passive:true});
+        edge?.addEventListener("touchend",e=>{const t=e.changedTouches[0];finish(t.clientX,t.clientY);},{passive:true});
+        document.addEventListener("touchstart",e=>{if(!window.matchMedia("(max-width: 900px)").matches)return;const t=e.changedTouches[0];if(document.body.classList.contains("mobile-sidebar-open"))begin(t.clientX,t.clientY);else if(t.clientX<=24)begin(t.clientX,t.clientY);},{passive:true});
+        document.addEventListener("touchend",e=>{const t=e.changedTouches[0];finish(t.clientX,t.clientY);},{passive:true});
+        document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("mobile-sidebar-open");});
+        document.querySelectorAll("#mishkatSidebar button").forEach(b=>b.addEventListener("click",()=>{if(window.matchMedia("(max-width: 900px)").matches&&!b.classList.contains("mishkat-sidebar-toggle"))document.body.classList.remove("mobile-sidebar-open");}));
+      })();
       const button = document.querySelector(".mishkat-sidebar-toggle");
       if(button && document.body.classList.contains("sidebar-collapsed")) { button.textContent = "›"; button.setAttribute("aria-label","Expand sidebar"); button.title = "Expand sidebar"; }
     })();
@@ -3284,32 +3316,6 @@
       else window.history.pushState(null, "", next);
       window.dispatchEvent(new PopStateEvent("popstate"));
     }
-
-    function updateQuranComLink() {
-      const link = document.getElementById("quranComLink");
-      if (!link) return;
-      const rawHash = getCurrentRoute();
-      const [rawPath] = rawHash.split("?");
-      
-      let quranComPath = "";
-      if (rawPath.startsWith("/juz/")) {
-        const juzNum = rawPath.split("/")[2];
-        quranComPath = `juz/${juzNum}`;
-      } else if (rawPath.startsWith("/page/")) {
-        const pageNum = rawPath.split("/")[2];
-        quranComPath = `page/${pageNum}`;
-      } else if (rawPath && !rawPath.startsWith("/")) {
-        quranComPath = rawPath;
-      } else {
-        quranComPath = "";
-      }
-
-      link.href = `https://quran.com/${quranComPath}`;
-    }
-
-    window.addEventListener("popstate", updateQuranComLink);
-    window.addEventListener("hashchange", updateQuranComLink);
-    document.addEventListener("DOMContentLoaded", updateQuranComLink);
 
     let INDOPAK_15_LINE_PAGE_STARTS = {};
     let REVERSE_PAGE_LOOKUP = {};
