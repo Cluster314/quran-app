@@ -2578,6 +2578,26 @@
       text-align: center !important;
       text-align-last: center !important;
     }
+
+
+    /* The final four lines on Surah/Para ending pages use the full reading width.
+       Pages 1 and 2 are deliberately excluded. */
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line.ending-section-tail-line {
+      width:100% !important;
+      max-width:100% !important;
+      min-width:0 !important;
+      justify-self:stretch !important;
+      margin-inline:0 !important;
+      box-sizing:border-box !important;
+      justify-content:space-between !important;
+    }
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line.ending-section-tail-line .mushaf-line-content {
+      width:100% !important;
+      max-width:100% !important;
+      min-width:0 !important;
+      justify-content:space-between !important;
+      margin:0 !important;
+    }
   </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
@@ -7978,6 +7998,20 @@ function renderAboutPage() {
               const textLineIndexes = renderedLines
                 .map((html, index) => html.includes('class="mushaf-line ') ? index : -1)
                 .filter(index => index >= 0);
+              const finalTextLine = textLineIndexes.length
+                ? renderedLines[textLineIndexes[textLineIndexes.length - 1]]
+                : "";
+              const isSurahOrParaEndingPage =
+                finalTextLine.includes("surah-ending-line") ||
+                finalTextLine.includes("para-ending-line");
+              if (isSurahOrParaEndingPage && Number(pageNumber) > 2) {
+                textLineIndexes.slice(-4).forEach(lineIndex => {
+                  renderedLines[lineIndex] = renderedLines[lineIndex].replace(
+                    'class="mushaf-line ',
+                    'class="mushaf-line ending-section-tail-line '
+                  );
+                });
+              }
               if (Number(pageNumber) <= 2) {
                 const tailStart = Math.max(0, textLineIndexes.length - 6);
                 textLineIndexes.slice(tailStart).forEach((lineIndex, tailIndex) => {
