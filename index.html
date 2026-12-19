@@ -2268,7 +2268,7 @@
        deliberately half-scaled default used by the other aligned pages. */
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-word {
-      font-size: calc(clamp(1.1rem, 2.7vw, 1.9rem) * var(--quran-font-scale, 1)) !important;
+      font-size: calc(clamp(1.1rem, 2.7vw, 1.9rem) * var(--quran-font-scale, 1) * 0.9) !important;
     }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line .mushaf-word {
@@ -2280,7 +2280,7 @@
       }
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-word {
-        font-size: calc(clamp(1.1rem, 4.5vmin, 1.7rem) * var(--quran-font-scale, 1)) !important;
+        font-size: calc(clamp(1.1rem, 4.5vmin, 1.7rem) * var(--quran-font-scale, 1) * 0.9) !important;
       }
     }
     .mushaf-page .mushaf-line { font-size: calc(clamp(1rem, 2.45vw, 1.8rem) * var(--quran-font-scale, 1)); }
@@ -2324,7 +2324,7 @@
       justify-content: center !important;
       text-align: center !important;
       text-align-last: center !important;
-      font-size: clamp(1.1rem, 2.7vw, 1.9rem) !important;
+      font-size: calc(clamp(1.1rem, 2.7vw, 1.9rem) * var(--quran-font-scale, 1) * 0.9) !important;
       letter-spacing: normal !important;
     }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
