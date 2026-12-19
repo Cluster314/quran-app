@@ -2371,11 +2371,14 @@
       justify-content: space-between !important;
       margin-inline: auto !important;
     }
-    /* The two narrow end lines need a tiny optical correction to sit centered. */
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-6,
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-tail-line-1 {
+    /* Only page 1 needs a small optical correction on its two narrow end lines. */
+    .arabic-aligned-page.arabic-aligned-opening-page-1 .mushaf-line.opening-tail-line-6,
+    .arabic-aligned-page.arabic-aligned-opening-page-1 .mushaf-line.opening-tail-line-1 {
       position: relative !important;
       left: 1.5% !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page {
+      row-gap: calc(1.55rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4) !important;
     }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content > .mushaf-word {
       flex-shrink: 0 !important;
@@ -7918,7 +7921,7 @@ function renderAboutPage() {
               });
               if (!renderedLines.length) return "";
               return `
-                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""}" aria-label="Quran page ${pageNumber}"
+                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""} ${Number(pageNumber) === 1 ? "arabic-aligned-opening-page-1" : ""}" aria-label="Quran page ${pageNumber}"
                   style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                   ${renderedLines.join("")}
                   <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}">${pageNumber}</div>
