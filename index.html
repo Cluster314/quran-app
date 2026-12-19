@@ -2564,6 +2564,9 @@
     .mishkat-sidebar-link:hover { color:var(--text-primary); background:rgba(128,128,128,.075); transform:translateX(2px); }
     .mishkat-sidebar-link.primary { color:var(--accent); background:rgba(0,230,168,.09); border-color:rgba(0,230,168,.2); }
     .mishkat-sidebar-icon { width:1.25rem; text-align:center; font-size:1rem; transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s; }
+    .mishkat-settings-gear{display:inline-block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .28s}
+    .mishkat-sidebar-link:hover .mishkat-settings-gear{transform:rotate(180deg);filter:drop-shadow(0 0 5px rgba(0,230,168,.45))}
+    .mishkat-settings-gear::selection{background:transparent}
     @keyframes mishkat-sidebar-arrive { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
     @keyframes mishkat-sidebar-mark-float { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-2px) rotate(-3deg); } }
     #mishkatSidebar .mishkat-sidebar-brand { animation:mishkat-sidebar-arrive .5s cubic-bezier(.2,.8,.2,1) both; }
@@ -2962,7 +2965,7 @@
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/topics')"><span class="mishkat-sidebar-icon">📚</span><span class="mishkat-sidebar-link-label">Topics</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/themes')"><span class="mishkat-sidebar-icon">✧</span><span class="mishkat-sidebar-link-label">Ayah Themes</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/quiz')"><span class="mishkat-sidebar-icon">✎</span><span class="mishkat-sidebar-link-label">Vocabulary Quiz</span></button>
-        <button type="button" class="mishkat-sidebar-link" onclick="toggleSettingsPopup(true)"><span class="mishkat-sidebar-icon">⚙</span><span class="mishkat-sidebar-link-label">Settings</span></button>
+        <button type="button" class="mishkat-sidebar-link" onclick="toggleSettingsPopup(true)"><span class="mishkat-sidebar-icon mishkat-settings-gear" aria-hidden="true">⚙</span><span class="mishkat-sidebar-link-label">Settings</span></button>
       </nav>
     </div>
 
