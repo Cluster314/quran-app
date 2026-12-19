@@ -2323,9 +2323,48 @@
       *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
 
+    /* Mishkat 2.0: modern Islamic app shell */
+    body.mishkat-layout { padding-left: 252px; }
+    #mishkatSidebar {
+      position:fixed; inset:0 auto 0 0; z-index:45; width:252px;
+      display:flex; flex-direction:column; gap:1.25rem;
+      padding:1.35rem 1rem; overflow-y:auto;
+      background:var(--bg-card); border-right:1px solid var(--border-color,rgba(128,128,128,.2));
+      box-shadow:8px 0 32px rgba(0,0,0,.035);
+    }
+    .mishkat-sidebar-brand { display:flex; align-items:center; gap:.7rem; padding:.25rem .45rem .9rem; border-bottom:1px solid rgba(128,128,128,.16); }
+    .mishkat-sidebar-brand-mark { width:2.5rem; height:2.5rem; display:grid; place-items:center; border-radius:.9rem; color:var(--accent); background:rgba(0,230,168,.1); font-size:1.35rem; }
+    .mishkat-sidebar-label { padding:0 .65rem; margin-bottom:.45rem; color:var(--text-muted); font-size:.64rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    .mishkat-sidebar-link {
+      display:flex; align-items:center; gap:.8rem; width:100%; padding:.72rem .8rem;
+      border:1px solid transparent; border-radius:.85rem; color:var(--text-muted);
+      font-size:.84rem; font-weight:650; text-align:left; transition:background .18s,border-color .18s,color .18s,transform .18s;
+    }
+    .mishkat-sidebar-link:hover { color:var(--text-primary); background:rgba(128,128,128,.075); transform:translateX(2px); }
+    .mishkat-sidebar-link.primary { color:var(--accent); background:rgba(0,230,168,.09); border-color:rgba(0,230,168,.2); }
+    .mishkat-sidebar-icon { width:1.25rem; text-align:center; font-size:1rem; }
+    .mishkat-sidebar-bottom { margin-top:auto; padding:.85rem; border:1px solid rgba(128,128,128,.16); border-radius:1rem; background:rgba(128,128,128,.045); }
+    body.mishkat-layout > header { width:100%; }
+    body.mishkat-layout > #app { width:100%; max-width: min(100%, 1480px); padding-left:clamp(1rem,2.4vw,2.5rem); padding-right:clamp(1rem,2.4vw,2.5rem); }
+    body.mishkat-layout > #mishkatFooter { width:100%; }
+    body.mishkat-layout > header { padding-left:clamp(1rem,2.4vw,2.5rem); padding-right:clamp(1rem,2.4vw,2.5rem); }
+    body.mishkat-layout > header { backdrop-filter:blur(18px); }
+    #app > .theme-card.border.rounded-2xl:first-child { box-shadow:0 12px 36px rgba(0,0,0,.045); }
+    #app .theme-card.border.rounded-xl, #app .theme-card.border.rounded-2xl { transition:border-color .18s,box-shadow .18s,transform .18s; }
+    #app a.theme-card.border.rounded-xl:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.055); }
+    @media (max-width: 900px) {
+      body.mishkat-layout { padding-left:0; }
+      #mishkatSidebar { display:none; }
+      body.mishkat-layout > #app { padding-left:.75rem; padding-right:.75rem; }
+      body.mishkat-layout > header { padding-left:.75rem; padding-right:.75rem; }
+    }
+    @media (min-width: 901px) {
+      body.mishkat-layout > header { position:sticky; top:0; }
+      body.mishkat-layout > #app { margin-left:auto; margin-right:auto; }
+    }
   </style>
 </head>
-<body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden">
+<body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
 
 
   <div id="accountPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAccountPopup()">
@@ -2547,6 +2586,35 @@
   </div>
 
   <div id="headerRevealSpacer" aria-hidden="true" style="height:0;"></div>
+  <aside id="mishkatSidebar" aria-label="Main navigation">
+    <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/');return false;" class="mishkat-sidebar-brand">
+      <span class="mishkat-sidebar-brand-mark" aria-hidden="true">۞</span>
+      <span class="min-w-0"><span class="block font-extrabold tracking-tight text-base theme-accent-text">Mishkat</span><span class="block text-2xs theme-text-muted">A light-inspired Quran experience</span></span>
+    </a>
+    <div>
+      <div class="mishkat-sidebar-label">Discover</div>
+      <nav class="space-y-1" aria-label="Explore Mishkat">
+        <button type="button" class="mishkat-sidebar-link primary" onclick="navigate('/')"><span class="mishkat-sidebar-icon">⌂</span>Home</button>
+        <button type="button" class="mishkat-sidebar-link" onclick="navigate('/1')"><span class="mishkat-sidebar-icon">📖</span>Read Quran</button>
+        <button type="button" class="mishkat-sidebar-link" onclick="openGlobalSearch()"><span class="mishkat-sidebar-icon">⌕</span>Search</button>
+      </nav>
+    </div>
+    <div>
+      <div class="mishkat-sidebar-label">Study</div>
+      <nav class="space-y-1" aria-label="Study tools">
+        <button type="button" class="mishkat-sidebar-link" onclick="navigate('bookmarks/')"><span class="mishkat-sidebar-icon">🔖</span>Bookmarks</button>
+        <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/topics')"><span class="mishkat-sidebar-icon">📚</span>Topics</button>
+        <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/themes')"><span class="mishkat-sidebar-icon">✧</span>Ayah Themes</button>
+        <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/quiz')"><span class="mishkat-sidebar-icon">✎</span>Vocabulary Quiz</button>
+      </nav>
+    </div>
+    <div class="mishkat-sidebar-bottom">
+      <div class="font-bold text-xs mb-1">Make it yours</div>
+      <p class="theme-text-muted text-2xs leading-relaxed mb-3">Choose your reading style, script and appearance.</p>
+      <button type="button" onclick="toggleSettingsPopup(true)" class="custom-btn-primary w-full rounded-lg px-3 py-2 text-xs font-bold">⚙ Settings</button>
+    </div>
+  </aside>
+
   <header class="sticky top-0 z-40 theme-header border-b px-2 sm:px-6 py-2 flex flex-col gap-2 w-full max-w-full overflow-x-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
       <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate(''); return false;" class="flex items-center space-x-1 theme-accent-text font-bold text-sm sm:text-lg tracking-wide shrink-0">
