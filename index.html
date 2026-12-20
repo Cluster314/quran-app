@@ -2805,7 +2805,8 @@
         align-items:stretch !important;
         justify-items:initial !important;
         width:100% !important;
-        max-width:calc(100vw - 12px) !important;
+        width:80% !important;
+        max-width:80% !important;
         min-width:0 !important;
         height:auto !important;
         min-height:0 !important;
@@ -2882,10 +2883,15 @@
 
     @media (max-width:700px) {
       .arabic-aligned-page .quran-common-surah-header-name {
-        color:var(--text-arabic) !important;
-        -webkit-text-fill-color:var(--text-arabic) !important;
-        text-shadow:0 0 1px currentColor;
         font-size:clamp(1.6rem,6.5vw,2.4rem) !important;
+        filter:brightness(0) saturate(100%);
+      }
+      :root[data-theme="dark"] .arabic-aligned-page .quran-common-surah-header-name,
+      :root[data-theme="oled"] .arabic-aligned-page .quran-common-surah-header-name {
+        filter:brightness(0) invert(1);
+      }
+      :root[data-theme="sepia"] .arabic-aligned-page .quran-common-surah-header-name {
+        filter:brightness(0) saturate(100%) sepia(1) hue-rotate(345deg) saturate(55%);
       }
     }
 
