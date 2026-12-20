@@ -839,6 +839,17 @@
     .ayah-action-button { border: 1px solid var(--accent); color: var(--accent); background: var(--bg-inner); border-radius: 8px; padding: 7px 11px; font-size: .78rem; font-weight: 600; }
     .ayah-action-button:hover { background: var(--accent); color: var(--accent-contrast); }
     .bookmark-open-highlight { outline: 2px solid var(--accent) !important; box-shadow: 0 0 0 5px var(--accent-glow) !important; transition: outline .2s ease, box-shadow .2s ease; }
+    .verse-action-buttons { min-width: 0; }
+    @media (max-width: 640px) {
+      .verse-action-buttons { display: flex; flex-wrap: nowrap; flex: 0 1 auto; min-width: 0; gap: 3px; }
+      .verse-action-buttons button { flex: 0 1 30px; min-width: 0; width: 30px; height: 28px; padding: 3px; overflow: hidden; white-space: nowrap; font-size: 0; line-height: 1; text-align: center; }
+      .verse-action-buttons button:nth-child(1)::before { content: "▶"; font-size: 11px; }
+      .verse-action-buttons button:nth-child(2),
+      .verse-action-buttons button:nth-child(3),
+      .verse-action-buttons button:nth-child(4) { font-size: 11px; }
+      .verse-action-buttons button:nth-child(5)::before { content: "🔖"; font-size: 11px; }
+      .verse-action-buttons button:nth-child(6)::before { content: "📖"; font-size: 11px; }
+    }
     #ayahActionPanel { --quran-font-scale: 2; position: fixed; z-index: 10020; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: hidden; background: rgba(0,0,0,.58); color: var(--text-main); box-sizing: border-box; }
     #ayahActionPanel.hidden { display: none !important; }
     #ayahActionPanel .ayah-action-dialog { width: min(640px, 100%); max-height: min(82vh, 680px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 18px 55px rgba(0,0,0,.38); box-sizing: border-box; }
@@ -9149,8 +9160,8 @@ function renderAboutPage() {
               <div id="verse-${v.verse_key}" data-verse-key="${v.verse_key}" class="w-full theme-card border rounded-xl p-3 sm:p-6 flex flex-col space-y-3">
                 <div class="flex items-center justify-between border-b theme-inner pb-2">
                   <span class="px-2 py-0.5 theme-inner border border-opacity-30 theme-accent-text text-3xs sm:text-2xs font-semibold rounded-full" style="border-color: var(--accent);">${v.verse_key}</span>
-                  <div class="flex flex-wrap items-center gap-1">
-                    <button onclick="playSingleVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">▶ Play</button>
+                  <div class="verse-action-buttons flex flex-wrap items-center gap-1">
+                    <button aria-label="Play ayah" title="Play ayah" onclick="playSingleVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">▶ Play</button>
                     <button onclick="setAudioStartVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-1.5 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);" title="Start">📍</button>
                     <button onclick="setAudioEndVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-1.5 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);" title="End">🏁</button>
                     <button onclick="copyVerseText('${encodedCopyText}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">📋</button>
