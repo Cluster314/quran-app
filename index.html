@@ -3625,6 +3625,26 @@
           </div>
         </div>
 
+        <div class="flex flex-col gap-2 border-t theme-inner pt-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="theme-text-muted font-semibold">Repeat range for:</span>
+            <label class="flex items-center gap-1.5">
+              <input type="checkbox" id="rangeTimeLimitEnabled" onchange="saveAudioPreferences(); updateRangeTimerDisplay()" class="accent-current" />
+              <span class="theme-text-muted">Use time limit</span>
+            </label>
+          </div>
+          <div id="rangeTimeLimitControls" class="hidden flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatHours" min="0" max="999" value="0" aria-label="Hours" onchange="saveAudioPreferences()" class="w-12 theme-card theme-text-muted border rounded px-1 py-1 text-center" /> <span class="theme-text-muted">hr</span> </label>
+            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatMinutes" min="0" max="59" value="5" aria-label="Minutes" onchange="saveAudioPreferences()" class="w-12 theme-card theme-text-muted border rounded px-1 py-1 text-center" /> <span class="theme-text-muted">min</span> </label>
+            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatSeconds" min="0" max="59" value="0" aria-label="Seconds" onchange="saveAudioPreferences()" class="w-12 theme-card theme-text-muted border rounded px-1 py-1 text-center" /> <span class="theme-text-muted">sec</span> </label>
+          </div>
+          <label class="flex items-center gap-2 theme-text-muted">
+            <input type="checkbox" id="rangeWaitForFinish" onchange="saveAudioPreferences()" class="accent-current" />
+            <span>Wait for the range to finish after timer ends</span>
+          </label>
+          <div id="rangeTimerStatus" class="hidden text-xs theme-accent-text font-semibold" aria-live="polite"></div>
+        </div>
+
         <div class="flex flex-col gap-1.5 border-t theme-inner pt-3">
           <span class="theme-text-muted font-semibold">Custom Audio Range:</span>
           <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -4119,6 +4139,10 @@
     let currentAyahRepeatCount = 0;
     let currentRangeRepeatCount = 0;
     let isPlayingAudio = false;
+    let rangeTimerInterval = null;
+    let rangeTimerRemainingSeconds = 0;
+    let rangeTimerExpired = false;
+    let rangeTimerActive = false;
     let singleAyahPlayOnce = false;
 
     let mushafBookPages = [];
@@ -4251,7 +4275,12 @@
         ayahRepeatInfinite: repeatSettings.ayah.isInfinite,
         ayahRepeatCount: document.getElementById("ayahRepeatCount")?.value || "1",
         rangeRepeatInfinite: repeatSettings.range.isInfinite,
-        rangeRepeatCount: document.getElementById("rangeRepeatCount")?.value || "1"
+        rangeRepeatCount: document.getElementById("rangeRepeatCount")?.value || "1",
+        rangeTimeLimitEnabled: !!document.getElementById("rangeTimeLimitEnabled")?.checked,
+        rangeRepeatHours: document.getElementById("rangeRepeatHours")?.value || "0",
+        rangeRepeatMinutes: document.getElementById("rangeRepeatMinutes")?.value || "5",
+        rangeRepeatSeconds: document.getElementById("rangeRepeatSeconds")?.value || "0",
+        rangeWaitForFinish: !!document.getElementById("rangeWaitForFinish")?.checked
       };
       try { localStorage.setItem("mishkat_audio_preferences_v1", JSON.stringify(preferences)); } catch (error) {}
     }
@@ -4274,6 +4303,16 @@
       const rangeCount = document.getElementById("rangeRepeatCount");
       if (ayahCount && preferences.ayahRepeatCount) ayahCount.value = preferences.ayahRepeatCount;
       if (rangeCount && preferences.rangeRepeatCount) rangeCount.value = preferences.rangeRepeatCount;
+      const timeEnabled = document.getElementById("rangeTimeLimitEnabled");
+      const hours = document.getElementById("rangeRepeatHours");
+      const minutes = document.getElementById("rangeRepeatMinutes");
+      const seconds = document.getElementById("rangeRepeatSeconds");
+      const waitForFinish = document.getElementById("rangeWaitForFinish");
+      if (timeEnabled) timeEnabled.checked = !!preferences.rangeTimeLimitEnabled;
+      if (hours && preferences.rangeRepeatHours !== undefined) hours.value = preferences.rangeRepeatHours;
+      if (minutes && preferences.rangeRepeatMinutes !== undefined) minutes.value = preferences.rangeRepeatMinutes;
+      if (seconds && preferences.rangeRepeatSeconds !== undefined) seconds.value = preferences.rangeRepeatSeconds;
+      if (waitForFinish) waitForFinish.checked = !!preferences.rangeWaitForFinish;
       ["ayah", "range"].forEach(type => {
         const infinite = repeatSettings[type].isInfinite;
         const btn = document.getElementById(type + "ToggleBtn");
@@ -4285,6 +4324,76 @@
       });
       updateAudioStartAyahMax();
       updateAudioEndAyahMax();
+      updateRangeTimerDisplay();
+    }
+
+    function getRangeTimeLimitSeconds() {
+      const hours = Math.max(0, parseInt(document.getElementById("rangeRepeatHours")?.value, 10) || 0);
+      const minutes = Math.max(0, parseInt(document.getElementById("rangeRepeatMinutes")?.value, 10) || 0);
+      const seconds = Math.max(0, parseInt(document.getElementById("rangeRepeatSeconds")?.value, 10) || 0);
+      return hours * 3600 + minutes * 60 + seconds;
+    }
+
+    function formatRangeTimer(seconds) {
+      const total = Math.max(0, Math.ceil(seconds));
+      const hours = Math.floor(total / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const secs = total % 60;
+      return [hours, minutes, secs].map(value => String(value).padStart(2, "0")).join(":");
+    }
+
+    function updateRangeTimerDisplay() {
+      const enabled = !!document.getElementById("rangeTimeLimitEnabled")?.checked;
+      const controls = document.getElementById("rangeTimeLimitControls");
+      const status = document.getElementById("rangeTimerStatus");
+      controls?.classList.toggle("hidden", !enabled);
+      if (!status) return;
+      status.classList.toggle("hidden", !enabled && !rangeTimerActive);
+      if (!enabled && !rangeTimerActive) {
+        status.textContent = "";
+      } else if (rangeTimerActive) {
+        status.textContent = rangeTimerExpired
+          ? "Time is up · finishing this range…"
+          : "Time remaining · " + formatRangeTimer(rangeTimerRemainingSeconds);
+      } else {
+        status.textContent = "Selected duration · " + formatRangeTimer(getRangeTimeLimitSeconds());
+      }
+    }
+
+    function clearRangeTimer() {
+      if (rangeTimerInterval) clearInterval(rangeTimerInterval);
+      rangeTimerInterval = null;
+      rangeTimerActive = false;
+      rangeTimerExpired = false;
+      rangeTimerRemainingSeconds = 0;
+      updateRangeTimerDisplay();
+    }
+
+    function startRangeTimer() {
+      clearRangeTimer();
+      if (!document.getElementById("rangeTimeLimitEnabled")?.checked) return;
+      const duration = getRangeTimeLimitSeconds();
+      if (duration <= 0) {
+        showToast("Set a duration greater than 0.", "⏱️");
+        return;
+      }
+      rangeTimerRemainingSeconds = duration;
+      rangeTimerActive = true;
+      updateRangeTimerDisplay();
+      rangeTimerInterval = setInterval(() => {
+        if (!isPlayingAudio || !rangeTimerActive || rangeTimerExpired) return;
+        rangeTimerRemainingSeconds = Math.max(0, rangeTimerRemainingSeconds - 1);
+        if (rangeTimerRemainingSeconds <= 0) {
+          rangeTimerRemainingSeconds = 0;
+          if (document.getElementById("rangeWaitForFinish")?.checked) {
+            rangeTimerExpired = true;
+          } else {
+            stopAudioPlayback();
+            showToast("Timed range repeat finished.", "⏱️");
+          }
+        }
+        updateRangeTimerDisplay();
+      }, 1000);
     }
 
     function getRepeatConfig() {
@@ -5361,6 +5470,7 @@
       }
 
       if (audioRangeList.length === 0) return;
+      startRangeTimer();
 
       // If audio is already playing, keep the current recitation uninterrupted.
       // Only replace the queued range when the ayah currently being recited is
@@ -5485,6 +5595,11 @@
     };
 
     function handleRangeEnd() {
+      if (rangeTimerActive && rangeTimerExpired) {
+        stopAudioPlayback();
+        showToast("Timed range repeat finished.", "⏱️");
+        return;
+      }
       const config = getRepeatConfig();
       currentRangeRepeatCount++;
       if (currentRangeRepeatCount < config.rangeRepeat) {
@@ -5518,7 +5633,24 @@
       }
     }
 
+    function toggleAudioPlaybackShortcut() {
+      if (isPlayingAudio) pauseAudioPlayback();
+      else resumeAudioPlayback();
+    }
+
+    if (!window.mishkatAudioShortcutAttached) {
+      document.addEventListener("keydown", event => {
+        if (event.key.toLowerCase() !== "p" || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+        const target = event.target;
+        if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+        event.preventDefault();
+        toggleAudioPlaybackShortcut();
+      });
+      window.mishkatAudioShortcutAttached = true;
+    }
+
     function stopAudioPlayback() {
+      clearRangeTimer();
       quranRadioActive = false;
       singleAyahPlayOnce = false;
       audioObject.pause();
