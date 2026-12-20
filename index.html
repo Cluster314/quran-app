@@ -2772,14 +2772,14 @@
         align-items:stretch !important;
         justify-items:initial !important;
         width:100% !important;
-        max-width:100% !important;
+        max-width:min(100%,540px) !important;
         min-width:0 !important;
         height:auto !important;
         min-height:0 !important;
         grid-template-rows:none !important;
-        gap:clamp(.8rem,3vw,1.2rem) !important;
-        padding:12px 2px 18px !important;
-        margin:0 !important;
+        gap:clamp(.65rem,2.5vw,.95rem) !important;
+        padding:10px 2px 16px !important;
+        margin:0 auto !important;
         overflow:visible !important;
         box-sizing:border-box !important;
       }
@@ -2798,8 +2798,8 @@
         left:auto !important;
         white-space:normal !important;
         overflow:visible !important;
-        font-size:calc(clamp(1.2rem,5.4vw,1.8rem) * var(--quran-font-scale,2) / 2) !important;
-        line-height:1.9 !important;
+        font-size:clamp(.95rem, calc(4.2vw * var(--quran-font-scale,2) / 2), 1.35rem) !important;
+        line-height:1.75 !important;
         text-align:center !important;
         text-align-last:center !important;
       }
