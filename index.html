@@ -3167,7 +3167,7 @@
     }
 
 
-    /* Opening pages 1–2: apply the arch to the Arabic words themselves. */
+    /* Opening pages 1–2: widen the arch through word spacing, never by scaling text. */
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] {
       transform:none !important;
       justify-self:stretch !important;
@@ -3179,23 +3179,11 @@
       width:fit-content !important;
       max-width:100% !important;
       margin-inline:auto !important;
-      transform-origin:center center !important;
+      transform:none !important;
     }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-1 .mushaf-line-content { transform:scaleX(0.897) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-2 .mushaf-line-content { transform:scaleX(0.966) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-3 .mushaf-line-content { transform:scaleX(1.15) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-4 .mushaf-line-content { transform:scaleX(1.15) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-5 .mushaf-line-content { transform:scaleX(1.081) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-6 .mushaf-line-content { transform:scaleX(1.081) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-7 .mushaf-line-content { transform:scaleX(0.943) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-8 .mushaf-line-content { transform:scaleX(0.874) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-9 .mushaf-line-content { transform:scaleX(0.805) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-10 .mushaf-line-content { transform:scaleX(0.736) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-11 .mushaf-line-content { transform:scaleX(0.667) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-12 .mushaf-line-content { transform:scaleX(0.598) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-13 .mushaf-line-content { transform:scaleX(0.529) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-14 .mushaf-line-content { transform:scaleX(0.46) !important; transform-origin:center center !important; }
-    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-15 .mushaf-line-content { transform:scaleX(0.391) !important; transform-origin:center center !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] .mushaf-word {
+      margin-inline:calc(var(--arabic-word-margin, .10em) + .07em) !important;
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
