@@ -3134,12 +3134,12 @@
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.surah-ending-line,
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.last-reading-line {
       display:flex !important;
-      width:fit-content !important;
+      width:100% !important;
       max-width:100% !important;
       min-width:0 !important;
-      justify-self:center !important;
-      margin-inline:auto !important;
-      justify-content:flex-start !important;
+      justify-self:stretch !important;
+      margin-inline:0 !important;
+      justify-content:center !important;
       text-align:right !important;
       text-align-last:right !important;
     }
@@ -3170,8 +3170,16 @@
     /* Opening pages 1–2: apply the arch to the Arabic words themselves. */
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] {
       transform:none !important;
-      justify-self:center !important;
+      justify-self:stretch !important;
+      width:100% !important;
+      margin-inline:0 !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] .mushaf-line-content {
+      display:flex !important;
+      width:fit-content !important;
+      max-width:100% !important;
       margin-inline:auto !important;
+      transform-origin:center center !important;
     }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-1 .mushaf-line-content { transform:scaleX(.82) !important; transform-origin:center center !important; }
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-2 .mushaf-line-content { transform:scaleX(.91) !important; transform-origin:center center !important; }
@@ -8889,7 +8897,8 @@ function renderAboutPage() {
                   positioned = positioned.replace('class="mushaf-line ', 'class="mushaf-line para-ending-line ');
                 }
                 if (Number(pageNumber) <= 2 && positioned.includes('class="mushaf-line ')) {
-                  positioned = positioned.replace('class="mushaf-line ', `class="mushaf-line opening-shape-line-${Math.min(index + 1, 15)} `);
+                  const openingTextLineNumber = allLines.slice(0, index + 1).filter(line => line.includes('class="mushaf-line ')).length;
+                  positioned = positioned.replace('class="mushaf-line ', `class="mushaf-line opening-shape-line-${Math.min(openingTextLineNumber, 15)} `);
                 }
                 return positioned;
               });
