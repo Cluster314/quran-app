@@ -2805,16 +2805,20 @@
         align-items:stretch !important;
         justify-items:initial !important;
         width:100% !important;
-        max-width:min(100%,420px) !important;
+        max-width:calc(100vw - 20px) !important;
         min-width:0 !important;
         height:auto !important;
         min-height:0 !important;
         grid-template-rows:none !important;
-        gap:clamp(.65rem,2.5vw,.95rem) !important;
-        padding:10px 2px 16px !important;
+        gap:clamp(.45rem,1.8vw,.8rem) !important;
+        padding:0 2px 12px !important;
         margin:0 auto !important;
         overflow:visible !important;
         box-sizing:border-box !important;
+      }
+      .arabic-aligned-page > :first-child {
+        margin-top:0 !important;
+        padding-top:0 !important;
       }
       .arabic-aligned-page .mushaf-line,
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
@@ -2831,7 +2835,7 @@
         left:auto !important;
         white-space:normal !important;
         overflow:visible !important;
-        font-size:clamp(.85rem, calc(3.8vw * var(--quran-font-scale,2) / 2), 1.2rem) !important;
+        font-size:clamp(.8rem, calc(3.5vw * var(--quran-font-scale,2) / 2), 1.4rem) !important;
         line-height:1.75 !important;
         text-align:center !important;
         text-align-last:center !important;
