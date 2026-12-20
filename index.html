@@ -3543,7 +3543,12 @@
     
     let chaptersData = [];
     const translationCache = {};
-    let displayMode = "verse";
+    const SAVED_READING_MODE_KEY = "mishkat_reading_mode";
+    const VALID_READING_MODES = ["verse", "reading-arabic", "reading-translation"];
+    let displayMode = (() => {
+      const savedMode = localStorage.getItem(SAVED_READING_MODE_KEY);
+      return VALID_READING_MODES.includes(savedMode) ? savedMode : "verse";
+    })();
     let currentTheme = localStorage.getItem("quran_theme") || "dark";
     let currentAccent = localStorage.getItem("quran_accent") || "#40bfff";
 
@@ -6539,6 +6544,7 @@
 
     function changeDisplayMode(newMode) {
       if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
+      if (VALID_READING_MODES.includes(newMode)) localStorage.setItem(SAVED_READING_MODE_KEY, newMode);
       closeAyahActionPanel();
       const rawHash = getCurrentRoute();
       const [pathPart, queryPart] = rawHash.split("?");
@@ -7143,7 +7149,13 @@ function renderAboutPage() {
           renderDevPanel();
           return;
         }
-        if (urlParams.has('mode')) displayMode = urlParams.get('mode');
+        if (urlParams.has("mode")) {
+          const routeMode = urlParams.get("mode");
+          if (VALID_READING_MODES.includes(routeMode)) {
+            displayMode = routeMode;
+            localStorage.setItem(SAVED_READING_MODE_KEY, routeMode);
+          }
+        }
         if (hash.startsWith("/mushaf/")) {
           const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
           const page = match ? Number(match[1]) : 1;
