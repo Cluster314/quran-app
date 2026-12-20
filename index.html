@@ -5470,7 +5470,6 @@
       }
 
       if (audioRangeList.length === 0) return;
-      startRangeTimer();
 
       // If audio is already playing, keep the current recitation uninterrupted.
       // Only replace the queued range when the ayah currently being recited is
@@ -5483,6 +5482,7 @@
         currentAudioIndex = matchingIndex;
         currentRangeRepeatCount = 0;
         singleAyahPlayOnce = false;
+        startRangeTimer();
         toggleAudioModal(true);
         return;
       }
@@ -5492,6 +5492,7 @@
       currentAudioIndex = 0;
       currentAyahRepeatCount = 0;
       currentRangeRepeatCount = 0;
+      startRangeTimer();
       playAudioIndex(0);
       toggleAudioModal(true);
     }
