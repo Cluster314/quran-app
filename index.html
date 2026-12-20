@@ -3628,21 +3628,21 @@
         <div class="flex flex-col gap-2 border-t theme-inner pt-3">
           <div class="flex flex-wrap items-center gap-2">
             <span class="theme-text-muted font-semibold">Repeat range for:</span>
-            <label class="flex items-center gap-1.5">
-              <input type="checkbox" id="rangeTimeLimitEnabled" onchange="saveAudioPreferences(); updateRangeTimerDisplay()" class="accent-current" />
+            <label class="flex items-center gap-3 text-sm sm:text-base">
+              <input type="checkbox" id="rangeTimeLimitEnabled" onchange="saveAudioPreferences(); updateRangeTimerDisplay()" class="w-5 h-5 shrink-0 accent-current" />
               <span class="theme-text-muted">Use time limit</span>
             </label>
           </div>
           <div id="rangeTimeLimitControls" class="hidden flex flex-wrap items-center gap-2">
-            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatHours" min="0" max="999" value="0" aria-label="Hours" onchange="saveAudioPreferences()" class="w-12 theme-card theme-text-muted border rounded px-1 py-1 text-center" /> <span class="theme-text-muted">hr</span> </label>
-            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatMinutes" min="0" max="59" value="5" aria-label="Minutes" onchange="saveAudioPreferences()" class="w-12 theme-card theme-text-muted border rounded px-1 py-1 text-center" /> <span class="theme-text-muted">min</span> </label>
-            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatSeconds" min="0" max="59" value="0" aria-label="Seconds" onchange="saveAudioPreferences()" class="w-12 theme-card theme-text-muted border rounded px-1 py-1 text-center" /> <span class="theme-text-muted">sec</span> </label>
+            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatHours" min="0" max="999" value="0" aria-label="Hours" oninput="saveAudioPreferences(); updateRangeTimerDisplay()" class="w-14 text-sm theme-card theme-text-muted border rounded px-2 py-1.5 text-center" /> <span class="theme-text-muted">hr</span> </label>
+            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatMinutes" min="0" max="59" value="5" aria-label="Minutes" oninput="saveAudioPreferences(); updateRangeTimerDisplay()" class="w-14 text-sm theme-card theme-text-muted border rounded px-2 py-1.5 text-center" /> <span class="theme-text-muted">min</span> </label>
+            <label class="flex items-center gap-1"> <input type="number" id="rangeRepeatSeconds" min="0" max="59" value="0" aria-label="Seconds" oninput="saveAudioPreferences(); updateRangeTimerDisplay()" class="w-14 text-sm theme-card theme-text-muted border rounded px-2 py-1.5 text-center" /> <span class="theme-text-muted">sec</span> </label>
           </div>
-          <label class="flex items-center gap-2 theme-text-muted">
-            <input type="checkbox" id="rangeWaitForFinish" onchange="saveAudioPreferences()" class="accent-current" />
+          <label class="flex items-start gap-3 text-sm sm:text-base theme-text-muted">
+            <input type="checkbox" id="rangeWaitForFinish" onchange="saveAudioPreferences()" class="w-5 h-5 mt-0.5 shrink-0 accent-current" />
             <span>Wait for the range to finish after timer ends</span>
           </label>
-          <div id="rangeTimerStatus" class="hidden text-xs theme-accent-text font-semibold" aria-live="polite"></div>
+          <div id="rangeTimerStatus" class="hidden text-sm sm:text-base theme-accent-text font-semibold" aria-live="polite"></div>
         </div>
 
         <div class="flex flex-col gap-1.5 border-t theme-inner pt-3">
