@@ -2532,7 +2532,6 @@
     #scrollProgressBar{height:100%;width:0%;background:var(--accent);transition:width .08s linear}
     #readingModeCorner{position:fixed;top:12px;right:14px;z-index:12040}
     #readingModeCorner select{max-width:min(44vw,190px);padding:.48rem .7rem;border:1px solid var(--border-color);border-radius:.7rem;background:var(--bg-card);color:var(--text-primary);font-size:.75rem;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.12)}
-    @media(max-width:600px){#displayModeSelect option[value="reading-arabic"]{display:none !important}}
     #quranReadingRange{position:fixed;top:12px;left:calc(50% + 126px);transform:translateX(-50%);z-index:12039;max-width:min(54vw,600px);padding:.58rem 1.05rem;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-card);color:var(--text-primary);font-size:.92rem;font-weight:750;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 14px rgba(0,0,0,.1);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
     body.mishkat-layout.sidebar-collapsed #quranReadingRange{left:calc(50% + 38px)}
     #quranReadingRange.hidden{display:none !important}
@@ -2722,32 +2721,117 @@
       max-width:min(calc(600px * var(--quran-font-scale, 2) / 2), 100%) !important;
     }
   
-    #mishkat-small-screen-notice { display:none; }
-
+    /* Mobile Arabic reading follows a fluid, book-like text flow instead of
+       forcing the desktop Mushaf line widths onto a narrow viewport. */
     @media (max-width: 700px) {
-      #mishkat-small-screen-notice {
-        position:fixed; inset:0; z-index:2147483000; display:flex; align-items:center; justify-content:center;
-        padding:2rem 1.5rem; background:var(--bg-primary,#0b1110); color:var(--text-primary,#f5f5f5);
-        text-align:center;
+      body.mishkat-layout > #app {
+        width:100% !important;
+        max-width:100% !important;
+        padding-left:10px !important;
+        padding-right:10px !important;
+        box-sizing:border-box;
       }
-      #mishkat-small-screen-notice .notice-content { width:min(100%,26rem); }
-      #mishkat-small-screen-notice .notice-mark { font-size:2.8rem; line-height:1; margin-bottom:1.5rem; }
-      #mishkat-small-screen-notice h1 { font-size:1.65rem; line-height:1.25; font-weight:800; margin:0 0 .8rem; }
-      #mishkat-small-screen-notice p { color:var(--text-secondary,#a1a1aa); font-size:1rem; line-height:1.65; margin:0; }
+      .arabic-aligned-flow,
+      .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
+        width:100% !important;
+        max-width:100% !important;
+        margin-inline:auto !important;
+        padding-inline:0 !important;
+        box-sizing:border-box !important;
+      }
+      .arabic-aligned-flow .arabic-aligned-text-pages {
+        display:flex !important;
+        flex-direction:column;
+        width:100% !important;
+        gap:1rem;
+      }
+      .arabic-aligned-page,
+      .arabic-aligned-page.arabic-aligned-opening-page {
+        display:flex !important;
+        flex-direction:column;
+        align-items:stretch !important;
+        justify-items:initial !important;
+        width:100% !important;
+        max-width:100% !important;
+        min-width:0 !important;
+        height:auto !important;
+        min-height:0 !important;
+        grid-template-rows:none !important;
+        gap:clamp(.8rem,3vw,1.2rem) !important;
+        padding:12px 2px 18px !important;
+        margin:0 !important;
+        overflow:visible !important;
+        box-sizing:border-box !important;
+      }
+      .arabic-aligned-page .mushaf-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+      .arabic-aligned-page .mushaf-line[class*="opening-tail-line-"] {
+        display:block !important;
+        position:static !important;
+        width:100% !important;
+        max-width:100% !important;
+        min-width:0 !important;
+        justify-self:stretch !important;
+        place-self:stretch !important;
+        margin:0 !important;
+        padding:0 !important;
+        left:auto !important;
+        white-space:normal !important;
+        overflow:visible !important;
+        font-size:calc(clamp(1.2rem,5.4vw,1.8rem) * var(--quran-font-scale,2) / 2) !important;
+        line-height:1.9 !important;
+        text-align:center !important;
+        text-align-last:center !important;
+      }
+      .arabic-aligned-page .mushaf-line-content,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-tail-line-"] .mushaf-line-content {
+        display:flex !important;
+        flex-wrap:wrap !important;
+        align-items:baseline;
+        justify-content:center !important;
+        width:100% !important;
+        max-width:100% !important;
+        min-width:0 !important;
+        gap:0 .22em !important;
+        margin:0 !important;
+        white-space:normal !important;
+        text-align:center !important;
+        text-align-last:center !important;
+      }
+      .arabic-aligned-page .mushaf-word,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-word {
+        display:inline-block !important;
+        flex:0 0 auto !important;
+        max-width:100%;
+        margin:0 !important;
+        white-space:nowrap !important;
+        transform:none !important;
+      }
+      .arabic-aligned-page .arabic-aligned-page-number {
+        align-self:center;
+        margin-top:.25rem;
+      }
+      #readingModeCorner { top:8px; right:8px; }
+      #readingModeCorner select { max-width:38vw; font-size:.72rem; }
+      #quranReadingRange {
+        top:48px !important;
+        left:50% !important;
+        max-width:calc(100vw - 16px) !important;
+        font-size:.78rem !important;
+        padding:.4rem .7rem !important;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .arabic-aligned-page .mushaf-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line {
+        font-size:calc(clamp(1.12rem,5.1vw,1.45rem) * var(--quran-font-scale,2) / 2) !important;
+      }
     }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
-  <div id="mishkat-small-screen-notice" role="status" aria-live="polite">
-    <div class="notice-content">
-      <div class="notice-mark" aria-hidden="true">📖</div>
-      <h1>Mishkat isn't available on small screens yet.</h1>
-      <p>Please open Mishkat on a larger screen. We're working on making the experience better for smaller devices.</p>
-    </div>
-  </div>
-
-
-
   <div id="accountPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAccountPopup()">
     <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
       <div class="flex items-center justify-between gap-4 mb-4">
