@@ -2810,7 +2810,7 @@
         height:auto !important;
         min-height:0 !important;
         grid-template-rows:none !important;
-        gap:clamp(.45rem,1.8vw,.8rem) !important;
+        gap:clamp(.18rem,.7vw,.35rem) !important;
         padding:0 2px 12px !important;
         margin:0 auto !important;
         overflow:visible !important;
@@ -2835,8 +2835,8 @@
         left:auto !important;
         white-space:normal !important;
         overflow:visible !important;
-        font-size:clamp(1rem, calc(5vw * var(--quran-font-scale,2) / 2), 1.85rem) !important;
-        line-height:1.75 !important;
+        font-size:clamp(.68rem,3.7vw,1.05rem) !important;
+        line-height:1.35 !important;
         text-align:center !important;
         text-align-last:center !important;
       }
@@ -2850,7 +2850,7 @@
         width:100% !important;
         max-width:100% !important;
         min-width:0 !important;
-        gap:0 .22em !important;
+        gap:0 .12em !important;
         margin:0 !important;
         white-space:normal !important;
         text-align:center !important;
@@ -2909,7 +2909,19 @@
       .arabic-aligned-page .mushaf-line,
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
       .arabic-aligned-page .mushaf-line[class*="opening-tail-line-"] {
-        font-size:clamp(.72rem,4vw,1.1rem) !important;
+        width:100% !important;
+        max-width:100% !important;
+        min-width:0 !important;
+        font-size:clamp(.68rem,3.7vw,1.05rem) !important;
+        line-height:1.35 !important;
+        box-sizing:border-box !important;
+      }
+      .arabic-aligned-page .mushaf-line-content,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
+        width:100% !important;
+        max-width:100% !important;
+        min-width:0 !important;
+        box-sizing:border-box !important;
       }
       .arabic-aligned-page .quran-common-surah-header-name {
         font-size:clamp(1.25rem,5.5vw,2rem) !important;
