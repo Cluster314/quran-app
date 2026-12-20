@@ -6560,7 +6560,6 @@ function renderAboutPage() {
     }
 
     function getVocabularyWordTier(directCopies, similarForms) {
-      if (directCopies === 1) return 5;
       const familiarity = directCopies + Math.max(0, similarForms - 1) * 2;
       if (familiarity >= 180) return 0;
       if (familiarity >= 90) return 1;
