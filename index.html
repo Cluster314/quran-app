@@ -2566,15 +2566,15 @@
         box-shadow:0 3px 14px rgba(0,0,0,.14);font-size:1.25rem;
       }
       #readingModeCorner{top:max(10px,env(safe-area-inset-top));right:10px}
-      #scrollProgressTrack{height:3px}
+      #scrollProgressTrack{height:5px}
       body.mishkat-layout.sidebar-collapsed { padding-left:0; }
       body.mishkat-layout > #app { margin-top:3.5rem; margin-bottom:.8rem; padding-top:.25rem; border-radius:1rem; min-height:calc(100vh - 6rem); }
     }
     #mobileSidebarMenuButton{display:none}
     #mobileSidebarOverlay{display:none}
-    #scrollProgressTrack{position:fixed;top:0;left:0;right:0;z-index:12050;height:4px;width:100%;background:rgba(128,128,128,.22);overflow:hidden;pointer-events:none;opacity:1;transform:translateY(0);transition:opacity .22s ease,transform .22s ease}
+    #scrollProgressTrack{position:fixed;top:0;left:0;right:0;z-index:12050;height:6px;width:100%;background:color-mix(in srgb,var(--text-muted) 28%,var(--bg-card));border-bottom:1px solid color-mix(in srgb,var(--text-primary) 12%,transparent);box-shadow:0 2px 9px rgba(0,0,0,.22);overflow:hidden;pointer-events:none;opacity:1;transform:translateY(0);transition:opacity .22s ease,transform .22s ease}
     #scrollProgressTrack.hidden{display:none !important}
-    #scrollProgressBar{height:100%;width:0%;background:var(--accent);transition:width .08s linear}
+    #scrollProgressBar{height:100%;width:0%;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 78%,white),var(--accent));box-shadow:0 0 9px color-mix(in srgb,var(--accent) 75%,transparent);transition:width .08s linear}
     #readingModeCorner{position:fixed;top:12px;right:14px;z-index:12040}
     #readingModeCorner select{max-width:min(44vw,190px);padding:.48rem .7rem;border:1px solid var(--border-color);border-radius:.7rem;background:var(--bg-card);color:var(--text-primary);font-size:.75rem;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.12)}
     #quranReadingRange{position:fixed;top:12px;left:calc(50% + 126px);transform:translateX(-50%);z-index:12039;max-width:min(54vw,600px);padding:.58rem 1.05rem;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-card);color:var(--text-primary);font-size:.92rem;font-weight:750;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 14px rgba(0,0,0,.1);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
