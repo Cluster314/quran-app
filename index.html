@@ -2595,6 +2595,57 @@
     body.mishkat-layout > header { display:none !important; }
     body.mishkat-layout > #app { width:100%; max-width: min(100%, 1480px); padding-left:clamp(1rem,2.4vw,2.5rem); padding-right:clamp(1rem,2.4vw,2.5rem); }
     body.mishkat-layout > #mishkatFooter { width:100%; }
+
+    /* Carry the sidebar's soft gradient, rounded geometry and quiet accent details across the app. */
+    body.mishkat-layout > #app .theme-card {
+      background:linear-gradient(155deg,var(--bg-card) 0%,var(--bg-inner) 100%);
+      border-color:color-mix(in srgb,var(--border-color) 72%,var(--accent) 28%);
+      border-radius:1.15rem;
+      box-shadow:0 8px 28px rgba(0,0,0,.045),inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    body.mishkat-layout > #app .theme-card:hover {
+      border-color:color-mix(in srgb,var(--accent) 48%,var(--border-color)) !important;
+      box-shadow:0 12px 32px rgba(0,0,0,.075),0 0 0 1px var(--accent-subtle);
+    }
+    body.mishkat-layout > #app .theme-inner {
+      background:linear-gradient(145deg,var(--bg-inner),color-mix(in srgb,var(--bg-card) 72%,var(--bg-inner)));
+      border-color:color-mix(in srgb,var(--border-color) 78%,var(--accent) 22%);
+      border-radius:.85rem;
+    }
+    body.mishkat-layout > #app input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+    body.mishkat-layout > #app select,
+    body.mishkat-layout > #app textarea {
+      border-radius:.75rem;
+      border-color:var(--border-color);
+      background-color:var(--bg-inner);
+      transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease;
+    }
+    body.mishkat-layout > #app input:focus,
+    body.mishkat-layout > #app select:focus,
+    body.mishkat-layout > #app textarea:focus {
+      outline:none;
+      border-color:var(--accent) !important;
+      box-shadow:0 0 0 3px var(--accent-subtle);
+    }
+    body.mishkat-layout > #app .custom-btn-primary,
+    body.mishkat-layout > #app .custom-btn-secondary,
+    body.mishkat-layout > #app button.theme-card,
+    body.mishkat-layout > #app a.theme-card {
+      border-radius:.8rem;
+      font-weight:700;
+      transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease;
+    }
+    body.mishkat-layout > #app .custom-btn-secondary {
+      border:1px solid var(--border-color);
+      background:linear-gradient(155deg,var(--bg-card),var(--bg-inner));
+    }
+    body.mishkat-layout > #app .custom-btn-secondary:hover {
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px var(--accent-subtle);
+    }
+    :root[data-theme="oled"] body.mishkat-layout > #app .theme-card {
+      box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.025);
+    }
     
     
     #app > .theme-card.border.rounded-2xl:first-child { box-shadow:0 12px 36px rgba(0,0,0,.045); }
@@ -7128,7 +7179,8 @@ function renderAboutPage() {
         if (a < 1 || a > 114 || b < a || b > 114) return alert("Choose a valid Surah range.");
         navigate(navRangeMode === "range" ? `${a}-${b}` : String(a));
       } else if (activeNavMode === "juz") {
-        const a = Number(value("juzStartInput")), b = Number(value("juzEndInput") || a);
+        const a = Number(value("juzStartInput"));
+        const b = navRangeMode === "range" ? Number(value("juzEndInput") || a) : a;
         if (a < 1 || a > 30 || b < a || b > 30) return alert("Choose a valid Juz range.");
         navigate(navRangeMode === "range" ? `juz/${a}-${b}` : `juz/${a}`);
       } else if (activeNavMode === "page") {
