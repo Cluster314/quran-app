@@ -2810,7 +2810,7 @@
         height:auto !important;
         min-height:0 !important;
         grid-template-rows:none !important;
-        gap:clamp(.18rem,.7vw,.35rem) !important;
+        gap:clamp(.08rem,.35vw,.18rem) !important;
         padding:0 2px 12px !important;
         margin:0 auto !important;
         overflow:visible !important;
@@ -2835,10 +2835,10 @@
         left:auto !important;
         white-space:normal !important;
         overflow:visible !important;
-        font-size:clamp(1rem,5.2vw,1.45rem) !important;
-        line-height:1.25 !important;
-        text-align:center !important;
-        text-align-last:center !important;
+        font-size:clamp(1.05rem,6vw,1.65rem) !important;
+        line-height:1.45 !important;
+        text-align:justify !important;
+        text-align-last:justify !important;
       }
       .arabic-aligned-page .mushaf-line-content,
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content,
@@ -2846,15 +2846,15 @@
         display:flex !important;
         flex-wrap:wrap !important;
         align-items:baseline;
-        justify-content:center !important;
+        justify-content:space-between !important;
         width:100% !important;
         max-width:100% !important;
         min-width:0 !important;
         gap:0 .12em !important;
         margin:0 !important;
         white-space:normal !important;
-        text-align:center !important;
-        text-align-last:center !important;
+        text-align:justify !important;
+        text-align-last:justify !important;
       }
       .arabic-aligned-page .mushaf-word,
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-word {
@@ -2894,13 +2894,6 @@
       }
     }
 
-    @media (max-width: 380px) {
-      .arabic-aligned-page .mushaf-line,
-      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line {
-        font-size:calc(clamp(1.12rem,5.1vw,1.45rem) * var(--quran-font-scale,2) / 2) !important;
-      }
-    }
-
     @media (max-width:700px) {
       :root {
         --quran-font-scale:2 !important;
@@ -2912,8 +2905,8 @@
         width:100% !important;
         max-width:100% !important;
         min-width:0 !important;
-        font-size:clamp(1rem,5.2vw,1.45rem) !important;
-        line-height:1.25 !important;
+        font-size:clamp(1.05rem,6vw,1.65rem) !important;
+        line-height:1.45 !important;
         box-sizing:border-box !important;
       }
       .arabic-aligned-page .mushaf-line-content,
