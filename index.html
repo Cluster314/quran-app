@@ -2671,10 +2671,43 @@
     #app .theme-card.border.rounded-xl, #app .theme-card.border.rounded-2xl { transition:border-color .18s,box-shadow .18s,transform .18s; }
     #app a.theme-card.border.rounded-xl:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.055); }
     @media (max-width: 900px) {
-      body.mishkat-layout { padding-left:0; }
-      #mishkatSidebar { position:relative; inset:auto; width:100%; max-height:55vh; padding:1rem; border-right:0; border-bottom:1px solid var(--border-color); }
+      body.mishkat-layout { padding-left:0 !important; }
+      #mishkatSidebar {
+        position:fixed !important;
+        inset:0 auto 0 0 !important;
+        width:min(86vw,340px) !important;
+        max-width:340px !important;
+        height:100vh;
+        height:100dvh;
+        max-height:none !important;
+        padding:calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)) !important;
+        border-right:1px solid var(--border-color);
+        border-bottom:0;
+        transform:translateX(-105%);
+        transition:transform .24s ease;
+        z-index:13000 !important;
+        overflow-y:auto;
+        background:var(--bg-card);
+      }
+      body.mishkat-layout.mobile-sidebar-open #mishkatSidebar {
+        width:min(86vw,340px) !important;
+        max-width:340px !important;
+        transform:translateX(0) !important;
+      }
+      body.mishkat-layout #mobileSidebarOverlay {
+        display:block;
+        position:fixed;
+        inset:0;
+        z-index:12990;
+        background:rgba(0,0,0,.48);
+        opacity:0;
+        visibility:hidden;
+      }
+      body.mishkat-layout.mobile-sidebar-open #mobileSidebarOverlay {
+        opacity:1;
+        visibility:visible;
+      }
       body.mishkat-layout > #app { padding-left:.75rem; padding-right:.75rem; }
-      
     }
     @media (min-width: 901px) {
       
@@ -2772,7 +2805,7 @@
         align-items:stretch !important;
         justify-items:initial !important;
         width:100% !important;
-        max-width:min(100%,540px) !important;
+        max-width:min(100%,420px) !important;
         min-width:0 !important;
         height:auto !important;
         min-height:0 !important;
@@ -2798,7 +2831,7 @@
         left:auto !important;
         white-space:normal !important;
         overflow:visible !important;
-        font-size:clamp(.95rem, calc(4.2vw * var(--quran-font-scale,2) / 2), 1.35rem) !important;
+        font-size:clamp(.85rem, calc(3.8vw * var(--quran-font-scale,2) / 2), 1.2rem) !important;
         line-height:1.75 !important;
         text-align:center !important;
         text-align-last:center !important;
