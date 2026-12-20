@@ -2835,7 +2835,7 @@
         left:auto !important;
         white-space:normal !important;
         overflow:visible !important;
-        font-size:clamp(.8rem, calc(3.5vw * var(--quran-font-scale,2) / 2), 1.4rem) !important;
+        font-size:clamp(.95rem, calc(4.5vw * var(--quran-font-scale,2) / 2), 1.7rem) !important;
         line-height:1.75 !important;
         text-align:center !important;
         text-align-last:center !important;
@@ -2877,6 +2877,39 @@
         max-width:calc(100vw - 16px) !important;
         font-size:.78rem !important;
         padding:.4rem .7rem !important;
+      }
+    }
+
+    @media (max-width:700px) {
+      .arabic-aligned-page .quran-common-surah-header {
+        display:flex !important;
+        position:relative !important;
+        visibility:visible !important;
+        opacity:1 !important;
+        width:100% !important;
+        min-height:clamp(3.2rem,12vw,4.6rem) !important;
+        height:auto !important;
+        margin:.2rem auto !important;
+        align-items:center !important;
+        justify-content:center !important;
+        overflow:visible !important;
+      }
+      .arabic-aligned-page .quran-common-surah-header-frame {
+        display:flex !important;
+        visibility:visible !important;
+        opacity:1 !important;
+        font-family:'QuranCommon',serif !important;
+        font-size:clamp(2.7rem,10vw,4rem) !important;
+        line-height:1 !important;
+      }
+      .arabic-aligned-page .quran-common-surah-header-name {
+        display:block !important;
+        visibility:visible !important;
+        opacity:1 !important;
+        font-family:'V4SurahNameColor',serif !important;
+        font-size:clamp(1.45rem,5.5vw,2.1rem) !important;
+        line-height:1.2 !important;
+        transform:translateY(-2px) !important;
       }
     }
 
