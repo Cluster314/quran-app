@@ -5846,20 +5846,20 @@
       });
       document.body.appendChild(popup);
       try {
-        const [clearResponse, sahihResponse] = await Promise.all([
-          fetch(API_BASE + "/quran/translations/131?verse_key=" + encodeURIComponent(verseKey)),
+        const [clearSurah, sahihResponse] = await Promise.all([
+          fetchSurahTranslation(Number(String(verseKey).split(":")[0])),
           fetch(API_BASE + "/quran/translations/20?verse_key=" + encodeURIComponent(verseKey))
         ]);
-        if (!clearResponse.ok || !sahihResponse.ok) throw new Error("Translation service returned an error.");
-        const [clearData, sahihData] = await Promise.all([clearResponse.json(), sahihResponse.json()]);
-        const plainText = data => {
-          const item = data?.translations?.[0];
-          return item?.text ? new DOMParser().parseFromString(String(item.text), "text/html").body.textContent.trim() : "Translation unavailable.";
-        };
+        if (!sahihResponse.ok) throw new Error("Sahih International translation service returned an error.");
+        const sahihData = await sahihResponse.json();
+        const verseNumber = Number(String(verseKey).split(":")[1]);
+        const clearText = clearSurah?.[verseNumber]?.text || "";
+        const sahihItem = sahihData?.translations?.find(item => item.verse_key === verseKey) || sahihData?.translations?.[0];
+        const plainText = value => value ? new DOMParser().parseFromString(String(value), "text/html").body.textContent.trim() : "Translation unavailable.";
         const clearNode = popup.querySelector("#comparisonClearQuran");
         const sahihNode = popup.querySelector("#comparisonSahih");
-        if (clearNode) clearNode.textContent = plainText(clearData);
-        if (sahihNode) sahihNode.textContent = plainText(sahihData);
+        if (clearNode) clearNode.textContent = plainText(clearText);
+        if (sahihNode) sahihNode.textContent = plainText(sahihItem?.text || "");
       } catch (error) {
         popup.querySelector("#comparisonClearQuran").textContent = "Could not load this translation. Please try again.";
         popup.querySelector("#comparisonSahih").textContent = "Could not load this translation. Please try again.";
