@@ -3125,6 +3125,38 @@
     @media (max-width: 380px) {
       .settings-dialog, #wordStudyPopup .word-study-dialog, #ayahActionPanel .ayah-action-dialog { padding: 11px !important; }
     }
+
+    /* Opening pages: keep Arabic lines at their natural width instead of
+       stretching every word across the full page. */
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.para-ending-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.surah-ending-line,
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.last-reading-line {
+      display:flex !important;
+      width:fit-content !important;
+      max-width:100% !important;
+      min-width:0 !important;
+      justify-self:center !important;
+      margin-inline:auto !important;
+      justify-content:flex-start !important;
+      text-align:right !important;
+      text-align-last:right !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
+      display:flex !important;
+      width:fit-content !important;
+      max-width:100% !important;
+      min-width:0 !important;
+      justify-content:flex-start !important;
+      text-align:right !important;
+      text-align-last:right !important;
+      gap:0 !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content > .mushaf-word {
+      margin-inline:var(--arabic-word-margin, .10em) !important;
+      padding-inline:0 !important;
+    }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
