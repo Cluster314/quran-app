@@ -3192,7 +3192,8 @@
         document.addEventListener("touchstart",e=>{if(!window.matchMedia("(max-width: 900px)").matches)return;const t=e.changedTouches[0];if(document.body.classList.contains("mobile-sidebar-open"))begin(t.clientX,t.clientY);else if(t.clientX<=24)begin(t.clientX,t.clientY);},{passive:true});
         document.addEventListener("touchend",e=>{const t=e.changedTouches[0];finish(t.clientX,t.clientY);},{passive:true});
         document.addEventListener("keydown",e=>{if(e.key==="Escape")window.closeMishkatMobileSidebar();});
-        document.querySelectorAll("#mishkatSidebar button").forEach(b=>b.addEventListener("click",()=>{if(window.matchMedia("(max-width: 900px)").matches&&!b.classList.contains("mishkat-sidebar-toggle"))window.closeMishkatMobileSidebar();}));\n        document.querySelector("#mishkatSidebar .mishkat-sidebar-brand")?.addEventListener("click",()=>window.closeMishkatMobileSidebar());
+        document.querySelectorAll("#mishkatSidebar button").forEach(b=>b.addEventListener("click",()=>{if(window.matchMedia("(max-width: 900px)").matches&&!b.classList.contains("mishkat-sidebar-toggle"))window.closeMishkatMobileSidebar();}));
+        document.querySelector("#mishkatSidebar .mishkat-sidebar-brand")?.addEventListener("click",()=>window.closeMishkatMobileSidebar());
       })();
       const button = document.querySelector(".mishkat-sidebar-toggle");
       if(button && document.body.classList.contains("sidebar-collapsed")) { button.textContent = "›"; button.setAttribute("aria-label","Expand sidebar"); button.title = "Expand sidebar"; }
