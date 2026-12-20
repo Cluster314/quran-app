@@ -2518,12 +2518,12 @@
         overflow-x:hidden;overscroll-behavior:contain;
       }
       body.mishkat-layout.mobile-sidebar-open #mishkatSidebar{width:min(86vw,340px);max-width:340px;transform:translateX(0)}
-      #mobileSidebarOverlay{
+      body.mishkat-layout #mobileSidebarOverlay{
         display:block;position:fixed;inset:0;z-index:12990;
         background:rgba(0,0,0,.48);backdrop-filter:blur(2px);
         opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease;
       }
-      body.mishkat-layout.mobile-sidebar-open #mobileSidebarOverlay{opacity:1;visibility:visible}
+      body.mishkat-layout.mobile-sidebar-open #mobileSidebarOverlay{display:block;opacity:1;visibility:visible}
       body.mishkat-layout.mobile-sidebar-open{overflow:hidden}
       body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-brand-copy,
       body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-label,
@@ -2533,7 +2533,7 @@
       body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-brand{justify-content:flex-start}
       body.mishkat-layout.mobile-sidebar-open #mishkatSidebar .mishkat-sidebar-toggle{display:grid}
       #mobileSidebarEdge{display:block;position:fixed;left:0;top:0;bottom:0;width:22px;z-index:12999;touch-action:pan-y}
-      #mobileSidebarMenuButton{
+      body.mishkat-layout #mobileSidebarMenuButton{
         display:grid;place-items:center;position:fixed;
         top:max(10px,env(safe-area-inset-top));left:10px;z-index:12060;
         width:40px;height:40px;border:1px solid var(--border-color);
