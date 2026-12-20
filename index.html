@@ -3108,7 +3108,24 @@
       }
     }
 
-  </style>
+  
+    @media (max-width: 640px) {
+      .settings-backdrop { padding: 10px !important; }
+      .settings-dialog { width: min(100%, 390px) !important; max-height: 82dvh !important; padding: 14px !important; border-radius: 16px !important; }
+      .search-backdrop { padding: max(8px, env(safe-area-inset-top)) 10px 10px !important; align-items: flex-start !important; }
+      .search-dialog { width: 100% !important; max-height: 78dvh !important; border-radius: 16px !important; }
+      .search-results { max-height: 58dvh !important; }
+      #wordStudyPopup { padding: 10px !important; }
+      #wordStudyPopup .word-study-dialog { width: 100% !important; max-height: 82dvh !important; padding: 15px !important; border-radius: 16px !important; }
+      #ayahActionPanel { padding: 8px !important; }
+      #ayahActionPanel .ayah-action-dialog { width: 100% !important; max-height: 82dvh !important; padding: 14px !important; overflow-y: auto !important; }
+      #audioModalContent { max-height: 82dvh !important; overflow-y: auto !important; }
+      #tafsirPopup { max-width: calc(100vw - 20px) !important; max-height: 82dvh !important; overflow-y: auto !important; }
+    }
+    @media (max-width: 380px) {
+      .settings-dialog, #wordStudyPopup .word-study-dialog, #ayahActionPanel .ayah-action-dialog { padding: 11px !important; }
+    }
+</style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
   <div id="accountPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAccountPopup()">
@@ -10382,6 +10399,33 @@ function renderAboutPage() {
     });
   </script>
 
+
+  <script>
+    (() => {
+      const blockingPopupSelector = '#settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #ayahActionPanel, #wordStudyPopup';
+      let previousBodyOverflow = '';
+      let scrollLocked = false;
+      const syncPopupScrollLock = () => {
+        const blockingPopupOpen = [...document.querySelectorAll(blockingPopupSelector)].some(element => {
+          if (element.classList.contains('hidden') || element.hidden) return false;
+          const style = getComputedStyle(element);
+          return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0;
+        });
+        if (blockingPopupOpen && !scrollLocked) {
+          previousBodyOverflow = document.body.style.overflow;
+          document.body.style.overflow = 'hidden';
+          document.documentElement.style.overscrollBehavior = 'none';
+          scrollLocked = true;
+        } else if (!blockingPopupOpen && scrollLocked) {
+          document.body.style.overflow = previousBodyOverflow;
+          document.documentElement.style.overscrollBehavior = '';
+          scrollLocked = false;
+        }
+      };
+      new MutationObserver(syncPopupScrollLock).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style','hidden']});
+      syncPopupScrollLock();
+    })();
+  </script>
   <script>document.getElementById("mishkatFooterYear").textContent = new Date().getFullYear();</script>
 </body>
 </html>
