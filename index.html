@@ -3165,6 +3165,30 @@
       margin-inline:var(--arabic-word-margin, .10em) !important;
       padding-inline:0 !important;
     }
+
+
+    /* Opening pages 1–2: gentle Mushaf-style line arch. */
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] {
+      justify-self: center !important;
+      margin-inline: auto !important;
+      box-sizing: border-box !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-1 { width:82% !important; max-width:82% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-2 { width:90% !important; max-width:90% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-3 { width:100% !important; max-width:100% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-4 { width:100% !important; max-width:100% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-5 { width:94% !important; max-width:94% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-6 { width:88% !important; max-width:88% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-7 { width:82% !important; max-width:82% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-8 { width:76% !important; max-width:76% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-9 { width:70% !important; max-width:70% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-10 { width:64% !important; max-width:64% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-11 { width:58% !important; max-width:58% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-12 { width:52% !important; max-width:52% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-13 { width:46% !important; max-width:46% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-14 { width:40% !important; max-width:40% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.opening-shape-line-15 { width:34% !important; max-width:34% !important; }
+    .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] .mushaf-line-content { width:100% !important; max-width:100% !important; }
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
@@ -8864,6 +8888,9 @@ function renderAboutPage() {
                 let positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
                 if (allLines[index + 1]?.includes("juz-start-line")) {
                   positioned = positioned.replace('class="mushaf-line ', 'class="mushaf-line para-ending-line ');
+                }
+                if (Number(pageNumber) <= 2 && positioned.includes('class="mushaf-line ')) {
+                  positioned = positioned.replace('class="mushaf-line ', `class="mushaf-line opening-shape-line-${Math.min(index + 1, 15)} `);
                 }
                 return positioned;
               });
