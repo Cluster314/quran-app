@@ -2950,7 +2950,140 @@
     @keyframes mishkat-home-arrive { from { opacity:0;transform:translateY(12px); } to { opacity:1;transform:translateY(0); } }
     @media(prefers-reduced-motion:reduce) { .mishkat-home-hero,.mishkat-home-feature { animation:none !important;transition:none !important; } .mishkat-home-feature:hover,#app #homeSurahGrid > a:hover { transform:none !important; } }
 
-    </style>
+    
+    /* Mishkat site-wide energy system: lively surfaces and feedback, calm Quran typography. */
+    :root {
+      --mishkat-motion:cubic-bezier(.2,.8,.2,1);
+      --mishkat-lift-shadow:0 13px 30px rgba(0,0,0,.09);
+    }
+    body.mishkat-layout #mishkatSidebar {
+      background:
+        radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 42%),
+        linear-gradient(165deg,var(--bg-card),var(--bg-inner));
+    }
+    body.mishkat-layout .mishkat-sidebar-brand-mark {
+      border-color:color-mix(in srgb,var(--accent) 38%,var(--border-color));
+      background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 19%,var(--bg-card)),var(--bg-inner));
+      box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 13%,transparent),inset 0 1px 0 rgba(255,255,255,.1);
+    }
+    body.mishkat-layout .mishkat-sidebar-link {
+      position:relative;
+      overflow:hidden;
+      isolation:isolate;
+      transition:background .2s var(--mishkat-motion),border-color .2s,color .2s,transform .2s var(--mishkat-motion),box-shadow .2s;
+    }
+    body.mishkat-layout .mishkat-sidebar-link::before {
+      content:"";position:absolute;inset:0 auto 0 0;width:3px;
+      background:var(--accent);border-radius:0 4px 4px 0;
+      transform:scaleY(.2);opacity:0;transition:transform .2s,opacity .2s;
+    }
+    body.mishkat-layout .mishkat-sidebar-link:hover {
+      transform:translateX(3px);
+      background:color-mix(in srgb,var(--accent) 7%,var(--bg-card));
+      border-color:color-mix(in srgb,var(--accent) 20%,transparent);
+      box-shadow:0 5px 14px rgba(0,0,0,.035);
+    }
+    body.mishkat-layout .mishkat-sidebar-link:hover::before,
+    body.mishkat-layout .mishkat-sidebar-link.primary::before { transform:scaleY(.7);opacity:1; }
+    body.mishkat-layout .mishkat-sidebar-link.primary {
+      background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 14%,var(--bg-card)),color-mix(in srgb,var(--accent) 5%,var(--bg-card)));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+    }
+    body.mishkat-layout .mishkat-sidebar-link:hover .mishkat-sidebar-icon { transform:scale(1.13) rotate(-5deg); }
+    body.mishkat-layout .mishkat-nav-tab,
+    body.mishkat-layout .mishkat-nav-mode,
+    body.mishkat-layout .mishkat-sidebar-utility {
+      transition:transform .18s var(--mishkat-motion),background .18s,border-color .18s,color .18s,box-shadow .18s;
+    }
+    body.mishkat-layout .mishkat-nav-tab:hover,
+    body.mishkat-layout .mishkat-nav-mode:not(.active):hover,
+    body.mishkat-layout .mishkat-sidebar-utility:hover {
+      transform:translateY(-2px);
+      border-color:color-mix(in srgb,var(--accent) 48%,var(--border-color));
+      color:var(--accent);
+    }
+    body.mishkat-layout .mishkat-nav-tab.active-tab-btn,
+    body.mishkat-layout .mishkat-nav-mode.active {
+      box-shadow:0 4px 13px color-mix(in srgb,var(--accent) 22%,transparent);
+    }
+    body.mishkat-layout > #app {
+      position:relative;
+      isolation:isolate;
+      overflow:visible;
+      background:
+        radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent) 4%,transparent),transparent 32%),
+        linear-gradient(160deg,var(--bg-card),var(--bg-inner));
+    }
+    body.mishkat-layout > #app :where(.theme-card.border.rounded-xl,.theme-card.border.rounded-2xl,.theme-inner.border.rounded-xl,.theme-inner.border.rounded-2xl) {
+      transition:border-color .2s,box-shadow .22s,background-color .2s;
+    }
+    body.mishkat-layout > #app :where(.theme-card.border.rounded-xl,.theme-card.border.rounded-2xl):not(.mishkat-home-hero):not(.mishkat-home-feature):hover {
+      border-color:color-mix(in srgb,var(--accent) 30%,var(--border-color));
+    }
+    body.mishkat-layout > #app :where(button,a,[role="button"],input[type="button"],input[type="submit"]) {
+      -webkit-tap-highlight-color:transparent;
+    }
+    body.mishkat-layout > #app :where(button,a,[role="button"],input[type="button"],input[type="submit"]):focus-visible,
+    #mishkatSidebar :where(button,a):focus-visible {
+      outline:2px solid var(--accent);
+      outline-offset:3px;
+    }
+    body.mishkat-layout > #app :where(.custom-btn-primary,.custom-btn-secondary) {
+      position:relative;
+      overflow:hidden;
+      transition:transform .18s var(--mishkat-motion),box-shadow .18s,border-color .18s,filter .18s;
+    }
+    body.mishkat-layout > #app :where(.custom-btn-primary,.custom-btn-secondary):hover {
+      transform:translateY(-2px);
+      box-shadow:0 8px 18px rgba(0,0,0,.09);
+      filter:saturate(1.08);
+    }
+    body.mishkat-layout > #app :where(.custom-btn-primary,.custom-btn-secondary):active {
+      transform:translateY(0) scale(.985);
+      box-shadow:none;
+    }
+    body.mishkat-layout > #app :where(.settings-dialog,.search-dialog) {
+      border-radius:1.35rem;
+      box-shadow:0 24px 80px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    body.mishkat-layout > #app :where(.search-result) {
+      transition:background .16s,border-color .16s,transform .16s;
+    }
+    body.mishkat-layout > #app .search-result:hover {
+      transform:translateX(3px);
+      background:color-mix(in srgb,var(--accent) 7%,var(--bg-inner));
+    }
+    body.mishkat-layout > #app :where(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),select,textarea) {
+      transition:border-color .18s,box-shadow .18s,background-color .18s;
+    }
+    body.mishkat-layout > #app :where(input,select,textarea):focus {
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent);
+    }
+    body.mishkat-layout #mobileSidebarMenuButton {
+      border-color:color-mix(in srgb,var(--accent) 30%,var(--border-color));
+      background:linear-gradient(145deg,var(--bg-card),var(--bg-inner));
+      transition:transform .18s,box-shadow .18s,border-color .18s;
+    }
+    body.mishkat-layout #mobileSidebarMenuButton:active { transform:scale(.94); }
+    body.mishkat-layout #mobileSidebarMenuButton:hover {
+      border-color:var(--accent);
+      box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 16%,transparent);
+    }
+    body.mishkat-layout :where(.theme-accent-text) { text-wrap:pretty; }
+    @media (max-width:900px) {
+      body.mishkat-layout > #app { border-radius:1.15rem; }
+      body.mishkat-layout #mishkatSidebar { box-shadow:16px 0 44px rgba(0,0,0,.16); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      body.mishkat-layout #mishkatSidebar *,
+      body.mishkat-layout > #app :where(button,a,[role="button"],.theme-card,.theme-inner) {
+        scroll-behavior:auto !important;
+        animation-duration:.01ms !important;
+        transition-duration:.01ms !important;
+      }
+    }
+
+  </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
   <div id="accountPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAccountPopup()">
