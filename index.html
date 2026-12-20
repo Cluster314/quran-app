@@ -5718,15 +5718,11 @@
     }
 
     function isArabicQuranReadingRoute() {
-      const current = getCurrentRoute();
-      const [path, query] = current.split("?");
-      const params = new URLSearchParams(query || "");
-      const mode = params.has("mode") ? params.get("mode") : displayMode;
-      if (mode !== "reading-arabic") return false;
-      return /^\/\d+(?:-\d+)?\/?$/.test(path)
-        || /^\/juz\/\d+(?:-\d+)?\/?$/.test(path)
-        || /^\/page\/\d+(?:-\d+)?\/?$/.test(path)
-        || /^\/\d+:\d+(?:-\d+(?::\d+)?|:\d+-\d+)?\/?$/.test(path);
+      const path = getCurrentRoute().split("?")[0];
+      return /^\\/\\d+(?:-\\d+)?\\/?$/.test(path)
+        || /^\\/juz\\/\\d+(?:-\\d+)?\\/?$/.test(path)
+        || /^\\/page\\/\\d+(?:-\\d+)?\\/?$/.test(path)
+        || /^\\/\\d+:\\d+(?:-\\d+(?::\\d+)?|:\\d+-\\d+)?\\/?$/.test(path);
     }
 
     function updateScrollProgress() {
