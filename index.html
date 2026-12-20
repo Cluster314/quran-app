@@ -2805,8 +2805,7 @@
         align-items:stretch !important;
         justify-items:initial !important;
         width:100% !important;
-        width:80% !important;
-        max-width:80% !important;
+        max-width:100% !important;
         min-width:0 !important;
         height:auto !important;
         min-height:0 !important;
@@ -2899,6 +2898,21 @@
       .arabic-aligned-page .mushaf-line,
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line {
         font-size:calc(clamp(1.12rem,5.1vw,1.45rem) * var(--quran-font-scale,2) / 2) !important;
+      }
+    }
+
+    @media (max-width:700px) {
+      :root {
+        --quran-font-scale:2 !important;
+        --font-size-scale:1 !important;
+      }
+      .arabic-aligned-page .mushaf-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+      .arabic-aligned-page .mushaf-line[class*="opening-tail-line-"] {
+        font-size:clamp(.72rem,4vw,1.1rem) !important;
+      }
+      .arabic-aligned-page .quran-common-surah-header-name {
+        font-size:clamp(1.25rem,5.5vw,2rem) !important;
       }
     }
 </style>
