@@ -5727,7 +5727,25 @@
     window.addEventListener("resize", updateScrollProgress);
     window.addEventListener("beforeunload", saveExactScrollPosition);
 
+    let pendingModeSwitchVerseKey = null;
+
     function restoreScrollPosition() {
+      if (pendingModeSwitchVerseKey) {
+        const verseKey = pendingModeSwitchVerseKey;
+        pendingModeSwitchVerseKey = null;
+        let attempts = 0;
+        const restoreModeSwitchVerse = () => {
+          const target = document.getElementById("verse-" + verseKey);
+          if (target) {
+            target.scrollIntoView({ behavior: "instant", block: "center" });
+            updateScrollProgress();
+            return;
+          }
+          if (++attempts < 40) setTimeout(restoreModeSwitchVerse, 100);
+        };
+        requestAnimationFrame(() => requestAnimationFrame(restoreModeSwitchVerse));
+        return;
+      }
       const currentPath = getCurrentRoute().split("?")[0] || "/";
       let exactPosition = null;
       try {
@@ -6721,6 +6739,7 @@
     function changeDisplayMode(newMode) {
       if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
       const readingModeSwitchVerse = VALID_READING_MODES.includes(newMode) ? getAyahAtViewportCenter() : null;
+      if (readingModeSwitchVerse) pendingModeSwitchVerseKey = readingModeSwitchVerse;
       if (VALID_READING_MODES.includes(newMode)) localStorage.setItem(SAVED_READING_MODE_KEY, newMode);
       closeAyahActionPanel();
       const rawHash = getCurrentRoute();
@@ -6765,7 +6784,6 @@
         if (newMode !== "verse") params.set("mode", newMode);
         const query = params.toString();
         setCurrentRoute(`/page/${page}${query ? "?" + query : ""}`);
-        restoreAyahAfterModeSwitch(readingModeSwitchVerse);
         return;
       }
 
@@ -6775,7 +6793,6 @@
       if (newMode !== "verse") params.set("mode", newMode);
       const query = params.toString();
       setCurrentRoute(`${pathPart}${query ? "?" + query : ""}`);
-      restoreAyahAfterModeSwitch(readingModeSwitchVerse);
     }
 
     function navigate(path) {
