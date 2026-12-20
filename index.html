@@ -6686,8 +6686,41 @@
       return window.matchMedia("(max-width: 700px)").matches;
     }
 
+    function getAyahAtViewportCenter() {
+      const centerY = window.innerHeight / 2;
+      const ayahElements = [...document.querySelectorAll('[id^="verse-"][data-verse-key]')];
+      if (!ayahElements.length) return null;
+      let closest = null;
+      let closestDistance = Infinity;
+      ayahElements.forEach(element => {
+        const rect = element.getBoundingClientRect();
+        const distance = centerY < rect.top ? rect.top - centerY : centerY > rect.bottom ? centerY - rect.bottom : 0;
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closest = element;
+        }
+      });
+      return closest ? closest.getAttribute("data-verse-key") : null;
+    }
+
+    function restoreAyahAfterModeSwitch(verseKey) {
+      if (!verseKey) return;
+      let attempts = 0;
+      const restore = () => {
+        const target = document.getElementById("verse-" + verseKey);
+        if (target) {
+          target.scrollIntoView({ behavior: "instant", block: "center" });
+          updateScrollProgress();
+          return;
+        }
+        if (++attempts < 30) setTimeout(restore, 100);
+      };
+      setTimeout(restore, 550);
+    }
+
     function changeDisplayMode(newMode) {
       if (newMode === "mushaf" && isMobileDeviceLayout()) newMode = "reading-arabic";
+      const readingModeSwitchVerse = VALID_READING_MODES.includes(newMode) ? getAyahAtViewportCenter() : null;
       if (VALID_READING_MODES.includes(newMode)) localStorage.setItem(SAVED_READING_MODE_KEY, newMode);
       closeAyahActionPanel();
       const rawHash = getCurrentRoute();
@@ -6732,6 +6765,7 @@
         if (newMode !== "verse") params.set("mode", newMode);
         const query = params.toString();
         setCurrentRoute(`/page/${page}${query ? "?" + query : ""}`);
+        restoreAyahAfterModeSwitch(readingModeSwitchVerse);
         return;
       }
 
@@ -6741,6 +6775,7 @@
       if (newMode !== "verse") params.set("mode", newMode);
       const query = params.toString();
       setCurrentRoute(`${pathPart}${query ? "?" + query : ""}`);
+      restoreAyahAfterModeSwitch(readingModeSwitchVerse);
     }
 
     function navigate(path) {
