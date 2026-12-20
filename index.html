@@ -7767,7 +7767,7 @@ function renderAboutPage() {
           const route = startSurah + ":" + startAyah +
             (endSurah === startSurah ? (endAyah === startAyah ? "" : "-" + endAyah) : "-" + endSurah + ":" + endAyah);
           html += '<a class="translation-footnote-ayah-link" href="#/' + route +
-            '" onclick="event.preventDefault();navigate(\'' + route + '\')">' +
+            '" target="_blank" rel="noopener noreferrer">' +
             escapeHtml(referenceText) + '</a>';
         } else {
           html += escapeHtml(referenceText);
