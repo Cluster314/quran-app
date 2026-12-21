@@ -3204,6 +3204,19 @@
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] .mushaf-word {
       margin-inline:calc(var(--arabic-word-margin, .10em) + .07em) !important;
     }
+    /* Arabic lines stay centered within 80% of their available width.
+       Only horizontal word margins are reduced to make each line fit. */
+    .arabic-aligned-page .mushaf-line-content {
+      display:flex !important;
+      width:80% !important;
+      max-width:80% !important;
+      min-width:0 !important;
+      margin-inline:auto !important;
+      justify-content:center !important;
+      gap:0 !important;
+      box-sizing:border-box !important;
+    }
+
 </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
@@ -9031,22 +9044,21 @@ function renderAboutPage() {
         if (!content || !content.querySelector(".mushaf-word")) return;
         line.style.fontSize = "";
         line.style.wordSpacing = "normal";
-        line.style.setProperty("--arabic-word-margin", "0.10em");
-        if (line.scrollWidth > line.clientWidth + 1) {
+
+        let low = 0;
+        let high = 0.10;
+        line.style.setProperty("--arabic-word-margin", high + "em");
+        if (content.scrollWidth > content.clientWidth + 1) {
           line.style.setProperty("--arabic-word-margin", "0");
-        }
-        if (line.scrollWidth > line.clientWidth + 1) {
-          const baseSize = parseFloat(getComputedStyle(line).fontSize);
-          if (!Number.isFinite(baseSize) || baseSize <= 0) return;
-          let low = 0.72;
-          let high = 1;
-          for (let attempt = 0; attempt < 7; attempt++) {
-            const scale = (low + high) / 2;
-            line.style.fontSize = (baseSize * scale) + "px";
-            if (line.scrollWidth > line.clientWidth + 1) high = scale;
-            else low = scale;
+          if (content.scrollWidth > content.clientWidth + 1) return;
+
+          for (let attempt = 0; attempt < 9; attempt++) {
+            const middle = (low + high) / 2;
+            line.style.setProperty("--arabic-word-margin", middle + "em");
+            if (content.scrollWidth <= content.clientWidth + 1) low = middle;
+            else high = middle;
           }
-          line.style.fontSize = (baseSize * low) + "px";
+          line.style.setProperty("--arabic-word-margin", low + "em");
         }
       });
     }
