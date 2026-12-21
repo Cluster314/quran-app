@@ -10595,26 +10595,58 @@ function renderAboutPage() {
   </script>
 
 
+  <style>
+    .settings-backdrop, .search-backdrop, #audioModalOverlay, #tafsirPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup {
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .settings-dialog, .search-dialog, #audioModalContent, #tafsirPopup [role="dialog"], #ayahActionPanel .ayah-action-dialog, #wordStudyPopup .word-study-dialog, #translationComparisonPopup [role="dialog"] {
+      max-height: min(90dvh, 900px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+  </style>
   <script>
     (() => {
-      const blockingPopupSelector = '#settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #ayahActionPanel, #wordStudyPopup';
-      let previousBodyOverflow = '';
-      let scrollLocked = false;
+      const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup';
+      let locked = false;
+      let savedScrollY = 0;
+      let savedBodyStyles = null;
+      let savedHtmlOverscroll = '';
+      const isOpen = element => {
+        if (element.classList.contains('hidden') || element.hidden) return false;
+        const style = getComputedStyle(element);
+        return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0;
+      };
       const syncPopupScrollLock = () => {
-        const blockingPopupOpen = [...document.querySelectorAll(blockingPopupSelector)].some(element => {
-          if (element.classList.contains('hidden') || element.hidden) return false;
-          const style = getComputedStyle(element);
-          return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0;
-        });
-        if (blockingPopupOpen && !scrollLocked) {
-          previousBodyOverflow = document.body.style.overflow;
-          document.body.style.overflow = 'hidden';
+        const popupOpen = [...document.querySelectorAll(blockingPopupSelector)].some(isOpen);
+        if (popupOpen && !locked) {
+          savedScrollY = window.scrollY || window.pageYOffset || 0;
+          savedBodyStyles = {
+            position: document.body.style.position,
+            top: document.body.style.top,
+            left: document.body.style.left,
+            right: document.body.style.right,
+            width: document.body.style.width,
+            overflow: document.body.style.overflow
+          };
+          savedHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+          document.documentElement.style.overflow = 'hidden';
           document.documentElement.style.overscrollBehavior = 'none';
-          scrollLocked = true;
-        } else if (!blockingPopupOpen && scrollLocked) {
-          document.body.style.overflow = previousBodyOverflow;
-          document.documentElement.style.overscrollBehavior = '';
-          scrollLocked = false;
+          document.body.style.position = 'fixed';
+          document.body.style.top = '-' + savedScrollY + 'px';
+          document.body.style.left = '0';
+          document.body.style.right = '0';
+          document.body.style.width = '100%';
+          document.body.style.overflow = 'hidden';
+          locked = true;
+        } else if (!popupOpen && locked) {
+          document.documentElement.style.overflow = '';
+          document.documentElement.style.overscrollBehavior = savedHtmlOverscroll;
+          Object.assign(document.body.style, savedBodyStyles);
+          window.scrollTo(0, savedScrollY);
+          locked = false;
         }
       };
       new MutationObserver(syncPopupScrollLock).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style','hidden']});
