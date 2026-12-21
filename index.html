@@ -6617,14 +6617,14 @@
         style.id = "qpcV4TajweedFontFaces";
         document.head.appendChild(style);
       }
-      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:1;}`;
+      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LafzLightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:6 #007e39,7 #ef171f,8 #f78322,5 #0099cc,11 #ff0099,9 #333399,12 #99cc33;}@font-palette-values --QPCV4LafzDarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:1;override-colors:6 #007e39,7 #ef171f,8 #f78322,5 #0099cc,11 #ff0099,9 #333399,12 #99cc33;}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
           const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
           document.querySelectorAll('[style*="QPCV4TajweedPage"]').forEach(element => {
             const match = element.getAttribute("style").match(/QPCV4TajweedPage(\\d+)/);
             if (!match) return;
-            element.style.fontPalette = isDark ? `--QPCV4DarkPage${match[1]}` : "normal";
+            element.style.fontPalette = isDark ? `--QPCV4LafzDarkPage${match[1]}` : `--QPCV4LafzLightPage${match[1]}`;
           });
         };
         window.qpcV4PaletteObserver = new MutationObserver(updatePalettes);
@@ -6641,8 +6641,8 @@
       if (!fontPage) return "";
       ensureTajweedFontFace(fontPage);
       const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
-      const palette = isDark ? `font-palette:--QPCV4DarkPage${fontPage};` : "";
-      return `style="font-family:'QPCV4TajweedPage${fontPage}',serif;${palette}"`;
+      const palette = isDark ? `--QPCV4LafzDarkPage${fontPage}` : `--QPCV4LafzLightPage${fontPage}`;
+      return `style="font-family:'QPCV4TajweedPage${fontPage}',serif;font-palette:${palette}"`;
     }
 
     async function loadTajweedData() {
