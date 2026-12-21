@@ -5730,7 +5730,11 @@
       if (!isPlayingAudio) {
         audioObject.play().then(() => {
           isPlayingAudio = true;
-          updatePlayerUI(true, `Playing ${currentAudioVerses[currentAudioIndex]?.verse_key || ""}`, "");
+          const activeItem = currentAudioVerses && currentAudioVerses[currentAudioIndex];
+          if (!quranRadioActive && activeItem && !activeItem.isBismillah && activeItem.verse_key) {
+            highlightPlayingAyah(activeItem.verse_key, false);
+          }
+          updatePlayerUI(true, `Playing ${activeItem?.verse_key || ""}`, "");
         }).catch(error => {
           console.error("Audio resume failed:", error);
           isPlayingAudio = false;
@@ -5790,7 +5794,8 @@
         if (playing) floatingIcon.classList.add("animate-spin");
         else floatingIcon.classList.remove("animate-spin");
       }
-      if (!playing) highlightPlayingAyah(null);
+      window.mishkatAudioIsPlaying = Boolean(playing);
+      window.syncMishkatPopupScrollLock?.();
     }
 
     function highlightPlayingAyah(verseKey, shouldScroll = true) {
@@ -10863,7 +10868,8 @@ function renderAboutPage() {
       };
       const syncPopupScrollLock = () => {
         const popupOpen = [...document.querySelectorAll(blockingPopupSelector)].some(isOpen);
-        if (popupOpen && !locked) {
+        const shouldLock = popupOpen && !window.mishkatAudioIsPlaying;
+        if (shouldLock && !locked) {
           savedScrollY = window.scrollY || window.pageYOffset || 0;
           savedBodyStyles = {
             position: document.body.style.position,
@@ -10883,7 +10889,7 @@ function renderAboutPage() {
           document.body.style.width = '100%';
           document.body.style.overflow = 'hidden';
           locked = true;
-        } else if (!popupOpen && locked) {
+        } else if (!shouldLock && locked) {
           document.documentElement.style.overflow = '';
           document.documentElement.style.overscrollBehavior = savedHtmlOverscroll;
           Object.assign(document.body.style, savedBodyStyles);
@@ -10891,6 +10897,7 @@ function renderAboutPage() {
           locked = false;
         }
       };
+      window.syncMishkatPopupScrollLock = syncPopupScrollLock;
       new MutationObserver(syncPopupScrollLock).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style','hidden']});
       syncPopupScrollLock();
     })();
