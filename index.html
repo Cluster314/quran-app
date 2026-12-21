@@ -5784,14 +5784,32 @@
       return null;
     }
 
-    function getPlaybackAyahWords(verseKey) {
-      return [...document.querySelectorAll("[data-verse-key][data-word-location]")]
-        .filter(el => el.getAttribute("data-verse-key") === verseKey)
-        .sort((a, b) => {
-          const aWord = Number(String(a.getAttribute("data-word-location")).split(":").pop()) || 0;
-          const bWord = Number(String(b.getAttribute("data-word-location")).split(":").pop()) || 0;
-          return aWord - bWord;
-        });
+    let playbackScrollWordMap = null;
+
+    function buildPlaybackScrollWordMap() {
+      const words = [...document.querySelectorAll("[data-verse-key][data-word-location]")];
+      const verseWords = new Map();
+      const lines = [];
+      const lineIndexes = new Map();
+
+      words.forEach((word, index) => {
+        const verseKey = word.getAttribute("data-verse-key");
+        if (!verseWords.has(verseKey)) verseWords.set(verseKey, []);
+        verseWords.get(verseKey).push(index);
+
+        const line = word.closest(".mushaf-line") || word;
+        let lineIndex = lineIndexes.get(line);
+        if (lineIndex === undefined) {
+          lineIndex = lines.length;
+          lineIndexes.set(line, lineIndex);
+          lines.push({ element: line, first: index, last: index });
+        } else {
+          lines[lineIndex].last = index;
+        }
+      });
+
+      playbackScrollWordMap = { words, verseWords, lines };
+      return playbackScrollWordMap;
     }
 
     function updatePlaybackScroll() {
@@ -5803,24 +5821,28 @@
       let targetTop = null;
 
       if (displayMode === "reading-arabic" || displayMode === "mushaf") {
-        const words = getPlaybackAyahWords(item.verse_key);
-        if (!words.length) return;
+        const map = playbackScrollWordMap || buildPlaybackScrollWordMap();
+        const indexes = map.verseWords.get(item.verse_key);
+        if (!indexes || !indexes.length || !map.lines.length) return;
 
-        const wordPosition = progress * Math.max(0, words.length - 1);
-        const lowerIndex = Math.floor(wordPosition);
-        const upperIndex = Math.min(words.length - 1, lowerIndex + 1);
-        const wordProgress = wordPosition - lowerIndex;
+        const firstWordIndex = indexes[0];
+        const lastWordIndex = indexes[indexes.length - 1];
+        const wordPosition = firstWordIndex + progress * (lastWordIndex - firstWordIndex + 1);
 
-        const getWordLineCenter = word => {
-          const line = word.closest(".mushaf-line");
-          const target = line || word;
-          const rect = target.getBoundingClientRect();
-          return rect.top + window.scrollY + rect.height / 2;
-        };
+        let lineIndex = map.lines.findIndex(line => wordPosition < line.last + 1);
+        if (lineIndex < 0) lineIndex = map.lines.length - 1;
 
-        const lowerCenter = getWordLineCenter(words[lowerIndex]);
-        const upperCenter = getWordLineCenter(words[upperIndex]);
-        const readingPosition = lowerCenter + (upperCenter - lowerCenter) * wordProgress;
+        const currentLine = map.lines[lineIndex];
+        const nextLine = map.lines[Math.min(lineIndex + 1, map.lines.length - 1)];
+        const lineProgress = currentLine === nextLine
+          ? 0
+          : Math.min(1, Math.max(0, (wordPosition - currentLine.first) / (currentLine.last - currentLine.first + 1)));
+
+        const currentRect = currentLine.element.getBoundingClientRect();
+        const nextRect = nextLine.element.getBoundingClientRect();
+        const currentCenter = currentRect.top + window.scrollY + currentRect.height / 2;
+        const nextCenter = nextRect.top + window.scrollY + nextRect.height / 2;
+        const readingPosition = currentCenter + (nextCenter - currentCenter) * lineProgress;
 
         targetTop = readingPosition - window.innerHeight * 0.5;
       } else if (displayMode === "verse") {
@@ -5849,6 +5871,7 @@
 
     function startPlaybackScroll() {
       if (playbackScrollFrame) cancelAnimationFrame(playbackScrollFrame);
+      playbackScrollWordMap = null;
       playbackScrollVerseKey = null;
       playbackScrollTransition = null;
       playbackScrollBaseTop = null;
