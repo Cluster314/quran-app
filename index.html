@@ -5771,12 +5771,13 @@
         return card.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.14;
       }
 
-      if (displayMode === "reading-arabic") {
+      if (displayMode === "reading-arabic" || displayMode === "mushaf") {
         const words = [...document.querySelectorAll("[data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === verseKey);
         const firstLine = words.map(word => word.closest(".mushaf-line")).find(Boolean);
-        if (!firstLine) return null;
-        const rect = firstLine.getBoundingClientRect();
-        return rect.top + window.scrollY + rect.height / 2 - window.innerHeight * 0.48;
+        const target = firstLine || document.getElementById("verse-" + verseKey);
+        if (!target) return null;
+        const rect = target.getBoundingClientRect();
+        return rect.top + window.scrollY + (firstLine ? rect.height / 2 : 0) - window.innerHeight * 0.48;
       }
 
       return null;
@@ -5813,7 +5814,7 @@
           const travel = Math.max(0, rect.height - window.innerHeight * 0.72);
           targetTop = cardTop + travel * progress - window.innerHeight * 0.14;
         }
-      } else if (displayMode === "reading-arabic") {
+      } else if (displayMode === "reading-arabic" || displayMode === "mushaf") {
         const words = [...document.querySelectorAll("[data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === item.verse_key);
         const lines = [...new Set(words.map(word => word.closest(".mushaf-line")).filter(Boolean))];
         if (lines.length) {
@@ -5826,6 +5827,9 @@
           const lowerCenter = lowerRect.top + window.scrollY + lowerRect.height / 2;
           const upperCenter = upperRect.top + window.scrollY + upperRect.height / 2;
           targetTop = lowerCenter + (upperCenter - lowerCenter) * fraction - window.innerHeight * 0.48;
+        } else {
+          const verse = document.getElementById("verse-" + item.verse_key);
+          if (verse) targetTop = verse.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.48;
         }
       }
 
