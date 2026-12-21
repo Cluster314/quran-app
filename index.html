@@ -1703,6 +1703,26 @@
     #floatingAudioBtn * {
       pointer-events: none;
     }
+
+    @media (max-width: 700px) {
+      #floatingAudioBtn {
+        z-index: 9999 !important;
+        right: .65rem !important;
+        bottom: .65rem !important;
+        padding: .45rem .65rem !important;
+        gap: .4rem !important;
+        border-radius: 999px !important;
+      }
+      #floatingAudioIcon {
+        font-size: .9rem !important;
+      }
+      #floatingAudioBtn #floatingAudioStatus {
+        font-size: .58rem !important;
+      }
+      #floatingAudioBtn #floatingAudioDetails {
+        font-size: .52rem !important;
+      }
+    }
     #settingsPopup *,
     #audioModalOverlay *,
     #tafsirPopup * {
@@ -2860,7 +2880,7 @@
         left:auto !important;
         white-space:nowrap !important;
         overflow:visible !important;
-        font-size:clamp(.82rem,4vw,1.1rem) !important;
+        font-size:clamp(.76rem,3.6vw,1.02rem) !important;
         line-height:1.9 !important;
         text-align:right !important;
         text-align-last:right !important;
