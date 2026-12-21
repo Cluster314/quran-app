@@ -3204,17 +3204,36 @@
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] .mushaf-word {
       margin-inline:calc(var(--arabic-word-margin, .10em) + .07em) !important;
     }
-    /* Arabic lines stay centered within 80% of their available width.
+    /* Arabic lines stay centered within 90% of their available width.
        Only horizontal word margins are reduced to make each line fit. */
     .arabic-aligned-page .mushaf-line-content {
       display:flex !important;
-      width:80% !important;
-      max-width:80% !important;
+      width:90% !important;
+      max-width:90% !important;
       min-width:0 !important;
       margin-inline:auto !important;
       justify-content:center !important;
       gap:0 !important;
       box-sizing:border-box !important;
+    }
+
+    /* Range-ending lines use the same centered measure, not edge justification. */
+    .arabic-aligned-page .mushaf-line.last-reading-line,
+    .arabic-aligned-page .mushaf-line.para-ending-line,
+    .arabic-aligned-page .mushaf-line.surah-ending-line {
+      justify-content:center !important;
+      text-align:center !important;
+      text-align-last:center !important;
+    }
+    .arabic-aligned-page .mushaf-line.last-reading-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.para-ending-line .mushaf-line-content,
+    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
+      width:90% !important;
+      max-width:90% !important;
+      margin-inline:auto !important;
+      justify-content:center !important;
+      text-align:center !important;
+      text-align-last:center !important;
     }
 
 </style>
