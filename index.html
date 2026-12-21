@@ -5784,63 +5784,52 @@
       return null;
     }
 
+    function getPlaybackAyahWords(verseKey) {
+      return [...document.querySelectorAll("[data-verse-key][data-word-location]")]
+        .filter(el => el.getAttribute("data-verse-key") === verseKey)
+        .sort((a, b) => {
+          const aWord = Number(String(a.getAttribute("data-word-location")).split(":").pop()) || 0;
+          const bWord = Number(String(b.getAttribute("data-word-location")).split(":").pop()) || 0;
+          return aWord - bWord;
+        });
+    }
+
     function updatePlaybackScroll() {
       if (!isPlayingAudio || quranRadioActive || !audioObject.duration || !Number.isFinite(audioObject.duration)) return;
       const item = currentAudioVerses && currentAudioVerses[currentAudioIndex];
       if (!item || item.isBismillah || !item.verse_key) return;
 
-      if (item.verse_key !== playbackScrollVerseKey) {
-        const startTop = getPlaybackVerseStartTop(item.verse_key);
-        if (startTop === null || !Number.isFinite(startTop)) return;
-        const destination = Math.max(0, Math.min(startTop, document.documentElement.scrollHeight - window.innerHeight));
-        playbackScrollVerseKey = item.verse_key;
-        const alreadyVisible = startTop >= window.scrollY - window.innerHeight * 0.2 &&
-          startTop <= window.scrollY + window.innerHeight * 0.75;
-        if (alreadyVisible) {
-          playbackScrollBaseTop = window.scrollY;
-          playbackScrollTransition = null;
-        } else {
-          playbackScrollBaseTop = destination;
-          playbackScrollTransition = destination;
-          window.scrollTo({ top: destination, left: 0, behavior: "smooth" });
-        }
-        return;
-      }
-
-      if (playbackScrollTransition !== null) {
-        if (Math.abs(window.scrollY - playbackScrollTransition) > 3) return;
-        playbackScrollTransition = null;
-        playbackScrollBaseTop = playbackScrollTransition;
-      }
-
       const progress = Math.min(1, Math.max(0, audioObject.currentTime / audioObject.duration));
       let targetTop = null;
 
-      if (displayMode === "verse") {
+      if (displayMode === "reading-arabic" || displayMode === "mushaf") {
+        const words = getPlaybackAyahWords(item.verse_key);
+        if (!words.length) return;
+
+        const wordPosition = progress * Math.max(0, words.length - 1);
+        const lowerIndex = Math.floor(wordPosition);
+        const upperIndex = Math.min(words.length - 1, lowerIndex + 1);
+        const wordProgress = wordPosition - lowerIndex;
+
+        const getWordLineCenter = word => {
+          const line = word.closest(".mushaf-line");
+          const target = line || word;
+          const rect = target.getBoundingClientRect();
+          return rect.top + window.scrollY + rect.height / 2;
+        };
+
+        const lowerCenter = getWordLineCenter(words[lowerIndex]);
+        const upperCenter = getWordLineCenter(words[upperIndex]);
+        const readingPosition = lowerCenter + (upperCenter - lowerCenter) * wordProgress;
+
+        targetTop = readingPosition - window.innerHeight * 0.5;
+      } else if (displayMode === "verse") {
         const card = document.getElementById("verse-" + item.verse_key);
         if (card) {
           const rect = card.getBoundingClientRect();
           const cardTop = rect.top + window.scrollY;
           const travel = Math.max(0, rect.height - window.innerHeight * 0.72);
           targetTop = cardTop + travel * progress - window.innerHeight * 0.14;
-        }
-      } else if (displayMode === "reading-arabic" || displayMode === "mushaf") {
-        const currentStart = getPlaybackVerseStartTop(item.verse_key);
-        let nextStart = null;
-        for (let i = currentAudioIndex + 1; i < currentAudioVerses.length; i++) {
-          const nextItem = currentAudioVerses[i];
-          if (!nextItem || nextItem.isBismillah || !nextItem.verse_key) continue;
-          nextStart = getPlaybackVerseStartTop(nextItem.verse_key);
-          if (nextStart !== null && Number.isFinite(nextStart)) break;
-          nextStart = null;
-        }
-        if (currentStart !== null && Number.isFinite(currentStart)) {
-          const baseTop = playbackScrollBaseTop === null ? window.scrollY : playbackScrollBaseTop;
-          const minimumDrift = Math.max(22, window.innerHeight * 0.035);
-          const destination = nextStart !== null && nextStart > baseTop + 12
-            ? nextStart
-            : baseTop + minimumDrift;
-          targetTop = baseTop + (destination - baseTop) * progress;
         }
       }
 
