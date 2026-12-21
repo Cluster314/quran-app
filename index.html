@@ -3205,33 +3205,24 @@
       margin-inline:calc(var(--arabic-word-margin, .10em) + .07em) !important;
     }
     @media (max-width: 700px) {
-      /* Arabic lines stay centered within 95% of their available width.
-         Only horizontal word margins are reduced to make each line fit. */
-      .arabic-aligned-page .mushaf-line-content {
+      /* Every Arabic line uses the same 80vw measure and distributes words across it. */
+      .arabic-aligned-page .mushaf-line-content,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line[class*="opening-shape-line-"] .mushaf-line-content {
         display:flex !important;
-        width:95% !important;
-        max-width:95% !important;
-        min-width:0 !important;
+        width:80vw !important;
+        max-width:80vw !important;
+        min-width:80vw !important;
         margin-inline:auto !important;
-        justify-content:center !important;
+        justify-content:space-between !important;
         gap:0 !important;
         box-sizing:border-box !important;
       }
-  
-      /* Range-ending lines use the same centered measure, not edge justification. */
+
+      /* Range-ending lines follow the exact same width and word distribution. */
       .arabic-aligned-page .mushaf-line.last-reading-line,
       .arabic-aligned-page .mushaf-line.para-ending-line,
       .arabic-aligned-page .mushaf-line.surah-ending-line {
-        justify-content:center !important;
-        text-align:center !important;
-        text-align-last:center !important;
-      }
-      .arabic-aligned-page .mushaf-line.last-reading-line .mushaf-line-content,
-      .arabic-aligned-page .mushaf-line.para-ending-line .mushaf-line-content,
-      .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
-        width:95% !important;
-        max-width:95% !important;
-        margin-inline:auto !important;
         justify-content:center !important;
         text-align:center !important;
         text-align-last:center !important;
