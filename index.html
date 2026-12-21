@@ -10729,6 +10729,40 @@ function renderAboutPage() {
         border-radius: 16px !important;
         overflow-y: auto !important;
       }
+      .settings-dialog, .search-dialog, #accountPopup [role="dialog"],
+      #settingsPopup [role="dialog"], #quranNavigationPopup [role="dialog"],
+      #globalSearchPopup [role="dialog"], #translationComparisonPopup [role="dialog"],
+      #tafsirPopup [role="dialog"], #wordStudyPopup .word-study-dialog,
+      #ayahActionPanel .ayah-action-dialog, #audioModalContent {
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+      }
+      .settings-dialog :where(h1,h2,h3), .search-dialog :where(h1,h2,h3),
+      #accountPopup [role="dialog"] :where(h1,h2,h3),
+      #settingsPopup [role="dialog"] :where(h1,h2,h3),
+      #quranNavigationPopup [role="dialog"] :where(h1,h2,h3),
+      #globalSearchPopup [role="dialog"] :where(h1,h2,h3),
+      #translationComparisonPopup [role="dialog"] :where(h1,h2,h3),
+      #tafsirPopup [role="dialog"] :where(h1,h2,h3),
+      #wordStudyPopup .word-study-dialog :where(h1,h2,h3),
+      #ayahActionPanel .ayah-action-dialog :where(h1,h2,h3),
+      #audioModalContent :where(h1,h2,h3) {
+        font-size: 14px !important;
+        line-height: 1.25 !important;
+      }
+      .settings-dialog :where(button,input,select,textarea),
+      .search-dialog :where(button,input,select,textarea),
+      #accountPopup [role="dialog"] :where(button,input,select,textarea),
+      #settingsPopup [role="dialog"] :where(button,input,select,textarea),
+      #quranNavigationPopup [role="dialog"] :where(button,input,select,textarea),
+      #globalSearchPopup [role="dialog"] :where(button,input,select,textarea),
+      #translationComparisonPopup [role="dialog"] :where(button,input,select,textarea),
+      #tafsirPopup [role="dialog"] :where(button,input,select,textarea),
+      #wordStudyPopup .word-study-dialog :where(button,input,select,textarea),
+      #ayahActionPanel .ayah-action-dialog :where(button,input,select,textarea),
+      #audioModalContent :where(button,input,select,textarea) {
+        font-size: 11px !important;
+      }
     }
     @media (max-width: 380px) {
       .settings-dialog, .search-dialog,
@@ -10741,6 +10775,20 @@ function renderAboutPage() {
         max-height: 68dvh !important;
         padding: 10px !important;
         border-radius: 13px !important;
+        font-size: 11px !important;
+      }
+      .settings-dialog :where(button,input,select,textarea),
+      .search-dialog :where(button,input,select,textarea),
+      #accountPopup [role="dialog"] :where(button,input,select,textarea),
+      #settingsPopup [role="dialog"] :where(button,input,select,textarea),
+      #quranNavigationPopup [role="dialog"] :where(button,input,select,textarea),
+      #globalSearchPopup [role="dialog"] :where(button,input,select,textarea),
+      #translationComparisonPopup [role="dialog"] :where(button,input,select,textarea),
+      #tafsirPopup [role="dialog"] :where(button,input,select,textarea),
+      #wordStudyPopup .word-study-dialog :where(button,input,select,textarea),
+      #ayahActionPanel .ayah-action-dialog :where(button,input,select,textarea),
+      #audioModalContent :where(button,input,select,textarea) {
+        font-size: 10px !important;
       }
     }
   </style>
