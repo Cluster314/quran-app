@@ -378,7 +378,7 @@
       height: auto;
       min-height: 0;
       align-content: start;
-      row-gap: calc(1.25rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
+      row-gap: calc(1.6rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
       margin: 0 auto;
       padding: 18px 0 0;
       border: 0;
@@ -395,7 +395,7 @@
     .arabic-aligned-page.arabic-aligned-opening-page {
       width: 100% !important;
       max-width: none !important;
-      row-gap: calc(.55rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
+      row-gap: calc(.75rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
     }
 
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
@@ -2880,7 +2880,7 @@
         left:auto !important;
         white-space:nowrap !important;
         overflow:visible !important;
-        font-size:clamp(.68rem,3.25vw,.9rem) !important;
+        font-size:clamp(.78rem,3.8vw,1.05rem) !important;
         line-height:1.65 !important;
         text-align:right !important;
         text-align-last:right !important;
@@ -2950,7 +2950,7 @@
         width:100% !important;
         max-width:100% !important;
         min-width:0 !important;
-        font-size:clamp(.68rem,3.25vw,.9rem) !important;
+        font-size:clamp(.78rem,3.8vw,1.05rem) !important;
         line-height:1.65 !important;
         box-sizing:border-box !important;
       }
@@ -9065,6 +9065,28 @@ function renderAboutPage() {
         if (!content || !content.querySelector(".mushaf-word")) return;
         line.style.fontSize = "";
         line.style.wordSpacing = "normal";
+
+        if (window.innerWidth <= 700) {
+          const targetSize = parseFloat(getComputedStyle(line).fontSize);
+          const minSize = 0.68 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+          line.style.fontSize = targetSize + "px";
+          if (content.scrollWidth > content.clientWidth + 1) {
+            let lowSize = minSize;
+            let highSize = targetSize;
+            line.style.fontSize = lowSize + "px";
+            if (content.scrollWidth > content.clientWidth + 1) {
+              line.style.fontSize = lowSize + "px";
+            } else {
+              for (let attempt = 0; attempt < 10; attempt++) {
+                const middleSize = (lowSize + highSize) / 2;
+                line.style.fontSize = middleSize + "px";
+                if (content.scrollWidth <= content.clientWidth + 1) lowSize = middleSize;
+                else highSize = middleSize;
+              }
+              line.style.fontSize = lowSize + "px";
+            }
+          }
+        }
 
         let low = 0;
         let high = 0.10;
