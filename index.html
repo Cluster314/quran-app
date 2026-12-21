@@ -5763,6 +5763,7 @@
     let playbackScrollFrame = 0;
     let playbackScrollVerseKey = null;
     let playbackScrollTransition = null;
+    let playbackScrollBaseTop = null;
 
     function getPlaybackVerseStartTop(verseKey) {
       if (displayMode === "verse") {
@@ -5793,14 +5794,23 @@
         if (startTop === null || !Number.isFinite(startTop)) return;
         const destination = Math.max(0, Math.min(startTop, document.documentElement.scrollHeight - window.innerHeight));
         playbackScrollVerseKey = item.verse_key;
-        playbackScrollTransition = destination;
-        window.scrollTo({ top: destination, left: 0, behavior: "smooth" });
+        const alreadyVisible = startTop >= window.scrollY - window.innerHeight * 0.2 &&
+          startTop <= window.scrollY + window.innerHeight * 0.75;
+        if (alreadyVisible) {
+          playbackScrollBaseTop = window.scrollY;
+          playbackScrollTransition = null;
+        } else {
+          playbackScrollBaseTop = destination;
+          playbackScrollTransition = destination;
+          window.scrollTo({ top: destination, left: 0, behavior: "smooth" });
+        }
         return;
       }
 
       if (playbackScrollTransition !== null) {
         if (Math.abs(window.scrollY - playbackScrollTransition) > 3) return;
         playbackScrollTransition = null;
+        playbackScrollBaseTop = playbackScrollTransition;
       }
 
       const progress = Math.min(1, Math.max(0, audioObject.currentTime / audioObject.duration));
@@ -5825,10 +5835,12 @@
           nextStart = null;
         }
         if (currentStart !== null && Number.isFinite(currentStart)) {
-          const destination = nextStart !== null
+          const baseTop = playbackScrollBaseTop === null ? window.scrollY : playbackScrollBaseTop;
+          const minimumDrift = Math.max(22, window.innerHeight * 0.035);
+          const destination = nextStart !== null && nextStart > baseTop + 12
             ? nextStart
-            : currentStart + Math.max(18, window.innerHeight * 0.035);
-          targetTop = currentStart + (destination - currentStart) * progress;
+            : baseTop + minimumDrift;
+          targetTop = baseTop + (destination - baseTop) * progress;
         }
       }
 
@@ -5850,6 +5862,7 @@
       if (playbackScrollFrame) cancelAnimationFrame(playbackScrollFrame);
       playbackScrollVerseKey = null;
       playbackScrollTransition = null;
+      playbackScrollBaseTop = null;
       playbackScrollFrame = requestAnimationFrame(playbackScrollLoop);
     }
 
@@ -5857,6 +5870,7 @@
       if (playbackScrollFrame) cancelAnimationFrame(playbackScrollFrame);
       playbackScrollFrame = 0;
       playbackScrollTransition = null;
+      playbackScrollBaseTop = null;
     }
 
     audioObject.addEventListener("play", startPlaybackScroll);
