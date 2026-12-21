@@ -5815,21 +5815,20 @@
           targetTop = cardTop + travel * progress - window.innerHeight * 0.14;
         }
       } else if (displayMode === "reading-arabic" || displayMode === "mushaf") {
-        const words = [...document.querySelectorAll("[data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === item.verse_key);
-        const lines = [...new Set(words.map(word => word.closest(".mushaf-line")).filter(Boolean))];
-        if (lines.length) {
-          const linePosition = progress * Math.max(0, lines.length - 1);
-          const lowerIndex = Math.floor(linePosition);
-          const upperIndex = Math.min(lines.length - 1, lowerIndex + 1);
-          const fraction = linePosition - lowerIndex;
-          const lowerRect = lines[lowerIndex].getBoundingClientRect();
-          const upperRect = lines[upperIndex].getBoundingClientRect();
-          const lowerCenter = lowerRect.top + window.scrollY + lowerRect.height / 2;
-          const upperCenter = upperRect.top + window.scrollY + upperRect.height / 2;
-          targetTop = lowerCenter + (upperCenter - lowerCenter) * fraction - window.innerHeight * 0.48;
-        } else {
-          const verse = document.getElementById("verse-" + item.verse_key);
-          if (verse) targetTop = verse.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.48;
+        const currentStart = getPlaybackVerseStartTop(item.verse_key);
+        let nextStart = null;
+        for (let i = currentAudioIndex + 1; i < currentAudioVerses.length; i++) {
+          const nextItem = currentAudioVerses[i];
+          if (!nextItem || nextItem.isBismillah || !nextItem.verse_key) continue;
+          nextStart = getPlaybackVerseStartTop(nextItem.verse_key);
+          if (nextStart !== null && Number.isFinite(nextStart)) break;
+          nextStart = null;
+        }
+        if (currentStart !== null && Number.isFinite(currentStart)) {
+          const destination = nextStart !== null
+            ? nextStart
+            : currentStart + Math.max(18, window.innerHeight * 0.035);
+          targetTop = currentStart + (destination - currentStart) * progress;
         }
       }
 
