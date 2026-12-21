@@ -5772,7 +5772,7 @@
       }
 
       if (displayMode === "reading-arabic") {
-        const words = [...document.querySelectorAll(".arabic-aligned-page [data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === verseKey);
+        const words = [...document.querySelectorAll("[data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === verseKey);
         const firstLine = words.map(word => word.closest(".mushaf-line")).find(Boolean);
         if (!firstLine) return null;
         const rect = firstLine.getBoundingClientRect();
@@ -5814,7 +5814,7 @@
           targetTop = cardTop + travel * progress - window.innerHeight * 0.14;
         }
       } else if (displayMode === "reading-arabic") {
-        const words = [...document.querySelectorAll(".arabic-aligned-page [data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === item.verse_key);
+        const words = [...document.querySelectorAll("[data-verse-key]")].filter(el => el.getAttribute("data-verse-key") === item.verse_key);
         const lines = [...new Set(words.map(word => word.closest(".mushaf-line")).filter(Boolean))];
         if (lines.length) {
           const linePosition = progress * Math.max(0, lines.length - 1);
