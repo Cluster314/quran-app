@@ -5387,6 +5387,7 @@
 
     function applyAccentColor(hexColor) {
       currentAccent = hexColor;
+      updateTajweedDarkPaletteOverrides();
       localStorage.setItem("quran_accent", hexColor);
       const useNeutralSepia = currentTheme === "sepia" && noAccentColor;
       const effectiveColor = useNeutralSepia ? "#78664f" : hexColor;
@@ -6627,6 +6628,20 @@
       return indopakWordData;
     }
 
+    function getTajweedDarkPaletteOverrides() {
+      if (String(currentAccent).toLowerCase() === "#40bfff") {
+        return "1 #83A2B2, 2 #83A2B2, 3 #C430A4, 4 #CF8C40, 5 #C4B862, 6 #40BFFF, 7 #357480, 8 #8863B8, 9 #C83052";
+      }
+      return "1 #999999, 2 #999999, 3 #F00085, 4 #FF7B00, 5 #F0B52D, 6 #40BFFF, 7 #315B55, 8 #A044A0, 9 #F50018";
+    }
+
+    function updateTajweedDarkPaletteOverrides() {
+      const style = document.getElementById("qpcV4TajweedFontFaces");
+      if (!style) return;
+      const overrides = getTajweedDarkPaletteOverrides();
+      style.textContent = style.textContent.replace(/(@font-palette-values --QPCV4DarkPage\\d+\\{[^}]*override-colors:)[^;]*(;[^}]*\\})/g, `$1${overrides}$2`);
+    }
+
     function ensureTajweedFontFace(fontPage) {
       const page = Number(fontPage);
       if (!Number.isInteger(page) || page < 1 || page > 604 || tajweedFontFacesAdded.has(page)) return;
@@ -6637,7 +6652,7 @@
         document.head.appendChild(style);
       }
       const lightOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF7B00, 5 #F0B52D, 6 #40BFFF, 7 #17365D, 8 #A044A0, 9 #F50018";
-      const darkOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF7B00, 5 #F0B52D, 6 #40BFFF, 7 #315B55, 8 #A044A0, 9 #F50018";
+      const darkOverrides = getTajweedDarkPaletteOverrides();
       style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:1;override-colors:${darkOverrides};}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
