@@ -6643,7 +6643,7 @@
         const updatePalettes = () => {
           const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
           document.querySelectorAll('[style*="QPCV4TajweedPage"]').forEach(element => {
-            const match = element.getAttribute("style").match(/QPCV4TajweedPage(\\d+)/);
+            const match = element.getAttribute("style").match(/QPCV4TajweedPage(\d+)/);
             if (!match) return;
             element.style.fontPalette = isDark ? `--QPCV4DarkPage${match[1]}` : `--QPCV4LightPage${match[1]}`;
           });
