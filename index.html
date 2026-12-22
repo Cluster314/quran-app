@@ -8287,7 +8287,7 @@ function renderAboutPage() {
 
     function renderFootnoteTextWithAyahLinks(noteText) {
       const source = String(noteText || "");
-      const referencePattern = /(^|[^0-9:])([1-9][0-9]{0,2}):([1-9][0-9]{0,2})(?:\\s*[-–—]\\s*(?:([1-9][0-9]{0,2}):)?([1-9][0-9]{0,2}))?(?![0-9])/g;
+      const referencePattern = /(^|[^0-9:])([1-9][0-9]{0,2}):([1-9][0-9]{0,2})(?:\s*[-–—]\s*(?:([1-9][0-9]{0,2}):)?([1-9][0-9]{0,2}))?(?![0-9])/g;
       let html = "";
       let cursor = 0;
       let match;
