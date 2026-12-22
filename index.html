@@ -5633,6 +5633,57 @@
       }
     }
 
+    async function showFootnoteAyahPopup(startSurah, startAyah, endSurah, endAyah) {
+      const panel = document.getElementById("ayahActionPanel");
+      if (!panel) return;
+      const requestId = ++ayahActionRequestId;
+      const startKey = startSurah + ":" + startAyah;
+      const endKey = endSurah + ":" + endAyah;
+      const rangeLabel = startKey === endKey ? startKey : startKey + "–" + endKey;
+      panel.classList.remove("hidden");
+      panel.innerHTML = `<div class="ayah-action-dialog"><div class="flex items-center justify-between gap-3 mb-3"><strong class="theme-accent-text">${escapeHtml(rangeLabel)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div><div class="text-center text-sm theme-text-muted">Loading ayah(s)…</div></div>`;
+
+      try {
+        const chapterIds = [];
+        for (let id = startSurah; id <= endSurah; id++) chapterIds.push(id);
+        const chapterData = await Promise.all(chapterIds.map(async id => {
+          const [verses, translations] = await Promise.all([fetchChapterVerses(id), fetchSurahTranslation(id)]);
+          return { id, verses, translations };
+        }));
+        if (requestId !== ayahActionRequestId) return;
+        await loadWordData();
+        if (requestId !== ayahActionRequestId) return;
+
+        const sections = [];
+        for (const chapter of chapterData) {
+          const firstAyah = chapter.id === startSurah ? startAyah : 1;
+          const lastAyah = chapter.id === endSurah ? endAyah : Number(chaptersData.find(item => Number(item.id) === chapter.id)?.verses_count || 0);
+          for (let ayah = firstAyah; ayah <= lastAyah; ayah++) {
+            const verseKey = chapter.id + ":" + ayah;
+            const verse = chapter.verses.find(item => item.verse_key === verseKey);
+            if (!verse) continue;
+            const processed = processVerseWords(verse.words, ayah, verseKey);
+            const translationValue = chapter.translations && chapter.translations[ayah] ? chapter.translations[ayah] : "";
+            const translatedText = getTranslationText(translationValue) || "Translation unavailable.";
+            sections.push(`<section class="border-b theme-inner py-3 last:border-b-0">
+              <div class="text-xs font-semibold theme-accent-text mb-2">${escapeHtml(verseKey)}</div>
+              <div translate="no" class="text-center text-xl sm:text-2xl leading-loose indopak-text" dir="rtl">${processed.arabicHtml}</div>
+              <div class="text-left text-sm leading-relaxed mt-3">${translationValue ? renderTranslationDetails(translationValue, verseKey) : escapeHtml(translatedText)}</div>
+            </section>`);
+          }
+        }
+        if (requestId !== ayahActionRequestId) return;
+        if (!sections.length) throw new Error("The linked ayah(s) could not be found.");
+        panel.innerHTML = `<div class="ayah-action-dialog">
+          <div class="flex items-center justify-between gap-3 mb-2"><strong class="theme-accent-text">${escapeHtml(rangeLabel)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div>
+          <div>${sections.join("")}</div>
+        </div>`;
+      } catch (error) {
+        if (requestId !== ayahActionRequestId) return;
+        panel.innerHTML = `<div class="ayah-action-dialog"><div class="flex items-center justify-between mb-2"><strong class="theme-accent-text">${escapeHtml(rangeLabel)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div><p class="text-sm text-red-500">${escapeHtml(error.message || "Could not load these ayahs.")}</p></div>`;
+      }
+    }
+
     function setAudioStartVerse(verseKey) {
       const [surah, ayah] = verseKey.split(":").map(Number);
       const startSurahSel = document.getElementById("audioStartSurahSelect");
@@ -8308,8 +8359,8 @@ function renderAboutPage() {
         if (valid) {
           const route = startSurah + ":" + startAyah +
             (endSurah === startSurah ? (endAyah === startAyah ? "" : "-" + endAyah) : "-" + endSurah + ":" + endAyah);
-          html += '<a class="translation-footnote-ayah-link" href="#/' + route +
-            '" target="_blank" rel="noopener noreferrer">' +
+          html += '<a class="translation-footnote-ayah-link" href="#" onclick="event.preventDefault(); showFootnoteAyahPopup(' +
+            startSurah + ',' + startAyah + ',' + endSurah + ',' + endAyah + ')">' +
             escapeHtml(referenceText) + '</a>';
         } else {
           html += escapeHtml(referenceText);
