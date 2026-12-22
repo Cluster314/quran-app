@@ -5405,12 +5405,19 @@
       accountButton?.classList.toggle("theme-text-muted", !account);
     }
 
+    function getQuranDeviceFontScale() {
+      const width = window.innerWidth || document.documentElement.clientWidth || 0;
+      if (width <= 700) return 1;
+      return Math.max(0.9, Math.min(1.25, width / 1200));
+    }
+
     function changeQuranFontSize(value, userInitiated = false) {
       const displayLevel = Math.max(1, Math.min(5, Math.round(Number(value) || 1)));
       document.documentElement.dataset.quranFontSize = String(displayLevel);
-      const multiplier = 1 + ((displayLevel - 1) * 0.10);
-      document.documentElement.style.setProperty("--font-size-scale", String(multiplier));
-      document.documentElement.style.setProperty("--quran-font-scale", String(multiplier * 2));
+      const selectedSizeScale = 1 + ((displayLevel - 1) * 0.10);
+      const combinedScale = selectedSizeScale * getQuranDeviceFontScale();
+      document.documentElement.style.setProperty("--font-size-scale", String(combinedScale));
+      document.documentElement.style.setProperty("--quran-font-scale", String(combinedScale * 2));
       if (userInitiated) localStorage.setItem("quran_font_size_pending_local", "true");
       localStorage.setItem("quran_font_size", String(displayLevel));
       const slider = document.getElementById("quranFontSizeSlider");
@@ -5438,6 +5445,7 @@
     }
 
     changeQuranFontSize(getQuranFontSizeLevel());
+    window.addEventListener("resize", () => changeQuranFontSize(getQuranFontSizeLevel()));
 
     function setWideScreenMode(enabled) {
       const isEnabled = Boolean(enabled);
