@@ -3402,16 +3402,8 @@
       </label>
       <label id="tajweedPaletteSetting" class="hidden flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
         <span>Tajweed color palette</span>
-        <select id="tajweedPaletteSelect" onchange="changeTajweedPalette(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
-          <option value="custom">Mishkat custom (light/dark)</option>
-          <option value="0">Default palette 1</option>
-          <option value="1">Default palette 2</option>
-          <option value="2">Default palette 3</option>
-          <option value="3">Default palette 4</option>
-          <option value="4">Default palette 5</option>
-          <option value="5">Default palette 6</option>
-        </select>
-        <span class="text-xs font-normal theme-text-muted">Choose Mishkat's theme-aware colors or one of the six palettes built into the Tajweed font.</span>
+        <div class="theme-inner border rounded-lg px-3 py-2 text-sm font-bold theme-accent-text">Mishkat custom palette</div>
+        <span class="text-xs font-normal theme-text-muted">Mishkat uses its own Tajweed colors. The palette automatically adjusts for light, dark, and OLED themes.</span>
       </label>
       <label class="flex items-center justify-between gap-5 theme-text-muted text-sm font-semibold cursor-pointer">
         <span>
@@ -3508,6 +3500,7 @@
             <p>Open the floating audio player while reading. Choose a reciter, then use Play, Pause, and Stop. You can set the playback speed from 0.75× to 2×.</p>
             <p>Choose an ayah or set the start and end of a passage to play a range. The player has separate repeat settings for an ayah and for the whole range.</p>
             <p>You can repeat a range a set number of times or use a time limit in hours, minutes, and seconds. You can also choose whether to let the current range finish after the timer ends.</p>
+            <p>Press <strong>P</strong> anywhere outside a text field, search box, or other input to pause audio while it is playing, or resume it when it is paused. Pressing P toggles between pause and resume.</p>
           </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
@@ -3542,7 +3535,7 @@
           <summary class="font-bold cursor-pointer">🎨 Fonts, Tajweed colors, and reading display</summary>
           <div class="text-sm theme-text-muted mt-2 space-y-2">
             <p>Open <strong>Settings → Appearance</strong> to choose the Quran font and adjust its size. Available font choices include the Mushaf-style fonts and QPC V4 Tajweed.</p>
-            <p>When QPC V4 Tajweed is selected, use the Tajweed palette setting to choose the Mishkat custom palette or a default palette. The colors help distinguish the Tajweed rules shown in the text.</p>
+            <p>When QPC V4 Tajweed is selected, Mishkat uses its own custom Tajweed palette. Its colors automatically adapt to the Light, Dark, and OLED themes. The colors help distinguish the Tajweed rules shown in the text.</p>
             <p>You can also change the Quran page layout and other reading-display options in Appearance.</p>
           </div>
         </details>
@@ -4691,14 +4684,11 @@
       if (select) select.value = localStorage.getItem("quran_tajweed_palette") || "custom";
     }
 
-    function changeTajweedPalette(value) {
-      const palette = value === "custom" ? "custom" : String(Math.max(0, Math.min(5, Number(value))));
-      localStorage.setItem("quran_tajweed_palette", palette);
-      const select = document.getElementById("tajweedPaletteSelect");
-      if (select) select.value = palette;
+    function changeTajweedPalette() {
+      localStorage.setItem("quran_tajweed_palette", "custom");
       if (window.qpcV4PaletteObserverUpdate) window.qpcV4PaletteObserverUpdate();
       if (localStorage.getItem("quran_font") === "tajweed" && getCurrentRoute().split("?")[0] !== "/") router();
-      showToast(palette === "custom" ? "Mishkat custom palette selected." : "Default Tajweed palette selected.", "🎨");
+      showToast("Mishkat custom palette is active.", "🎨");
     }
 
     async function changeQuranFont(fontKey, refresh = true, notify = true) {
