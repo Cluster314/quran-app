@@ -3464,6 +3464,54 @@
     </section>
   </div>
 
+  <div id="mishkatHelpPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeMishkatHelp()">
+    <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-2xl space-y-4" role="dialog" aria-modal="true" aria-labelledby="mishkatHelpTitle">
+      <div class="flex items-center justify-between gap-3">
+        <div><h2 id="mishkatHelpTitle" class="text-xl font-bold theme-accent-text">Mishkat Help</h2><p class="text-xs theme-text-muted mt-1">A quick guide to using the Quran app.</p></div>
+        <button type="button" onclick="closeMishkatHelp()" class="theme-text-muted rounded-lg px-2 py-1" aria-label="Close help">✕</button>
+      </div>
+      <div class="space-y-2" id="mishkatHelpSections">
+        <details class="theme-inner border rounded-xl p-3" open>
+          <summary class="font-bold cursor-pointer">Getting started</summary>
+          <p class="text-sm theme-text-muted mt-2">Choose <strong>Read Quran</strong> in the sidebar. You can open a Surah, Juz, page, or ayah, and switch between a single selection and a range.</p>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">Reading and navigating</summary>
+          <p class="text-sm theme-text-muted mt-2">Use the reading controls to move to a different part of the Quran. You can also use <strong>Search</strong> to find Surahs, Juz, pages, or Quran references. On a verse, open its action menu to explore available tools.</p>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">Word Study</summary>
+          <p class="text-sm theme-text-muted mt-2">Select an individual Quran word and open <strong>Word Study</strong> from its word actions. Explore the word's meaning and details, then use the ayah link in the study popup to return to its full verse.</p>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">Audio and listening</summary>
+          <p class="text-sm theme-text-muted mt-2">Open the audio controls while reading to choose a reciter and listen to the selected passage. Use the repeat controls when you want to practise a passage more than once.</p>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">Bookmarks</summary>
+          <p class="text-sm theme-text-muted mt-2">Save a place in your reading with the bookmark action. Open <strong>Bookmarks</strong> from the sidebar to return to saved places.</p>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">Vocabulary Quiz</summary>
+          <p class="text-sm theme-text-muted mt-2">Open <strong>Vocabulary Quiz</strong> from the Study section to practise Quran vocabulary and build your word knowledge.</p>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">Tajweed colors and fonts</summary>
+          <p class="text-sm theme-text-muted mt-2">Open <strong>Settings → Appearance</strong> to choose a Quran font. When QPC V4 Tajweed is selected, you can choose the Mishkat custom palette or one of the available default palettes.</p>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">Themes and appearance</summary>
+          <p class="text-sm theme-text-muted mt-2">Use <strong>Settings → Appearance</strong> to change the app theme, accent color, Quran font, and reading display options.</p>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">Need more help?</summary>
+          <p class="text-sm theme-text-muted mt-2">If something is broken or you have an idea for Mishkat, use the feedback option in the app to send a report or feature request.</p>
+        </details>
+      </div>
+      <div class="flex justify-end"><button type="button" onclick="closeMishkatHelp()" class="custom-btn-primary rounded-lg px-4 py-2 text-sm font-bold">Got it</button></div>
+    </section>
+  </div>
+
   <div id="quranNavigationPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeQuranNavigationPopup()">
     <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-md space-y-4" role="dialog" aria-modal="true" aria-labelledby="quranNavigationTitle">
       <div class="flex items-center justify-between gap-3"><h2 id="quranNavigationTitle" class="text-lg font-bold theme-accent-text">Read Quran</h2><button type="button" onclick="closeQuranNavigationPopup()" class="theme-text-muted rounded-lg px-2 py-1" aria-label="Close Quran navigation">✕</button></div>
@@ -3569,6 +3617,7 @@
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/themes')"><span class="mishkat-sidebar-icon">✧</span><span class="mishkat-sidebar-link-label">Ayah Themes</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/quiz')"><span class="mishkat-sidebar-icon">✎</span><span class="mishkat-sidebar-link-label">Vocabulary Quiz</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="toggleSettingsPopup(true)"><span class="mishkat-sidebar-icon mishkat-settings-gear" aria-hidden="true">⛭</span><span class="mishkat-sidebar-link-label">Settings</span></button>
+        <button type="button" class="mishkat-sidebar-link" onclick="openMishkatHelp()"><span class="mishkat-sidebar-icon" aria-hidden="true">?</span><span class="mishkat-sidebar-link-label">Help</span></button>
       </nav>
     </div>
     <div class="mt-auto pt-3 border-t" style="border-color:var(--border-color);">
@@ -8007,6 +8056,16 @@ function renderAboutPage() {
       }
     }
 
+    function openMishkatHelp() {
+      closeMishkatMobileSidebar?.();
+      document.getElementById("mishkatHelpPopup")?.classList.remove("hidden");
+    }
+    function closeMishkatHelp() {
+      document.getElementById("mishkatHelpPopup")?.classList.add("hidden");
+    }
+    window.openMishkatHelp = openMishkatHelp;
+    window.closeMishkatHelp = closeMishkatHelp;
+
     function openQuranNavigationPopup() { document.getElementById("quranNavigationPopup")?.classList.remove("hidden"); setNavMode(activeNavMode || "surah"); syncSidebarNavigationMode(); }
     function closeQuranNavigationPopup() { document.getElementById("quranNavigationPopup")?.classList.add("hidden"); }
 
@@ -10949,7 +11008,7 @@ function renderAboutPage() {
   </style>
   <script>
     (() => {
-      const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup';
+      const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #mishkatHelpPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup';
       let locked = false;
       let savedScrollY = 0;
       let savedBodyStyles = null;
