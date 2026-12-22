@@ -6611,8 +6611,8 @@
         style.id = "qpcV4TajweedFontFaces";
         document.head.appendChild(style);
       }
-      const lightOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF7B00, 5 #F0B52D, 6 #40BFFF, 7 #B3263E, 8 #A044A0, 9 #F50018";
-      const darkOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF7B00, 5 #F0B52D, 6 #40BFFF, 7 #B3263E, 8 #A044A0, 9 #F50018";
+      const lightOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF7B00, 5 #F0B52D, 6 #40BFFF, 7 #00796B, 8 #A044A0, 9 #F50018";
+      const darkOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF7B00, 5 #F0B52D, 6 #40BFFF, 7 #00796B, 8 #A044A0, 9 #F50018";
       style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:1;override-colors:${darkOverrides};}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
@@ -9077,7 +9077,7 @@ function renderAboutPage() {
               });
               if (!renderedLines.length) return "";
               return `
-                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) <= 2 ? "arabic-aligned-opening-page" : ""} " aria-label="Quran page ${pageNumber}"
+                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) === 2 ? "arabic-aligned-opening-page" : ""} " aria-label="Quran page ${pageNumber}"
                   style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                   ${renderedLines.join("")}
                   <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}">${pageNumber}</div>
