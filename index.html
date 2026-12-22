@@ -8081,7 +8081,7 @@ function renderAboutPage() {
               document.getElementById("ayahStartNumber").value = ayahNum;
               document.getElementById("ayahEndSurah").value = endSurah;
               document.getElementById("ayahEndNumber").value = endAyah;
-              await renderCrossSurahRange(id, ayahNum, endSurah, endAyah, `Surah ${id}:${ayahNum}${endSurah===id ? "-" + endAyah : " → " + endSurah + ":" + endAyah}`);
+              await renderCrossSurahRange(id, ayahNum, endSurah, endAyah, endSurah === id && endAyah === ayahNum ? `Surah ${id}:${ayahNum}` : `Surah ${id}:${ayahNum}${endSurah===id ? "-" + endAyah : " → " + endSurah + ":" + endAyah}`);
             } else {
               render404();
             }
