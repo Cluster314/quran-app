@@ -6636,8 +6636,8 @@
         style.id = "qpcV4TajweedFontFaces";
         document.head.appendChild(style);
       }
-      const lightOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF7B00, 5 #F0B52D, 6 #40BFFF, 7 #087F5B, 8 #A044A0, 9 #F50018";
-      const darkOverrides = "1 #A6A6A6, 2 #C0C0C0, 3 #FF55B8, 4 #FF914D, 5 #FFD166, 6 #54C8FF, 7 #35C98A, 8 #C084FC, 9 #FF5364";
+      const lightOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF6A00, 5 #FFB800, 6 #20B5FF, 7 #007A4D, 8 #9B2BB5, 9 #F50018";
+      const darkOverrides = "1 #A6A6A6, 2 #C0C0C0, 3 #FF35A8, 4 #FF762B, 5 #FFC21A, 6 #24B8FF, 7 #18C982, 8 #B65CFF, 9 #FF354B";
       style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:1;override-colors:${darkOverrides};}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
