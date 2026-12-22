@@ -6639,7 +6639,7 @@
       const style = document.getElementById("qpcV4TajweedFontFaces");
       if (!style) return;
       const overrides = getTajweedDarkPaletteOverrides();
-      style.textContent = style.textContent.replace(/(@font-palette-values --QPCV4DarkPage\\d+\\{[^}]*override-colors:)[^;]*(;[^}]*\\})/g, `$1${overrides}$2`);
+      style.textContent = style.textContent.replace(/(@font-palette-values --QPCV4DarkPage\d+\{[^}]*override-colors:)[^;]*(;[^}]*\})/g, `$1${overrides}$2`);
     }
 
     function ensureTajweedFontFace(fontPage) {
