@@ -3400,6 +3400,19 @@
           <option value="tajweed">QPC V4 Tajweed</option>
         </select>
       </label>
+      <label id="tajweedPaletteSetting" class="hidden flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-4">
+        <span>Tajweed color palette</span>
+        <select id="tajweedPaletteSelect" onchange="changeTajweedPalette(this.value)" class="w-full theme-inner border rounded-lg px-3 py-2 theme-text-muted focus:outline-none" style="border-color:var(--border-color);">
+          <option value="custom">Mishkat custom (light/dark)</option>
+          <option value="0">Default palette 1</option>
+          <option value="1">Default palette 2</option>
+          <option value="2">Default palette 3</option>
+          <option value="3">Default palette 4</option>
+          <option value="4">Default palette 5</option>
+          <option value="5">Default palette 6</option>
+        </select>
+        <span class="text-xs font-normal theme-text-muted">Choose Mishkat's theme-aware colors or one of the six palettes built into the Tajweed font.</span>
+      </label>
       <label class="flex items-center justify-between gap-5 theme-text-muted text-sm font-semibold cursor-pointer">
         <span>
           <span class="block">Wide screen mode</span>
@@ -4560,6 +4573,24 @@
 
     let quranFontChangeRequest = 0;
 
+    function updateTajweedPaletteControl() {
+      const setting = document.getElementById("tajweedPaletteSetting");
+      const select = document.getElementById("tajweedPaletteSelect");
+      const enabled = localStorage.getItem("quran_font") === "tajweed";
+      if (setting) setting.classList.toggle("hidden", !enabled);
+      if (select) select.value = localStorage.getItem("quran_tajweed_palette") || "custom";
+    }
+
+    function changeTajweedPalette(value) {
+      const palette = value === "custom" ? "custom" : String(Math.max(0, Math.min(5, Number(value))));
+      localStorage.setItem("quran_tajweed_palette", palette);
+      const select = document.getElementById("tajweedPaletteSelect");
+      if (select) select.value = palette;
+      if (window.qpcV4PaletteObserverUpdate) window.qpcV4PaletteObserverUpdate();
+      if (localStorage.getItem("quran_font") === "tajweed" && getCurrentRoute().split("?")[0] !== "/") router();
+      showToast(palette === "custom" ? "Mishkat custom palette selected." : "Default Tajweed palette selected.", "🎨");
+    }
+
     async function changeQuranFont(fontKey, refresh = true, notify = true) {
       const requestId = ++quranFontChangeRequest;
       if (!Object.prototype.hasOwnProperty.call(QURAN_FONT_OPTIONS, fontKey)) {
@@ -4587,6 +4618,7 @@
       localStorage.setItem("quran_font", fontKey);
       const select = document.getElementById("quranFontSelect");
       if (select) select.value = fontKey;
+      updateTajweedPaletteControl();
 
       if (refresh) {
         const currentPath = getCurrentRoute().split("?")[0];
@@ -5331,6 +5363,7 @@
         if (toggle) toggle.checked = !document.documentElement.classList.contains("glow-disabled");
         const fontSelect = document.getElementById("quranFontSelect");
         if (fontSelect) fontSelect.value = localStorage.getItem("quran_font") || "indopak";
+        updateTajweedPaletteControl();
         const layoutSelect = document.getElementById("pageLayoutSelect");
         if (layoutSelect) layoutSelect.value = pageLayout;
         const themeSelect = document.getElementById("themeSelect");
@@ -6638,14 +6671,17 @@
       }
       const lightOverrides = "1 #999999, 2 #999999, 3 #F00085, 4 #FF6A00, 5 #FFB800, 6 #20B5FF, 7 #007A4D, 8 #9B2BB5, 9 #F50018";
       const darkOverrides = "1 #A6A6A6, 2 #C0C0C0, 3 #FF35A8, 4 #FF762B, 5 #FFC21A, 6 #24B8FF, 7 #18C982, 8 #B65CFF, 9 #FF354B";
-      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:1;override-colors:${darkOverrides};}`;
+      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:1;override-colors:${darkOverrides};}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
           const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
           document.querySelectorAll('[style*="QPCV4TajweedPage"]').forEach(element => {
-            const match = element.getAttribute("style").match(/QPCV4TajweedPage(\d+)/);
+            const match = element.getAttribute("style").match(/QPCV4TajweedPage(\\d+)/);
             if (!match) return;
-            element.style.fontPalette = isDark ? `--QPCV4DarkPage${match[1]}` : `--QPCV4LightPage${match[1]}`;
+            const selected = localStorage.getItem("quran_tajweed_palette") || "custom";
+            element.style.fontPalette = selected === "custom"
+              ? (isDark ? `--QPCV4DarkPage${match[1]}` : `--QPCV4LightPage${match[1]}`)
+              : `--QPCV4Default${selected}Page${match[1]}`;
           });
         };
         window.qpcV4PaletteObserver = new MutationObserver(updatePalettes);
@@ -6661,9 +6697,12 @@
       const fontPage = qpcV4TajweedFontPageByWordId[Number(wordId)];
       if (!fontPage) return "";
       ensureTajweedFontFace(fontPage);
+      const selected = localStorage.getItem("quran_tajweed_palette") || "custom";
       const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
-      const palette = isDark ? `font-palette:--QPCV4DarkPage${fontPage};` : `font-palette:--QPCV4LightPage${fontPage};`;
-      return `style="font-family:'QPCV4TajweedPage${fontPage}',serif;${palette}"`;
+      const paletteName = selected === "custom"
+        ? (isDark ? `--QPCV4DarkPage${fontPage}` : `--QPCV4LightPage${fontPage}`)
+        : `--QPCV4Default${selected}Page${fontPage}`;
+      return `style="font-family:'QPCV4TajweedPage${fontPage}',serif;font-palette:${paletteName};"`;
     }
 
     async function loadTajweedData() {
