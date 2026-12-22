@@ -3465,47 +3465,108 @@
   </div>
 
   <div id="mishkatHelpPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeMishkatHelp()">
-    <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-2xl space-y-4" role="dialog" aria-modal="true" aria-labelledby="mishkatHelpTitle">
+    <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-2xl space-y-4" role="dialog" aria-modal="true" aria-labelledby="mishkatHelpTitle" style="max-height:90vh;overflow-y:auto;">
       <div class="flex items-center justify-between gap-3">
-        <div><h2 id="mishkatHelpTitle" class="text-xl font-bold theme-accent-text">Mishkat Help</h2><p class="text-xs theme-text-muted mt-1">A quick guide to using the Quran app.</p></div>
+        <div><h2 id="mishkatHelpTitle" class="text-xl font-bold theme-accent-text">Mishkat Help Center</h2><p class="text-xs theme-text-muted mt-1">A guide to the features available throughout Mishkat.</p></div>
         <button type="button" onclick="closeMishkatHelp()" class="theme-text-muted rounded-lg px-2 py-1" aria-label="Close help">✕</button>
       </div>
+      <p class="text-sm theme-text-muted">Open any section below to learn what it does and where to find it.</p>
       <div class="space-y-2" id="mishkatHelpSections">
         <details class="theme-inner border rounded-xl p-3" open>
-          <summary class="font-bold cursor-pointer">Getting started</summary>
-          <p class="text-sm theme-text-muted mt-2">Choose <strong>Read Quran</strong> in the sidebar. You can open a Surah, Juz, page, or ayah, and switch between a single selection and a range.</p>
+          <summary class="font-bold cursor-pointer">🏠 Home and Surah browsing</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>The Home page lets you browse all 114 Surahs. Choose a Surah card to start reading it.</p>
+            <p>Use the Surah search to find a chapter quickly. You can also change the Surah list between its normal order and chronological revelation order.</p>
+          </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">Reading and navigating</summary>
-          <p class="text-sm theme-text-muted mt-2">Use the reading controls to move to a different part of the Quran. You can also use <strong>Search</strong> to find Surahs, Juz, pages, or Quran references. On a verse, open its action menu to explore available tools.</p>
+          <summary class="font-bold cursor-pointer">📖 Reading the Quran</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Choose <strong>Read Quran</strong> in the sidebar to jump to a Surah, Juz, page, or ayah. Pick <strong>Single</strong> to open one selection or <strong>Range</strong> to read between two selections.</p>
+            <p>Use the reading-mode selector to switch between <strong>Verse</strong>, <strong>Arabic</strong>, and <strong>Translation</strong> views. Arabic mode focuses on the Mushaf text; Verse mode displays ayahs individually.</p>
+            <p>The page-layout setting offers 15-line and 13-line layouts. The 13-line layout is available only in Arabic mode.</p>
+          </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">Word Study</summary>
-          <p class="text-sm theme-text-muted mt-2">Select an individual Quran word and open <strong>Word Study</strong> from its word actions. Explore the word's meaning and details, then use the ayah link in the study popup to return to its full verse.</p>
+          <summary class="font-bold cursor-pointer">⌕ Search</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Open <strong>Search</strong> from the sidebar or press <strong>Ctrl + K</strong>. Search for Surahs, Juz, pages, ayah references, Arabic words, or translation text.</p>
+            <p>Choose a result to open the matching Quran location. Use the full-results option to see the search results page.</p>
+          </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">Audio and listening</summary>
-          <p class="text-sm theme-text-muted mt-2">Open the audio controls while reading to choose a reciter and listen to the selected passage. Use the repeat controls when you want to practise a passage more than once.</p>
+          <summary class="font-bold cursor-pointer">🔎 Ayah and word tools</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>In Verse mode, open an ayah's action menu to access the tools available for that ayah. These include saving a bookmark, choosing an audio start or end point, viewing Tafsir, and comparing translations.</p>
+            <p>Select an individual Quran word and open <strong>Word Study</strong> to explore its meaning, root information, and occurrences or related word details when available.</p>
+            <p>Some Quran references and footnote references can be opened to view the referenced ayah or note.</p>
+          </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">Bookmarks</summary>
-          <p class="text-sm theme-text-muted mt-2">Save a place in your reading with the bookmark action. Open <strong>Bookmarks</strong> from the sidebar to return to saved places.</p>
+          <summary class="font-bold cursor-pointer">🎧 Audio and listening practice</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Open the floating audio player while reading. Choose a reciter, then use Play, Pause, and Stop. You can set the playback speed from 0.75× to 2×.</p>
+            <p>Choose an ayah or set the start and end of a passage to play a range. The player has separate repeat settings for an ayah and for the whole range.</p>
+            <p>You can repeat a range a set number of times or use a time limit in hours, minutes, and seconds. You can also choose whether to let the current range finish after the timer ends.</p>
+          </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">Vocabulary Quiz</summary>
-          <p class="text-sm theme-text-muted mt-2">Open <strong>Vocabulary Quiz</strong> from the Study section to practise Quran vocabulary and build your word knowledge.</p>
+          <summary class="font-bold cursor-pointer">🔖 Bookmarks and collections</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Use the bookmark action on an ayah to save it. Open <strong>Bookmarks</strong> in the sidebar to see your saved ayahs and any notes attached to them.</p>
+            <p>Create collections to organize bookmarks, switch between collections, reopen an ayah, edit a saved bookmark, or delete bookmarks and collections.</p>
+          </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">Tajweed colors and fonts</summary>
-          <p class="text-sm theme-text-muted mt-2">Open <strong>Settings → Appearance</strong> to choose a Quran font. When QPC V4 Tajweed is selected, you can choose the Mishkat custom palette or one of the available default palettes.</p>
+          <summary class="font-bold cursor-pointer">📚 Quran Topics</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Open <strong>Topics</strong> in the Study section to browse subjects connected to Quran ayahs.</p>
+            <p>Search topic names or use the A–Z letter shortcuts to jump through the list. Open a topic to see its related ayahs.</p>
+          </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">Themes and appearance</summary>
-          <p class="text-sm theme-text-muted mt-2">Use <strong>Settings → Appearance</strong> to change the app theme, accent color, Quran font, and reading display options.</p>
+          <summary class="font-bold cursor-pointer">🧭 Ayah Themes</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Open <strong>Ayah Themes</strong> to explore themes and subjects covered in the Quran.</p>
+            <p>Search by theme, keyword, or Surah number. Open a theme to read the ayahs connected to it.</p>
+          </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">Need more help?</summary>
-          <p class="text-sm theme-text-muted mt-2">If something is broken or you have an idea for Mishkat, use the feedback option in the app to send a report or feature request.</p>
+          <summary class="font-bold cursor-pointer">✎ Vocabulary Quiz</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Open <strong>Vocabulary Quiz</strong> to practise identifying the English meaning of Quranic Arabic words. Choose from the answer options for each question.</p>
+            <p>Your level adapts as you answer: correct answers help you progress to rarer vocabulary, while missed words help the quiz adjust your practice.</p>
+          </div>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">🎨 Fonts, Tajweed colors, and reading display</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Open <strong>Settings → Appearance</strong> to choose the Quran font and adjust its size. Available font choices include the Mushaf-style fonts and QPC V4 Tajweed.</p>
+            <p>When QPC V4 Tajweed is selected, use the Tajweed palette setting to choose the Mishkat custom palette or a default palette. The colors help distinguish the Tajweed rules shown in the text.</p>
+            <p>You can also change the Quran page layout and other reading-display options in Appearance.</p>
+          </div>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">⚙️ Themes and appearance settings</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>In <strong>Settings → Appearance</strong>, choose Light, Dark, Sepia, or OLED, and select an accent color. Sepia also has an option to turn off the accent color.</p>
+            <p>Appearance settings include reading display controls, the reading glow option, and account-based appearance sync choices for supported settings.</p>
+            <p>The Appearance tab also shows your reading streak and total time spent in Mishkat.</p>
+          </div>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">👤 Account and syncing</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p>Open <strong>Settings → Account</strong> or use the account controls in the sidebar to manage your Mishkat account.</p>
+            <p>When signed in, supported settings and saved progress can sync with your account. Appearance Sync lets you choose which appearance preferences follow you to other devices and which stay on this device.</p>
+          </div>
+        </details>
+        <details class="theme-inner border rounded-xl p-3">
+          <summary class="font-bold cursor-pointer">⌨️ Shortcuts and helpful tips</summary>
+          <div class="text-sm theme-text-muted mt-2 space-y-2">
+            <p><strong>Ctrl + K</strong> opens Search. Press <strong>Esc</strong> to close the Search popup.</p>
+            <p>On smaller screens, open the navigation menu to access the same sidebar features. Some reading controls and layouts may look different on mobile.</p>
+          </div>
         </details>
       </div>
       <div class="flex justify-end"><button type="button" onclick="closeMishkatHelp()" class="custom-btn-primary rounded-lg px-4 py-2 text-sm font-bold">Got it</button></div>
