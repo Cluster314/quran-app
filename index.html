@@ -2392,6 +2392,31 @@
       gap: 0 !important;
     }
 
+    /* Page 1: keep opening lines at natural text width without applying
+       Page 2's other opening-page styling. */
+    .arabic-aligned-page.arabic-aligned-opening-page-1 .mushaf-line,
+    .arabic-aligned-page.arabic-aligned-opening-page-1 .mushaf-line.mushaf-justified,
+    .arabic-aligned-page.arabic-aligned-opening-page-1 .mushaf-line.para-ending-line,
+    .arabic-aligned-page.arabic-aligned-opening-page-1 .mushaf-line.surah-ending-line,
+    .arabic-aligned-page.arabic-aligned-opening-page-1 .mushaf-line.last-reading-line {
+      width: fit-content !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      justify-self: center !important;
+      margin-inline: auto !important;
+      justify-content: center !important;
+      text-align: center !important;
+      text-align-last: center !important;
+      letter-spacing: normal !important;
+    }
+    .arabic-aligned-page.arabic-aligned-opening-page-1 .mushaf-line-content {
+      width: fit-content !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      justify-content: center !important;
+      gap: 0 !important;
+    }
+
     /* Shape the final six text lines on opening pages into a gentle,
        centered taper rather than giving every line the same width. */
 
@@ -9077,7 +9102,7 @@ function renderAboutPage() {
               });
               if (!renderedLines.length) return "";
               return `
-                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) === 2 ? "arabic-aligned-opening-page" : ""} " aria-label="Quran page ${pageNumber}"
+                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) === 2 ? "arabic-aligned-opening-page" : ""} ${Number(pageNumber) === 1 ? "arabic-aligned-opening-page-1" : ""} " aria-label="Quran page ${pageNumber}"
                   style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                   ${renderedLines.join("")}
                   <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}">${pageNumber}</div>
