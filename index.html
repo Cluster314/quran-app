@@ -5680,7 +5680,7 @@
           const reason = info.reasons.slice(0, 2).join(" · ");
           return '<button type="button" onclick="showAyahActionPanel(\'' + key + '\')" class="theme-card border rounded-xl p-3 w-full text-left hover:border-[var(--accent)]">' +
             '<span class="theme-accent-text text-xs font-bold">' + escapeHtml(key) + '</span>' +
-            (processed.arabicHtml ? '<span translate="no" dir="rtl" class="block text-center text-lg leading-loose mt-1">' + processed.arabicHtml + '</span>' : '') +
+            (processed.arabicHtml ? '<span translate="no" dir="rtl" class="block text-center text-2xl leading-loose mt-2">' + processed.arabicHtml + '</span>' : '') +
             '<span class="theme-text-muted text-xs block mt-1">' + escapeHtml(reason) + '</span></button>';
         }).join("");
       } catch (error) {
