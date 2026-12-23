@@ -5671,14 +5671,16 @@
         const ids = [...new Set(ranked.map(entry => Number(entry[0].split(":")[0])))];
         const loadedChapters = await Promise.all(ids.map(async id => [id, await fetchChapterVerses(id)]));
         const chapterData = new Map(loadedChapters);
+        await loadWordData();
         results.innerHTML = ranked.map(entry => {
           const key = entry[0], info = entry[1], id = Number(key.split(":")[0]);
           const verse = (chapterData.get(id) || []).find(item => (item.verse_key || item.verseKey) === key);
-          const arabic = (verse?.words || []).filter(word => word.char_type_name === "word" || word.char_type_name === "end").map(word => word.text_uthmani || word.text || "").join(" ");
+          const ayahNumber = Number(key.split(":")[1]);
+          const processed = verse ? processVerseWords(verse.words, ayahNumber, key) : { arabicHtml: "" };
           const reason = info.reasons.slice(0, 2).join(" · ");
           return '<button type="button" onclick="showAyahActionPanel(\'' + key + '\')" class="theme-card border rounded-xl p-3 w-full text-left hover:border-[var(--accent)]">' +
             '<span class="theme-accent-text text-xs font-bold">' + escapeHtml(key) + '</span>' +
-            (arabic ? '<span translate="no" dir="rtl" class="block indopak-text text-lg leading-loose mt-1">' + escapeHtml(arabic) + '</span>' : '') +
+            (processed.arabicHtml ? '<span translate="no" dir="rtl" class="block text-center text-lg leading-loose mt-1">' + processed.arabicHtml + '</span>' : '') +
             '<span class="theme-text-muted text-xs block mt-1">' + escapeHtml(reason) + '</span></button>';
         }).join("");
       } catch (error) {
