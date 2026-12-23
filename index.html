@@ -2679,6 +2679,11 @@
     #mishkatSidebar .mishkat-sidebar-link:active { transform:scale(.975); }
     #mishkatSidebar .mishkat-sidebar-toggle { transition:transform .25s ease,background .2s,color .2s,border-color .2s; }
     #mishkatSidebar .mishkat-sidebar-toggle:hover { transform:rotate(-8deg) scale(1.06); }
+    .mishkat-sidebar-refresh-wrap { padding:.35rem .25rem 0; border-top:1px solid rgba(128,128,128,.16); }
+    .mishkat-sidebar-refresh { width:100%; }
+    .mishkat-sidebar-refresh .mishkat-sidebar-icon { font-size:1.25rem; line-height:1; }
+    body.mishkat-layout.sidebar-collapsed #mishkatSidebar .mishkat-sidebar-refresh .mishkat-sidebar-link-label { display:none; }
+    body.mishkat-layout.sidebar-collapsed #mishkatSidebar .mishkat-sidebar-refresh .mishkat-sidebar-icon { font-size:1.3rem; }
     .mishkat-sidebar-bottom { margin-top:auto; padding:.85rem; border:1px solid rgba(128,128,128,.16); border-radius:1rem; background:rgba(128,128,128,.045); transition:background .25s,border-color .25s,transform .25s; }
     .mishkat-sidebar-bottom:hover { background:rgba(0,230,168,.045); border-color:rgba(0,230,168,.24); transform:translateY(-2px); }
     @media (prefers-reduced-motion: reduce) {
@@ -3692,6 +3697,11 @@
         <span class="mishkat-sidebar-icon">⇥</span><span class="mishkat-sidebar-link-label">Log out</span>
       </button>
     </div>
+    <div class="mishkat-sidebar-refresh-wrap">
+      <button type="button" class="mishkat-sidebar-link mishkat-sidebar-refresh" onclick="window.location.reload()" aria-label="Refresh Mishkat" title="Refresh Mishkat">
+        <span class="mishkat-sidebar-icon" aria-hidden="true">↻</span><span class="mishkat-sidebar-link-label">Refresh</span>
+      </button>
+    </div>
 
   </aside>
   <script>
@@ -4388,9 +4398,35 @@
         event.stopPropagation();
         showWordStudyPopup(word);
       });
+      let wordStudyLongPressTimer = null;
+      let wordStudyLongPressTarget = null;
+      let wordStudyLongPressStart = null;
+      const clearWordStudyLongPress = () => {
+        if (wordStudyLongPressTimer) clearTimeout(wordStudyLongPressTimer);
+        wordStudyLongPressTimer = null;
+        wordStudyLongPressTarget = null;
+        wordStudyLongPressStart = null;
+      };
       document.addEventListener("pointerdown", event => {
         if (wordStudyPopup && !wordStudyPopup.contains(event.target)) closeWordStudyPopup();
-      });
+        if (event.pointerType !== "touch") return;
+        const word = event.target.closest("[data-word-location]");
+        if (!word) return;
+        clearWordStudyLongPress();
+        wordStudyLongPressTarget = word;
+        wordStudyLongPressStart = { x: event.clientX, y: event.clientY };
+        wordStudyLongPressTimer = setTimeout(() => {
+          const target = wordStudyLongPressTarget;
+          clearWordStudyLongPress();
+          if (target && target.isConnected) showWordStudyPopup(target);
+        }, 500);
+      }, { passive: true });
+      document.addEventListener("pointermove", event => {
+        if (!wordStudyLongPressTimer || event.pointerType !== "touch" || !wordStudyLongPressStart) return;
+        if (Math.hypot(event.clientX - wordStudyLongPressStart.x, event.clientY - wordStudyLongPressStart.y) > 12) clearWordStudyLongPress();
+      }, { passive: true });
+      document.addEventListener("pointerup", clearWordStudyLongPress, { passive: true });
+      document.addEventListener("pointercancel", clearWordStudyLongPress, { passive: true });
       document.addEventListener("keydown", event => {
         if (event.key === "Escape") closeWordStudyPopup();
       });
