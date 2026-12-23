@@ -5626,10 +5626,64 @@
               <button type="button" onclick="showTranslationComparison('${verseKey}')" class="ayah-action-button">⇄ Compare translations</button>
               <button type="button" onclick="toggleTafsir('${verseKey}')" class="ayah-action-button">📖 Tafsir</button>
             </div>
+            <section class="border-t theme-inner mt-4 pt-3">
+              <button type="button" onclick="loadSimilarAyatForVerse('${verseKey}')" class="w-full flex items-center justify-between gap-3 text-left font-semibold"><span>🔗 Similar Ayat</span><span class="theme-text-muted text-xs font-normal">Same topics · Show</span></button>
+              <div id="similarAyatResults" class="hidden mt-3 space-y-2"><p class="theme-text-muted text-xs">Finding ayahs connected by topic…</p></div>
+            </section>
           </div>`;
       } catch (error) {
         if (requestId !== ayahActionRequestId) return;
         panel.innerHTML = `<div class="ayah-action-dialog"><div class="flex items-center justify-between mb-2"><strong class="theme-accent-text">${escapeHtml(verseKey)}</strong><button type="button" onclick="closeAyahActionPanel()" class="theme-inner rounded-lg px-3 py-1">✕</button></div><p class="text-sm text-red-500">${escapeHtml(error.message || "Could not load this ayah.")}</p></div>`;
+      }
+    }
+
+    async function loadSimilarAyatForVerse(verseKey) {
+      const results = document.getElementById("similarAyatResults");
+      if (!results) return;
+      if (!results.classList.contains("hidden")) { results.classList.add("hidden"); return; }
+      results.classList.remove("hidden");
+      results.innerHTML = '<p class="theme-text-muted text-xs">Finding ayahs connected by topic…</p>';
+      try {
+        const loaded = await Promise.all([loadQuranTopics(), loadQuranThemes()]);
+        const topics = loaded[0], themes = loaded[1], related = new Map();
+        const add = (key, reason, weight) => {
+          if (!key || key === verseKey || !/^\d{1,3}:\d{1,3}$/.test(key)) return;
+          const item = related.get(key) || { score: 0, reasons: [] };
+          item.score += weight;
+          if (!item.reasons.includes(reason)) item.reasons.push(reason);
+          related.set(key, item);
+        };
+        topics.forEach(topic => {
+          const verses = topic.verses.map(value => String(value).trim());
+          if (verses.includes(verseKey)) verses.forEach(key => add(key, topic.name, 3));
+        });
+        const parts = verseKey.split(":").map(Number), surah = parts[0], ayah = parts[1];
+        themes.forEach(theme => {
+          if (theme.surah === surah && ayah >= theme.from && ayah <= theme.to) {
+            for (let n = theme.from; n <= theme.to; n++) add(surah + ":" + n, theme.name, 2);
+          }
+        });
+        const ranked = [...related.entries()].sort((a, b) => b[1].score - a[1].score || a[0].localeCompare(b[0], undefined, {numeric:true})).slice(0, 6);
+        if (!ranked.length) {
+          results.innerHTML = '<p class="theme-text-muted text-sm">No related ayahs were found in the current topic and theme data.</p>';
+          return;
+        }
+        const ids = [...new Set(ranked.map(entry => Number(entry[0].split(":")[0])))];
+        const loadedChapters = await Promise.all(ids.map(async id => [id, await fetchChapterVerses(id)]));
+        const chapterData = new Map(loadedChapters);
+        results.innerHTML = ranked.map(entry => {
+          const key = entry[0], info = entry[1], id = Number(key.split(":")[0]);
+          const verse = (chapterData.get(id) || []).find(item => (item.verse_key || item.verseKey) === key);
+          const arabic = (verse?.words || []).filter(word => word.char_type_name === "word" || word.char_type_name === "end").map(word => word.text_uthmani || word.text || "").join(" ");
+          const reason = info.reasons.slice(0, 2).join(" · ");
+          return '<button type="button" onclick="showAyahActionPanel(\'' + key + '\')" class="theme-card border rounded-xl p-3 w-full text-left hover:border-[var(--accent)]">' +
+            '<span class="theme-accent-text text-xs font-bold">' + escapeHtml(key) + '</span>' +
+            (arabic ? '<span translate="no" dir="rtl" class="block indopak-text text-lg leading-loose mt-1">' + escapeHtml(arabic) + '</span>' : '') +
+            '<span class="theme-text-muted text-xs block mt-1">' + escapeHtml(reason) + '</span></button>';
+        }).join("");
+      } catch (error) {
+        console.error("Similar Ayat failed:", error);
+        results.innerHTML = '<p class="text-sm text-red-500">Could not load Similar Ayat. Please try again.</p>';
       }
     }
 
