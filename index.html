@@ -2303,6 +2303,29 @@
     #wordStudyPopup .word-study-related-word {font-family:'IndoPakQuran','Amiri',serif;font-size:1.3rem;color:var(--text-main)}
     #wordStudyPopup .word-study-selected-word {display:inline-block;color:var(--text-main);background:transparent;border:0;padding:0;cursor:pointer}
     #wordStudyPopup .word-study-selected-word:hover {color:var(--accent)}
+    #wordStudyPopup .word-study-selected-word {
+      font-size:clamp(2.4rem, 8vw, 3.4rem) !important;
+      line-height:1.5 !important;
+      min-height:3.4rem;
+      padding:2px 8px !important;
+    }
+    #wordStudyPopup .word-study-close {
+      width:46px;
+      height:46px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.5rem !important;
+      font-weight:700;
+      padding:0 !important;
+      border-radius:12px;
+      z-index:2;
+    }
+    @media(max-width:600px) {
+      #wordStudyPopup .word-study-heading { min-height:54px; }
+      #wordStudyPopup .word-study-selected-word { font-size:2.8rem !important; }
+      #wordStudyPopup .word-study-close { width:50px; height:50px; font-size:1.65rem !important; }
+    }
     #wordStudyPopup .word-study-related-translation {font: .78rem 'Host Grotesk',sans-serif;color:var(--text-muted);text-align:center;max-width:150px}
     #wordStudyPopup .word-study-related-count {font:11px 'Host Grotesk',sans-serif;color:var(--text-muted);direction:ltr}
     #wordStudyPopup .word-study-loading {text-align:center;color:var(--text-muted);padding:30px 5px;direction:ltr}
