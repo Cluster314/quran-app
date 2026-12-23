@@ -5683,10 +5683,10 @@
           const translationValue = chapter.translations && chapter.translations[ayahNumber] ? chapter.translations[ayahNumber] : "";
           const translatedText = getTranslationText(translationValue) || "Translation unavailable.";
           const translationHtml = translationValue ? renderTranslationDetails(translationValue, key) : escapeHtml(translatedText);
-          return '<button type="button" onclick="showAyahActionPanel(\\'' + key + '\\')" class="theme-card border rounded-xl p-3 w-full text-left hover:border-[var(--accent)]">' +
-            '<span class="theme-accent-text text-xs font-bold">' + escapeHtml(key) + '</span>' +
-            (processed.arabicHtml ? '<span translate="no" dir="rtl" class="block text-center text-2xl leading-loose mt-2">' + processed.arabicHtml + '</span>' : '') +
-            '<span class="block text-sm leading-relaxed mt-3">' + translationHtml + '</span></button>';
+          return `<button type="button" onclick="showAyahActionPanel('${key}')" class="theme-card border rounded-xl p-3 w-full text-left hover:border-[var(--accent)]">
+            <span class="theme-accent-text text-xs font-bold">${escapeHtml(key)}</span>
+            ${processed.arabicHtml ? '<span translate="no" dir="rtl" class="block text-center text-2xl leading-loose mt-2">' + processed.arabicHtml + '</span>' : ''}
+            <span class="block text-sm leading-relaxed mt-3">${translationHtml}</span></button>`;
         }).join("");
       } catch (error) {
         console.error("Similar Ayat failed:", error);
