@@ -469,6 +469,15 @@
       box-sizing:border-box;
     }
 
+    @media (max-width: 700px) {
+      /* Keep long-pressing Quran words from selecting text on mobile Safari. */
+      .word-tooltip[data-word-location] {
+        -webkit-user-select: none !important;
+        user-select: none !important;
+        -webkit-touch-callout: none !important;
+      }
+    }
+
     .arabic-aligned-page .mushaf-line-content > .mushaf-word {
       display:inline-block;
       flex:0 0 auto;
