@@ -4278,22 +4278,23 @@
       document.body.appendChild(popup);
       wordStudyPopup = popup;
       try {
-        const data = await loadWordStudyData();
-        if (wordStudyPopup !== popup) return;
-        await loadWordData();
-        try {
-          await loadWordMorphologyData();
-        } catch (morphologyError) {
-          console.warn("Word morphology data could not be loaded; showing the regular word study.", morphologyError);
-        }
-        try {
-          await loadWordPronounSuffixData();
-        } catch (pronounSuffixError) {
-          console.warn("Attached-pronoun data could not be loaded; showing translations without attached-pronoun annotations.", pronounSuffixError);
-        }
-        const location = String(word.dataset.wordLocation || "");
         const selectedFont = localStorage.getItem("quran_font") || "indopak";
-        if (selectedFont === "tajweed") await loadTajweedData();
+        /* Start all Word Study data requests together instead of making the user
+           wait through a chain of separate network requests. Optional datasets
+           can fail without blocking the main word information. */
+        const [data] = await Promise.all([
+          loadWordStudyData(),
+          loadWordData(),
+          loadWordMorphologyData().catch(error => {
+            console.warn("Word morphology data could not be loaded; showing the regular word study.", error);
+          }),
+          loadWordPronounSuffixData().catch(error => {
+            console.warn("Attached-pronoun data could not be loaded; showing translations without attached-pronoun annotations.", error);
+          }),
+          ...(selectedFont === "tajweed" ? [loadTajweedData()] : [])
+        ]);
+        if (wordStudyPopup !== popup) return;
+        const location = String(word.dataset.wordLocation || "");
         const selectedArabicData = getSelectedArabicWordData();
         const selectedArabicEntry = selectedArabicData && selectedArabicData[location];
         const selectedWordText = (selectedArabicEntry && selectedArabicEntry.text) || word.textContent.trim();
