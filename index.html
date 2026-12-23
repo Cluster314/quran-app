@@ -11315,7 +11315,8 @@ function renderAboutPage() {
         }
       };
       window.syncMishkatPopupScrollLock = syncPopupScrollLock;
-      new MutationObserver(syncPopupScrollLock).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style','hidden']});
+      /* Popup roots are direct children of body. Watching the entire subtree made this run for every inner UI update and could slow down unrelated buttons. */
+      new MutationObserver(syncPopupScrollLock).observe(document.body, {childList:true, attributes:true, attributeFilter:['class','style','hidden']});
       syncPopupScrollLock();
     })();
   </script>
