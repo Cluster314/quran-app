@@ -378,7 +378,7 @@
       height: auto;
       min-height: 0;
       align-content: start;
-      row-gap: calc(.7rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
+      row-gap: calc(.55rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
       margin: 0 auto;
       padding: 8px 0 0;
       border: 0;
@@ -628,12 +628,12 @@
     }
 
     .arabic-aligned-page .quran-common-surah-header { height: calc(2.8em * var(--font-size-scale, 1)); }
-    .arabic-aligned-page .quran-common-surah-header { min-height: calc(2.9em * var(--font-size-scale, 1)); height: auto; box-sizing: border-box; }
+    .arabic-aligned-page .quran-common-surah-header { min-height: calc(2.5em * var(--font-size-scale, 1)); height: auto; box-sizing: border-box; }
     .arabic-aligned-page .quran-common-surah-header-frame { font-size: calc(3.6rem * var(--font-size-scale, 1)); }
     .arabic-aligned-page .quran-common-surah-header-name { font-size: calc(2rem * var(--font-size-scale, 1)); }
     .arabic-aligned-page .mushaf-surah-name { font-size: calc(clamp(1.7rem, 4.2vw, 2.8rem) * var(--font-size-scale, 1)); }
     .arabic-aligned-page .mushaf-basmala-line.quran-common-bismillah {
-      min-height: 1.65em;
+      min-height: 1.35em;
       height: auto;
       flex: 0 0 auto;
       box-sizing: border-box;
@@ -694,13 +694,13 @@
     }
     .arabic-aligned-page .mushaf-basmala-line.quran-common-bismillah {
       position: relative;
-      margin-top: calc(-.95rem * var(--font-size-scale, 1));
+      margin-top: calc(-1.2rem * var(--font-size-scale, 1));
       line-height: 1;
     }
     @media (max-width: 640px) {
       .arabic-aligned-page .mushaf-basmala-line.quran-common-bismillah {
-        margin-top: calc(-.75rem * var(--font-size-scale, 1));
-        margin-bottom: calc(-.2rem * var(--font-size-scale, 1));
+        margin-top: calc(-1rem * var(--font-size-scale, 1));
+        margin-bottom: calc(-.35rem * var(--font-size-scale, 1));
       }
     }
 
@@ -710,7 +710,7 @@
       justify-self: center;
       align-self: start;
       width: fit-content;
-      margin: 2px auto 0;
+      margin: 12px auto 0;
       padding: 3px 12px;
       color: var(--text-muted);
       border: 1px solid var(--border-color);
@@ -729,7 +729,7 @@
         height: auto;
         min-height: 0;
         align-content: start;
-        row-gap: .25rem;
+        row-gap: .2rem;
         padding-top: 8px;
         padding-bottom: 0;
         margin-bottom: 0;
