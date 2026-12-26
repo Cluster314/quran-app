@@ -5604,8 +5604,16 @@
       }
     }
 
+    let similarAyatPreviousOverflow = null;
+
     function closeSimilarAyatPopup() {
       document.getElementById("similarAyatPopup")?.remove();
+      if (similarAyatPreviousOverflow) {
+        document.documentElement.style.overflow = similarAyatPreviousOverflow.html;
+        document.body.style.overflow = similarAyatPreviousOverflow.body;
+        document.body.style.overscrollBehavior = similarAyatPreviousOverflow.bodyOverscroll;
+        similarAyatPreviousOverflow = null;
+      }
     }
 
     async function loadSimilarAyatForVerse(verseKey) {
@@ -5621,8 +5629,24 @@
           </header>
           <div id="similarAyatPopupResults" class="p-4 overflow-y-auto min-w-0 space-y-3"><p class="theme-text-muted text-xs">Finding ayahs connected by topic…</p></div>
         </section>`;
+      if (!similarAyatPreviousOverflow) {
+        similarAyatPreviousOverflow = {
+          html: document.documentElement.style.overflow,
+          body: document.body.style.overflow,
+          bodyOverscroll: document.body.style.overscrollBehavior
+        };
+      }
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      document.body.style.overscrollBehavior = "none";
       document.body.appendChild(popup);
       const results = popup.querySelector("#similarAyatPopupResults");
+      popup.addEventListener("wheel", event => {
+        if (!event.target.closest("#similarAyatPopupResults")) event.preventDefault();
+      }, { passive: false });
+      popup.addEventListener("touchmove", event => {
+        if (!event.target.closest("#similarAyatPopupResults")) event.preventDefault();
+      }, { passive: false });
       popup.querySelector("[data-close-similar]")?.addEventListener("click", closeSimilarAyatPopup);
       popup.addEventListener("click", event => { if (event.target === popup) closeSimilarAyatPopup(); });
       try {
@@ -8402,6 +8426,7 @@ function renderAboutPage() {
 
     if (!window.mishkatAyahReferenceClickHandlerAttached) {
       document.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest("a[data-ayah-reference], a[href]");
         if (!link) return;
         const reference = link.dataset.ayahReference || link.getAttribute("href");
