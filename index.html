@@ -5604,12 +5604,27 @@
       }
     }
 
-    async function loadSimilarAyatForVerse(verseKey, resultsId = "similarAyatResults") {
-      const results = document.getElementById(resultsId);
-      if (!results) return;
-      if (!results.classList.contains("hidden")) { results.classList.add("hidden"); return; }
-      results.classList.remove("hidden");
-      results.innerHTML = '<p class="theme-text-muted text-xs">Finding ayahs connected by topic…</p>';
+    function closeSimilarAyatPopup() {
+      document.getElementById("similarAyatPopup")?.remove();
+    }
+
+    async function loadSimilarAyatForVerse(verseKey) {
+      closeSimilarAyatPopup();
+      const popup = document.createElement("div");
+      popup.id = "similarAyatPopup";
+      popup.className = "fixed inset-0 z-50 bg-black bg-opacity-70 flex items-center justify-center p-3 sm:p-6";
+      popup.innerHTML = `
+        <section class="theme-card border rounded-2xl shadow-2xl w-full max-w-3xl max-h-full flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="similarAyatTitle">
+          <header class="flex items-center justify-between gap-3 p-4 border-b theme-inner">
+            <div><h2 id="similarAyatTitle" class="font-bold text-base theme-accent-text">Similar Ayat</h2><p class="text-xs theme-text-muted mt-1">${escapeHtml(verseKey)} · Shared topics</p></div>
+            <button type="button" class="theme-inner rounded-lg px-3 py-1" data-close-similar aria-label="Close Similar Ayat">✕</button>
+          </header>
+          <div id="similarAyatPopupResults" class="p-4 overflow-y-auto min-w-0 space-y-3"><p class="theme-text-muted text-xs">Finding ayahs connected by topic…</p></div>
+        </section>`;
+      document.body.appendChild(popup);
+      const results = popup.querySelector("#similarAyatPopupResults");
+      popup.querySelector("[data-close-similar]")?.addEventListener("click", closeSimilarAyatPopup);
+      popup.addEventListener("click", event => { if (event.target === popup) closeSimilarAyatPopup(); });
       try {
         const topics = await loadQuranTopics();
         const related = new Map();
@@ -9941,11 +9956,8 @@ function renderAboutPage() {
                 </div>
                 <div translate="no" class="verse-arabic-text text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
                 ${translatedText ? `<div class="translation-font-scaled text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>` : ''}
-                <div class="flex flex-wrap gap-2 border-t theme-inner pt-2">
-                  <button type="button" onclick="showTranslationComparison('${v.verse_key}')" class="ayah-action-button">⇄ Compare translations</button>
-                  <button type="button" onclick="loadSimilarAyatForVerse('${v.verse_key}','similar-ayat-${v.verse_key.replace(':','-')}')" class="ayah-action-button">🔗 Similar Ayat</button>
-                </div>
-                <div id="similar-ayat-${v.verse_key.replace(':','-')}" class="hidden min-w-0 max-w-full space-y-2 overflow-hidden"></div>
+                    <button type="button" onclick="showTranslationComparison('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">⇄ Compare</button>
+                    <button type="button" onclick="loadSimilarAyatForVerse('${v.verse_key}')" class="text-3xs sm:text-2xs theme-card hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] px-2 py-1 rounded border border-opacity-40 theme-accent-text font-semibold transition" style="border-color: var(--accent);">🔗 Similar</button>
               </div>
             `;
           }).join("")}
