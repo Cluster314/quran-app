@@ -9940,7 +9940,7 @@ function renderAboutPage() {
                   </div>
                 </div>
                 <div translate="no" class="verse-arabic-text text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
-                ${translatedText ? `<div class="translation-font-scaled text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>`}
+                ${translatedText ? `<div class="translation-font-scaled text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>` : ''}
                 <div class="flex flex-wrap gap-2 border-t theme-inner pt-2">
                   <button type="button" onclick="showTranslationComparison('${v.verse_key}')" class="ayah-action-button">⇄ Compare translations</button>
                   <button type="button" onclick="loadSimilarAyatForVerse('${v.verse_key}','similar-ayat-${v.verse_key.replace(':','-')}')" class="ayah-action-button">🔗 Similar Ayat</button>
