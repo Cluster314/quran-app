@@ -5551,8 +5551,6 @@
     }
 
     async function showAyahActionPanel(verseKey) {
-      if (displayMode !== "reading-arabic" && displayMode !== "mushaf") return;
-
       // The ayah action panel lives outside the fullscreen Mushaf element.
       // Exit fullscreen first so the panel can be seen and interacted with.
       const mushafBook = document.querySelector(".mushaf-book");
@@ -5606,8 +5604,8 @@
       }
     }
 
-    async function loadSimilarAyatForVerse(verseKey) {
-      const results = document.getElementById("similarAyatResults");
+    async function loadSimilarAyatForVerse(verseKey, resultsId = "similarAyatResults") {
+      const results = document.getElementById(resultsId);
       if (!results) return;
       if (!results.classList.contains("hidden")) { results.classList.add("hidden"); return; }
       results.classList.remove("hidden");
@@ -5646,10 +5644,13 @@
           const translationValue = chapter.translations && chapter.translations[ayahNumber] ? chapter.translations[ayahNumber] : "";
           const translatedText = getTranslationText(translationValue) || "Translation unavailable.";
           const translationHtml = translationValue ? renderTranslationDetails(translationValue, key) : escapeHtml(translatedText);
-          return `<button type="button" onclick="showAyahActionPanel('${key}')" class="theme-card border rounded-xl p-3 w-full text-left hover:border-[var(--accent)]">
-            <span class="theme-accent-text text-xs font-bold">${escapeHtml(key)}</span>
-            ${processed.arabicHtml ? '<span translate="no" dir="rtl" class="block text-center text-2xl leading-loose mt-2">' + processed.arabicHtml + '</span>' : ''}
-            <span class="block text-sm leading-relaxed mt-3">${translationHtml}</span></button>`;
+          return `<article class="theme-card border rounded-xl p-3 w-full min-w-0 max-w-full overflow-hidden">
+            <button type="button" onclick="showAyahActionPanel('${key}')" class="block w-full min-w-0 text-left hover:text-[var(--accent)]">
+              <span class="theme-accent-text text-xs font-bold">${escapeHtml(key)}</span>
+              ${processed.arabicHtml ? '<span translate="no" dir="rtl" class="block w-full text-center text-2xl leading-loose mt-2 overflow-hidden">' + processed.arabicHtml + '</span>' : ''}
+            </button>
+            <div class="block w-full min-w-0 max-w-full text-sm leading-relaxed mt-3 break-words" style="overflow-wrap:anywhere;word-break:normal;min-width:0;">${translationHtml}</div>
+          </article>`;
         }).join("");
       } catch (error) {
         console.error("Similar Ayat failed:", error);
@@ -9903,7 +9904,12 @@ function renderAboutPage() {
                   </div>
                 </div>
                 <div translate="no" class="verse-arabic-text text-right indopak-text text-2xl sm:text-3xl px-1 pt-1 leading-relaxed" style="display: block; unicode-bidi: isolate;">${processed.arabicHtml}</div>
-                ${translatedText ? `<div class="translation-font-scaled text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>` : ''}
+                ${translatedText ? `<div class="translation-font-scaled text-left text-xs sm:text-sm border-t theme-inner pt-2.5 mt-1 leading-relaxed">${translationHtml}</div>`}
+                <div class="flex flex-wrap gap-2 border-t theme-inner pt-2">
+                  <button type="button" onclick="showTranslationComparison('${v.verse_key}')" class="ayah-action-button">⇄ Compare translations</button>
+                  <button type="button" onclick="loadSimilarAyatForVerse('${v.verse_key}','similar-ayat-${v.verse_key.replace(':','-')}')" class="ayah-action-button">🔗 Similar Ayat</button>
+                </div>
+                <div id="similar-ayat-${v.verse_key.replace(':','-')}" class="hidden min-w-0 max-w-full space-y-2 overflow-hidden"></div>
               </div>
             `;
           }).join("")}
