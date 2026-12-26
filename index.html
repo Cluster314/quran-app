@@ -8383,9 +8383,10 @@ function renderAboutPage() {
 
     if (!window.mishkatAyahReferenceClickHandlerAttached) {
       document.addEventListener("click", event => {
-        const link = event.target.closest("a[data-ayah-reference]");
+        const link = event.target.closest("a[data-ayah-reference], a[href]");
         if (!link) return;
-        if (openAyahReference(link.dataset.ayahReference)) {
+        const reference = link.dataset.ayahReference || link.getAttribute("href");
+        if (openAyahReference(reference)) {
           event.preventDefault();
           event.stopPropagation();
         }
