@@ -56,6 +56,7 @@ The project is developed with a **$0 budget**, using free hosting and service ti
 - The reader's English translation is The Clear Quran (Quran.com translation ID 131).
 - The tafsir popup uses Tafsir Ibn Kathir through Quran.com (tafsir ID 169).
 - Quran script fonts, word-by-word datasets, and page layouts are bundled separately.
+- **Quranic Universal Library (QUL):** Thank you to the QUL team and contributors for sharing Quran-related resources and reference materials that helped inform Mishkat's Arabic script presentation, font work, and page-layout development. [Visit QUL](https://qul.tarteel.ai/).
 - Translations and tafsir are explanations of meaning, not the Quran text itself.
 
 ## Update timeline
