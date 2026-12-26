@@ -5659,11 +5659,15 @@
           const translationValue = chapter.translations && chapter.translations[ayahNumber] ? chapter.translations[ayahNumber] : "";
           const translatedText = getTranslationText(translationValue) || "Translation unavailable.";
           const translationHtml = translationValue ? renderTranslationDetails(translationValue, key) : escapeHtml(translatedText);
+          const sharedTopicsHtml = entry[1].reasons.length
+            ? '<div class="flex flex-wrap gap-1.5 mt-2 mb-1">' + entry[1].reasons.map(topic => '<span class="theme-inner border rounded-full px-2.5 py-1 text-xs">' + escapeHtml(topic) + '</span>').join('') + '</div>'
+            : '';
           return `<article class="theme-card border rounded-xl p-3 w-full min-w-0 max-w-full overflow-hidden">
             <button type="button" onclick="showAyahActionPanel('${key}')" class="block w-full min-w-0 text-left hover:text-[var(--accent)]">
               <span class="theme-accent-text text-xs font-bold">${escapeHtml(key)}</span>
               ${processed.arabicHtml ? '<span translate="no" dir="rtl" class="block w-full text-center text-2xl leading-loose mt-2 overflow-hidden">' + processed.arabicHtml + '</span>' : ''}
             </button>
+            ${sharedTopicsHtml}
             <div class="block w-full min-w-0 max-w-full text-sm leading-relaxed mt-3 break-words" style="overflow-wrap:anywhere;word-break:normal;min-width:0;">${translationHtml}</div>
           </article>`;
         }).join("");
