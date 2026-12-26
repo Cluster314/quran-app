@@ -398,6 +398,19 @@
       row-gap: calc(1rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
     }
 
+    /* Centralized desktop vertical spacing for Arabic Mushaf pages. */
+    @media (min-width: 641px) {
+      .arabic-aligned-page {
+        row-gap: calc(1.5rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
+      }
+      .arabic-aligned-page.layout-13-line {
+        row-gap: calc(1.1rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
+      }
+      .arabic-aligned-page.arabic-aligned-opening-page {
+        row-gap: calc(.75rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4);
+      }
+    }
+
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified,
     .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.para-ending-line,
@@ -11340,20 +11353,6 @@ function renderAboutPage() {
     })();
   </script>
   <script>document.getElementById("mishkatFooterYear").textContent = new Date().getFullYear();</script>
-
-  <style>
-    @media (min-width: 641px) {
-      .arabic-aligned-page {
-        row-gap: calc(1.5rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4) !important;
-      }
-      .arabic-aligned-page.layout-13-line {
-        row-gap: calc(1.1rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4) !important;
-      }
-      .arabic-aligned-page.arabic-aligned-opening-page {
-        row-gap: calc(.75rem * var(--quran-font-scale, 2) * var(--quran-font-scale, 2) / 4) !important;
-      }
-    }
-  </style>
 
 </body>
 </html>
