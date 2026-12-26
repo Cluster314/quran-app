@@ -7538,9 +7538,16 @@ function renderAboutPage() {
 
           <div class="theme-card border rounded-2xl p-6 sm:p-8">
             <h2 class="text-xl font-extrabold mb-3">Sources and attribution</h2>
-            <p class="theme-text-muted text-sm leading-relaxed">Mishkat presents Quran text and study material from identified data providers and bundled datasets. The English translation currently used in the reader is The Clear Quran (Quran.com translation ID 131). The tafsir popup uses Tafsir Ibn Kathir through Quran.com (tafsir ID 169). Quran script fonts, word-by-word data, and page layouts are separately bundled project assets.</p>
+            <p class="theme-text-muted text-sm leading-relaxed">Mishkat presents Quran text and study material from identified data providers and bundled datasets. The English translation currently used in the reader is The Clear Quran (Quran.com translation ID 131). The tafsir popup uses Tafsir Ibn Kathir through Quran.com (tafsir ID 169). Quran script fonts, word-by-word data, and page layouts are separately bundled project assets; QUL (Quranic Universal Library) resources also helped inform the Quran presentation and layout work. See the QUL acknowledgement below.</p>
             <p class="theme-text-muted text-sm leading-relaxed mt-3">Translations and tafsir are explanations of the meanings, not the Quran itself. Please consult qualified teachers and trusted scholarly sources for religious questions. If you notice a text or data issue, please report it so it can be checked.</p>
             <a class="inline-block theme-accent-text text-sm font-semibold mt-4 hover:underline" href="https://quran.com" target="_blank" rel="noopener noreferrer">Visit Quran.com ↗</a>
+          </div>
+
+          <div class="theme-card border rounded-2xl p-6 sm:p-8">
+            <h2 class="text-xl font-extrabold mb-3">A thank-you to QUL</h2>
+            <p class="theme-text-muted text-sm leading-relaxed">Mishkat was also made possible by resources shared by the <strong>Quranic Universal Library (QUL)</strong>. Its Quran-related reference materials, including resources used while working on Arabic script presentation, fonts, and page layouts, helped guide the development of this reader. Thank you to the QUL team and contributors for making this work available to developers and learners.</p>
+            <a class="inline-block theme-accent-text text-sm font-semibold mt-4 hover:underline" href="/thanks/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;event.preventDefault();navigate('/thanks/')">Read the full thank-you ↗</a>
+            <a class="inline-block theme-accent-text text-sm font-semibold mt-4 ml-5 hover:underline" href="https://qul.tarteel.ai/" target="_blank" rel="noopener noreferrer">Visit Quranic Universal Library ↗</a>
           </div>
 
           <div class="theme-card border rounded-2xl p-6 sm:p-8">
@@ -9071,14 +9078,6 @@ function renderAboutPage() {
             <div class="theme-text-muted text-xs mt-1">See an Arabic word and guess its English meaning. Difficulty adapts to the word.</div>
           </div>
           <span class="theme-accent-text text-xl flex-shrink-0" aria-hidden="true">→</span>
-        </a>
-        <a href="/thanks/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('thanks/'); return false;" class="mishkat-home-feature theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent-subtle);">
-          <div class="min-w-0 text-left">
-            <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">A little appreciation</div>
-            <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">A thank-you to QUL</div>
-            <div class="theme-text-muted text-xs mt-1">Discover the people and resources that helped make this project possible.</div>
-          </div>
-          <span class="theme-accent-text text-xl flex-shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
         </a>
         <section class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><h2 class="font-bold text-base">All Surahs</h2><p class="theme-text-muted text-xs">${homeSurahOrder === "chronological" ? "Traditional revelation order" : "Standard Quran order"}</p></div><div class="theme-inner border rounded-xl p-1 flex gap-1"><button type="button" onclick="setHomeSurahOrder('normal')" class="px-3 py-2 rounded-lg text-xs ${homeSurahOrder === "normal" ? "custom-btn-primary" : "theme-text-muted"}">Normal order</button><button type="button" onclick="setHomeSurahOrder('chronological')" class="px-3 py-2 rounded-lg text-xs ${homeSurahOrder === "chronological" ? "custom-btn-primary" : "theme-text-muted"}">Chronological</button></div></section>
         <div id="homeSurahGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 w-full">
