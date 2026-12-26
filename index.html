@@ -382,7 +382,7 @@
       margin: 0 auto;
       padding: 72px 0 0;
       border: 0;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 0;
       border-radius: 0;
       background: transparent;
       box-shadow: none;
@@ -736,7 +736,7 @@
       line-height: 1.1;
       direction: ltr;
       text-align: center;
-      opacity: .85;
+      opacity: 1;
     }
     .arabic-aligned-page-number::before,
     .arabic-aligned-page-number::after {
@@ -748,11 +748,18 @@
       background: var(--accent);
       opacity: .4;
     }
-    .arabic-aligned-page-number::first-letter {
-      text-transform: uppercase;
-    }
-    .arabic-aligned-page-number {
-      text-transform: none;
+    .arabic-aligned-page-number > span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      font-family: Arial, sans-serif !important;
+      font-size: .75rem !important;
+      line-height: 1.25 !important;
+      font-weight: 700 !important;
+      letter-spacing: .08em;
+      white-space: nowrap;
+      opacity: 1 !important;
     }
 
     @media (max-width: 640px) {
