@@ -3596,13 +3596,6 @@
           </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
-          <summary class="font-bold cursor-pointer">🧭 Ayah Themes</summary>
-          <div class="text-sm theme-text-muted mt-2 space-y-2">
-            <p>Open <strong>Ayah Themes</strong> to explore themes and subjects covered in the Quran.</p>
-            <p>Search by theme, keyword, or Surah number. Open a theme to read the ayahs connected to it.</p>
-          </div>
-        </details>
-        <details class="theme-inner border rounded-xl p-3">
           <summary class="font-bold cursor-pointer">✎ Vocabulary Quiz</summary>
           <div class="text-sm theme-text-muted mt-2 space-y-2">
             <p>Open <strong>Vocabulary Quiz</strong> to practise identifying the English meaning of Quranic Arabic words. Choose from the answer options for each question.</p>
@@ -3746,7 +3739,6 @@
       <nav class="space-y-1" aria-label="Study tools">
         <button type="button" class="mishkat-sidebar-link" onclick="navigate('bookmarks/')"><span class="mishkat-sidebar-icon">🔖</span><span class="mishkat-sidebar-link-label">Bookmarks</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/topics')"><span class="mishkat-sidebar-icon">📚</span><span class="mishkat-sidebar-link-label">Topics</span></button>
-        <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/themes')"><span class="mishkat-sidebar-icon">✧</span><span class="mishkat-sidebar-link-label">Ayah Themes</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="setCurrentRoute('/quiz')"><span class="mishkat-sidebar-icon">✎</span><span class="mishkat-sidebar-link-label">Vocabulary Quiz</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="toggleSettingsPopup(true)"><span class="mishkat-sidebar-icon mishkat-settings-gear" aria-hidden="true">⛭</span><span class="mishkat-sidebar-link-label">Settings</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="openMishkatHelp()"><span class="mishkat-sidebar-icon" aria-hidden="true">?</span><span class="mishkat-sidebar-link-label">Help</span></button>
@@ -3859,7 +3851,6 @@
         <nav aria-label="Study tools">
           <h2 class="font-bold text-sm mb-4">Study</h2>
           <ul class="space-y-3 text-sm theme-text-muted">
-            <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/themes')" class="hover:theme-accent-text text-left">Ayah Themes</button></li>
             <li><button type="button" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate('/topics')" class="hover:theme-accent-text text-left">Topics</button></li>
           </ul>
         </nav>
@@ -5079,138 +5070,6 @@
     }
 
     let topicsListScrollPosition = 0;
-    let quranThemesData = null;
-    let quranThemesLoadPromise = null;
-    let themesListScrollPosition = 0;
-
-    async function loadQuranThemes() {
-      if (quranThemesData) return quranThemesData;
-      if (!quranThemesLoadPromise) {
-        quranThemesLoadPromise = fetch(new URL("ayah-themes.json", document.baseURI).href)
-          .then(response => {
-            if (!response.ok) throw new Error("Themes data could not be loaded");
-            return response.json();
-          })
-          .then(data => {
-            const rows = data?.tables?.themes?.rows;
-            if (!Array.isArray(rows)) throw new Error("Themes data has an invalid format");
-            quranThemesData = rows.map((row, index) => ({
-              id: index + 1,
-              name: String(row.theme || ""),
-              surah: Number(row.surah_number),
-              from: Number(row.ayah_from),
-              to: Number(row.ayah_to),
-              keywords: String(row.keywords || ""),
-              total: Number(row.total_ayahs) || (Number(row.ayah_to) - Number(row.ayah_from) + 1)
-            })).filter(row => row.name && Number.isInteger(row.surah) && row.surah >= 1 && row.surah <= 114 && Number.isInteger(row.from) && Number.isInteger(row.to) && row.from >= 1 && row.to >= row.from);
-            return quranThemesData;
-          })
-          .catch(error => {
-            quranThemesLoadPromise = null;
-            throw error;
-          });
-      }
-      return quranThemesLoadPromise;
-    }
-
-    function openThemeDetail(themeId) {
-      themesListScrollPosition = window.scrollY || 0;
-      setCurrentRoute("/themes/" + themeId);
-    }
-
-    function filterQuranThemes() {
-      const input = document.getElementById("themesSearchInput");
-      const list = document.getElementById("themesList");
-      if (!input || !list || !quranThemesData) return;
-      const query = input.value.trim().toLocaleLowerCase();
-      const matches = quranThemesData.filter(theme =>
-        theme.name.toLocaleLowerCase().includes(query) ||
-        theme.keywords.toLocaleLowerCase().includes(query) ||
-        String(theme.surah).includes(query)
-      );
-      list.innerHTML = matches.map(theme => {
-        const chapter = chaptersData.find(item => Number(item.id) === theme.surah);
-        const surahName = chapter?.name_simple || ("Surah " + theme.surah);
-        const range = theme.from === theme.to ? String(theme.from) : theme.from + "–" + theme.to;
-        return `<button type="button" onclick="openThemeDetail(${theme.id})" class="theme-card border rounded-xl p-4 text-left transition hover:border-[var(--accent)] w-full">
-          <span class="font-semibold block">${escapeHtml(theme.name)}</span>
-          <span class="theme-text-muted text-xs mt-2 block">${escapeHtml(surahName)} · ${range} · ${theme.total.toLocaleString()} ayahs</span>
-          ${theme.keywords ? `<span class="theme-text-muted text-2xs mt-1 block">Keywords: ${escapeHtml(theme.keywords.split(",").join(", "))}</span>` : ""}
-        </button>`;
-      }).join("") || '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No matching themes found.</div>';
-      const count = document.getElementById("themesResultCount");
-      if (count) count.textContent = `${matches.length.toLocaleString()} ${matches.length === 1 ? "theme" : "themes"}${query ? " found" : " available"}`;
-    }
-
-    async function renderThemesPage() {
-      const app = document.getElementById("app");
-      app.innerHTML = `
-        <section class="max-w-5xl mx-auto w-full">
-          <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
-            <div class="flex items-center justify-between gap-3">
-              <div><h1 class="text-2xl font-extrabold">Ayah Themes</h1><p class="theme-text-muted text-sm mt-1">Explore the Quran by the themes and subjects covered in its ayahs.</p></div>
-              <span class="text-3xl" aria-hidden="true">🧭</span>
-            </div>
-            <input id="themesSearchInput" type="search" placeholder="Search themes, keywords, or Surah number..." oninput="filterQuranThemes()" class="theme-inner border rounded-xl w-full px-4 py-3 mt-4 text-sm">
-            <p id="themesResultCount" class="theme-text-muted text-xs mt-3">Loading themes...</p>
-          </div>
-          <div id="themesList" class="space-y-3"><div class="theme-card border rounded-xl p-5 text-center theme-text-muted">Loading themes...</div></div>
-        </section>`;
-      try {
-        await loadQuranThemes();
-        filterQuranThemes();
-        requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, themesListScrollPosition)));
-      } catch (error) {
-        console.error("Themes loading failed:", error);
-        document.getElementById("themesList").innerHTML = '<div class="theme-card border rounded-xl p-6 text-center text-red-400">Could not load ayah themes. Please refresh and try again.</div>';
-      }
-    }
-
-    async function renderThemeDetail(themeId) {
-      const app = document.getElementById("app");
-      app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center theme-text-muted">Loading theme...</div>';
-      try {
-        const themes = await loadQuranThemes();
-        const theme = themes[Number(themeId) - 1];
-        if (!theme || theme.id !== Number(themeId)) {
-          app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center"><p class="font-semibold">Theme not found</p><button onclick="setCurrentRoute(\'/themes\')" class="custom-btn-primary rounded-lg px-4 py-2 mt-4">All themes</button></div>';
-          return;
-        }
-        const chapter = chaptersData.find(item => Number(item.id) === theme.surah);
-        const surahName = chapter?.name_simple || ("Surah " + theme.surah);
-        const verses = await fetchChapterVerses(theme.surah);
-        const translations = await fetchSurahTranslation(theme.surah);
-        const selectedVerses = verses.filter(verse => {
-          const key = verse.verse_key || verse.verseKey || "";
-          const parts = key.split(":").map(Number);
-          return parts[0] === theme.surah && parts[1] >= theme.from && parts[1] <= theme.to;
-        });
-        const translationMap = {};
-        for (let ayah = theme.from; ayah <= theme.to; ayah++) {
-          translationMap[theme.surah + ":" + ayah] = translations?.[ayah] || "";
-        }
-        app.innerHTML = `
-          <section class="max-w-4xl mx-auto w-full">
-            <div class="flex items-center justify-between gap-3 mb-4">
-              <button onclick="setCurrentRoute('/themes')" class="theme-card border rounded-lg px-3 py-2 text-xs font-semibold">← All themes</button>
-              <span class="theme-text-muted text-xs">${escapeHtml(surahName)} · ${theme.from}–${theme.to}</span>
-            </div>
-            <div class="theme-card border rounded-2xl p-4 sm:p-6 mb-5">
-              <h1 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(theme.name)}</h1>
-              <p class="theme-text-muted text-sm mt-2">${escapeHtml(surahName)} · Ayahs ${theme.from}–${theme.to} · ${theme.total.toLocaleString()} ayahs</p>
-              ${theme.keywords ? `<p class="theme-text-muted text-xs mt-2">Keywords: ${escapeHtml(theme.keywords.split(",").join(", "))}</p>` : ""}
-            </div>
-            <div id="themeVerses" class="space-y-4"></div>
-          </section>`;
-        document.getElementById("themeVerses").innerHTML = selectedVerses.length
-          ? renderVerseByVerse(selectedVerses, translationMap)
-          : '<div class="theme-card border rounded-xl p-6 text-center theme-text-muted">No ayahs are available for this theme.</div>';
-      } catch (error) {
-        console.error("Theme detail failed:", error);
-        app.innerHTML = '<div class="theme-card border rounded-xl p-8 text-center text-red-400">Could not load this theme. Please try again.</div>';
-      }
-    }
-
     function openTopicDetail(topicId) {
       topicsListScrollPosition = window.scrollY || 0;
       setCurrentRoute("/topics/" + topicId);
@@ -5737,7 +5596,7 @@
               <button type="button" onclick="toggleTafsir('${verseKey}')" class="ayah-action-button">📖 Tafsir</button>
             </div>
             <section class="border-t theme-inner mt-4 pt-3">
-              <button type="button" onclick="loadSimilarAyatForVerse('${verseKey}')" class="w-full flex items-center justify-between gap-3 text-left font-semibold"><span>🔗 Similar Ayat</span><span class="theme-text-muted text-xs font-normal">Same topics · Show</span></button>
+              <button type="button" onclick="loadSimilarAyatForVerse('${verseKey}')" class="w-full flex items-center justify-between gap-3 text-left font-semibold"><span>🔗 Similar Ayat</span><span class="theme-text-muted text-xs font-normal">Shared topics · Show</span></button>
               <div id="similarAyatResults" class="hidden mt-3 space-y-2"><p class="theme-text-muted text-xs">Finding ayahs connected by topic…</p></div>
             </section>
           </div>`;
@@ -5754,8 +5613,8 @@
       results.classList.remove("hidden");
       results.innerHTML = '<p class="theme-text-muted text-xs">Finding ayahs connected by topic…</p>';
       try {
-        const loaded = await Promise.all([loadQuranTopics(), loadQuranThemes()]);
-        const topics = loaded[0], themes = loaded[1], related = new Map();
+        const topics = await loadQuranTopics();
+        const related = new Map();
         const add = (key, reason, weight) => {
           if (!key || key === verseKey || !/^\d{1,3}:\d{1,3}$/.test(key)) return;
           const item = related.get(key) || { score: 0, reasons: [] };
@@ -5767,15 +5626,9 @@
           const verses = topic.verses.map(value => String(value).trim());
           if (verses.includes(verseKey)) verses.forEach(key => add(key, topic.name, 3));
         });
-        const parts = verseKey.split(":").map(Number), surah = parts[0], ayah = parts[1];
-        themes.forEach(theme => {
-          if (theme.surah === surah && ayah >= theme.from && ayah <= theme.to) {
-            for (let n = theme.from; n <= theme.to; n++) add(surah + ":" + n, theme.name, 2);
-          }
-        });
         const ranked = [...related.entries()].sort((a, b) => b[1].score - a[1].score || a[0].localeCompare(b[0], undefined, {numeric:true})).slice(0, 6);
         if (!ranked.length) {
-          results.innerHTML = '<p class="theme-text-muted text-sm">No related ayahs were found in the current topic and theme data.</p>';
+          results.innerHTML = '<p class="theme-text-muted text-sm">No related ayahs were found in the current topic data.</p>';
           return;
         }
         const ids = [...new Set(ranked.map(entry => Number(entry[0].split(":")[0])))];
@@ -8139,24 +7992,6 @@ function renderAboutPage() {
 
         if (chaptersData.length === 0) await loadChapters();
         updateQuranReadingRange();
-        if (hash === "/themes" || hash === "/themes/") {
-          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
-          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
-          else await loadWordData();
-          populateEveryAyahQariDropdown();
-          resetNavControls();
-          await renderThemesPage();
-          return;
-        }
-        if (hash.startsWith("/themes/")) {
-          if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
-          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
-          else await loadWordData();
-          populateEveryAyahQariDropdown();
-          resetNavControls();
-          await renderThemeDetail(hash.split("/")[2]);
-          return;
-        }
         if (hash === "/topics" || hash === "/topics/") {
           if (Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
           if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
@@ -9150,14 +8985,6 @@ function renderAboutPage() {
           </div>
           <p id="quranRadioStatus" class="theme-text-muted text-xs" aria-live="polite">Ready to play from Al-Fatihah.</p>
         </section>
-        <a href="/themes" onclick="setCurrentRoute('/themes'); return false;" class="mishkat-home-feature theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]">
-          <div class="min-w-0 text-left">
-            <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">Explore the Quran</div>
-            <div class="font-bold text-sm sm:text-base group-hover:text-[var(--accent)] transition">Ayah Themes</div>
-            <div class="theme-text-muted text-xs mt-1">Browse 2,098 themes and explore the ayahs they cover.</div>
-          </div>
-          <span class="theme-accent-text text-xl flex-shrink-0" aria-hidden="true">→</span>
-        </a>
         <a href="/quiz" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;setCurrentRoute('/quiz'); return false;" class="mishkat-home-feature mishkat-home-quiz theme-card border rounded-xl p-4 mb-5 flex items-center justify-between gap-4 group transition hover:border-[var(--accent)]" style="border-color:var(--accent);">
           <div class="min-w-0 text-left">
             <div class="theme-accent-text text-2xs font-semibold tracking-widest uppercase mb-1">Test your Quran vocabulary</div>
