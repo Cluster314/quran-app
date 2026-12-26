@@ -628,12 +628,12 @@
     }
 
     .arabic-aligned-page .quran-common-surah-header { height: calc(2.8em * var(--font-size-scale, 1)); }
-    .arabic-aligned-page .quran-common-surah-header { min-height: calc(3.6em * var(--font-size-scale, 1)); height: auto; box-sizing: border-box; }
+    .arabic-aligned-page .quran-common-surah-header { min-height: calc(2.9em * var(--font-size-scale, 1)); height: auto; box-sizing: border-box; }
     .arabic-aligned-page .quran-common-surah-header-frame { font-size: calc(3.6rem * var(--font-size-scale, 1)); }
     .arabic-aligned-page .quran-common-surah-header-name { font-size: calc(2rem * var(--font-size-scale, 1)); }
     .arabic-aligned-page .mushaf-surah-name { font-size: calc(clamp(1.7rem, 4.2vw, 2.8rem) * var(--font-size-scale, 1)); }
     .arabic-aligned-page .mushaf-basmala-line.quran-common-bismillah {
-      min-height: 2.4em;
+      min-height: 1.65em;
       height: auto;
       flex: 0 0 auto;
       box-sizing: border-box;
@@ -699,7 +699,8 @@
     }
     @media (max-width: 640px) {
       .arabic-aligned-page .mushaf-basmala-line.quran-common-bismillah {
-        margin-top: calc(-.55rem * var(--font-size-scale, 1));
+        margin-top: calc(-.75rem * var(--font-size-scale, 1));
+        margin-bottom: calc(-.2rem * var(--font-size-scale, 1));
       }
     }
 
@@ -2897,7 +2898,7 @@
         display:flex !important;
         flex-direction:column;
         width:100% !important;
-        gap:1rem;
+        gap:.45rem;
       }
       .arabic-aligned-page,
       .arabic-aligned-page.arabic-aligned-opening-page {
@@ -2905,14 +2906,14 @@
         flex-direction:column;
         align-items:stretch !important;
         justify-items:initial !important;
-        width:90% !important;
-        max-width:90% !important;
+        width:94% !important;
+        max-width:94% !important;
         min-width:0 !important;
         height:auto !important;
         min-height:0 !important;
         grid-template-rows:none !important;
-        gap:clamp(.4rem,1.4vw,.65rem) !important;
-        padding:0 2px 12px !important;
+        gap:clamp(.22rem,.8vw,.38rem) !important;
+        padding:0 2px 5px !important;
         margin:0 auto !important;
         overflow:visible !important;
         box-sizing:border-box !important;
@@ -8221,16 +8222,18 @@ function renderAboutPage() {
                   const surahMeta = chaptersData.find(c => c.id === surahId);
                   const firstVerse = grouped[id][0];
                   const showBismillah = surahId !== 1 && surahId !== 9 && Number(firstVerse?.ayah_num) === 1;
-                  return '<section class="mb-8">' +
-                    '<div class="theme-card border rounded-xl p-3 sm:p-4 mb-4 text-center">' +
-                      '<h2 class="text-base sm:text-lg font-bold">' + (surahMeta?.name_simple || "Surah") + '</h2>' +
-                      '<p class="theme-accent-text font-semibold text-xs sm:text-sm">' + (surahMeta ? surahMeta.name_simple + " • " + surahMeta.verses_count + " Verses" : "Surah") + '</p>' +
-                      (surahMeta ? '<div class="surah-name-font text-2xl sm:text-3xl pt-1" aria-label="' + escapeHtml(surahMeta.name_simple) + '">' + getSurahNameGlyph(surahId) + '</div>' : "") +
-                      (showBismillah ? '<div class="mt-2 border-t theme-inner pt-2"><div class="verse-mode-basmala-glyph" dir="rtl">﷽</div></div>' : "") +
-                      '<button type="button" class="surah-info-button" onclick="showSurahInfo(' + surahId + ')">Surah info</button>' +
-                    '</div>' +
-                    renderContent(grouped[id],translations[i]) +
-                    '</section>';
+                  const headerHtml = '<div class="theme-card border rounded-xl p-3 sm:p-4 mb-4 text-center">' +
+                    '<h2 class="text-base sm:text-lg font-bold">' + (surahMeta?.name_simple || "Surah") + '</h2>' +
+                    '<p class="theme-accent-text font-semibold text-xs sm:text-sm">' + (surahMeta ? surahMeta.name_simple + " • " + surahMeta.verses_count + " Verses" : "Surah") + '</p>' +
+                    (surahMeta ? '<div class="surah-name-font text-2xl sm:text-3xl pt-1" aria-label="' + escapeHtml(surahMeta.name_simple) + '">' + getSurahNameGlyph(surahId) + '</div>' : "") +
+                    (showBismillah ? '<div class="mt-2 border-t theme-inner pt-2"><div class="verse-mode-basmala-glyph" dir="rtl">﷽</div></div>' : "") +
+                    '<button type="button" class="surah-info-button" onclick="showSurahInfo(' + surahId + ')">Surah info</button>' +
+                    '</div>';
+                  const startsAtPage = Boolean(REVERSE_PAGE_LOOKUP[firstVerse?.verse_key]);
+                  const contentHtml = startsAtPage
+                    ? renderVerseByVerse(grouped[id], translations[i], headerHtml)
+                    : headerHtml + renderContent(grouped[id], translations[i]);
+                  return '<section class="mb-8">' + contentHtml + '</section>';
                 }).join("");
               }
               initScrollObserver(); restoreScrollPosition(); appendNextNavigationButton();
@@ -9997,7 +10000,7 @@ function renderAboutPage() {
       `;
     }
 
-    function renderVerseByVerse(verses, translations) {
+    function renderVerseByVerse(verses, translations, leadingHeaderHtml = "") {
       return `
         <div class="w-full space-y-3.5">
           ${verses.map((v) => {
@@ -10021,6 +10024,7 @@ function renderAboutPage() {
 
             return `
               ${pageMarkerHtml}
+              ${leadingHeaderHtml && v === verses[0] ? leadingHeaderHtml : ""}
               <div id="verse-${v.verse_key}" data-verse-key="${v.verse_key}" class="w-full theme-card border rounded-xl p-3 sm:p-6 flex flex-col space-y-3">
                 <div class="flex items-center justify-between border-b theme-inner pb-2">
                   <span class="px-2 py-0.5 theme-inner border border-opacity-30 theme-accent-text text-3xs sm:text-2xs font-semibold rounded-full" style="border-color: var(--accent);">${v.verse_key}</span>
