@@ -718,22 +718,40 @@
     }
 
     .arabic-aligned-page-number {
-      display: block;
+      display: flex;
       grid-column: 1 / -1;
-      justify-self: center;
+      justify-self: stretch;
       align-self: start;
-      width: fit-content;
+      align-items: center;
+      gap: .75rem;
+      width: 100%;
       margin: -.85rem auto 0;
-      padding: 0 8px;
+      padding: 0;
       color: var(--text-muted);
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
+      border: 0;
+      border-radius: 0;
       font-family: inherit;
       font-size: .7rem;
       line-height: 1.1;
       direction: ltr;
       text-align: center;
       opacity: .85;
+    }
+    .arabic-aligned-page-number::before,
+    .arabic-aligned-page-number::after {
+      content: "";
+      display: block;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 1px;
+      background: var(--accent);
+      opacity: .4;
+    }
+    .arabic-aligned-page-number::first-letter {
+      text-transform: uppercase;
+    }
+    .arabic-aligned-page-number {
+      text-transform: none;
     }
 
     @media (max-width: 640px) {
@@ -9475,7 +9493,7 @@ function renderAboutPage() {
                 <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) === 2 ? "arabic-aligned-opening-page" : ""} ${Number(pageNumber) === 1 ? "arabic-aligned-opening-page-1" : ""} " aria-label="Quran page ${pageNumber}"
                   style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                   ${renderedLines.join("")}
-                  <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}">${pageNumber}</div>
+                  <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}"><span class="px-4 py-1 theme-card border rounded-full theme-accent-text font-bold text-xs tracking-wider uppercase shadow-md" style="border-color: var(--accent);">Page ${pageNumber}</span></div>
                 </section>
               `;
             }).join("")}
