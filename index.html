@@ -6577,7 +6577,7 @@
           : "";
         if (!rawText) throw new Error("Tafsir not available");
         const parsed = new DOMParser().parseFromString(rawText, "text/html");
-        const allowedTags = new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE", "SUP", "SUB"]);
+        const allowedTags = new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE", "SUP", "SUB", "A"]);
         function cleanTafsirNode(node) {
           if (node.nodeType === Node.TEXT_NODE) {
             // Some tafsir passages are double-HTML-encoded (for example, &amp;#39;).
@@ -6600,6 +6600,12 @@
           const tag = node.tagName;
           const children = Array.from(node.childNodes).map(cleanTafsirNode).join("");
           if (!allowedTags.has(tag)) return children;
+          if (tag === "A") {
+            const href = node.getAttribute("href") || "";
+            return parseAyahReference(href)
+              ? '<a class="translation-footnote-ayah-link" href="#ayah-reference" data-ayah-reference="' + escapeHtml(href) + '">' + children + '</a>'
+              : children;
+          }
           if (tag === "BR") return "<br>";
           const styles = {
             P: ' class="mb-3"',
