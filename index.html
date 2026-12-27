@@ -7008,6 +7008,7 @@
     let mushafLayoutData13 = null;
     let mushafLayout13Promise = null;
     let mushafLayoutPromise = null;
+    let indopakWordLookupPromise = null;
     let indopakWordById = new Map();
     let indopakAyahEndMarkerByVerse = new Map();
 
@@ -7063,22 +7064,15 @@
       return wordDataPromise;
     }
 
-    async function loadMushafData() {
-      if (mushafLayoutData && indopakWordById.size) return true;
-      if (mushafLayoutPromise) return mushafLayoutPromise;
+    async function loadIndopakWordLookup() {
+      if (indopakWordById.size) return true;
+      if (indopakWordLookupPromise) return indopakWordLookupPromise;
 
-      mushafLayoutPromise = (async () => {
+      indopakWordLookupPromise = (async () => {
         try {
           const wordsLoaded = await loadWordData();
-          if (!wordsLoaded || !indopakWordData || !englishWbwData) {
-            throw new Error("The IndoPak and English word datasets could not be loaded.");
-          }
-
-          const response = await fetch("./15_line_mushaf_data.json");
-          if (!response.ok) throw new Error(`Mushaf layout: HTTP ${response.status}`);
-          const layout = await response.json();
-          if (!layout || typeof layout !== "object") {
-            throw new Error("The merged Mushaf layout has an unexpected format.");
+          if (!wordsLoaded || !indopakWordData) {
+            throw new Error("The IndoPak word dataset could not be loaded.");
           }
 
           const idLookup = new Map();
@@ -7097,14 +7091,41 @@
           }
 
           indopakWordById = idLookup;
+          console.info(`Loaded ${idLookup.size} IndoPak word IDs.`);
+          return true;
+        } finally {
+          indopakWordLookupPromise = null;
+        }
+      })();
+
+      return indopakWordLookupPromise;
+    }
+
+    async function loadMushafData() {
+      if (mushafLayoutData15 && indopakWordById.size) {
+        if (pageLayout !== "13") mushafLayoutData = mushafLayoutData15;
+        return true;
+      }
+      if (mushafLayoutPromise) return mushafLayoutPromise;
+
+      mushafLayoutPromise = (async () => {
+        try {
+          await loadIndopakWordLookup();
+
+          const response = await fetch("./15_line_mushaf_data.json");
+          if (!response.ok) throw new Error(`Mushaf layout: HTTP ${response.status}`);
+          const layout = await response.json();
+          if (!layout || typeof layout !== "object") {
+            throw new Error("The merged Mushaf layout has an unexpected format.");
+          }
+
           mushafLayoutData15 = layout;
           if (pageLayout !== "13") mushafLayoutData = layout;
-          console.info(`Loaded ${Object.keys(layout).length} 15-line pages and ${idLookup.size} IndoPak word IDs.`);
+          console.info(`Loaded ${Object.keys(layout).length} 15-line pages and ${indopakWordById.size} IndoPak word IDs.`);
           return true;
         } catch (error) {
           console.error("Mushaf text data could not be loaded.", error);
-          mushafLayoutData = null;
-          indopakWordById = new Map();
+          if (pageLayout !== "13") mushafLayoutData = null;
           throw error;
         } finally {
           mushafLayoutPromise = null;
@@ -7124,8 +7145,8 @@
 
       mushafLayout13Promise = (async () => {
         try {
-          const wordsLoaded = await loadMushafData();
-          if (!wordsLoaded || !indopakWordById.size) {
+          await loadIndopakWordLookup();
+          if (!indopakWordById.size) {
             throw new Error("The IndoPak word data could not be loaded.");
           }
 
