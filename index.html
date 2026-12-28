@@ -4361,8 +4361,14 @@
         if (wordStudyPopup !== popup) return;
         const location = String(word.dataset.wordLocation || "");
         let selectedWordText = word.textContent.trim();
-        let selectedWordFontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
-        if (selectedFont === "qpc") selectedWordFontStyle = "font-family:'QPC Uthmani Hafs',serif;";
+        const sourceWordStyle = window.getComputedStyle(word);
+        const selectedWordFontStyle = [
+          sourceWordStyle.fontFamily ? `font-family:${sourceWordStyle.fontFamily};` : "",
+          sourceWordStyle.fontPalette && sourceWordStyle.fontPalette !== "normal"
+            ? `font-palette:${sourceWordStyle.fontPalette};`
+            : "",
+          "direction:rtl;"
+        ].filter(Boolean).join("");
         const studyTranslation = String(word.dataset.translation || "").trim();
         const rootId = await getRootIdForLocation(location);
         let rootFile = null;
