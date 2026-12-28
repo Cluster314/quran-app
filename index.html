@@ -4428,8 +4428,15 @@
           const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
           const visibleRelated = related.map(item => {
-            let fontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
-            if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
+            const entry = wordStudyArabicData && wordStudyArabicData[String(item.location)];
+            let fontStyle = selectedFont === "qpc"
+              ? "font-family:'QPC Uthmani Hafs',serif;"
+              : "font-family:'IndoPakQuran','Amiri',serif;";
+            if (selectedFont === "tajweed" && entry && entry.id) {
+              const tajweedStyle = getTajweedFontStyle(entry.id);
+              const match = tajweedStyle.match(/^style="([\\s\\S]*)"$/);
+              if (match) fontStyle = match[1];
+            }
             return { ...item, fontStyle };
           });
           rootHtml = `
