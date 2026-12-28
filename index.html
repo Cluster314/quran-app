@@ -2070,6 +2070,56 @@
       .mushaf-book:fullscreen .mushaf-book-side-button { width:28px; }
     }
 
+    /* Final Mushaf book sizing: readable type, a real spread width cap, and
+       a separate fullscreen scale so the page never collapses into tiny glyphs. */
+    .mushaf-book {
+      width:100% !important;
+      max-width:1120px !important;
+      margin-left:auto !important;
+      margin-right:auto !important;
+    }
+    .mushaf-book-stage {
+      width:100%;
+      box-sizing:border-box;
+    }
+    .mushaf-book-stage #mushafBookPageSlot,
+    .mushaf-book-stage .mushaf-spread {
+      width:100%;
+      max-width:1120px;
+      margin-left:auto;
+      margin-right:auto;
+    }
+    .mushaf-spread-page .mushaf-line,
+    .mushaf-spread-page .mushaf-line .mushaf-line-content {
+      font-size:.95rem !important;
+      line-height:1.12 !important;
+    }
+    .mushaf-book:fullscreen {
+      max-width:none !important;
+    }
+    .mushaf-book:fullscreen .mushaf-book-stage {
+      width:100%;
+      max-width:none;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line,
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line .mushaf-line-content {
+      font-size:1.2rem !important;
+      line-height:1.12 !important;
+    }
+    @media (max-width:700px) {
+      .mushaf-book { max-width:100% !important; }
+      .mushaf-book-stage #mushafBookPageSlot,
+      .mushaf-book-stage .mushaf-spread { max-width:100%; }
+      .mushaf-spread-page .mushaf-line,
+      .mushaf-spread-page .mushaf-line .mushaf-line-content {
+        font-size:.58rem !important;
+      }
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line,
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line .mushaf-line-content {
+        font-size:.82rem !important;
+      }
+    }
+
     /* Preserve word boundaries in Mushaf translation tooltips. */
     .mushaf-spread-page .mushaf-word::after,
     .mushaf-spread-page .mushaf-word[title]::after {
