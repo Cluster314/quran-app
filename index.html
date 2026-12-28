@@ -7876,6 +7876,8 @@ function renderAboutPage() {
       }
       const quizQpcData = qpcWordData;
       const quizEnglishData = englishWbwData;
+      const quizExactWords = await loadExactWordsData();
+      const quizExactFormByLocation = findExactFormsForLocations(quizExactWords, Object.keys(quizQpcData));
       const pool = [];
       const rootIdByLocation = new Map();
       const rootLocations = new Map();
@@ -7907,12 +7909,12 @@ function renderAboutPage() {
         const arabic = String(entry?.text || "").trim();
         const meaning = quizEnglishData[location];
         if (!arabic || isAyahEndWord(arabic) || ambiguousGroupedTranslations.has(location) || typeof meaning !== "string" || !meaning.trim()) continue;
-        const exactForm = study.exactFormByLocation.get(location) || arabic;
-        const directCopies = (study.exactWords[exactForm] || []).length || 1;
+        const exactForm = quizExactFormByLocation.get(location) || arabic;
+        const directCopies = (quizExactWords[exactForm] || []).length || 1;
         const rootId = rootIdByLocation.get(location);
         let similarForms = 1;
         if (rootId !== undefined) {
-          const forms = new Set((rootLocations.get(rootId) || []).map(item => study.exactFormByLocation.get(item)).filter(Boolean));
+          const forms = new Set((rootLocations.get(rootId) || []).map(item => quizExactFormByLocation.get(item)).filter(Boolean));
           similarForms = Math.max(1, forms.size);
         }
         pool.push({ location, arabic, meaning: meaning.trim(), directCopies, similarForms, rootId, onceInQuran: directCopies === 1, tier: rootId === undefined ? 0 : getVocabularyWordTier(directCopies, similarForms) });
