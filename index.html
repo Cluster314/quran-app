@@ -4374,27 +4374,32 @@
           const letters = String(root.arabic_trilateral || "").trim().split(/\s+/).join(" ");
           const locations = Array.isArray(rootFile.word_locations) ? rootFile.word_locations : [];
           const relatedByForm = new Map();
-          const locationsToProcess = locations.slice(0, 2000);
-          locationsToProcess.forEach(itemLocation => {
+          const locationsToProcess = locations.slice(0, 120);
+          for (const itemLocation of locationsToProcess) {
             const itemKey = String(itemLocation);
             const selectedEntry = selectedArabicData && selectedArabicData[itemKey];
             const form = (selectedEntry && selectedEntry.text) || data.exactFormByLocation.get(itemKey) || itemKey;
-            let fontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
-            if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
-            else if (selectedFont === "tajweed" && selectedEntry && selectedEntry.id) {
-              const tajweedStyle = getTajweedFontStyle(selectedEntry.id);
-              if (tajweedStyle.startsWith('style="')) fontStyle = tajweedStyle.slice(7, -1);
-            }
             const exactFormForLocation = data.exactFormByLocation.get(itemKey) || form;
-            const exactCopyLocations = data.exactWords[exactFormForLocation];
-            const directCount = Array.isArray(exactCopyLocations) ? exactCopyLocations.length : 1;
             if (!relatedByForm.has(exactFormForLocation)) {
-              relatedByForm.set(exactFormForLocation, { form, count: directCount, directCount, location: itemKey, fontStyle });
+              const exactCopyLocations = data.exactWords[exactFormForLocation];
+              const directCount = Array.isArray(exactCopyLocations) ? exactCopyLocations.length : 1;
+              relatedByForm.set(exactFormForLocation, { form, count: directCount, directCount, location: itemKey });
             }
-          });
+          }
           const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
-          const visibleRelated = related.slice(0, 80);
+          const visibleRelated = related.slice(0, 40).map(item => {
+            let fontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
+            if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
+            else if (selectedFont === "tajweed") {
+              const selectedEntry = selectedArabicData && selectedArabicData[item.location];
+              if (selectedEntry && selectedEntry.id) {
+                const tajweedStyle = getTajweedFontStyle(selectedEntry.id);
+                if (tajweedStyle.startsWith('style="')) fontStyle = tajweedStyle.slice(7, -1);
+              }
+            }
+            return { ...item, fontStyle };
+          });
           rootHtml = `
             <div class="word-study-section">
               <div class="word-study-label">Root letters</div>
@@ -4404,7 +4409,7 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}${locations.length > locationsToProcess.length ? " (sampled)" : ""}</div>
-              ${locations.length > locationsToProcess.length ? '<div class="word-study-source">Showing forms found in the first 2,000 root occurrences to keep large roots from overwhelming the browser.</div>' : ""}
+              ${locations.length > locationsToProcess.length ? '<div class="word-study-source">Showing forms found in the first 120 root occurrences to keep large roots from overwhelming the browser.</div>' : ""}
               <div class="word-study-related">${visibleRelated.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
               ${related.length > visibleRelated.length ? `<div class="word-study-source">Showing the first 80 of ${related.length.toLocaleString()} forms to keep Word Study responsive.</div>` : ""}
             </div>`;
