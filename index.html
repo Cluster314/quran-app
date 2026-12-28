@@ -379,6 +379,25 @@
       }
     }
 
+    .arabic-aligned-page.has-top-rule {
+      position: relative;
+    }
+    .arabic-aligned-page.has-top-rule::before {
+      content: "";
+      position: absolute;
+      top: 28px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--accent);
+      opacity: .4;
+      pointer-events: none;
+    }
+    .arabic-aligned-page:not(.has-bottom-rule) .arabic-aligned-page-number::before,
+    .arabic-aligned-page:not(.has-bottom-rule) .arabic-aligned-page-number::after {
+      display: none;
+    }
+
     .arabic-aligned-page {
       display: grid;
       width: 100%;
@@ -9672,6 +9691,9 @@ function renderAboutPage() {
               if (!page || !page.lines) return "";
               const lineEntries = Object.entries(page.lines)
                 .sort((a, b) => Number(a[0]) - Number(b[0]));
+              const firstPhysicalAyahLineNumber = lineEntries.find(([, line]) =>
+                String(line.type || "").toLowerCase() === "ayah"
+              )?.[0];
               const finalPhysicalAyahLineNumber = [...lineEntries].reverse().find(([, line]) =>
                 String(line.type || "").toLowerCase() === "ayah"
               )?.[0];
@@ -9703,9 +9725,16 @@ function renderAboutPage() {
               const textLineIndexes = renderedLines
                 .map((html, index) => html.includes('class="mushaf-line ') ? index : -1)
                 .filter(index => index >= 0);
+              const firstTextLine = textLineIndexes.length
+                ? renderedLines[textLineIndexes[0]]
+                : "";
               const finalTextLine = textLineIndexes.length
                 ? renderedLines[textLineIndexes[textLineIndexes.length - 1]]
                 : "";
+              const isActualPhysicalPageStart = Boolean(
+                firstPhysicalAyahLineNumber &&
+                firstTextLine.includes(`data-source-line-number="${firstPhysicalAyahLineNumber}"`)
+              );
               const isActualPhysicalPageEnd = Boolean(
                 finalPhysicalAyahLineNumber &&
                 finalTextLine.includes(`data-source-line-number="${finalPhysicalAyahLineNumber}"`)
@@ -9735,7 +9764,7 @@ function renderAboutPage() {
               }
               if (!renderedLines.length) return "";
               return `
-                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) === 2 ? "arabic-aligned-opening-page" : ""} ${Number(pageNumber) === 1 ? "arabic-aligned-opening-page-1" : ""} " aria-label="Quran page ${pageNumber}"
+                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) === 2 ? "arabic-aligned-opening-page" : ""} ${Number(pageNumber) === 1 ? "arabic-aligned-opening-page-1" : ""} ${isActualPhysicalPageStart ? "has-top-rule" : ""} ${isActualPhysicalPageEnd ? "has-bottom-rule" : ""}" aria-label="Quran page ${pageNumber}"
                   style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                   ${renderedLines.join("")}
                   <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}"><span class="px-4 py-1 theme-card border rounded-full theme-accent-text font-bold text-xs tracking-wider uppercase shadow-md" style="border-color: var(--accent);">Page ${pageNumber}</span></div>
