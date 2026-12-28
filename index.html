@@ -4553,6 +4553,14 @@
             button.className = "word-study-direct-coordinate";
             button.dataset.wordStudyGo = coordinate;
             button.textContent = coordinate;
+            button.addEventListener("click", () => {
+              const parts = coordinate.split(":").map(Number);
+              if (parts.length !== 3 || parts.some(part => !Number.isInteger(part) || part < 1)) return;
+              const target = document.createElement("span");
+              target.dataset.wordLocation = coordinate;
+              target.textContent = coordinate;
+              showWordStudyPopup(target);
+            });
             fragment.appendChild(button);
           });
           directList.appendChild(fragment);
