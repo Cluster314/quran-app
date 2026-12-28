@@ -2432,8 +2432,8 @@
     /* Keep the opening pages inside the normal reading column. Their lines
        fill and compress within this column, not across the browser viewport. */
     .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
-      width: min(930px, 95%) !important;
-      max-width: 930px !important;
+      width: min(82vw, 1200px) !important;
+      max-width: min(82vw, 1200px) !important;
       margin-inline: auto !important;
       padding-inline: 8px !important;
       box-sizing: border-box;
@@ -2444,7 +2444,7 @@
       /* Use the centered reading column as the exact reference for every line. */
       display: grid !important;
       width: 100% !important;
-      max-width: 930px !important;
+      max-width: 100% !important;
       min-width: 0 !important;
       justify-self: stretch !important;
       margin-inline: 0 !important;
@@ -3073,19 +3073,20 @@
       }
     }
 
-    /* Scale Arabic reading proportionally on laptops and Chromebooks.
-       Large desktop keeps the roomier Mushaf layout; phones keep their own flow. */
-    @media (min-width:701px) and (max-width:1400px) {
+    /* Use one fluid desktop scale so the reading column and line width
+       grow with the viewport instead of changing abruptly at laptop breakpoints. */
+    @media (min-width:701px) {
       .arabic-aligned-flow {
-        width:min(70vw, 900px) !important;
-        max-width:min(70vw, 900px) !important;
+        width:min(82vw, 1600px) !important;
+        max-width:min(82vw, 1600px) !important;
+        margin-inline:auto !important;
       }
       .arabic-aligned-page .mushaf-line,
       .arabic-aligned-page .mushaf-line.para-ending-line,
       .arabic-aligned-page .mushaf-line.surah-ending-line,
       .arabic-aligned-page .mushaf-line.last-reading-line {
-        width:min(540px, 40vw) !important;
-        max-width:min(540px, 40vw) !important;
+        width:min(clamp(520px, 42vw, 900px), 100%) !important;
+        max-width:min(clamp(520px, 42vw, 900px), 100%) !important;
         font-size:calc(clamp(1rem, 1.65vw, 1.4rem) * var(--quran-font-scale, 2) / 2) !important;
       }
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
