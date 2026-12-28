@@ -5729,7 +5729,16 @@
       document.documentElement.style.setProperty('--accent-contrast', getContrastTextColor(effectiveColor));
 
       const sel = document.getElementById("accentSelect");
-      if (sel) sel.value = hexColor;
+      if (sel) {
+        let matchingOption = Array.from(sel.options).find(option => option.value.toLowerCase() === String(hexColor).toLowerCase());
+        if (!matchingOption && /^#[0-9a-f]{6}$/i.test(String(hexColor))) {
+          matchingOption = document.createElement("option");
+          matchingOption.value = hexColor;
+          matchingOption.textContent = "🎨 Current accent";
+          sel.appendChild(matchingOption);
+        }
+        sel.value = matchingOption ? matchingOption.value : "";
+      }
       const metaTheme = document.getElementById("metaThemeColor");
       if (metaTheme) metaTheme.setAttribute("content", effectiveColor);
       updateMushafImageFilter();
@@ -9663,6 +9672,9 @@ function renderAboutPage() {
               if (!page || !page.lines) return "";
               const lineEntries = Object.entries(page.lines)
                 .sort((a, b) => Number(a[0]) - Number(b[0]));
+              const finalPhysicalAyahLineNumber = [...lineEntries].reverse().find(([, line]) =>
+                String(line.type || "").toLowerCase() === "ayah"
+              )?.[0];
               // Compact the surviving lines so filtered-out verses do not leave huge gaps.
               const renderedLines = lineEntries.map(([lineNumber, line], lineIndex) => {
                 const lineType = String(line.type || "").toLowerCase();
@@ -9675,7 +9687,8 @@ function renderAboutPage() {
                   const nextVerseKey = getMushafVerseKey(nextEntry);
                   if (!nextVerseKey || !allowedVerseKeys.has(nextVerseKey) || !nextVerseKey.endsWith(":1")) return "";
                 }
-                return renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true);
+                const html = renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true);
+                return html ? html.replace('class="mushaf-line ', `class="mushaf-line " data-source-line-number="${lineNumber}" `) : "";
               }).filter(Boolean).map((html, index, allLines) => {
                 let positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
                 if (allLines[index + 1]?.includes("juz-start-line")) {
@@ -9693,9 +9706,14 @@ function renderAboutPage() {
               const finalTextLine = textLineIndexes.length
                 ? renderedLines[textLineIndexes[textLineIndexes.length - 1]]
                 : "";
-              const isSurahOrParaEndingPage =
+              const isActualPhysicalPageEnd = Boolean(
+                finalPhysicalAyahLineNumber &&
+                finalTextLine.includes(`data-source-line-number="${finalPhysicalAyahLineNumber}"`)
+              );
+              const isSurahOrParaEndingPage = isActualPhysicalPageEnd && (
                 finalTextLine.includes("surah-ending-line") ||
-                finalTextLine.includes("para-ending-line");
+                finalTextLine.includes("para-ending-line")
+              );
               if (isSurahOrParaEndingPage && Number(pageNumber) > 2) {
                 textLineIndexes.slice(-4).forEach((lineIndex, tailIndex) => {
                   const linePosition = 4 - tailIndex;
