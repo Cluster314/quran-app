@@ -1578,7 +1578,7 @@
       display:grid; grid-template-rows:repeat(15,minmax(0,1fr)); overflow:visible;
     }
     .mushaf-spread-page .mushaf-line {
-      font-size:clamp(.42rem,.68vw,.66rem); line-height:1.10;
+      font-size:clamp(.36rem,.52vw,.56rem); line-height:1.10;
       align-self:center; white-space:nowrap;
     }
     .mushaf-spread-page .mushaf-surah-name { font-size:clamp(1.05rem,2.4vw,1.8rem); }
@@ -1632,7 +1632,7 @@
     @media (max-width:700px) {
       .mushaf-book-stage { padding:12px 38px; }
       .mushaf-spread-page .mushaf-page { padding:10px 7px; }
-      .mushaf-spread-page .mushaf-line { font-size:clamp(.36rem,1.05vw,.52rem); line-height:1.06; }
+      .mushaf-spread-page .mushaf-line { font-size:clamp(.34rem,.85vw,.50rem); line-height:1.06; }
       .mushaf-spread-page .mushaf-surah-name { font-size:clamp(.8rem,2.5vw,1.2rem); }
       .mushaf-book-side-button { width:32px; height:44px; font-size:1rem; }
       .mushaf-book-side-button.prev { right:0; left:auto; }
@@ -1641,7 +1641,7 @@
     @media (max-width:420px) {
       .mushaf-book-stage { padding:8px 31px; }
       .mushaf-spread-page .mushaf-page { padding:8px 5px; }
-       .mushaf-spread-page .mushaf-line { font-size:.34rem; }
+       .mushaf-spread-page .mushaf-line { font-size:.32rem; }
       .mushaf-spread-page .mushaf-page::before { inset:6px; }
     }
     @media (prefers-reduced-motion:reduce) {
@@ -2031,8 +2031,8 @@
       aspect-ratio:.707;
     }
     .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line {
-      font-size:clamp(1rem,1.35vw,1.45rem) !important;
-      line-height:1.22 !important;
+      font-size:clamp(.38rem,.55vw,.60rem) !important;
+      line-height:1.10 !important;
     }
     .mushaf-book:fullscreen .mushaf-spread-page .mushaf-surah-name {
       font-size:clamp(1.5rem,2.2vw,2.2rem) !important;
@@ -7184,13 +7184,16 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
           const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
+          const isMushaf = document.body.classList.contains("mushaf-mode-active");
           document.querySelectorAll('[style*="QPCV4TajweedPage"]').forEach(element => {
             const match = element.getAttribute("style").match(/QPCV4TajweedPage(\d+)/);
             if (!match) return;
             const selected = localStorage.getItem("quran_tajweed_palette") || "custom";
-            element.style.fontPalette = selected === "custom"
-              ? (isDark ? `--QPCV4DarkPage${match[1]}` : `--QPCV4LightPage${match[1]}`)
-              : `--QPCV4Default${selected}Page${match[1]}`;
+            element.style.fontPalette = isMushaf
+              ? `--QPCV4LightPage${match[1]}`
+              : selected === "custom"
+                ? (isDark ? `--QPCV4DarkPage${match[1]}` : `--QPCV4LightPage${match[1]}`)
+                : `--QPCV4Default${selected}Page${match[1]}`;
           });
         };
         window.qpcV4PaletteObserver = new MutationObserver(updatePalettes);
@@ -7208,9 +7211,12 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       ensureTajweedFontFace(fontPage);
       const selected = localStorage.getItem("quran_tajweed_palette") || "custom";
       const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
-      const paletteName = selected === "custom"
-        ? (isDark ? `--QPCV4DarkPage${fontPage}` : `--QPCV4LightPage${fontPage}`)
-        : `--QPCV4Default${selected}Page${fontPage}`;
+      const isMushaf = document.body.classList.contains("mushaf-mode-active");
+      const paletteName = isMushaf
+        ? `--QPCV4LightPage${fontPage}`
+        : selected === "custom"
+          ? (isDark ? `--QPCV4DarkPage${fontPage}` : `--QPCV4LightPage${fontPage}`)
+          : `--QPCV4Default${selected}Page${fontPage}`;
       return `style="font-family:'QPCV4TajweedPage${fontPage}',serif;font-palette:${paletteName};"`;
     }
 
