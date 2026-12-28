@@ -4338,6 +4338,10 @@
     }
 
     function closeWordStudyPopup() {
+      if (wordStudyPopup && wordStudyPopup._tajweedFontObserver) {
+        wordStudyPopup._tajweedFontObserver.disconnect();
+        wordStudyPopup._tajweedFontObserver = null;
+      }
       if (wordStudyPopup) wordStudyPopup.remove();
       wordStudyPopup = null;
     }
@@ -4456,20 +4460,25 @@
             let fontStyle = selectedFont === "qpc"
               ? "font-family:'QPC Uthmani Hafs',serif;"
               : "font-family:'IndoPakQuran','Amiri',serif;";
-            if (selectedFont === "tajweed" && entry && entry.id) {
-              const tajweedStyle = getTajweedFontStyle(entry.id);
-              const match = tajweedStyle.match(/^style="([\s\S]*)"$/);
-              if (match) fontStyle = match[1];
+            const fontPage = selectedFont === "tajweed" && entry && entry.id && qpcV4TajweedFontPageByWordId
+              ? Number(qpcV4TajweedFontPageByWordId[Number(entry.id)]) || 0
+              : 0;
+            if (fontPage) {
+              const selectedPalette = localStorage.getItem("quran_tajweed_palette") || "custom";
+              const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
+              const paletteName = selectedPalette === "custom"
+                ? (isDark ? `--QPCV4DarkPage${fontPage}` : `--QPCV4LightPage${fontPage}`)
+                : `--QPCV4Default${selectedPalette}Page${fontPage}`;
+              fontStyle = `font-family:'QPCV4TajweedPage${fontPage}',serif;font-palette:${paletteName};`;
             }
-            return { ...item, fontStyle, wordId: entry && entry.id };
+            return { ...item, fontStyle, wordId: entry && entry.id, fontPage };
           });
-          if (selectedFont === "tajweed" && document.fonts) {
-            const wordIds = [clickedEntry && clickedEntry.id, ...visibleRelated.map(item => item.wordId)].filter(Boolean);
-            const fontPages = Array.from(new Set(wordIds.map(id => qpcV4TajweedFontPageByWordId && qpcV4TajweedFontPageByWordId[Number(id)]).filter(Boolean)));
-            await Promise.all(fontPages.map(page => {
-              ensureTajweedFontFace(page);
-              return document.fonts.load(`32px "QPCV4TajweedPage${page}"`);
-            }));
+          if (selectedFont === "tajweed" && clickedEntry && clickedEntry.id && document.fonts) {
+            const clickedFontPage = qpcV4TajweedFontPageByWordId && qpcV4TajweedFontPageByWordId[Number(clickedEntry.id)];
+            if (clickedFontPage) {
+              ensureTajweedFontFace(clickedFontPage);
+              await document.fonts.load(`32px "QPCV4TajweedPage${clickedFontPage}"`);
+            }
             if (wordStudyPopup !== popup) return;
           }
           rootHtml = `
@@ -4482,7 +4491,7 @@
             <div class="word-study-section">
               <div class="word-study-label">All words with the same root · ${related.length}</div>
               
-              <div class="word-study-related">${visibleRelated.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
+              <div class="word-study-related">${visibleRelated.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" ${item.fontPage ? `data-tajweed-font-page="${item.fontPage}"` : ""} style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
               
             </div>`;
         }
@@ -4503,6 +4512,21 @@
 
           ${rootHtml}`;
         dialog.querySelector(".word-study-close").addEventListener("click", closeWordStudyPopup);
+        if (selectedFont === "tajweed" && "IntersectionObserver" in window) {
+          const fontObserver = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const element = entry.target;
+              fontObserver.unobserve(element);
+              const page = Number(element.dataset.tajweedFontPage);
+              if (!Number.isInteger(page) || page < 1 || page > 604) continue;
+              ensureTajweedFontFace(page);
+              if (document.fonts) document.fonts.load(`32px "QPCV4TajweedPage${page}"`).catch(() => {});
+            }
+          }, { root: dialog, rootMargin: "120px" });
+          popup._tajweedFontObserver = fontObserver;
+          dialog.querySelectorAll("[data-tajweed-font-page]").forEach(element => fontObserver.observe(element));
+        }
         dialog.querySelectorAll("[data-word-study-go]").forEach(button => {
           button.addEventListener("click", async () => {
             const coordinate = String(button.dataset.wordStudyGo || "");
