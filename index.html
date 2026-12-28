@@ -3528,6 +3528,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
   <!-- Toast Notification -->
   <div id="settingsPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)toggleSettingsPopup(false)">
     <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div id="settingsChangeLoading" class="settings-change-loading hidden" role="status" aria-live="polite"><span class="settings-change-spinner"></span><span>Loading…</span></div>
       <div class="flex items-center justify-between gap-4 mb-5">
         <h2 id="settingsTitle" class="text-lg font-bold theme-accent-text">Settings</h2>
         <button type="button" onclick="toggleSettingsPopup(false)" class="theme-text-muted rounded-lg px-2 py-1 hover:bg-black/10" aria-label="Close settings">✕</button>
@@ -5772,6 +5773,37 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
         updateTimeTrackerDisplay();
       }
     }
+
+    (() => {
+      const popup = document.getElementById("settingsPopup");
+      const loader = document.getElementById("settingsChangeLoading");
+      if (!popup || !loader) return;
+      let finishTimer = null;
+      let changeToken = 0;
+      const show = () => {
+        changeToken++;
+        clearTimeout(finishTimer);
+        loader.classList.remove("hidden");
+      };
+      const finish = async token => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 1200))]);
+        if (token !== changeToken) return;
+        loader.classList.add("hidden");
+      };
+      const begin = () => {
+        if (document.getElementById("settingsAppearanceTab")?.classList.contains("hidden")) return;
+        show();
+        const token = changeToken;
+        finishTimer = setTimeout(() => finish(token), 180);
+      };
+      popup.addEventListener("change", event => {
+        if (event.target.closest("#settingsAppearanceTab") && event.target.matches("select,input,textarea")) begin();
+      }, true);
+      popup.addEventListener("input", event => {
+        if (event.target.closest("#settingsAppearanceTab") && event.target.matches('input[type="range"]')) begin();
+      }, true);
+    })();
 
     // Restore the glow preference on every visit.
     setGlowEnabled(localStorage.getItem("quranGlowEnabled") !== "false");
@@ -11995,7 +12027,35 @@ function renderAboutPage() {
     :root[data-theme="oled"] #wordStudyPopup .word-study-selected-word * {
       color:#ffffff !important;
     }
-</style>
+
+    .settings-dialog { position:relative; }
+    .settings-change-loading {
+      position:absolute;
+      inset:0;
+      z-index:100;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      border-radius:inherit;
+      background:color-mix(in srgb,var(--bg-card) 88%,transparent);
+      color:var(--text-main);
+      font-size:.9rem;
+      font-weight:700;
+      backdrop-filter:blur(3px);
+    }
+    .settings-change-loading.hidden { display:none; }
+    .settings-change-spinner {
+      width:32px;
+      height:32px;
+      border:3px solid var(--border-color);
+      border-top-color:var(--accent);
+      border-radius:50%;
+      animation:settings-change-spin .7s linear infinite;
+    }
+    @keyframes settings-change-spin { to { transform:rotate(360deg); } }
+  </style>
   <script>
     (() => {
       const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #mishkatHelpPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup';
