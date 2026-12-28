@@ -1297,25 +1297,25 @@
     .mushaf-spread-page.turning-forward {
       z-index: 5;
       transform-origin: left center;
-      animation: mushafTurnForward .9s cubic-bezier(.42,.08,.2,1) both;
+      will-change: transform;
+      animation: mushafTurnForward .62s cubic-bezier(.35,.02,.2,1) both;
     }
 
     .mushaf-spread-page.turning-backward {
       z-index: 5;
       transform-origin: right center;
-      animation: mushafTurnBackward .9s cubic-bezier(.42,.08,.2,1) both;
+      will-change: transform;
+      animation: mushafTurnBackward .62s cubic-bezier(.35,.02,.2,1) both;
     }
 
     @keyframes mushafTurnForward {
-      0% { transform: rotateY(0); filter: brightness(1); }
-      45% { filter: brightness(.82); box-shadow: 18px 8px 22px rgba(0,0,0,.24); }
-      100% { transform: rotateY(180deg); filter: brightness(.92); }
+      0% { transform: translateZ(0) rotateY(0deg); }
+      100% { transform: translateZ(0) rotateY(180deg); }
     }
 
     @keyframes mushafTurnBackward {
-      0% { transform: rotateY(0); filter: brightness(1); }
-      45% { filter: brightness(.82); box-shadow: -18px 8px 22px rgba(0,0,0,.24); }
-      100% { transform: rotateY(-180deg); filter: brightness(.92); }
+      0% { transform: translateZ(0) rotateY(0deg); }
+      100% { transform: translateZ(0) rotateY(-180deg); }
     }
 
     .mushaf-book-page-slot .mushaf-container {
@@ -1417,8 +1417,8 @@
     .vocab-quiz-options button:disabled { opacity:.86; }
     #app { isolation:isolate; }
     @media (prefers-reduced-motion: reduce) {
-      .mushaf-book-page-slot.turning-forward,
-      .mushaf-book-page-slot.turning-backward {
+      .mushaf-spread-page.turning-forward,
+      .mushaf-spread-page.turning-backward {
         animation-duration: .01ms;
       }
     }
@@ -10586,7 +10586,7 @@ function renderAboutPage() {
         if (event.target === turningPage) finishFlip();
       };
       turningPage.addEventListener("animationend", onAnimationEnd);
-      fallbackTimer = window.setTimeout(finishFlip, 460);
+      fallbackTimer = window.setTimeout(finishFlip, 760);
     }
 
     function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null, finalVerseKey = null) {
