@@ -1255,7 +1255,21 @@
     .mushaf-spread-page {
       position: relative;
       transform-style: preserve-3d;
+      backface-visibility: visible;
+    }
+
+    .mushaf-spread-page.turning-forward::after,
+    .mushaf-spread-page.turning-backward::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border: 1px solid rgba(139,105,54,.38);
+      background: linear-gradient(90deg, #e9dcc0, #f8f0df 18%, #f8f0df 82%, #e5d5b4);
+      box-shadow: inset 0 0 18px rgba(90,63,25,.12);
+      transform: rotateY(180deg);
       backface-visibility: hidden;
+      pointer-events: none;
     }
 
     .mushaf-spread-underlay {
