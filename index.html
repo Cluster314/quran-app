@@ -4360,14 +4360,9 @@
         const data = await loadWordStudyData();
         if (wordStudyPopup !== popup) return;
         const location = String(word.dataset.wordLocation || "");
-        const selectedWordText = word.textContent.trim();
-        const selectedWordId = null;
+        let selectedWordText = word.textContent.trim();
         let selectedWordFontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
         if (selectedFont === "qpc") selectedWordFontStyle = "font-family:'QPC Uthmani Hafs',serif;";
-        else if (selectedFont === "tajweed" && selectedWordId) {
-          const tajweedStyle = getTajweedFontStyle(selectedWordId);
-          if (tajweedStyle.startsWith('style="')) selectedWordFontStyle = tajweedStyle.slice(7, -1);
-        }
         const studyTranslation = String(word.dataset.translation || "").trim();
         const rootId = await getRootIdForLocation(location);
         let rootFile = null;
@@ -4383,8 +4378,8 @@
         if (wordStudyPopup !== popup) return;
         const exactFormByLocation = findExactFormsForLocations(exactWords, wantedLocations);
         const exactForm = exactFormByLocation.get(location) || word.textContent.trim();
+        if (location && word.textContent.trim() === location) selectedWordText = exactForm;
         const exactLocations = exactWords[exactForm];
-        const exactCount = Array.isArray(exactLocations) ? exactLocations.length : 1;
         const [ayahSurah, ayahNumber] = location.split(":").map(Number);
         const viewAyahUrl = Number.isInteger(ayahSurah) && ayahSurah > 0 && Number.isInteger(ayahNumber) && ayahNumber > 0
           ? `/${ayahSurah}/${ayahNumber}`
@@ -4399,7 +4394,7 @@
             const exactFormForLocation = exactFormByLocation.get(itemKey) || itemKey;
             const form = exactFormForLocation;
             if (!relatedByForm.has(exactFormForLocation)) {
-              const exactCopyLocations = data.exactWords[exactFormForLocation];
+              const exactCopyLocations = exactWords[exactFormForLocation];
               const directCount = Array.isArray(exactCopyLocations) ? exactCopyLocations.length : 1;
               relatedByForm.set(exactFormForLocation, { form, count: directCount, directCount, location: itemKey });
             }
