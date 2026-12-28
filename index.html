@@ -3461,11 +3461,17 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
 #mishkatStartupLoading .startup-label{color:var(--text-muted,#94a3b8);font-size:12px;letter-spacing:.02em}
 @keyframes mishkatStartupSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#mishkatStartupLoading .startup-spinner{animation-duration:2s}}
+
+#mishkatPageLoading{position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg-body,#0f172a);color:var(--text-main,#f8fafc)}
+#mishkatPageLoading.hidden{display:none}
+#mishkatPageLoading .startup-spinner{width:38px;height:38px;border:3px solid var(--accent,#40bfff);border-top-color:transparent;border-radius:50%;animation:mishkatStartupSpin .8s linear infinite}
+#mishkatPageLoading .startup-label{color:var(--text-muted,#94a3b8);font-size:12px;letter-spacing:.02em}
 </style>
 <script>document.documentElement.classList.add("mishkat-startup-loading");</script>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
 <div id="mishkatStartupLoading" role="status" aria-live="polite"><div class="startup-spinner"></div><div class="startup-label">Preparing your reading place…</div></div>
+<div id="mishkatPageLoading" class="mishkat-page-loading hidden" role="status" aria-live="polite" aria-hidden="true"><div class="startup-spinner"></div><div class="startup-label">Loading…</div></div>
   <div id="accountPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAccountPopup()">
     <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
       <div class="flex items-center justify-between gap-4 mb-4">
@@ -8545,7 +8551,7 @@ function renderAboutPage() {
     window.nextVocabularyQuizQuestion = nextVocabularyQuizQuestion;
     window.skipVocabularyQuizQuestion = skipVocabularyQuizQuestion;
 
-    async function router() {
+    async function renderRouteContent() {
       const app = document.getElementById("app");
       try {
         const rawHash = getCurrentRoute() || '/';
@@ -10936,6 +10942,28 @@ function renderAboutPage() {
           <a href="/" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey||event.button===1)return true;navigate(''); return false;" class="mt-3 inline-block text-[var(--accent)] hover:underline text-xs">Back to Home</a>
         </div>
       `;
+    }
+
+    let mishkatRouteLoadingToken = 0;
+    async function router() {
+      const token = ++mishkatRouteLoadingToken;
+      const overlay = document.getElementById("mishkatPageLoading");
+      if (overlay) {
+        overlay.classList.remove("hidden");
+        overlay.setAttribute("aria-hidden", "false");
+      }
+      try {
+        await renderRouteContent();
+        if (document.fonts?.ready) {
+          await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 1400))]);
+        }
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      } finally {
+        if (token === mishkatRouteLoadingToken && overlay) {
+          overlay.classList.add("hidden");
+          overlay.setAttribute("aria-hidden", "true");
+        }
+      }
     }
 
     let altHeaderRevealActive = false;
