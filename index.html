@@ -4411,6 +4411,10 @@
         }
         const locations = rootFile && Array.isArray(rootFile.word_locations) ? rootFile.word_locations : [];
         const locationsToProcess = locations;
+        const relatedPageSize = 20;
+        let relatedShown = 0;
+        let visibleRelated = [];
+        let renderRelatedItems = () => "";
         const wantedLocations = [location, ...locationsToProcess];
         const exactWords = await loadExactWordsData();
         if (wordStudyPopup !== popup) return;
@@ -4481,7 +4485,7 @@
           }
           const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
-          const visibleRelated = related.map(item => {
+          visibleRelated = related.map(item => {
             const entry = wordStudyArabicData && wordStudyArabicData[String(item.location)];
             let fontStyle = selectedFont === "qpc"
               ? "font-family:'QPC Uthmani Hafs',serif;"
@@ -4507,9 +4511,8 @@
             }
             if (wordStudyPopup !== popup) return;
           }
-          const relatedPageSize = 20;
-          let relatedShown = Math.min(relatedPageSize, visibleRelated.length);
-          const renderRelatedItems = (start, end) => visibleRelated.slice(start, end).map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" ${item.fontPage ? `data-tajweed-font-page="${item.fontPage}"` : ""} style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("");
+          relatedShown = Math.min(relatedPageSize, visibleRelated.length);
+          renderRelatedItems = (start, end) => visibleRelated.slice(start, end).map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" ${item.fontPage ? `data-tajweed-font-page="${item.fontPage}"` : ""} style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("");
           rootHtml = `
             <div class="word-study-section">
               <div class="word-study-label">Root letters</div>
@@ -6276,7 +6279,7 @@
 
     if (!window.mishkatAudioShortcutAttached) {
       document.addEventListener("keydown", event => {
-        if (event.key.toLowerCase() !== "p" || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+        if (typeof event.key !== "string" || event.key.toLowerCase() !== "p" || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
         const target = event.target;
         if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
         event.preventDefault();
