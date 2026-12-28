@@ -1249,12 +1249,12 @@
     }
 
     .mushaf-book-page-slot.turning-forward {
-      animation: mushafTurnForward .58s cubic-bezier(.55,.08,.25,1) both;
+      animation: mushafTurnForward .32s cubic-bezier(.55,.08,.25,1) both;
     }
 
     .mushaf-book-page-slot.turning-backward {
       transform-origin: left center;
-      animation: mushafTurnBackward .58s cubic-bezier(.55,.08,.25,1) both;
+      animation: mushafTurnBackward .32s cubic-bezier(.55,.08,.25,1) both;
     }
 
     @keyframes mushafTurnForward {
@@ -10478,27 +10478,37 @@ function renderAboutPage() {
       if (mushafFlipBusy) return;
       const targetIndex = mushafBookIndex + (direction > 0 ? 2 : -2);
       if (targetIndex < 0 || targetIndex >= mushafBookPages.length) return;
-      const spread = document.getElementById("mushafSpread");
-      if (!spread) return;
+      const slot = document.getElementById("mushafBookPageSlot");
+      if (!slot) return;
 
       mushafFlipBusy = true;
-      updateMushafBookControls();
-      spread.classList.remove("turning-forward", "turning-backward");
-      void spread.offsetWidth;
-      spread.classList.add(direction > 0 ? "turning-forward" : "turning-backward");
+      slot.classList.remove("turning-forward", "turning-backward");
+      void slot.offsetWidth;
+      slot.classList.add(direction > 0 ? "turning-forward" : "turning-backward");
 
-      window.setTimeout(() => {
+      let completed = false;
+      let fallbackTimer = null;
+      const finishFlip = () => {
+        if (completed) return;
+        completed = true;
+        if (fallbackTimer) window.clearTimeout(fallbackTimer);
+        slot.removeEventListener("animationend", onAnimationEnd);
         mushafBookIndex = targetIndex;
-        const slot = document.getElementById("mushafBookPageSlot");
-        if (slot) slot.innerHTML = renderMushafSpreadMarkup();
+        slot.classList.remove("turning-forward", "turning-backward");
+        slot.innerHTML = renderMushafSpreadMarkup();
         requestAnimationFrame(fitMushafPageLines);
         mushafFlipBusy = false;
         updateMushafBookControls();
+
         const firstPage = mushafBookPages[mushafBookIndex] || 1;
         const secondPage = mushafBookPages[mushafBookIndex + 1] || Math.min(firstPage + 1, MAX_PAGES);
-        const route = `#/mushaf/${firstPage}-${secondPage}`;
-        setCurrentRoute(route, true);
-      }, 620);
+        window.history.replaceState(null, "", `/mushaf/${firstPage}-${secondPage}`);
+      };
+      const onAnimationEnd = event => {
+        if (event.target === slot) finishFlip();
+      };
+      slot.addEventListener("animationend", onAnimationEnd);
+      fallbackTimer = window.setTimeout(finishFlip, 420);
     }
 
     function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null, finalVerseKey = null) {
@@ -10535,7 +10545,7 @@ function renderAboutPage() {
         <section class="mushaf-book" aria-label="Two-page Quran book">
           ${heading}
           <div class="mushaf-book-stage" id="mushafBookStage" ontouchstart="startMushafTouch(event)" ontouchend="endMushafTouch(event)">
-            <div id="mushafBookPageSlot" style="width:100%;">${renderMushafSpreadMarkup()}</div>
+            <div id="mushafBookPageSlot" class="mushaf-book-page-slot" style="width:100%;">${renderMushafSpreadMarkup()}</div>
           </div>
           <div class="mushaf-jump-controls theme-card border rounded-xl p-2 sm:p-3">
             <span class="font-semibold theme-accent-text text-xs">Jump to</span>
