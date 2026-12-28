@@ -9731,13 +9731,26 @@ function renderAboutPage() {
               const finalTextLine = textLineIndexes.length
                 ? renderedLines[textLineIndexes[textLineIndexes.length - 1]]
                 : "";
+              const firstPhysicalAyahLine = firstPhysicalAyahLineNumber
+                ? page.lines[firstPhysicalAyahLineNumber]
+                : null;
+              const finalPhysicalAyahLine = finalPhysicalAyahLineNumber
+                ? page.lines[finalPhysicalAyahLineNumber]
+                : null;
+              const firstPhysicalWordId = Number(firstPhysicalAyahLine?.first_word_id);
+              const finalPhysicalFirstWordId = Number(finalPhysicalAyahLine?.first_word_id);
+              const finalPhysicalWordCount = Array.isArray(finalPhysicalAyahLine?.data)
+                ? finalPhysicalAyahLine.data.length
+                : 0;
               const isActualPhysicalPageStart = Boolean(
                 firstPhysicalAyahLineNumber &&
-                firstTextLine.includes(`data-source-line-number="${firstPhysicalAyahLineNumber}"`)
+                firstTextLine.includes(`data-source-line-number="${firstPhysicalAyahLineNumber}"`) &&
+                Number(firstTextLine.match(/data-first-visible-word-id="(\\d+)"/)?.[1]) === firstPhysicalWordId
               );
               const isActualPhysicalPageEnd = Boolean(
                 finalPhysicalAyahLineNumber &&
-                finalTextLine.includes(`data-source-line-number="${finalPhysicalAyahLineNumber}"`)
+                finalTextLine.includes(`data-source-line-number="${finalPhysicalAyahLineNumber}"`) &&
+                Number(finalTextLine.match(/data-last-visible-word-id="(\\d+)"/)?.[1]) === finalPhysicalFirstWordId + finalPhysicalWordCount - 1
               );
               const isSurahOrParaEndingPage = isActualPhysicalPageEnd && (
                 finalTextLine.includes("surah-ending-line") ||
@@ -9932,6 +9945,8 @@ function renderAboutPage() {
 
       const allLineWords = [];
       let visibleWordCount = 0;
+      let firstVisibleWordId = null;
+      let lastVisibleWordId = null;
       const wordsHtml = data.map((wordText, index) => {
         const wordId = Number.isFinite(firstWordId) ? firstWordId + index : NaN;
         const entry = Number.isFinite(wordId) ? indopakWordById.get(wordId) : null;
@@ -9962,6 +9977,8 @@ function renderAboutPage() {
           : indopakFallbackStyle;
         allLineWords.push(`<span class="mushaf-word" ${tajweedFontStyle}>${safeWord}</span>`);
         if (allowedVerseKeys && (!wordVerseKey || !allowedVerseKeys.has(wordVerseKey))) return "";
+        if (firstVisibleWordId === null) firstVisibleWordId = wordId;
+        lastVisibleWordId = wordId;
         visibleWordCount++;
         if (!verseKey && entry) verseKey = wordVerseKey;
         if (entry && wordVerseKey) lastWordVerseKey = wordVerseKey;
@@ -10010,7 +10027,7 @@ function renderAboutPage() {
         endsSurah ? "surah-ending-line" : "",
         startsJuz ? "juz-start-line" : ""
       ].filter(Boolean).join(" ");
-      return `<div class="mushaf-line ${alignmentClass}" data-full-word-count="${data.length}" data-partial-line="${isPartialLine ? "true" : "false"}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}</span></div>`;
+      return `<div class="mushaf-line ${alignmentClass}" data-full-word-count="${data.length}" data-partial-line="${isPartialLine ? "true" : "false"}" data-first-visible-word-id="${firstVisibleWordId ?? ""}" data-last-visible-word-id="${lastVisibleWordId ?? ""}" style="${rowStyle}" dir="rtl"${verseKey ? ` data-line-verse-key="${verseKey}"` : ""}><span class="mushaf-line-content">${wordsHtml}</span></div>`;
     }
 
     function fitMushafPageLines() {
