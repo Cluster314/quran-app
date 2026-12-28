@@ -4373,7 +4373,8 @@
           const letters = String(root.arabic_trilateral || "").trim().split(/\s+/).join(" ");
           const locations = Array.isArray(rootFile.word_locations) ? rootFile.word_locations : [];
           const relatedByForm = new Map();
-          locations.forEach(itemLocation => {
+          const locationsToProcess = locations.slice(0, 2000);
+          locationsToProcess.forEach(itemLocation => {
             const itemKey = String(itemLocation);
             const selectedEntry = selectedArabicData && selectedArabicData[itemKey];
             const form = (selectedEntry && selectedEntry.text) || data.exactFormByLocation.get(itemKey) || itemKey;
@@ -4401,7 +4402,8 @@
               <div class="word-study-count">${locations.length.toLocaleString()}</div>
             </div>
             <div class="word-study-section">
-              <div class="word-study-label">Words with the same root · ${related.length}</div>
+              <div class="word-study-label">Words with the same root · ${related.length}${locations.length > locationsToProcess.length ? " (sampled)" : ""}</div>
+              ${locations.length > locationsToProcess.length ? '<div class="word-study-source">Showing forms found in the first 2,000 root occurrences to keep large roots from overwhelming the browser.</div>' : ""}
               <div class="word-study-related">${visibleRelated.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
               ${related.length > visibleRelated.length ? `<div class="word-study-source">Showing the first 80 of ${related.length.toLocaleString()} forms to keep Word Study responsive.</div>` : ""}
             </div>`;
@@ -7317,6 +7319,9 @@
         await loadMushafData();
         mushafLayoutData = mushafLayoutData15;
         MAX_PAGES = Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length || 610;
+      }
+      if (displayMode === "reading-arabic" || displayMode === "mushaf") {
+        await loadEnglishWbwData();
       }
       populateDropdowns();
       return true;
