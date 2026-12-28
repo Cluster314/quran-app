@@ -9688,7 +9688,7 @@ function renderAboutPage() {
                   if (!nextVerseKey || !allowedVerseKeys.has(nextVerseKey) || !nextVerseKey.endsWith(":1")) return "";
                 }
                 const html = renderMushafLayoutLine(line, Number(lineNumber), allowedVerseKeys, true);
-                return html ? html.replace('class="mushaf-line ', `class="mushaf-line " data-source-line-number="${lineNumber}" `) : "";
+                return html ? html.replace('<div class="mushaf-line ', `<div data-source-line-number="${lineNumber}" class="mushaf-line `) : "";
               }).filter(Boolean).map((html, index, allLines) => {
                 let positioned = html.replace(/grid-row:\d+;/g, `grid-row:${index + 1};`);
                 if (allLines[index + 1]?.includes("juz-start-line")) {
