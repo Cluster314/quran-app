@@ -4318,7 +4318,6 @@
            can fail without blocking the main word information. */
         const requiredLoads = [
           loadWordStudyData(),
-          loadIndopakWordData(),
           loadEnglishWbwData()
         ];
         if (selectedFont === "qpc") requiredLoads.push((async () => {
@@ -4375,9 +4374,7 @@
           locations.forEach(itemLocation => {
             const itemKey = String(itemLocation);
             const selectedEntry = selectedArabicData && selectedArabicData[itemKey];
-            const fallbackEntry = indopakWordData && indopakWordData[itemKey];
-            const form = (selectedEntry && selectedEntry.text) || data.exactFormByLocation.get(itemKey) ||
-              (fallbackEntry && fallbackEntry.text) || itemKey;
+            const form = (selectedEntry && selectedEntry.text) || data.exactFormByLocation.get(itemKey) || itemKey;
             let fontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
             if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
             else if (selectedFont === "tajweed" && selectedEntry && selectedEntry.id) {
@@ -4429,11 +4426,9 @@
             const coordinate = String(button.dataset.wordStudyGo || "");
             const parts = coordinate.split(":").map(Number);
             if (parts.length !== 3 || parts.some(part => !Number.isInteger(part) || part < 1)) return;
-            await loadWordData();
             const target = document.createElement("span");
             target.dataset.wordLocation = coordinate;
-            target.textContent = (indopakWordData && indopakWordData[coordinate] && indopakWordData[coordinate].text) ||
-              (await loadWordStudyData()).exactFormByLocation.get(coordinate) || coordinate;
+            target.textContent = (wordStudyDataPromise && (await wordStudyDataPromise).exactFormByLocation.get(coordinate)) || coordinate;
             showWordStudyPopup(target);
           });
         });
