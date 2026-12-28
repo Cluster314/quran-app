@@ -4382,8 +4382,27 @@
         const wantedLocations = [location, ...locationsToProcess];
         const exactWords = await loadExactWordsData();
         if (wordStudyPopup !== popup) return;
+        let wordStudyArabicData = null;
+        if (selectedFont === "tajweed") {
+          await loadTajweedData();
+          wordStudyArabicData = qpcV4TajweedWordData;
+        } else if (selectedFont === "qpc") {
+          await loadQpcWordData();
+          wordStudyArabicData = qpcWordData;
+        } else {
+          await loadIndopakWordData();
+          wordStudyArabicData = indopakWordData;
+        }
+        if (wordStudyPopup !== popup) return;
         const exactFormByLocation = findExactFormsForLocations(exactWords, wantedLocations);
-        const exactForm = exactFormByLocation.get(location) || word.textContent.trim();
+        const getArabicFormAtLocation = itemLocation => {
+          const key = String(itemLocation);
+          const indexedForm = exactFormByLocation.get(key);
+          if (indexedForm) return indexedForm;
+          const entry = wordStudyArabicData && wordStudyArabicData[key];
+          return entry && typeof entry.text === "string" ? entry.text : "";
+        };
+        const exactForm = getArabicFormAtLocation(location) || word.textContent.trim();
         if (location && word.textContent.trim() === location) selectedWordText = exactForm;
         const exactLocations = exactWords[exactForm];
         const [ayahSurah, ayahNumber] = location.split(":").map(Number);
@@ -4397,7 +4416,8 @@
           const relatedByForm = new Map();
           for (const itemLocation of locationsToProcess) {
             const itemKey = String(itemLocation);
-            const exactFormForLocation = exactFormByLocation.get(itemKey) || itemKey;
+            const exactFormForLocation = getArabicFormAtLocation(itemKey);
+            if (!exactFormForLocation) continue;
             const form = exactFormForLocation;
             if (!relatedByForm.has(exactFormForLocation)) {
               const exactCopyLocations = exactWords[exactFormForLocation];
