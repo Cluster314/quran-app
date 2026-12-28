@@ -7762,8 +7762,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
     }
 
     function isMishkatDeveloper() {
-      return Boolean(auth?.currentUser) &&
-        String(currentUserProfile?.username || "").trim().toLowerCase() === "cluster314";
+      return window.mishkatDeveloperAccess === true;
     }
 
     function syncMushafSidebarAccess() {
@@ -11643,6 +11642,7 @@ function renderAboutPage() {
 
     onAuthStateChanged(auth, async user => {
       currentUserProfile = null;
+      window.mishkatDeveloperAccess = false;
       syncMushafSidebarAccess();
       resolveMishkatAuthReady(user);
       window.mishkatFeedbackIdentity = { displayName: user ? (currentUserProfile?.displayName || user.displayName || "") : "", signedIn: !!user };
@@ -11653,6 +11653,8 @@ function renderAboutPage() {
           if (profileSnap.exists() && profileSnap.data().username) {
             const p = profileSnap.data();
             currentUserProfile = { username: p.username, displayName: p.displayName || user.displayName || p.username };
+            window.mishkatDeveloperAccess = String(p.username || "").trim().toLowerCase() === "cluster314";
+            syncMushafSidebarAccess();
             window.mishkatFeedbackIdentity = { displayName: currentUserProfile.displayName, signedIn: true };
             renderAccountState(user);
             await migrateAndLoadUserData(user);
