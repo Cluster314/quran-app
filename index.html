@@ -3077,20 +3077,20 @@
        Large desktop keeps the roomier Mushaf layout; phones keep their own flow. */
     @media (min-width:701px) and (max-width:1400px) {
       .arabic-aligned-flow {
-        width:min(100%, calc(100vw - 48px)) !important;
-        max-width:min(1100px, calc(100vw - 48px)) !important;
+        width:min(70vw, 900px) !important;
+        max-width:min(70vw, 900px) !important;
       }
       .arabic-aligned-page .mushaf-line,
       .arabic-aligned-page .mushaf-line.para-ending-line,
       .arabic-aligned-page .mushaf-line.surah-ending-line,
       .arabic-aligned-page .mushaf-line.last-reading-line {
-        width:min(calc(720px * var(--quran-font-scale, 2) / 2), 46vw) !important;
-        max-width:min(calc(720px * var(--quran-font-scale, 2) / 2), 46vw) !important;
-        font-size:calc(clamp(1.05rem, 1.8vw, 1.55rem) * var(--quran-font-scale, 2) / 2) !important;
+        width:min(540px, 40vw) !important;
+        max-width:min(540px, 40vw) !important;
+        font-size:calc(clamp(1rem, 1.65vw, 1.4rem) * var(--quran-font-scale, 2) / 2) !important;
       }
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
       .arabic-aligned-page.arabic-aligned-opening-page .mushaf-word {
-        font-size:calc(clamp(1.05rem, 1.8vw, 1.55rem) * var(--quran-font-scale, 2) / 2) !important;
+        font-size:calc(clamp(1rem, 1.65vw, 1.4rem) * var(--quran-font-scale, 2) / 2) !important;
       }
     }
 
