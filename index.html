@@ -10251,7 +10251,9 @@ function renderAboutPage() {
     }
 
     function fitMushafPageLines() {
-      document.querySelectorAll(".mushaf-page .mushaf-line").forEach(line => {
+      const pageSlot = document.getElementById("mushafBookPageSlot");
+      const scope = pageSlot || document;
+      scope.querySelectorAll(".mushaf-page .mushaf-line").forEach(line => {
         line.style.wordSpacing = "normal";
         line.style.fontSize = "";
         if (line.scrollWidth <= line.clientWidth + 1) return;
@@ -10339,7 +10341,6 @@ function renderAboutPage() {
               <span class="mushaf-meta-juz">${metadata.juzLigature}</span>
             </div>
             ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},auto);">${linesHtml}</div>` : linesHtml}
-            <div class="mushaf-meta-footer"><span class="mushaf-meta-number ${metadata.selectedFont}">${metadata.manzilNumber}</span></div>
           </div>
         </div>
       `;
@@ -10486,30 +10487,31 @@ function renderAboutPage() {
     }
 
     function turnMushafPage(direction) {
+      if (mushafFlipBusy) return;
       const targetIndex = mushafBookIndex + (direction > 0 ? 2 : -2);
       if (targetIndex < 0 || targetIndex >= mushafBookPages.length) return;
       const slot = document.getElementById("mushafBookPageSlot");
       if (!slot) return;
 
       mushafFlipBusy = true;
-      slot.classList.remove("mushaf-turn-sweep-forward", "mushaf-turn-sweep-backward");
-      void slot.offsetWidth;
       mushafBookIndex = targetIndex;
       slot.innerHTML = renderMushafSpreadMarkup();
+      slot.classList.remove("mushaf-turn-sweep-forward", "mushaf-turn-sweep-backward");
       slot.classList.add(direction > 0 ? "mushaf-turn-sweep-forward" : "mushaf-turn-sweep-backward");
       window.clearTimeout(window.mushafTurnSweepTimer);
       window.mushafTurnSweepTimer = window.setTimeout(() => {
         slot.classList.remove("mushaf-turn-sweep-forward", "mushaf-turn-sweep-backward");
       }, 300);
-      requestAnimationFrame(() => {
-        fitMushafPageLines();
-        mushafFlipBusy = false;
-      });
       updateMushafBookControls();
 
       const firstPage = mushafBookPages[mushafBookIndex] || 1;
       const secondPage = mushafBookPages[mushafBookIndex + 1] || Math.min(firstPage + 1, MAX_PAGES);
       window.history.pushState(null, "", `/mushaf/${firstPage}-${secondPage}`);
+
+      requestAnimationFrame(() => {
+        fitMushafPageLines();
+        mushafFlipBusy = false;
+      });
     }
 
     function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null, finalVerseKey = null) {
