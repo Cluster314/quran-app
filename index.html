@@ -10492,8 +10492,15 @@ function renderAboutPage() {
       if (!slot) return;
 
       mushafFlipBusy = true;
+      slot.classList.remove("mushaf-turn-sweep-forward", "mushaf-turn-sweep-backward");
+      void slot.offsetWidth;
       mushafBookIndex = targetIndex;
       slot.innerHTML = renderMushafSpreadMarkup();
+      slot.classList.add(direction > 0 ? "mushaf-turn-sweep-forward" : "mushaf-turn-sweep-backward");
+      window.clearTimeout(window.mushafTurnSweepTimer);
+      window.mushafTurnSweepTimer = window.setTimeout(() => {
+        slot.classList.remove("mushaf-turn-sweep-forward", "mushaf-turn-sweep-backward");
+      }, 300);
       requestAnimationFrame(() => {
         fitMushafPageLines();
         mushafFlipBusy = false;
@@ -11867,7 +11874,59 @@ function renderAboutPage() {
         font-size: 10px !important;
       }
     }
-  </style>
+  
+    /* Lightweight page-turn cue: the spread changes immediately while a
+       soft paper shadow sweeps away from the spine in the turning direction. */
+    .mushaf-book-page-slot {
+      position:relative;
+      overflow:hidden;
+    }
+    .mushaf-book-page-slot.mushaf-turn-sweep-forward::after,
+    .mushaf-book-page-slot.mushaf-turn-sweep-backward::after {
+      content:"";
+      position:absolute;
+      z-index:20;
+      top:1%;
+      bottom:1%;
+      left:41%;
+      width:18%;
+      pointer-events:none;
+      opacity:0;
+      background:linear-gradient(90deg,
+        transparent 0%,
+        rgba(65,45,20,.08) 22%,
+        rgba(65,45,20,.25) 48%,
+        rgba(255,250,235,.42) 53%,
+        rgba(65,45,20,.08) 78%,
+        transparent 100%);
+      animation-duration:260ms;
+      animation-timing-function:cubic-bezier(.2,.65,.3,1);
+      animation-fill-mode:both;
+    }
+    .mushaf-book-page-slot.mushaf-turn-sweep-forward::after {
+      animation-name:mushaf-paper-sweep-forward;
+    }
+    .mushaf-book-page-slot.mushaf-turn-sweep-backward::after {
+      animation-name:mushaf-paper-sweep-backward;
+    }
+    @keyframes mushaf-paper-sweep-forward {
+      0% { opacity:0; transform:translateX(0) scaleX(.7); }
+      18% { opacity:1; }
+      100% { opacity:0; transform:translateX(-260%) scaleX(1); }
+    }
+    @keyframes mushaf-paper-sweep-backward {
+      0% { opacity:0; transform:translateX(0) scaleX(.7); }
+      18% { opacity:1; }
+      100% { opacity:0; transform:translateX(260%) scaleX(1); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .mushaf-book-page-slot.mushaf-turn-sweep-forward::after,
+      .mushaf-book-page-slot.mushaf-turn-sweep-backward::after {
+        animation:none;
+        display:none;
+      }
+    }
+</style>
   <script>
     (() => {
       const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #mishkatHelpPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup';
