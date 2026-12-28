@@ -4251,38 +4251,52 @@
     }
 
     let wordStudyDataPromise = null;
+    let exactWordsPromise = null;
     let wordStudyPopup = null;
     const rootLocationIndexPromises = new Map();
     const rootFilePromises = new Map();
 
     async function loadWordStudyData() {
       if (wordStudyDataPromise) return wordStudyDataPromise;
-      wordStudyDataPromise = Promise.all([
-        fetch(new URL("exact-words-keys.json", document.baseURI)).then(response => {
-          if (!response.ok) throw new Error("Could not load exact word index.");
-          return response.json();
-        }),
-        fetch(new URL("word-roots/index.json", document.baseURI)).then(response => {
-          if (!response.ok) throw new Error("Could not load root index.");
-          return response.json();
-        })
-      ]).then(([exactJson, rootIndex]) => {
-        const exactWords = exactJson && exactJson.data ? exactJson.data : {};
+      wordStudyDataPromise = fetch(new URL("word-roots/index.json", document.baseURI)).then(response => {
+        if (!response.ok) throw new Error("Could not load root index.");
+        return response.json();
+      }).then(rootIndex => {
         const rootRows = Array.isArray(rootIndex.roots) ? rootIndex.roots : [];
-        const rootsById = new Map(rootRows.map(row => [Number(row.id), row]));
-        const exactFormByLocation = new Map();
-        Object.entries(exactWords).forEach(([form, locations]) => {
-          if (!Array.isArray(locations)) return;
-          locations.forEach(location => {
-            if (!exactFormByLocation.has(String(location))) exactFormByLocation.set(String(location), form);
-          });
-        });
-        return { exactWords, rootsById, exactFormByLocation, locationIndexes: rootIndex.location_indexes || {} };
+        return {
+          rootsById: new Map(rootRows.map(row => [Number(row.id), row])),
+          locationIndexes: rootIndex.location_indexes || {}
+        };
       }).catch(error => {
         wordStudyDataPromise = null;
         throw error;
       });
       return wordStudyDataPromise;
+    }
+
+    async function loadExactWordsData() {
+      if (exactWordsPromise) return exactWordsPromise;
+      exactWordsPromise = fetch(new URL("exact-words-keys.json", document.baseURI)).then(response => {
+        if (!response.ok) throw new Error("Could not load exact word index.");
+        return response.json();
+      }).then(json => json && json.data ? json.data : {}).catch(error => {
+        exactWordsPromise = null;
+        throw error;
+      });
+      return exactWordsPromise;
+    }
+
+    function findExactFormsForLocations(exactWords, wantedLocations) {
+      const wanted = new Set(Array.from(wantedLocations, value => String(value)));
+      const found = new Map();
+      for (const [form, locations] of Object.entries(exactWords)) {
+        if (!Array.isArray(locations)) continue;
+        for (const location of locations) {
+          const key = String(location);
+          if (wanted.has(key) && !found.has(key)) found.set(key, form);
+        }
+      }
+      return found;
     }
 
     async function loadRootLocationIndex(surah) {
@@ -4346,10 +4360,8 @@
         const data = await loadWordStudyData();
         if (wordStudyPopup !== popup) return;
         const location = String(word.dataset.wordLocation || "");
-        const selectedArabicData = getSelectedArabicWordData();
-        const selectedArabicEntry = selectedArabicData && selectedArabicData[location];
-        const selectedWordText = (selectedArabicEntry && selectedArabicEntry.text) || word.textContent.trim();
-        const selectedWordId = selectedArabicEntry && selectedArabicEntry.id;
+        const selectedWordText = word.textContent.trim();
+        const selectedWordId = null;
         let selectedWordFontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
         if (selectedFont === "qpc") selectedWordFontStyle = "font-family:'QPC Uthmani Hafs',serif;";
         else if (selectedFont === "tajweed" && selectedWordId) {
@@ -4358,28 +4370,34 @@
         }
         const studyTranslation = String(word.dataset.translation || "").trim();
         const rootId = await getRootIdForLocation(location);
-        const exactForm = data.exactFormByLocation.get(location) || word.textContent.trim();
-        const exactLocations = data.exactWords[exactForm];
+        let rootFile = null;
+        if (rootId !== undefined) {
+          rootFile = await loadRootDetails(rootId);
+          rootFilePromises.delete(String(rootId));
+          if (wordStudyPopup !== popup) return;
+        }
+        const locations = rootFile && Array.isArray(rootFile.word_locations) ? rootFile.word_locations : [];
+        const locationsToProcess = locations.slice(0, 120);
+        const wantedLocations = [location, ...locationsToProcess];
+        const exactWords = await loadExactWordsData();
+        if (wordStudyPopup !== popup) return;
+        const exactFormByLocation = findExactFormsForLocations(exactWords, wantedLocations);
+        const exactForm = exactFormByLocation.get(location) || word.textContent.trim();
+        const exactLocations = exactWords[exactForm];
         const exactCount = Array.isArray(exactLocations) ? exactLocations.length : 1;
         const [ayahSurah, ayahNumber] = location.split(":").map(Number);
         const viewAyahUrl = Number.isInteger(ayahSurah) && ayahSurah > 0 && Number.isInteger(ayahNumber) && ayahNumber > 0
           ? `/${ayahSurah}/${ayahNumber}`
           : "";
         let rootHtml = '<div class="theme-text-muted text-sm">No root information is available for this word.</div>';
-        if (rootId !== undefined) {
-          const rootFile = await loadRootDetails(rootId);
-          rootFilePromises.delete(String(rootId));
-          if (wordStudyPopup !== popup) return;
+        if (rootId !== undefined && rootFile) {
           const root = rootFile.root || data.rootsById.get(rootId) || {};
           const letters = String(root.arabic_trilateral || "").trim().split(/\s+/).join(" ");
-          const locations = Array.isArray(rootFile.word_locations) ? rootFile.word_locations : [];
           const relatedByForm = new Map();
-          const locationsToProcess = locations.slice(0, 120);
           for (const itemLocation of locationsToProcess) {
             const itemKey = String(itemLocation);
-            const selectedEntry = selectedArabicData && selectedArabicData[itemKey];
-            const form = (selectedEntry && selectedEntry.text) || data.exactFormByLocation.get(itemKey) || itemKey;
-            const exactFormForLocation = data.exactFormByLocation.get(itemKey) || form;
+            const exactFormForLocation = exactFormByLocation.get(itemKey) || itemKey;
+            const form = exactFormForLocation;
             if (!relatedByForm.has(exactFormForLocation)) {
               const exactCopyLocations = data.exactWords[exactFormForLocation];
               const directCount = Array.isArray(exactCopyLocations) ? exactCopyLocations.length : 1;
@@ -4391,13 +4409,6 @@
           const visibleRelated = related.slice(0, 40).map(item => {
             let fontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
             if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
-            else if (selectedFont === "tajweed") {
-              const selectedEntry = selectedArabicData && selectedArabicData[item.location];
-              if (selectedEntry && selectedEntry.id) {
-                const tajweedStyle = getTajweedFontStyle(selectedEntry.id);
-                if (tajweedStyle.startsWith('style="')) fontStyle = tajweedStyle.slice(7, -1);
-              }
-            }
             return { ...item, fontStyle };
           });
           rootHtml = `
@@ -4438,7 +4449,7 @@
             if (parts.length !== 3 || parts.some(part => !Number.isInteger(part) || part < 1)) return;
             const target = document.createElement("span");
             target.dataset.wordLocation = coordinate;
-            target.textContent = (wordStudyDataPromise && (await wordStudyDataPromise).exactFormByLocation.get(coordinate)) || coordinate;
+            target.textContent = coordinate;
             showWordStudyPopup(target);
           });
         });
