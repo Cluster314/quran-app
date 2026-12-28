@@ -4341,13 +4341,9 @@
       wordStudyPopup = popup;
       try {
         const selectedFont = localStorage.getItem("quran_font") || "indopak";
-        /* Start all Word Study data requests together instead of making the user
-           wait through a chain of separate network requests. Optional datasets
-           can fail without blocking the main word information. */
-        const [data] = await Promise.all([
-          loadWordStudyData(),
-          loadEnglishWbwData()
-        ]);
+        /* Word Study must not trigger full-Quran word datasets. The clicked
+           word already carries its translation and Arabic text in the reader. */
+        const data = await loadWordStudyData();
         if (wordStudyPopup !== popup) return;
         const location = String(word.dataset.wordLocation || "");
         const selectedArabicData = getSelectedArabicWordData();
@@ -4360,11 +4356,7 @@
           const tajweedStyle = getTajweedFontStyle(selectedWordId);
           if (tajweedStyle.startsWith('style="')) selectedWordFontStyle = tajweedStyle.slice(7, -1);
         }
-        const localTranslation = englishWbwData && englishWbwData[location];
-        const translation = typeof localTranslation === "string"
-          ? localTranslation
-          : (localTranslation && (localTranslation.text || localTranslation.translation)) || "";
-        const studyTranslation = translation;
+        const studyTranslation = String(word.dataset.translation || "").trim();
         const rootId = await getRootIdForLocation(location);
         const exactForm = data.exactFormByLocation.get(location) || word.textContent.trim();
         const exactLocations = data.exactWords[exactForm];
