@@ -1551,7 +1551,7 @@
     .active-tab-btn { border-color: var(--accent) !important; background-color: var(--accent); color: var(--accent-contrast) !important; }
 
     /* Two-page Mushaf spread */
-    .mushaf-book { width:100%; max-width:750px; margin:0 auto; }
+    .mushaf-book { width:100%; max-width:1180px; margin:0 auto; }
     .mushaf-book-stage {
       position:relative; display:flex; align-items:center; justify-content:center;
       min-height:0; padding:18px 54px; perspective:2200px; touch-action:pan-y;
@@ -1568,7 +1568,7 @@
       transform-style:preserve-3d; transform-origin:center center;
     }
     .mushaf-spread-page {
-      flex:0 1 420px; width:calc((100% - 10px)/2); max-width:420px;
+      flex:1 1 50%; width:calc((100% - 10px)/2); max-width:590px;
       min-width:0; transform-style:preserve-3d; backface-visibility:hidden;
     }
     .mushaf-spread-page .mushaf-container { width:100%; max-width:none; padding:0; margin:0; }
@@ -1578,7 +1578,7 @@
       display:grid; grid-template-rows:repeat(15,minmax(0,1fr)); overflow:visible;
     }
     .mushaf-spread-page .mushaf-line {
-      font-size:clamp(.62rem,1.68vw,1.12rem); line-height:1.12;
+      font-size:clamp(.58rem,1.05vw,.92rem); line-height:1.12;
       align-self:center; white-space:nowrap;
     }
     .mushaf-spread-page .mushaf-surah-name { font-size:clamp(1.05rem,2.4vw,1.8rem); }
