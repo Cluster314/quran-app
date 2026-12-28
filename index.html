@@ -4316,17 +4316,27 @@
         /* Start all Word Study data requests together instead of making the user
            wait through a chain of separate network requests. Optional datasets
            can fail without blocking the main word information. */
-        const [data] = await Promise.all([
+        const requiredLoads = [
           loadWordStudyData(),
-          loadWordData(),
+          loadEnglishWbwData()
+        ];
+        if (selectedFont === "qpc") requiredLoads.push((async () => {
+          if (qpcWordData) return true;
+          const response = await fetch("./qpc-hafs-word-by-word.json");
+          if (!response.ok) throw new Error(`QPC Uthmani data: HTTP ${response.status}`);
+          qpcWordData = await response.json();
+          return true;
+        })());
+        if (selectedFont === "tajweed") requiredLoads.push(loadTajweedData());
+        requiredLoads.push(
           loadWordMorphologyData().catch(error => {
             console.warn("Word morphology data could not be loaded; showing the regular word study.", error);
           }),
           loadWordPronounSuffixData().catch(error => {
             console.warn("Attached-pronoun data could not be loaded; showing translations without attached-pronoun annotations.", error);
-          }),
-          ...(selectedFont === "tajweed" ? [loadTajweedData()] : [])
-        ]);
+          })
+        );
+        const [data] = await Promise.all(requiredLoads);
         if (wordStudyPopup !== popup) return;
         const location = String(word.dataset.wordLocation || "");
         const selectedArabicData = getSelectedArabicWordData();
@@ -4364,9 +4374,7 @@
           locations.forEach(itemLocation => {
             const itemKey = String(itemLocation);
             const selectedEntry = selectedArabicData && selectedArabicData[itemKey];
-            const fallbackEntry = indopakWordData && indopakWordData[itemKey];
-            const form = (selectedEntry && selectedEntry.text) || data.exactFormByLocation.get(itemKey) ||
-              (fallbackEntry && fallbackEntry.text) || itemKey;
+            const form = (selectedEntry && selectedEntry.text) || data.exactFormByLocation.get(itemKey) || itemKey;
             let fontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
             if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
             else if (selectedFont === "tajweed" && selectedEntry && selectedEntry.id) {
@@ -4382,6 +4390,7 @@
           });
           const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
+          const visibleRelated = related.slice(0, 80);
           rootHtml = `
             <div class="word-study-section">
               <div class="word-study-label">Root letters</div>
@@ -4391,7 +4400,8 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}</div>
-              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
+              <div class="word-study-related">${visibleRelated.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
+              ${related.length > visibleRelated.length ? `<div class="word-study-source">Showing the first 80 of ${related.length.toLocaleString()} forms to keep Word Study responsive.</div>` : ""}
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
@@ -4416,11 +4426,9 @@
             const coordinate = String(button.dataset.wordStudyGo || "");
             const parts = coordinate.split(":").map(Number);
             if (parts.length !== 3 || parts.some(part => !Number.isInteger(part) || part < 1)) return;
-            await loadWordData();
             const target = document.createElement("span");
             target.dataset.wordLocation = coordinate;
-            target.textContent = (indopakWordData && indopakWordData[coordinate] && indopakWordData[coordinate].text) ||
-              (await loadWordStudyData()).exactFormByLocation.get(coordinate) || coordinate;
+            target.textContent = (wordStudyDataPromise && (await wordStudyDataPromise).exactFormByLocation.get(coordinate)) || coordinate;
             showWordStudyPopup(target);
           });
         });
@@ -6739,6 +6747,7 @@
     let qpcV4TajweedPromise = null;
     let tajweedFontFacesAdded = new Set();
     let englishWbwData = null;
+    let englishWbwPromise = null;
     let wordDataPromise = null;
 
     let wordMorphologyData = null;
@@ -7008,8 +7017,68 @@
     let mushafLayoutData13 = null;
     let mushafLayout13Promise = null;
     let mushafLayoutPromise = null;
+    let indopakWordLookupPromise = null;
     let indopakWordById = new Map();
     let indopakAyahEndMarkerByVerse = new Map();
+
+    let indopakWordDataPromise = null;
+
+    async function loadIndopakWordData() {
+      if (indopakWordData) return true;
+      if (indopakWordDataPromise) return indopakWordDataPromise;
+
+      indopakWordDataPromise = (async () => {
+        try {
+          const response = await fetch("./indopak-nastaleeq.json");
+          if (!response.ok) throw new Error(`IndoPak data: HTTP ${response.status}`);
+          const data = await response.json();
+          if (!data || typeof data !== "object" || Array.isArray(data)) {
+            throw new Error("IndoPak data has an unexpected format.");
+          }
+
+          indopakWordData = data;
+          indopakAyahEndMarkerByVerse = new Map();
+          for (const entry of Object.values(data)) {
+            if (!entry || !(String(entry.text || "").includes("۟") || isAyahEndWord(entry.text))) continue;
+            const verseKey = `${entry.surah}:${entry.ayah}`;
+            indopakAyahEndMarkerByVerse.set(verseKey, entry.text);
+          }
+          console.info("Loaded IndoPak word data.");
+          return true;
+        } catch (error) {
+          console.warn("IndoPak word data could not be loaded.", error);
+          indopakWordData = null;
+          return false;
+        } finally {
+          indopakWordDataPromise = null;
+        }
+      })();
+
+      return indopakWordDataPromise;
+    }
+
+    async function loadEnglishWbwData() {
+      if (englishWbwData) return true;
+      if (englishWbwPromise) return englishWbwPromise;
+      englishWbwPromise = (async () => {
+        try {
+          const response = await fetch("./english-wbw-translation.json");
+          if (!response.ok) throw new Error(`English WBW data: HTTP ${response.status}`);
+          const data = await response.json();
+          if (!data || typeof data !== "object" || Array.isArray(data)) {
+            throw new Error("English WBW data has an unexpected format.");
+          }
+          englishWbwData = data;
+          return true;
+        } catch (error) {
+          console.warn("English word-by-word data could not be loaded.", error);
+          return false;
+        } finally {
+          englishWbwPromise = null;
+        }
+      })();
+      return englishWbwPromise;
+    }
 
     async function loadWordData() {
       if (indopakWordData && qpcWordData && englishWbwData) return true;
@@ -7017,43 +7086,26 @@
 
       wordDataPromise = (async () => {
         try {
-          const [indopakResponse, qpcResponse, englishResponse] = await Promise.all([
-            fetch("./indopak-nastaleeq.json"),
+          const [indopakLoaded, qpcResponse, englishLoaded] = await Promise.all([
+            loadIndopakWordData(),
             fetch("./qpc-hafs-word-by-word.json"),
-            fetch("./english-wbw-translation.json")
+            loadEnglishWbwData()
           ]);
-          if (!indopakResponse.ok) throw new Error(`IndoPak data: HTTP ${indopakResponse.status}`);
+          if (!indopakLoaded) throw new Error("IndoPak word data could not be loaded.");
           if (!qpcResponse.ok) throw new Error(`QPC Uthmani data: HTTP ${qpcResponse.status}`);
-          if (!englishResponse.ok) throw new Error(`English WBW data: HTTP ${englishResponse.status}`);
+          if (!englishLoaded) throw new Error("English WBW data could not be loaded.");
 
-          const [indopakData, qpcData, englishData] = await Promise.all([
-            indopakResponse.json(),
-            qpcResponse.json(),
-            englishResponse.json()
-          ]);
-
-          if (!indopakData || typeof indopakData !== "object" ||
-              !qpcData || typeof qpcData !== "object" ||
-              !englishData || typeof englishData !== "object") {
-            throw new Error("Word data files have an unexpected format.");
+          const qpcData = await qpcResponse.json();
+          if (!qpcData || typeof qpcData !== "object") {
+            throw new Error("QPC Uthmani data has an unexpected format.");
           }
 
-          indopakWordData = indopakData;
-          indopakAyahEndMarkerByVerse = new Map();
-          for (const entry of Object.values(indopakData)) {
-            if (!entry || !(String(entry.text || "").includes("۟") || isAyahEndWord(entry.text))) continue;
-            const verseKey = `${entry.surah}:${entry.ayah}`;
-            indopakAyahEndMarkerByVerse.set(verseKey, entry.text);
-          }
           qpcWordData = qpcData;
-          englishWbwData = englishData;
-          console.info("Loaded separate IndoPak, QPC Uthmani, and English word-by-word datasets.");
+          console.info("Loaded QPC Uthmani word dataset.");
           return true;
         } catch (error) {
-          console.warn("Local word datasets could not be loaded; using Quran.com API word data instead.", error);
-          indopakWordData = null;
+          console.warn("Additional local word datasets could not be loaded; using Quran.com API word data where available.", error);
           qpcWordData = null;
-          englishWbwData = null;
           return false;
         } finally {
           wordDataPromise = null;
@@ -7063,22 +7115,15 @@
       return wordDataPromise;
     }
 
-    async function loadMushafData() {
-      if (mushafLayoutData && indopakWordById.size) return true;
-      if (mushafLayoutPromise) return mushafLayoutPromise;
+    async function loadIndopakWordLookup() {
+      if (indopakWordById.size) return true;
+      if (indopakWordLookupPromise) return indopakWordLookupPromise;
 
-      mushafLayoutPromise = (async () => {
+      indopakWordLookupPromise = (async () => {
         try {
-          const wordsLoaded = await loadWordData();
-          if (!wordsLoaded || !indopakWordData || !englishWbwData) {
-            throw new Error("The IndoPak and English word datasets could not be loaded.");
-          }
-
-          const response = await fetch("./15_line_mushaf_data.json");
-          if (!response.ok) throw new Error(`Mushaf layout: HTTP ${response.status}`);
-          const layout = await response.json();
-          if (!layout || typeof layout !== "object") {
-            throw new Error("The merged Mushaf layout has an unexpected format.");
+          const wordsLoaded = await loadIndopakWordData();
+          if (!wordsLoaded || !indopakWordData) {
+            throw new Error("The IndoPak word dataset could not be loaded.");
           }
 
           const idLookup = new Map();
@@ -7097,14 +7142,41 @@
           }
 
           indopakWordById = idLookup;
+          console.info(`Loaded ${idLookup.size} IndoPak word IDs.`);
+          return true;
+        } finally {
+          indopakWordLookupPromise = null;
+        }
+      })();
+
+      return indopakWordLookupPromise;
+    }
+
+    async function loadMushafData() {
+      if (mushafLayoutData15 && indopakWordById.size) {
+        if (pageLayout !== "13") mushafLayoutData = mushafLayoutData15;
+        return true;
+      }
+      if (mushafLayoutPromise) return mushafLayoutPromise;
+
+      mushafLayoutPromise = (async () => {
+        try {
+          await loadIndopakWordLookup();
+
+          const response = await fetch("./15_line_mushaf_data.json");
+          if (!response.ok) throw new Error(`Mushaf layout: HTTP ${response.status}`);
+          const layout = await response.json();
+          if (!layout || typeof layout !== "object") {
+            throw new Error("The merged Mushaf layout has an unexpected format.");
+          }
+
           mushafLayoutData15 = layout;
           if (pageLayout !== "13") mushafLayoutData = layout;
-          console.info(`Loaded ${Object.keys(layout).length} 15-line pages and ${idLookup.size} IndoPak word IDs.`);
+          console.info(`Loaded ${Object.keys(layout).length} 15-line pages and ${indopakWordById.size} IndoPak word IDs.`);
           return true;
         } catch (error) {
           console.error("Mushaf text data could not be loaded.", error);
-          mushafLayoutData = null;
-          indopakWordById = new Map();
+          if (pageLayout !== "13") mushafLayoutData = null;
           throw error;
         } finally {
           mushafLayoutPromise = null;
@@ -7124,8 +7196,8 @@
 
       mushafLayout13Promise = (async () => {
         try {
-          const wordsLoaded = await loadMushafData();
-          if (!wordsLoaded || !indopakWordById.size) {
+          await loadIndopakWordLookup();
+          if (!indopakWordById.size) {
             throw new Error("The IndoPak word data could not be loaded.");
           }
 
@@ -7775,13 +7847,15 @@ function renderAboutPage() {
 
     async function buildVocabularyQuizPool() {
       if (mishkatVocabularyQuizPool) return mishkatVocabularyQuizPool;
-      const [qpcResponse, englishResponse, study] = await Promise.all([
-        fetch(new URL("qpc-hafs-word-by-word.json", document.baseURI)),
-        fetch(new URL("english-wbw-translation.json", document.baseURI)),
+      const [wordsLoaded, study] = await Promise.all([
+        loadWordData(),
         loadWordStudyData()
       ]);
-      if (!qpcResponse.ok || !englishResponse.ok) throw new Error("Quran word data could not be loaded.");
-      const [quizQpcData, quizEnglishData] = await Promise.all([qpcResponse.json(), englishResponse.json()]);
+      if (!wordsLoaded || !qpcWordData || !englishWbwData) {
+        throw new Error("Quran word data could not be loaded.");
+      }
+      const quizQpcData = qpcWordData;
+      const quizEnglishData = englishWbwData;
       const pool = [];
       const ambiguousGroupedTranslations = new Set();
       for (const [location, meaning] of Object.entries(quizEnglishData)) {
@@ -8082,7 +8156,7 @@ function renderAboutPage() {
         }
         if (hash !== "/" && Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
-          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          if (pageLayout === "13" || displayMode === "reading-arabic" || displayMode === "mushaf") await loadSelectedPageLayout();
           else await loadWordData();
         }
         populateEveryAyahQariDropdown();
