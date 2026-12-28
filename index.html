@@ -9777,7 +9777,7 @@ function renderAboutPage() {
               }
               if (!renderedLines.length) return "";
               return `
-                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) === 2 ? "arabic-aligned-opening-page" : ""} ${Number(pageNumber) === 1 ? "arabic-aligned-opening-page-1" : ""} ${isActualPhysicalPageStart ? "has-top-rule" : ""} ${isActualPhysicalPageEnd ? "has-bottom-rule" : ""}" aria-label="Quran page ${pageNumber}"
+                <section class="arabic-aligned-page ${pageLayout === "13" ? "layout-13-line" : "layout-15-line"} ${Number(pageNumber) === 2 ? "arabic-aligned-opening-page" : ""} ${Number(pageNumber) === 1 ? "arabic-aligned-opening-page-1" : ""} ${isActualPhysicalPageStart ? "has-top-rule" : ""} ${Number(pageNumber) === Number(pages[pages.length - 1]) && isActualPhysicalPageEnd ? "has-bottom-rule" : ""}" aria-label="Quran page ${pageNumber}"
                   style="grid-template-rows:repeat(${renderedLines.length},auto) auto;">
                   ${renderedLines.join("")}
                   <div class="arabic-aligned-page-number" style="grid-row:${renderedLines.length + 1};" aria-label="Page ${pageNumber}"><span class="px-4 py-1 theme-card border rounded-full theme-accent-text font-bold text-xs tracking-wider uppercase shadow-md" style="border-color: var(--accent);">Page ${pageNumber}</span></div>
