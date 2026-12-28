@@ -3607,7 +3607,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
           <option value="15">15 lines</option>
           <option value="13">13 lines</option>
         </select>
-        <span class="text-xs font-normal theme-text-muted">The 13-line Mushaf layout only works in Arabic mode.</span>
+        <span class="text-xs font-normal theme-text-muted">The 13-line layout is available in Arabic and Mushaf modes.</span>
       </label>
       <label class="flex flex-col gap-2 theme-text-muted text-sm font-semibold mt-5">
         <span>Quran font</span>
@@ -10334,7 +10334,7 @@ function renderAboutPage() {
 
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
-          <div translate="no" class="mushaf-page ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""}" style="--mushaf-line-count:${highestLine};grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+          <div translate="no" class="mushaf-page ${pageLayout === "13" ? "mushaf-layout-13" : "mushaf-layout-15"} ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""}" style="--mushaf-line-count:${highestLine};grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
             <div class="mushaf-meta-header" aria-label="Page information">
               <span class="mushaf-meta-surah">${metadata.surahLigature}</span>
               <span class="mushaf-meta-number ${metadata.selectedFont}">${pageNumber}</span>
@@ -11929,8 +11929,10 @@ function renderAboutPage() {
       }
     }
 
-    /* Match the guide lines to the actual padded grid area and its row count. */
+    /* Match guide positions to the exact content box used by the Mushaf grid. */
     .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+      --mushaf-guide-top:clamp(30px,4vw,42px);
+      --mushaf-guide-bottom:clamp(23px,3vw,32px);
       display:grid !important;
       align-content:stretch !important;
       justify-items:stretch;
@@ -11946,7 +11948,10 @@ function renderAboutPage() {
       content:"" !important;
       display:block !important;
       position:absolute;
-      inset:clamp(12px,2.4vw,28px) clamp(9px,1.8vw,22px);
+      top:var(--mushaf-guide-top);
+      bottom:var(--mushaf-guide-bottom);
+      left:clamp(9px,1.8vw,22px);
+      right:clamp(9px,1.8vw,22px);
       z-index:0;
       pointer-events:none;
       background:repeating-linear-gradient(
@@ -11958,24 +11963,29 @@ function renderAboutPage() {
       );
     }
 
-    /* Increase the Mushaf text size while keeping it responsive. */
-    .mushaf-spread-page .mushaf-line,
-    .mushaf-spread-page .mushaf-line .mushaf-line-content {
-      font-size:1.28rem !important;
-      line-height:1.12 !important;
+    /* Thirteen-line pages have their own roomier line spacing and larger script. */
+    .mushaf-spread-page .mushaf-page.mushaf-layout-13 {
+      --mushaf-guide-top:clamp(30px,4vw,42px);
+      --mushaf-guide-bottom:clamp(23px,3vw,32px);
+      grid-template-rows:repeat(var(--mushaf-line-count,13),minmax(0,1fr));
     }
-    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line,
-    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line .mushaf-line-content {
-      font-size:1.52rem !important;
+    .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
+    .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line .mushaf-line-content {
+      font-size:1.42rem !important;
+      line-height:1.16 !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line .mushaf-line-content {
+      font-size:1.65rem !important;
     }
     @media (max-width:700px) {
-      .mushaf-spread-page .mushaf-line,
-      .mushaf-spread-page .mushaf-line .mushaf-line-content {
-        font-size:.84rem !important;
+      .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
+      .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line .mushaf-line-content {
+        font-size:.94rem !important;
       }
-      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line,
-      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line .mushaf-line-content {
-        font-size:1.02rem !important;
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line .mushaf-line-content {
+        font-size:1.12rem !important;
       }
     }
 
