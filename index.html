@@ -3073,12 +3073,14 @@
       }
     }
 
-    /* Scale Arabic reading proportionally on laptops and Chromebooks.
-       Large desktop keeps the roomier Mushaf layout; phones keep their own flow. */
+    /* Laptop and Chromebook screens get a narrower reading column.
+       Only the available width changes here; Quran font sizes stay untouched. */
     @media (min-width:701px) and (max-width:1400px) {
-      .arabic-aligned-flow {
+      .arabic-aligned-flow,
+      .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
         width:min(70vw, 900px) !important;
         max-width:min(70vw, 900px) !important;
+        margin-inline:auto !important;
       }
       .arabic-aligned-page .mushaf-line,
       .arabic-aligned-page .mushaf-line.para-ending-line,
@@ -3086,11 +3088,6 @@
       .arabic-aligned-page .mushaf-line.last-reading-line {
         width:min(540px, 40vw) !important;
         max-width:min(540px, 40vw) !important;
-        font-size:calc(clamp(1rem, 1.65vw, 1.4rem) * var(--quran-font-scale, 2) / 2) !important;
-      }
-      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
-      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-word {
-        font-size:calc(clamp(1rem, 1.65vw, 1.4rem) * var(--quran-font-scale, 2) / 2) !important;
       }
     }
 
