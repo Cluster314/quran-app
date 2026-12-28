@@ -4368,6 +4368,7 @@
         let rootHtml = '<div class="theme-text-muted text-sm">No root information is available for this word.</div>';
         if (rootId !== undefined) {
           const rootFile = await loadRootDetails(rootId);
+          rootFilePromises.delete(String(rootId));
           if (wordStudyPopup !== popup) return;
           const root = rootFile.root || data.rootsById.get(rootId) || {};
           const letters = String(root.arabic_trilateral || "").trim().split(/\s+/).join(" ");
