@@ -4451,12 +4451,10 @@
         const exactFormByLocation = findExactFormsForLocations(exactWords, wantedLocations);
         const getArabicFormAtLocation = itemLocation => {
           const key = String(itemLocation);
-          const entry = wordStudyArabicData && wordStudyArabicData[key];
-          if (entry && typeof entry.text === "string" && entry.text.trim()) {
-            return entry.text.trim();
-          }
           const indexedForm = exactFormByLocation.get(key);
-          return typeof indexedForm === "string" ? indexedForm : "";
+          if (typeof indexedForm === "string" && indexedForm.trim()) return indexedForm.trim();
+          const entry = wordStudyArabicData && wordStudyArabicData[key];
+          return entry && typeof entry.text === "string" ? entry.text.trim() : "";
         };
         const exactForm = getArabicFormAtLocation(location) || word.textContent.trim();
         if (location && word.textContent.trim() === location) selectedWordText = exactForm;
@@ -4509,6 +4507,9 @@
             }
             if (wordStudyPopup !== popup) return;
           }
+          const relatedPageSize = 20;
+          let relatedShown = Math.min(relatedPageSize, visibleRelated.length);
+          const renderRelatedItems = (start, end) => visibleRelated.slice(start, end).map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" ${item.fontPage ? `data-tajweed-font-page="${item.fontPage}"` : ""} style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("");
           rootHtml = `
             <div class="word-study-section">
               <div class="word-study-label">Root letters</div>
@@ -4518,9 +4519,8 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">All words with the same root · ${related.length}</div>
-              
-              <div class="word-study-related">${visibleRelated.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" ${item.fontPage ? `data-tajweed-font-page="${item.fontPage}"` : ""} style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
-              
+              <div class="word-study-related" id="wordStudyRelatedList">${renderRelatedItems(0, relatedShown)}</div>
+              ${relatedShown < visibleRelated.length ? `<button type="button" class="word-study-expand" id="wordStudyExpandRelated">Expand · 20 more</button>` : ""}
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
@@ -4534,12 +4534,66 @@
           ${viewAyahUrl ? `<a class="word-study-view-ayah" href="${escapeHtml(viewAyahUrl)}" target="_blank" rel="noopener noreferrer">View full ayah ↗</a>` : ""}
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
-            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => { const coordinate = String(item).split(":").slice(0, 3).join(":"); return `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(coordinate)}">${escapeHtml(coordinate)}</button>`; }).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
-            
+            <div class="word-study-direct-coordinates" id="wordStudyDirectList"></div>
+            <button type="button" class="word-study-expand" id="wordStudyExpandDirect" hidden>Expand · 20 more</button>
           </div>
 
           ${rootHtml}`;
         dialog.querySelector(".word-study-close").addEventListener("click", closeWordStudyPopup);
+        const directCopyLocations = Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : []);
+        let directShown = Math.min(20, directCopyLocations.length);
+        const directList = dialog.querySelector("#wordStudyDirectList");
+        const directExpand = dialog.querySelector("#wordStudyExpandDirect");
+        const appendDirectCopies = (start, end) => {
+          const fragment = document.createDocumentFragment();
+          directCopyLocations.slice(start, end).forEach(item => {
+            const coordinate = String(item).split(":").slice(0, 3).join(":");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "word-study-direct-coordinate";
+            button.dataset.wordStudyGo = coordinate;
+            button.textContent = coordinate;
+            fragment.appendChild(button);
+          });
+          directList.appendChild(fragment);
+        };
+        appendDirectCopies(0, directShown);
+        if (directExpand) {
+          directExpand.hidden = directShown >= directCopyLocations.length;
+          directExpand.addEventListener("click", () => {
+            const previous = directShown;
+            directShown = Math.min(directShown + 20, directCopyLocations.length);
+            appendDirectCopies(previous, directShown);
+            directExpand.hidden = directShown >= directCopyLocations.length;
+            if (!directExpand.hidden) directExpand.textContent = `Expand · 20 more`;
+          });
+        }
+        const relatedExpand = dialog.querySelector("#wordStudyExpandRelated");
+        relatedExpand?.addEventListener("click", () => {
+          const previous = relatedShown;
+          relatedShown = Math.min(relatedShown + relatedPageSize, visibleRelated.length);
+          dialog.querySelector("#wordStudyRelatedList").insertAdjacentHTML("beforeend", renderRelatedItems(previous, relatedShown));
+          if (relatedShown >= visibleRelated.length) relatedExpand.remove();
+          else relatedExpand.textContent = "Expand · 20 more";
+          if (selectedFont === "tajweed" && popup._tajweedFontObserver) {
+            dialog.querySelectorAll("[data-tajweed-font-page]:not([data-font-observed])").forEach(element => {
+              element.dataset.fontObserved = "true";
+              popup._tajweedFontObserver.observe(element);
+            });
+          }
+          dialog.querySelectorAll("[data-word-study-go]:not([data-word-study-bound])").forEach(button => {
+            button.dataset.wordStudyBound = "true";
+            button.addEventListener("click", () => {
+              const coordinate = String(button.dataset.wordStudyGo || "");
+              const parts = coordinate.split(":").map(Number);
+              if (parts.length !== 3 || parts.some(part => !Number.isInteger(part) || part < 1)) return;
+              const target = document.createElement("span");
+              target.dataset.wordLocation = coordinate;
+              target.textContent = coordinate;
+              showWordStudyPopup(target);
+            });
+          });
+        });
         if (selectedFont === "tajweed" && "IntersectionObserver" in window) {
           const fontObserver = new IntersectionObserver(entries => {
             for (const entry of entries) {
