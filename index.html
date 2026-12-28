@@ -4420,7 +4420,6 @@
             <button type="button" class="word-study-close" aria-label="Close">✕</button>
           </div>
           <div class="word-study-translation" dir="ltr">${studyTranslation ? escapeHtml(studyTranslation) : "Translation unavailable"}</div>
-          ${morphology ? `<div class="word-study-grammar" dir="ltr">${escapeHtml(morphology.description)}</div><div class="word-study-source" dir="ltr">Morphology: <a href="https://corpus.quran.com" target="_blank" rel="noopener noreferrer">Quranic Arabic Corpus</a></div>` : ""}
           <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
           ${viewAyahUrl ? `<a class="word-study-view-ayah" href="${escapeHtml(viewAyahUrl)}" target="_blank" rel="noopener noreferrer">View full ayah ↗</a>` : ""}
           <div class="word-study-section">
