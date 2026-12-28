@@ -7025,9 +7025,9 @@
     }
 
     function isAyahEndWord(text) {
-      const value = String(text || "");
+      const value = String(text || "").trim();
       return /[۟۝۩۞]/u.test(value) || /^[٠-٩۰-۹]+$/u.test(value) ||
-        /[\uE000-\uF8FF]/u.test(value);
+        /^[\uE000-\uF8FF]$/u.test(value);
     }
     let mushafLayoutData = null;
     let mushafLayoutData15 = null;
