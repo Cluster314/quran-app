@@ -7762,10 +7762,17 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
     }
 
     function isMishkatDeveloper() {
-      return String(currentUserProfile?.username || "").trim().toLowerCase() === "cluster314";
+      return Boolean(auth?.currentUser) &&
+        String(currentUserProfile?.username || "").trim().toLowerCase() === "cluster314";
     }
 
     function syncMushafSidebarAccess() {
+      const readButton = document.getElementById("readQuranSidebarButton");
+      const mushafActive = document.body.classList.contains("mushaf-mode-active");
+      if (readButton) {
+        readButton.title = mushafActive ? "Mushaf Mode is active — exit Mushaf Mode to use Read Quran" : "Read Quran";
+        readButton.setAttribute("aria-label", readButton.title);
+      }
       const button = document.getElementById("mushafModeSidebarButton");
       if (!button) return;
       const allowed = isMishkatDeveloper();
@@ -7798,6 +7805,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       const first = Math.floor((page - 1) / 2) * 2 + 1;
       displayMode = "mushaf";
       document.body.classList.add("mushaf-mode-active");
+      syncMushafSidebarAccess();
       closeQuranNavigationPopup();
       closeMishkatMobileSidebar?.();
       setCurrentRoute("/mushaf/" + first + "-" + Math.min(first + 1, MAX_PAGES));
@@ -7806,6 +7814,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
     function exitMushafMode() {
       displayMode = "verse";
       document.body.classList.remove("mushaf-mode-active");
+      syncMushafSidebarAccess();
       setCurrentRoute("/");
     }
 
@@ -8498,6 +8507,7 @@ function renderAboutPage() {
           }
           displayMode = "mushaf";
           document.body.classList.add("mushaf-mode-active");
+          syncMushafSidebarAccess();
           if (chaptersData.length === 0) await loadChapters();
           await loadSelectedPageLayout();
           if (firstPage < 1 || firstPage > MAX_PAGES || firstPage % 2 !== 1 ||
@@ -8725,7 +8735,15 @@ function renderAboutPage() {
     window.openMishkatHelp = openMishkatHelp;
     window.closeMishkatHelp = closeMishkatHelp;
 
-    function openQuranNavigationPopup() { document.getElementById("quranNavigationPopup")?.classList.remove("hidden"); setNavMode(activeNavMode || "surah"); syncSidebarNavigationMode(); }
+    function openQuranNavigationPopup() {
+      if (document.body.classList.contains("mushaf-mode-active")) {
+        showToast("Mushaf Mode is active. Exit it to return to Read Quran.", "📖");
+        return;
+      }
+      document.getElementById("quranNavigationPopup")?.classList.remove("hidden");
+      setNavMode(activeNavMode || "surah");
+      syncSidebarNavigationMode();
+    }
     function closeQuranNavigationPopup() { document.getElementById("quranNavigationPopup")?.classList.add("hidden"); }
 
     let activeNavMode = "surah";
