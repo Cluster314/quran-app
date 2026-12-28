@@ -2419,6 +2419,16 @@
       width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
       max-width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
     }
+
+    /* Laptop and Chromebook screens need a narrower Arabic reading column.
+       Keep the wider desktop layout unchanged on large monitors. */
+    @media (min-width: 641px) and (max-width: 1600px) {
+      .arabic-aligned-flow {
+        width: min(82vw, 1240px) !important;
+        max-width: min(82vw, 1240px) !important;
+        margin-inline: auto !important;
+      }
+    }
     /* Keep the opening pages inside the normal reading column. Their lines
        fill and compress within this column, not across the browser viewport. */
     .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
