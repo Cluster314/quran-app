@@ -9745,12 +9745,12 @@ function renderAboutPage() {
               const isActualPhysicalPageStart = Boolean(
                 firstPhysicalAyahLineNumber &&
                 firstTextLine.includes(`data-source-line-number="${firstPhysicalAyahLineNumber}"`) &&
-                Number(firstTextLine.match(/data-first-visible-word-id="(\\d+)"/)?.[1]) === firstPhysicalWordId
+                Number(firstTextLine.match(/data-first-visible-word-id="(\d+)"/)?.[1]) === firstPhysicalWordId
               );
               const isActualPhysicalPageEnd = Boolean(
                 finalPhysicalAyahLineNumber &&
                 finalTextLine.includes(`data-source-line-number="${finalPhysicalAyahLineNumber}"`) &&
-                Number(finalTextLine.match(/data-last-visible-word-id="(\\d+)"/)?.[1]) === finalPhysicalFirstWordId + finalPhysicalWordCount - 1
+                Number(finalTextLine.match(/data-last-visible-word-id="(\d+)"/)?.[1]) === finalPhysicalFirstWordId + finalPhysicalWordCount - 1
               );
               const isSurahOrParaEndingPage = isActualPhysicalPageEnd && (
                 finalTextLine.includes("surah-ending-line") ||
