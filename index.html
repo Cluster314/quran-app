@@ -4344,27 +4344,10 @@
         /* Start all Word Study data requests together instead of making the user
            wait through a chain of separate network requests. Optional datasets
            can fail without blocking the main word information. */
-        const requiredLoads = [
+        const [data] = await Promise.all([
           loadWordStudyData(),
           loadEnglishWbwData()
-        ];
-        if (selectedFont === "qpc") requiredLoads.push((async () => {
-          if (qpcWordData) return true;
-          const response = await fetch("./qpc-hafs-word-by-word.json");
-          if (!response.ok) throw new Error(`QPC Uthmani data: HTTP ${response.status}`);
-          qpcWordData = await response.json();
-          return true;
-        })());
-        if (selectedFont === "tajweed") requiredLoads.push(loadTajweedData());
-        requiredLoads.push(
-          loadWordMorphologyData().catch(error => {
-            console.warn("Word morphology data could not be loaded; showing the regular word study.", error);
-          }),
-          loadWordPronounSuffixData().catch(error => {
-            console.warn("Attached-pronoun data could not be loaded; showing translations without attached-pronoun annotations.", error);
-          })
-        );
-        const [data] = await Promise.all(requiredLoads);
+        ]);
         if (wordStudyPopup !== popup) return;
         const location = String(word.dataset.wordLocation || "");
         const selectedArabicData = getSelectedArabicWordData();
@@ -4381,10 +4364,7 @@
         const translation = typeof localTranslation === "string"
           ? localTranslation
           : (localTranslation && (localTranslation.text || localTranslation.translation)) || "";
-        const morphology = getWordStudyMorphology(location);
-        const studyTranslation = translation
-          ? annotateAttachedPronouns(location, translation) + (morphology ? morphology.suffix : "")
-          : "";
+        const studyTranslation = translation;
         const rootId = await getRootIdForLocation(location);
         const exactForm = data.exactFormByLocation.get(location) || word.textContent.trim();
         const exactLocations = data.exactWords[exactForm];
