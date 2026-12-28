@@ -4252,6 +4252,8 @@
 
     let wordStudyDataPromise = null;
     let wordStudyPopup = null;
+    const rootLocationIndexPromises = new Map();
+    const rootFilePromises = new Map();
 
     async function loadWordStudyData() {
       if (wordStudyDataPromise) return wordStudyDataPromise;
@@ -4260,26 +4262,14 @@
           if (!response.ok) throw new Error("Could not load exact word index.");
           return response.json();
         }),
-        fetch(new URL("word-root.json", document.baseURI)).then(response => {
+        fetch(new URL("word-roots/index.json", document.baseURI)).then(response => {
           if (!response.ok) throw new Error("Could not load root index.");
           return response.json();
         })
-      ]).then(([exactJson, rootJson]) => {
+      ]).then(([exactJson, rootIndex]) => {
         const exactWords = exactJson && exactJson.data ? exactJson.data : {};
-        const tables = rootJson && rootJson.tables ? rootJson.tables : {};
-        const rootRows = tables.roots && Array.isArray(tables.roots.rows) ? tables.roots.rows : [];
-        const rootWordRows = tables.root_words && Array.isArray(tables.root_words.rows) ? tables.root_words.rows : [];
+        const rootRows = Array.isArray(rootIndex.roots) ? rootIndex.roots : [];
         const rootsById = new Map(rootRows.map(row => [Number(row.id), row]));
-        const rootLocations = new Map();
-        const rootIdByLocation = new Map();
-        rootWordRows.forEach(row => {
-          const id = Number(row.root_id);
-          const location = String(row.word_location || "");
-          if (!location || !rootsById.has(id)) return;
-          rootIdByLocation.set(location, id);
-          if (!rootLocations.has(id)) rootLocations.set(id, []);
-          rootLocations.get(id).push(location);
-        });
         const exactFormByLocation = new Map();
         Object.entries(exactWords).forEach(([form, locations]) => {
           if (!Array.isArray(locations)) return;
@@ -4287,12 +4277,50 @@
             if (!exactFormByLocation.has(String(location))) exactFormByLocation.set(String(location), form);
           });
         });
-        return { exactWords, rootsById, rootLocations, rootIdByLocation, exactFormByLocation };
+        return { exactWords, rootsById, exactFormByLocation, locationIndexes: rootIndex.location_indexes || {} };
       }).catch(error => {
         wordStudyDataPromise = null;
         throw error;
       });
       return wordStudyDataPromise;
+    }
+
+    async function loadRootLocationIndex(surah) {
+      const study = await loadWordStudyData();
+      const key = String(surah);
+      if (!study.locationIndexes[key]) return {};
+      if (!rootLocationIndexPromises.has(key)) {
+        rootLocationIndexPromises.set(key, fetch(new URL("word-roots/" + study.locationIndexes[key], document.baseURI)).then(response => {
+          if (!response.ok) throw new Error("Could not load root locations for Surah " + key + ".");
+          return response.json();
+        }).catch(error => {
+          rootLocationIndexPromises.delete(key);
+          throw error;
+        }));
+      }
+      return rootLocationIndexPromises.get(key);
+    }
+
+    async function getRootIdForLocation(location) {
+      const surah = String(location || "").split(":")[0];
+      if (!surah) return undefined;
+      const index = await loadRootLocationIndex(surah);
+      const id = index[String(location)];
+      return id === undefined ? undefined : Number(id);
+    }
+
+    async function loadRootDetails(rootId) {
+      const key = String(rootId);
+      if (!rootFilePromises.has(key)) {
+        rootFilePromises.set(key, fetch(new URL("word-roots/roots/" + key + ".json", document.baseURI)).then(response => {
+          if (!response.ok) throw new Error("Could not load root " + key + ".");
+          return response.json();
+        }).catch(error => {
+          rootFilePromises.delete(key);
+          throw error;
+        }));
+      }
+      return rootFilePromises.get(key);
     }
 
     function closeWordStudyPopup() {
@@ -4357,7 +4385,7 @@
         const studyTranslation = translation
           ? annotateAttachedPronouns(location, translation) + (morphology ? morphology.suffix : "")
           : "";
-        const rootId = data.rootIdByLocation.get(location);
+        const rootId = await getRootIdForLocation(location);
         const exactForm = data.exactFormByLocation.get(location) || word.textContent.trim();
         const exactLocations = data.exactWords[exactForm];
         const exactCount = Array.isArray(exactLocations) ? exactLocations.length : 1;
@@ -4367,9 +4395,10 @@
           : "";
         let rootHtml = '<div class="theme-text-muted text-sm">No root information is available for this word.</div>';
         if (rootId !== undefined) {
-          const root = data.rootsById.get(rootId);
+          const rootFile = await loadRootDetails(rootId);
+          const root = rootFile.root || data.rootsById.get(rootId) || {};
           const letters = String(root.arabic_trilateral || "").trim().split(/\s+/).join(" ");
-          const locations = data.rootLocations.get(rootId) || [];
+          const locations = Array.isArray(rootFile.word_locations) ? rootFile.word_locations : [];
           const relatedByForm = new Map();
           locations.forEach(itemLocation => {
             const itemKey = String(itemLocation);
@@ -7857,6 +7886,18 @@ function renderAboutPage() {
       const quizQpcData = qpcWordData;
       const quizEnglishData = englishWbwData;
       const pool = [];
+      const rootIdByLocation = new Map();
+      const rootLocations = new Map();
+      const locationIndexEntries = Object.entries(study.locationIndexes);
+      const locationIndexes = await Promise.all(locationIndexEntries.map(([surah]) => loadRootLocationIndex(surah)));
+      locationIndexes.forEach(index => {
+        Object.entries(index).forEach(([location, rootId]) => {
+          const id = Number(rootId);
+          rootIdByLocation.set(location, id);
+          if (!rootLocations.has(id)) rootLocations.set(id, []);
+          rootLocations.get(id).push(location);
+        });
+      });
       const ambiguousGroupedTranslations = new Set();
       for (const [location, meaning] of Object.entries(quizEnglishData)) {
         if (typeof meaning !== "string" || meaning.trim().split(/\s+/).length < 2) continue;
@@ -7877,10 +7918,10 @@ function renderAboutPage() {
         if (!arabic || isAyahEndWord(arabic) || ambiguousGroupedTranslations.has(location) || typeof meaning !== "string" || !meaning.trim()) continue;
         const exactForm = study.exactFormByLocation.get(location) || arabic;
         const directCopies = (study.exactWords[exactForm] || []).length || 1;
-        const rootId = study.rootIdByLocation.get(location);
+        const rootId = rootIdByLocation.get(location);
         let similarForms = 1;
         if (rootId !== undefined) {
-          const forms = new Set((study.rootLocations.get(rootId) || []).map(item => study.exactFormByLocation.get(item)).filter(Boolean));
+          const forms = new Set((rootLocations.get(rootId) || []).map(item => study.exactFormByLocation.get(item)).filter(Boolean));
           similarForms = Math.max(1, forms.size);
         }
         pool.push({ location, arabic, meaning: meaning.trim(), directCopies, similarForms, rootId, onceInQuran: directCopies === 1, tier: rootId === undefined ? 0 : getVocabularyWordTier(directCopies, similarForms) });
@@ -7986,11 +8027,11 @@ function renderAboutPage() {
     }
 
     async function getVocabularyQuizDetails(item) {
-      const study = await loadWordStudyData();
       if (item.rootId === undefined) return '';
-      const root = study.rootsById.get(item.rootId);
+      const rootFile = await loadRootDetails(item.rootId);
+      const root = rootFile.root || {};
       const rootText = root?.arabic_trilateral || root?.english_trilateral || '';
-      const locations = [...new Set((study.rootLocations.get(item.rootId) || []).map(location => location.split(':').slice(0,2).join(':')))];
+      const locations = [...new Set((rootFile.word_locations || []).map(location => location.split(':').slice(0,2).join(':')))];
       const shown = locations.slice(0, 12);
       return '<div class="theme-inner border rounded-xl p-3 mt-4 text-left text-sm">' +
         (rootText ? '<div><span class="theme-text-muted">Root:</span> <strong lang="ar" dir="rtl" class="text-lg">' + escapeHtml(rootText) + '</strong> <span class="theme-text-muted text-xs">(' + escapeHtml(root?.english_trilateral || '') + ')</span></div>' : '') +
