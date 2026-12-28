@@ -11642,6 +11642,8 @@ function renderAboutPage() {
     };
 
     onAuthStateChanged(auth, async user => {
+      currentUserProfile = null;
+      syncMushafSidebarAccess();
       resolveMishkatAuthReady(user);
       window.mishkatFeedbackIdentity = { displayName: user ? (currentUserProfile?.displayName || user.displayName || "") : "", signedIn: !!user };
       renderAccountState(user);
