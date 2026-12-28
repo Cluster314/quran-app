@@ -11945,16 +11945,56 @@ function renderAboutPage() {
       content:"" !important;
       display:block !important;
       position:absolute;
-      inset:clamp(42px,4vw,48px) 14px clamp(30px,3vw,36px);
+      inset:clamp(12px,2.4vw,28px) 14px;
       z-index:0;
       pointer-events:none;
       background:repeating-linear-gradient(
         to bottom,
         transparent 0,
         transparent calc(100% / 15 - 1px),
-        rgba(153,116,57,.22) calc(100% / 15 - 1px),
-        rgba(153,116,57,.22) calc(100% / 15)
+        rgba(153,116,57,.28) calc(100% / 15 - 1px),
+        rgba(153,116,57,.28) calc(100% / 15)
       );
+    }
+
+    /* The guide area must use the exact same vertical bounds as the page's
+       15 grid rows, so each Arabic line sits between matching rules. */
+    @media (max-width:700px) {
+      .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
+        inset-block:10px;
+      }
+    }
+    @media (max-width:420px) {
+      .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
+        inset-block:8px;
+      }
+    }
+
+    /* Larger Mushaf typography, including compact screens and fullscreen. */
+    .mushaf-spread-page .mushaf-line,
+    .mushaf-spread-page .mushaf-line .mushaf-line-content {
+      font-size:1.12rem !important;
+      line-height:1.12 !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line,
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line .mushaf-line-content {
+      font-size:1.38rem !important;
+    }
+    @media (max-width:700px) {
+      .mushaf-spread-page .mushaf-line,
+      .mushaf-spread-page .mushaf-line .mushaf-line-content {
+        font-size:.70rem !important;
+      }
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line,
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-line .mushaf-line-content {
+        font-size:.94rem !important;
+      }
+    }
+
+    /* Tajweed font styles can carry fixed dark colors; OLED Word Study
+       should remain readable regardless of the clicked word's inline style. */
+    :root[data-theme="oled"] #wordStudyPopup .word-study-selected-word {
+      color:#ffffff !important;
     }
 </style>
   <script>
