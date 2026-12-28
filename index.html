@@ -4401,7 +4401,7 @@
           selectedWordText = String(clickedEntry.text).trim();
           if (selectedFont === "tajweed" && clickedEntry.id) {
             const tajweedStyle = getTajweedFontStyle(clickedEntry.id);
-            const match = tajweedStyle.match(/^style="([\\s\\S]*)"$/);
+            const match = tajweedStyle.match(/^style="([\s\S]*)"$/);
             if (match) selectedWordFontStyle = match[1] + "direction:rtl;";
           } else if (selectedFont === "qpc") {
             selectedWordFontStyle = "font-family:'QPC Uthmani Hafs',serif;direction:rtl;";
@@ -4458,7 +4458,7 @@
               : "font-family:'IndoPakQuran','Amiri',serif;";
             if (selectedFont === "tajweed" && entry && entry.id) {
               const tajweedStyle = getTajweedFontStyle(entry.id);
-              const match = tajweedStyle.match(/^style="([\\s\\S]*)"$/);
+              const match = tajweedStyle.match(/^style="([\s\S]*)"$/);
               if (match) fontStyle = match[1];
             }
             return { ...item, fontStyle };
