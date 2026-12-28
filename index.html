@@ -4809,7 +4809,7 @@
         fontKey = "indopak";
       }
 
-      if (fontKey === "tajweed" && (refresh || notify)) {
+      if (fontKey === "tajweed") {
         try {
           showToast("Loading QPC V4 Tajweed fonts...", "۞");
           await loadTajweedData();
@@ -8170,6 +8170,7 @@ function renderAboutPage() {
         if (hash !== "/" && Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
           if (pageLayout === "13" || displayMode === "reading-arabic" || displayMode === "mushaf") await loadSelectedPageLayout();
+          else await loadWordData();
         }
         populateEveryAyahQariDropdown();
 
