@@ -1551,7 +1551,7 @@
     .active-tab-btn { border-color: var(--accent) !important; background-color: var(--accent); color: var(--accent-contrast) !important; }
 
     /* Two-page Mushaf spread */
-    .mushaf-book { width:100%; max-width:1180px; margin:0 auto; }
+    .mushaf-book { width:100%; max-width:1400px; margin:0 auto; }
     .mushaf-book-stage {
       position:relative; display:flex; align-items:center; justify-content:center;
       min-height:0; padding:18px 54px; perspective:2200px; touch-action:pan-y;
@@ -1568,7 +1568,7 @@
       transform-style:preserve-3d; transform-origin:center center;
     }
     .mushaf-spread-page {
-      flex:1 1 50%; width:calc((100% - 10px)/2); max-width:590px;
+      flex:1 1 50%; width:calc((100% - 10px)/2); max-width:700px;
       min-width:0; transform-style:preserve-3d; backface-visibility:hidden;
     }
     .mushaf-spread-page .mushaf-container { width:100%; max-width:none; padding:0; margin:0; }
@@ -1578,7 +1578,7 @@
       display:grid; grid-template-rows:repeat(15,minmax(0,1fr)); overflow:visible;
     }
     .mushaf-spread-page .mushaf-line {
-      font-size:clamp(.50rem,.82vw,.76rem); line-height:1.12;
+      font-size:clamp(.42rem,.68vw,.66rem); line-height:1.10;
       align-self:center; white-space:nowrap;
     }
     .mushaf-spread-page .mushaf-surah-name { font-size:clamp(1.05rem,2.4vw,1.8rem); }
@@ -1632,7 +1632,7 @@
     @media (max-width:700px) {
       .mushaf-book-stage { padding:12px 38px; }
       .mushaf-spread-page .mushaf-page { padding:10px 7px; }
-      .mushaf-spread-page .mushaf-line { font-size:clamp(.40rem,1.35vw,.62rem); line-height:1.08; }
+      .mushaf-spread-page .mushaf-line { font-size:clamp(.36rem,1.05vw,.52rem); line-height:1.06; }
       .mushaf-spread-page .mushaf-surah-name { font-size:clamp(.8rem,2.5vw,1.2rem); }
       .mushaf-book-side-button { width:32px; height:44px; font-size:1rem; }
       .mushaf-book-side-button.prev { right:0; left:auto; }
@@ -1641,7 +1641,7 @@
     @media (max-width:420px) {
       .mushaf-book-stage { padding:8px 31px; }
       .mushaf-spread-page .mushaf-page { padding:8px 5px; }
-       .mushaf-spread-page .mushaf-line { font-size:.38rem; }
+       .mushaf-spread-page .mushaf-line { font-size:.34rem; }
       .mushaf-spread-page .mushaf-page::before { inset:6px; }
     }
     @media (prefers-reduced-motion:reduce) {
@@ -7178,9 +7178,9 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
         style.id = "qpcV4TajweedFontFaces";
         document.head.appendChild(style);
       }
-      const lightOverrides = "1 #999999, 2 #999999, 3 #E875B0, 4 #FF6A00, 5 #FFB800, 6 #40BFFF, 7 #087A45, 8 #9B2BB5, 9 #F50018";
-      const darkOverrides = "1 #A6A6A6, 2 #C0C0C0, 3 #E875B0, 4 #FF762B, 5 #FFC21A, 6 #40BFFF, 7 #18C982, 8 #B65CFF, 9 #FF354B";
-      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:1;override-colors:${darkOverrides};}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
+      const lightOverrides = "0 #24201B, 1 #999999, 2 #999999, 3 #E875B0, 4 #FF6A00, 5 #FFB800, 6 #40BFFF, 7 #087A45, 8 #9B2BB5, 9 #F50018";
+      const darkOverrides = "0 #F4EBD8, 1 #A6A6A6, 2 #C0C0C0, 3 #E875B0, 4 #FF762B, 5 #FFC21A, 6 #40BFFF, 7 #18C982, 8 #B65CFF, 9 #FF354B";
+      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${darkOverrides};}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
           const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
