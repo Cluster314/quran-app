@@ -7877,11 +7877,11 @@ function renderAboutPage() {
 
     async function buildVocabularyQuizPool() {
       if (mishkatVocabularyQuizPool) return mishkatVocabularyQuizPool;
-      const [wordsLoaded, qpcLoaded, study] = await Promise.all([
+      const [wordsLoaded, study] = await Promise.all([
         loadWordData(),
-        loadQpcWordData(),
         loadWordStudyData()
       ]);
+      const qpcLoaded = await loadQpcWordData();
       if (!wordsLoaded || !qpcLoaded || !qpcWordData || !englishWbwData) {
         throw new Error("Quran word data could not be loaded.");
       }
