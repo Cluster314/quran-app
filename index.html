@@ -7866,6 +7866,10 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       setTimeout(restore, 550);
     }
 
+    window.mishkatDeveloperAccessReady = new Promise(resolve => {
+      window.resolveMishkatDeveloperAccessReady = resolve;
+    });
+
     function isMishkatDeveloper() {
       return window.mishkatDeveloperAccess === true;
     }
@@ -8608,6 +8612,7 @@ function renderAboutPage() {
           }
         }
         if (hash.startsWith("/mushaf/")) {
+          await window.mishkatDeveloperAccessReady;
           const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
           const firstPage = match ? Number(match[1]) : 1;
           const secondPage = match ? Number(match[2]) : firstPage + 1;
@@ -11804,6 +11809,7 @@ function renderAboutPage() {
           showToast("Couldn't load account data. Your local data is safe.", "⚠️");
         }
       }
+      window.resolveMishkatDeveloperAccessReady?.();
     });
   </script>
 
