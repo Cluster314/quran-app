@@ -4397,10 +4397,12 @@
         const exactFormByLocation = findExactFormsForLocations(exactWords, wantedLocations);
         const getArabicFormAtLocation = itemLocation => {
           const key = String(itemLocation);
-          const indexedForm = exactFormByLocation.get(key);
-          if (indexedForm) return indexedForm;
           const entry = wordStudyArabicData && wordStudyArabicData[key];
-          return entry && typeof entry.text === "string" ? entry.text : "";
+          if (entry && typeof entry.text === "string" && entry.text.trim()) {
+            return entry.text.trim();
+          }
+          const indexedForm = exactFormByLocation.get(key);
+          return typeof indexedForm === "string" ? indexedForm : "";
         };
         const exactForm = getArabicFormAtLocation(location) || word.textContent.trim();
         if (location && word.textContent.trim() === location) selectedWordText = exactForm;
