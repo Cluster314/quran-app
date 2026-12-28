@@ -10139,7 +10139,7 @@ function renderAboutPage() {
 
       // Keep the Surah name and Basmala on their own Mushaf rows.
       if (type.includes("basmal") || type.includes("bismillah")) {
-        return `<div class="mushaf-basmala-line quran-common-bismillah" style="grid-row:${lineNumber};" dir="rtl">﷽</div>`;
+        return `<div class="mushaf-basmala-line quran-common-bismillah" style="grid-row:${lineNumber};align-self:center;justify-self:stretch;" dir="rtl">﷽</div>`;
       }
 
       if (type === "surah_name") {
@@ -10147,7 +10147,7 @@ function renderAboutPage() {
         if (allowedVerseKeys && !allowedVerseKeys.has(`${surahNumber}:1`)) return "";
         const surahMeta = chaptersData.find(chapter => Number(chapter.id) === surahNumber);
         const surahName = getSurahNameGlyph(surahNumber);
-        return `<div class="quran-common-surah-header" style="grid-row:${lineNumber};" aria-label="Surah ${surahNumber}"><span class="quran-common-surah-header-frame" aria-hidden="true">header</span><span class="quran-common-surah-header-name">${surahName}</span></div>`;
+        return `<div class="quran-common-surah-header" style="grid-row:${lineNumber};align-self:center;justify-self:stretch;" aria-label="Surah ${surahNumber}"><span class="quran-common-surah-header-frame" aria-hidden="true">header</span><span class="quran-common-surah-header-name">${surahName}</span></div>`;
       }
 
       const data = Array.isArray(line.data) ? line.data : [];
@@ -11927,6 +11927,34 @@ function renderAboutPage() {
         animation:none;
         display:none;
       }
+    }
+
+    /* Keep each Mushaf text row centered on its matching horizontal guide. */
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+      display:grid !important;
+      align-content:stretch !important;
+      justify-items:stretch;
+    }
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line,
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-basmala-line,
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .quran-common-surah-header {
+      align-self:center !important;
+      min-height:0;
+    }
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
+      content:"" !important;
+      display:block !important;
+      position:absolute;
+      inset:clamp(42px,4vw,48px) 14px clamp(30px,3vw,36px);
+      z-index:0;
+      pointer-events:none;
+      background:repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(100% / 15 - 1px),
+        rgba(153,116,57,.22) calc(100% / 15 - 1px),
+        rgba(153,116,57,.22) calc(100% / 15)
+      );
     }
 </style>
   <script>
