@@ -1244,8 +1244,18 @@
     .mushaf-book-page-slot {
       position: relative;
       transform: none !important;
-      transform-style: flat;
+      transform-style: preserve-3d !important;
       will-change: auto;
+    }
+
+    .mushaf-book-page-slot > .mushaf-spread {
+      transform-style: preserve-3d !important;
+    }
+
+    .mushaf-book-page-slot .mushaf-spread-page {
+      transform-style: preserve-3d !important;
+      backface-visibility: hidden !important;
+      -webkit-backface-visibility: hidden !important;
     }
 
     .mushaf-book-stage {
