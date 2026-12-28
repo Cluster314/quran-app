@@ -4386,7 +4386,7 @@
       document.body.appendChild(popup);
       wordStudyPopup = popup;
       try {
-        const selectedFont = localStorage.getItem("quran_font") || "indopak";
+        const selectedFont = "indopak";
         /* Word Study must not trigger full-Quran word datasets. The clicked
            word already carries its translation and Arabic text in the reader. */
         const data = await loadWordStudyData();
