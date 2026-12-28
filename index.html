@@ -4316,17 +4316,28 @@
         /* Start all Word Study data requests together instead of making the user
            wait through a chain of separate network requests. Optional datasets
            can fail without blocking the main word information. */
-        const [data] = await Promise.all([
+        const requiredLoads = [
           loadWordStudyData(),
-          loadWordData(),
+          loadIndopakWordData(),
+          loadEnglishWbwData()
+        ];
+        if (selectedFont === "qpc") requiredLoads.push((async () => {
+          if (qpcWordData) return true;
+          const response = await fetch("./qpc-hafs-word-by-word.json");
+          if (!response.ok) throw new Error(`QPC Uthmani data: HTTP ${response.status}`);
+          qpcWordData = await response.json();
+          return true;
+        })());
+        if (selectedFont === "tajweed") requiredLoads.push(loadTajweedData());
+        requiredLoads.push(
           loadWordMorphologyData().catch(error => {
             console.warn("Word morphology data could not be loaded; showing the regular word study.", error);
           }),
           loadWordPronounSuffixData().catch(error => {
             console.warn("Attached-pronoun data could not be loaded; showing translations without attached-pronoun annotations.", error);
-          }),
-          ...(selectedFont === "tajweed" ? [loadTajweedData()] : [])
-        ]);
+          })
+        );
+        const [data] = await Promise.all(requiredLoads);
         if (wordStudyPopup !== popup) return;
         const location = String(word.dataset.wordLocation || "");
         const selectedArabicData = getSelectedArabicWordData();
@@ -4382,6 +4393,7 @@
           });
           const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
+          const visibleRelated = related.slice(0, 80);
           rootHtml = `
             <div class="word-study-section">
               <div class="word-study-label">Root letters</div>
@@ -4391,7 +4403,8 @@
             </div>
             <div class="word-study-section">
               <div class="word-study-label">Words with the same root · ${related.length}</div>
-              <div class="word-study-related">${related.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
+              <div class="word-study-related">${visibleRelated.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
+              ${related.length > visibleRelated.length ? `<div class="word-study-source">Showing the first 80 of ${related.length.toLocaleString()} forms to keep Word Study responsive.</div>` : ""}
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
@@ -6739,6 +6752,7 @@
     let qpcV4TajweedPromise = null;
     let tajweedFontFacesAdded = new Set();
     let englishWbwData = null;
+    let englishWbwPromise = null;
     let wordDataPromise = null;
 
     let wordMorphologyData = null;
@@ -7048,39 +7062,55 @@
       return indopakWordDataPromise;
     }
 
+    async function loadEnglishWbwData() {
+      if (englishWbwData) return true;
+      if (englishWbwPromise) return englishWbwPromise;
+      englishWbwPromise = (async () => {
+        try {
+          const response = await fetch("./english-wbw-translation.json");
+          if (!response.ok) throw new Error(`English WBW data: HTTP ${response.status}`);
+          const data = await response.json();
+          if (!data || typeof data !== "object" || Array.isArray(data)) {
+            throw new Error("English WBW data has an unexpected format.");
+          }
+          englishWbwData = data;
+          return true;
+        } catch (error) {
+          console.warn("English word-by-word data could not be loaded.", error);
+          return false;
+        } finally {
+          englishWbwPromise = null;
+        }
+      })();
+      return englishWbwPromise;
+    }
+
     async function loadWordData() {
       if (indopakWordData && qpcWordData && englishWbwData) return true;
       if (wordDataPromise) return wordDataPromise;
 
       wordDataPromise = (async () => {
         try {
-          const [indopakLoaded, qpcResponse, englishResponse] = await Promise.all([
+          const [indopakLoaded, qpcResponse, englishLoaded] = await Promise.all([
             loadIndopakWordData(),
             fetch("./qpc-hafs-word-by-word.json"),
-            fetch("./english-wbw-translation.json")
+            loadEnglishWbwData()
           ]);
           if (!indopakLoaded) throw new Error("IndoPak word data could not be loaded.");
           if (!qpcResponse.ok) throw new Error(`QPC Uthmani data: HTTP ${qpcResponse.status}`);
-          if (!englishResponse.ok) throw new Error(`English WBW data: HTTP ${englishResponse.status}`);
+          if (!englishLoaded) throw new Error("English WBW data could not be loaded.");
 
-          const [qpcData, englishData] = await Promise.all([
-            qpcResponse.json(),
-            englishResponse.json()
-          ]);
-
-          if (!qpcData || typeof qpcData !== "object" ||
-              !englishData || typeof englishData !== "object") {
-            throw new Error("Word data files have an unexpected format.");
+          const qpcData = await qpcResponse.json();
+          if (!qpcData || typeof qpcData !== "object") {
+            throw new Error("QPC Uthmani data has an unexpected format.");
           }
 
           qpcWordData = qpcData;
-          englishWbwData = englishData;
-          console.info("Loaded QPC Uthmani and English word-by-word datasets.");
+          console.info("Loaded QPC Uthmani word dataset.");
           return true;
         } catch (error) {
           console.warn("Additional local word datasets could not be loaded; using Quran.com API word data where available.", error);
           qpcWordData = null;
-          englishWbwData = null;
           return false;
         } finally {
           wordDataPromise = null;
