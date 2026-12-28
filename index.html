@@ -3646,7 +3646,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
           <div class="text-sm theme-text-muted mt-2 space-y-2">
             <p>Choose <strong>Read Quran</strong> in the sidebar to jump to a Surah, Juz, page, or ayah. Pick <strong>Single</strong> to open one selection or <strong>Range</strong> to read between two selections.</p>
             <p>Use the reading-mode selector to switch between <strong>Verse</strong>, <strong>Arabic</strong>, and <strong>Translation</strong> views. Arabic mode focuses on the Mushaf text; Verse mode displays ayahs individually.</p>
-            <p>The page-layout setting offers 15-line and 13-line layouts. The 13-line layout is available only in Arabic mode.</p>
+            <p>The page-layout setting offers 15-line and 13-line layouts. The 13-line layout is available in Arabic mode and the developer Mushaf Mode preview.</p>
           </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
@@ -5124,8 +5124,8 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
 
         const currentPath = getCurrentRoute().split("?")[0];
         if (refresh && currentPath && currentPath !== "/") await router();
-        if (pageLayout === "13" && displayMode !== "reading-arabic") {
-          showToast("The 13-line Mushaf layout only works in Arabic mode.", "ℹ️");
+        if (pageLayout === "13" && displayMode !== "reading-arabic" && displayMode !== "mushaf") {
+          showToast("The 13-line layout is available in Arabic and Mushaf modes.", "ℹ️");
         } else {
           showToast(pageLayout + "-line page layout selected.", "📄");
         }
@@ -8520,6 +8520,7 @@ function renderAboutPage() {
           return;
         }
         document.body.classList.remove("mushaf-mode-active");
+        syncMushafSidebarAccess();
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
