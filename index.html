@@ -10072,9 +10072,14 @@ function renderAboutPage() {
 
       const [lastSurahId, lastAyahNumber] = lastWordVerseKey.split(":").map(Number);
       const lastSurah = chaptersData.find(chapter => Number(chapter.id) === lastSurahId);
+      const nextLayoutWord = Number.isFinite(lastVisibleWordId)
+        ? indopakWordById.get(lastVisibleWordId + 1)
+        : null;
+      const nextLayoutVerseKey = getMushafVerseKey(nextLayoutWord);
       const endsSurah = Boolean(
         lastSurah &&
-        lastAyahNumber === Number(lastSurah.verses_count)
+        lastAyahNumber === Number(lastSurah.verses_count) &&
+        (!nextLayoutVerseKey || Number(nextLayoutVerseKey.split(":")[0]) !== lastSurahId)
       );
       // Highlight the complete layout line containing the first word of a Juz.
       const startsJuz = data.some((wordText, index) => {
