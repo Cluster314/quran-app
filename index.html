@@ -4378,7 +4378,7 @@
           if (wordStudyPopup !== popup) return;
         }
         const locations = rootFile && Array.isArray(rootFile.word_locations) ? rootFile.word_locations : [];
-        const locationsToProcess = locations.slice(0, 120);
+        const locationsToProcess = locations;
         const wantedLocations = [location, ...locationsToProcess];
         const exactWords = await loadExactWordsData();
         if (wordStudyPopup !== popup) return;
@@ -4407,7 +4407,7 @@
           }
           const related = Array.from(relatedByForm.values());
           related.sort((a, b) => b.count - a.count || a.form.localeCompare(b.form));
-          const visibleRelated = related.slice(0, 40).map(item => {
+          const visibleRelated = related.map(item => {
             let fontStyle = "font-family:'IndoPakQuran','Amiri',serif;";
             if (selectedFont === "qpc") fontStyle = "font-family:'QPC Uthmani Hafs',serif;";
             return { ...item, fontStyle };
@@ -4420,10 +4420,10 @@
               <div class="word-study-count">${locations.length.toLocaleString()}</div>
             </div>
             <div class="word-study-section">
-              <div class="word-study-label">Words with the same root · ${related.length}${locations.length > locationsToProcess.length ? " (sampled)" : ""}</div>
-              ${locations.length > locationsToProcess.length ? '<div class="word-study-source">Showing forms found in the first 120 root occurrences to keep large roots from overwhelming the browser.</div>' : ""}
+              <div class="word-study-label">All words with the same root · ${related.length}</div>
+              
               <div class="word-study-related">${visibleRelated.map(item => `<button type="button" class="word-study-related-item" data-word-study-go="${escapeHtml(item.location)}"><span class="word-study-related-word" style="${escapeHtml(item.fontStyle)}">${escapeHtml(item.form)}</span><span class="word-study-related-count">${(item.directCount ?? item.count).toLocaleString()}×</span></button>`).join("")}</div>
-              ${related.length > visibleRelated.length ? `<div class="word-study-source">Showing the first 80 of ${related.length.toLocaleString()} forms to keep Word Study responsive.</div>` : ""}
+              
             </div>`;
         }
         const dialog = popup.querySelector(".word-study-dialog");
@@ -4437,8 +4437,8 @@
           ${viewAyahUrl ? `<a class="word-study-view-ayah" href="${escapeHtml(viewAyahUrl)}" target="_blank" rel="noopener noreferrer">View full ayah ↗</a>` : ""}
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
-            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations.slice(0, 80) : (location ? [location] : [])).map(item => { const coordinate = String(item).split(":").slice(0, 3).join(":"); return `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(coordinate)}">${escapeHtml(coordinate)}</button>`; }).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
-            ${Array.isArray(exactLocations) && exactLocations.length > 80 ? `<div class="word-study-source">Showing the first 80 of ${exactLocations.length.toLocaleString()} exact copies.</div>` : ""}
+            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => { const coordinate = String(item).split(":").slice(0, 3).join(":"); return `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(coordinate)}">${escapeHtml(coordinate)}</button>`; }).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
+            
           </div>
 
           ${rootHtml}`;
