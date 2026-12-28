@@ -4445,7 +4445,8 @@
           ${viewAyahUrl ? `<a class="word-study-view-ayah" href="${escapeHtml(viewAyahUrl)}" target="_blank" rel="noopener noreferrer">View full ayah ↗</a>` : ""}
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
-            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations : (location ? [location] : [])).map(item => { const coordinate = String(item).split(":").slice(0, 3).join(":"); return `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(coordinate)}">${escapeHtml(coordinate)}</button>`; }).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
+            <div class="word-study-direct-coordinates">${(Array.isArray(exactLocations) && exactLocations.length ? exactLocations.slice(0, 80) : (location ? [location] : [])).map(item => { const coordinate = String(item).split(":").slice(0, 3).join(":"); return `<button type="button" class="word-study-direct-coordinate" data-word-study-go="${escapeHtml(coordinate)}">${escapeHtml(coordinate)}</button>`; }).join("") || '<span class="theme-text-muted text-sm">No coordinates available.</span>'}</div>
+            ${Array.isArray(exactLocations) && exactLocations.length > 80 ? `<div class="word-study-source">Showing the first 80 of ${exactLocations.length.toLocaleString()} exact copies.</div>` : ""}
           </div>
 
           ${rootHtml}`;
