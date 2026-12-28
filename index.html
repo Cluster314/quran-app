@@ -7054,13 +7054,12 @@
 
       wordDataPromise = (async () => {
         try {
-          const indopakLoaded = await loadIndopakWordData();
-          if (!indopakLoaded) throw new Error("IndoPak word data could not be loaded.");
-
-          const [qpcResponse, englishResponse] = await Promise.all([
+          const [indopakLoaded, qpcResponse, englishResponse] = await Promise.all([
+            loadIndopakWordData(),
             fetch("./qpc-hafs-word-by-word.json"),
             fetch("./english-wbw-translation.json")
           ]);
+          if (!indopakLoaded) throw new Error("IndoPak word data could not be loaded.");
           if (!qpcResponse.ok) throw new Error(`QPC Uthmani data: HTTP ${qpcResponse.status}`);
           if (!englishResponse.ok) throw new Error(`English WBW data: HTTP ${englishResponse.status}`);
 
