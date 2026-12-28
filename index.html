@@ -3401,8 +3401,20 @@
     }
 
 </style>
+
+<style id="mishkatStartupLoadingStyles">
+html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!important}
+#mishkatStartupLoading{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg-body,#0f172a);color:var(--text-main,#f8fafc);opacity:1;transition:opacity .22s ease}
+#mishkatStartupLoading.is-leaving{opacity:0;pointer-events:none}
+#mishkatStartupLoading .startup-spinner{width:38px;height:38px;border:3px solid var(--accent,#40bfff);border-top-color:transparent;border-radius:50%;animation:mishkatStartupSpin .8s linear infinite}
+#mishkatStartupLoading .startup-label{color:var(--text-muted,#94a3b8);font-size:12px;letter-spacing:.02em}
+@keyframes mishkatStartupSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#mishkatStartupLoading .startup-spinner{animation-duration:2s}}
+</style>
+<script>document.documentElement.classList.add("mishkat-startup-loading");</script>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
+<div id="mishkatStartupLoading" role="status" aria-live="polite"><div class="startup-spinner"></div><div class="startup-label">Preparing your reading place…</div></div>
   <div id="accountPopup" class="settings-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAccountPopup()">
     <section class="settings-dialog theme-card border rounded-2xl p-5 shadow-2xl w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
       <div class="flex items-center justify-between gap-4 mb-4">
@@ -10749,7 +10761,20 @@ function renderAboutPage() {
       document.getElementById("displayModeSelect").value = displayMode;
       const pageLayoutSelect = document.getElementById("pageLayoutSelect");
       if (pageLayoutSelect) pageLayoutSelect.value = pageLayout;
-      router();
+      await router();
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (error) { console.warn("Some reading fonts did not finish loading:", error); }
+      }
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      restoreScrollPosition();
+      await new Promise(resolve => setTimeout(resolve, 180));
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const startupLoading = document.getElementById("mishkatStartupLoading");
+      if (startupLoading) {
+        startupLoading.classList.add("is-leaving");
+        setTimeout(() => startupLoading.remove(), 240);
+      }
+      document.documentElement.classList.remove("mishkat-startup-loading");
     });
   </script>
 
