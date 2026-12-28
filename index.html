@@ -4362,14 +4362,14 @@
         const location = String(word.dataset.wordLocation || "");
         let selectedWordText = word.textContent.trim();
         const sourceWordStyle = window.getComputedStyle(word);
-        const selectedWordFontStyle = [
+        let selectedWordFontStyle = [
           sourceWordStyle.fontFamily ? `font-family:${sourceWordStyle.fontFamily};` : "",
           sourceWordStyle.fontPalette && sourceWordStyle.fontPalette !== "normal"
             ? `font-palette:${sourceWordStyle.fontPalette};`
             : "",
           "direction:rtl;"
         ].filter(Boolean).join("");
-        const studyTranslation = String(word.dataset.translation || "").trim();
+        let studyTranslation = String(word.dataset.translation || "").trim();
         const rootId = await getRootIdForLocation(location);
         let rootFile = null;
         if (rootId !== undefined) {
@@ -4392,6 +4392,28 @@
         } else {
           await loadIndopakWordData();
           wordStudyArabicData = indopakWordData;
+        }
+        await loadEnglishWbwData();
+        if (wordStudyPopup !== popup) return;
+        const clickedEntry = wordStudyArabicData && wordStudyArabicData[location];
+        const isCoordinateTarget = word.textContent.trim() === location;
+        if (isCoordinateTarget && clickedEntry && clickedEntry.text) {
+          selectedWordText = String(clickedEntry.text).trim();
+          if (selectedFont === "tajweed" && clickedEntry.id) {
+            const tajweedStyle = getTajweedFontStyle(clickedEntry.id);
+            const match = tajweedStyle.match(/^style="([\\s\\S]*)"$/);
+            if (match) selectedWordFontStyle = match[1] + "direction:rtl;";
+          } else if (selectedFont === "qpc") {
+            selectedWordFontStyle = "font-family:'QPC Uthmani Hafs',serif;direction:rtl;";
+          } else {
+            selectedWordFontStyle = "font-family:'IndoPakQuran','Amiri',serif;direction:rtl;";
+          }
+        }
+        if (!studyTranslation && englishWbwData && englishWbwData[location]) {
+          const meaning = englishWbwData[location];
+          studyTranslation = typeof meaning === "string"
+            ? meaning.trim()
+            : String(meaning.text || meaning.translation || "").trim();
         }
         if (wordStudyPopup !== popup) return;
         const exactFormByLocation = findExactFormsForLocations(exactWords, wantedLocations);
