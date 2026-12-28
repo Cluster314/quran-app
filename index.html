@@ -1268,54 +1268,9 @@
       backface-visibility: visible;
     }
 
-    .mushaf-spread-page.turning-forward::after,
-    .mushaf-spread-page.turning-backward::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      border: 1px solid rgba(139,105,54,.38);
-      background: linear-gradient(90deg, #e9dcc0, #f8f0df 18%, #f8f0df 82%, #e5d5b4);
-      box-shadow: inset 0 0 18px rgba(90,63,25,.12);
-      transform: rotateY(180deg);
-      backface-visibility: hidden;
-      pointer-events: none;
-    }
-
-    .mushaf-spread-underlay {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-    }
-
     .mushaf-spread-current {
       position: relative;
       z-index: 2;
-    }
-
-    .mushaf-spread-page.turning-forward {
-      z-index: 5;
-      transform-origin: left center;
-      will-change: transform;
-      animation: mushafTurnForward .62s cubic-bezier(.35,.02,.2,1) both;
-    }
-
-    .mushaf-spread-page.turning-backward {
-      z-index: 5;
-      transform-origin: right center;
-      will-change: transform;
-      animation: mushafTurnBackward .62s cubic-bezier(.35,.02,.2,1) both;
-    }
-
-    @keyframes mushafTurnForward {
-      0% { transform: translateZ(0) rotateY(0deg); }
-      100% { transform: translateZ(0) rotateY(180deg); }
-    }
-
-    @keyframes mushafTurnBackward {
-      0% { transform: translateZ(0) rotateY(0deg); }
-      100% { transform: translateZ(0) rotateY(-180deg); }
     }
 
     .mushaf-book-page-slot .mushaf-container {
@@ -1416,13 +1371,6 @@
     .vocab-quiz-options button:hover:not(:disabled) { transform:translateY(-3px); box-shadow:0 7px 18px var(--accent-subtle); }
     .vocab-quiz-options button:disabled { opacity:.86; }
     #app { isolation:isolate; }
-    @media (prefers-reduced-motion: reduce) {
-      .mushaf-spread-page.turning-forward,
-      .mushaf-spread-page.turning-backward {
-        animation-duration: .01ms;
-      }
-    }
-
     @media (max-width: 640px) {
       .mushaf-container {
         padding: 0;
@@ -10538,55 +10486,23 @@ function renderAboutPage() {
     }
 
     function turnMushafPage(direction) {
-      if (mushafFlipBusy) return;
       const targetIndex = mushafBookIndex + (direction > 0 ? 2 : -2);
       if (targetIndex < 0 || targetIndex >= mushafBookPages.length) return;
       const slot = document.getElementById("mushafBookPageSlot");
-      const currentSpread = slot?.querySelector(".mushaf-spread");
-      if (!slot || !currentSpread) return;
+      if (!slot) return;
 
       mushafFlipBusy = true;
-      const targetSpreadMarkup = renderMushafSpreadMarkup(targetIndex, "mushaf-spread-underlay");
-      currentSpread.insertAdjacentHTML("beforebegin", targetSpreadMarkup);
-      const underlay = slot.querySelector(".mushaf-spread-underlay");
-      const turningPage = currentSpread.querySelector(direction > 0 ? ".mushaf-right-page" : ".mushaf-left-page");
-      if (!underlay || !turningPage) {
+      mushafBookIndex = targetIndex;
+      slot.innerHTML = renderMushafSpreadMarkup();
+      requestAnimationFrame(() => {
+        fitMushafPageLines();
         mushafFlipBusy = false;
-        underlay?.remove();
-        return;
-      }
-      underlay.style.position = "absolute";
-      underlay.style.inset = "0";
-      underlay.style.zIndex = "1";
-      underlay.style.pointerEvents = "none";
-      currentSpread.style.position = "relative";
-      currentSpread.style.zIndex = "2";
-      turningPage.classList.remove("turning-forward", "turning-backward");
-      void turningPage.offsetWidth;
-      turningPage.classList.add(direction > 0 ? "turning-forward" : "turning-backward");
+      });
+      updateMushafBookControls();
 
-      let completed = false;
-      let fallbackTimer = null;
-      const finishFlip = () => {
-        if (completed) return;
-        completed = true;
-        if (fallbackTimer) window.clearTimeout(fallbackTimer);
-        turningPage.removeEventListener("animationend", onAnimationEnd);
-        mushafBookIndex = targetIndex;
-        slot.innerHTML = renderMushafSpreadMarkup();
-        requestAnimationFrame(fitMushafPageLines);
-        mushafFlipBusy = false;
-        updateMushafBookControls();
-
-        const firstPage = mushafBookPages[mushafBookIndex] || 1;
-        const secondPage = mushafBookPages[mushafBookIndex + 1] || Math.min(firstPage + 1, MAX_PAGES);
-        window.history.pushState(null, "", `/mushaf/${firstPage}-${secondPage}`);
-      };
-      const onAnimationEnd = event => {
-        if (event.target === turningPage) finishFlip();
-      };
-      turningPage.addEventListener("animationend", onAnimationEnd);
-      fallbackTimer = window.setTimeout(finishFlip, 760);
+      const firstPage = mushafBookPages[mushafBookIndex] || 1;
+      const secondPage = mushafBookPages[mushafBookIndex + 1] || Math.min(firstPage + 1, MAX_PAGES);
+      window.history.pushState(null, "", `/mushaf/${firstPage}-${secondPage}`);
     }
 
     function renderMushafModeForPages(pageNumbers, currentPageNum = null, title = null, finalVerseKey = null) {
