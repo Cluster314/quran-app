@@ -4368,6 +4368,7 @@
         let rootHtml = '<div class="theme-text-muted text-sm">No root information is available for this word.</div>';
         if (rootId !== undefined) {
           const rootFile = await loadRootDetails(rootId);
+          if (wordStudyPopup !== popup) return;
           const root = rootFile.root || data.rootsById.get(rootId) || {};
           const letters = String(root.arabic_trilateral || "").trim().split(/\s+/).join(" ");
           const locations = Array.isArray(rootFile.word_locations) ? rootFile.word_locations : [];
@@ -8169,8 +8170,12 @@ function renderAboutPage() {
         }
         if (hash !== "/" && Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
-          if (pageLayout === "13" || displayMode === "reading-arabic" || displayMode === "mushaf") await loadSelectedPageLayout();
-          else await loadWordData();
+          if (pageLayout === "13" || displayMode === "reading-arabic" || displayMode === "mushaf") {
+            await loadSelectedPageLayout();
+            if (displayMode === "reading-arabic" || displayMode === "mushaf") await loadEnglishWbwData();
+          } else {
+            await loadWordData();
+          }
         }
         populateEveryAyahQariDropdown();
 
