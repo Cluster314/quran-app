@@ -7097,32 +7097,42 @@
       return englishWbwPromise;
     }
 
+    async function loadQpcWordData() {
+      if (qpcWordData) return true;
+      try {
+        const response = await fetch("./qpc-hafs-word-by-word.json");
+        if (!response.ok) throw new Error(`QPC Uthmani data: HTTP ${response.status}`);
+        const data = await response.json();
+        if (!data || typeof data !== "object") throw new Error("QPC Uthmani data has an unexpected format.");
+        qpcWordData = data;
+        console.info("Loaded QPC Uthmani word dataset.");
+        return true;
+      } catch (error) {
+        console.warn("QPC Uthmani word data could not be loaded.", error);
+        qpcWordData = null;
+        return false;
+      }
+    }
+
     async function loadWordData() {
-      if (indopakWordData && qpcWordData && englishWbwData) return true;
+      const selectedFont = localStorage.getItem("quran_font") || "indopak";
+      if (indopakWordData && englishWbwData && (selectedFont !== "qpc" || qpcWordData)) return true;
       if (wordDataPromise) return wordDataPromise;
 
       wordDataPromise = (async () => {
         try {
-          const [indopakLoaded, qpcResponse, englishLoaded] = await Promise.all([
+          const [indopakLoaded, englishLoaded] = await Promise.all([
             loadIndopakWordData(),
-            fetch("./qpc-hafs-word-by-word.json"),
             loadEnglishWbwData()
           ]);
           if (!indopakLoaded) throw new Error("IndoPak word data could not be loaded.");
-          if (!qpcResponse.ok) throw new Error(`QPC Uthmani data: HTTP ${qpcResponse.status}`);
           if (!englishLoaded) throw new Error("English WBW data could not be loaded.");
-
-          const qpcData = await qpcResponse.json();
-          if (!qpcData || typeof qpcData !== "object") {
-            throw new Error("QPC Uthmani data has an unexpected format.");
+          if (selectedFont === "qpc" && !(await loadQpcWordData())) {
+            throw new Error("QPC Uthmani data could not be loaded.");
           }
-
-          qpcWordData = qpcData;
-          console.info("Loaded QPC Uthmani word dataset.");
           return true;
         } catch (error) {
-          console.warn("Additional local word datasets could not be loaded; using Quran.com API word data where available.", error);
-          qpcWordData = null;
+          console.warn("Required local word datasets could not be loaded; using Quran.com API word data where available.", error);
           return false;
         } finally {
           wordDataPromise = null;
@@ -7867,11 +7877,12 @@ function renderAboutPage() {
 
     async function buildVocabularyQuizPool() {
       if (mishkatVocabularyQuizPool) return mishkatVocabularyQuizPool;
-      const [wordsLoaded, study] = await Promise.all([
+      const [wordsLoaded, qpcLoaded, study] = await Promise.all([
         loadWordData(),
+        loadQpcWordData(),
         loadWordStudyData()
       ]);
-      if (!wordsLoaded || !qpcWordData || !englishWbwData) {
+      if (!wordsLoaded || !qpcLoaded || !qpcWordData || !englishWbwData) {
         throw new Error("Quran word data could not be loaded.");
       }
       const quizQpcData = qpcWordData;
