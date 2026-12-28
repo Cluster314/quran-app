@@ -7012,47 +7012,74 @@
     let indopakWordById = new Map();
     let indopakAyahEndMarkerByVerse = new Map();
 
+    let indopakWordDataPromise = null;
+
+    async function loadIndopakWordData() {
+      if (indopakWordData) return true;
+      if (indopakWordDataPromise) return indopakWordDataPromise;
+
+      indopakWordDataPromise = (async () => {
+        try {
+          const response = await fetch("./indopak-nastaleeq.json");
+          if (!response.ok) throw new Error(`IndoPak data: HTTP ${response.status}`);
+          const data = await response.json();
+          if (!data || typeof data !== "object" || Array.isArray(data)) {
+            throw new Error("IndoPak data has an unexpected format.");
+          }
+
+          indopakWordData = data;
+          indopakAyahEndMarkerByVerse = new Map();
+          for (const entry of Object.values(data)) {
+            if (!entry || !(String(entry.text || "").includes("۟") || isAyahEndWord(entry.text))) continue;
+            const verseKey = `${entry.surah}:${entry.ayah}`;
+            indopakAyahEndMarkerByVerse.set(verseKey, entry.text);
+          }
+          console.info("Loaded IndoPak word data.");
+          return true;
+        } catch (error) {
+          console.warn("IndoPak word data could not be loaded.", error);
+          indopakWordData = null;
+          return false;
+        } finally {
+          indopakWordDataPromise = null;
+        }
+      })();
+
+      return indopakWordDataPromise;
+    }
+
     async function loadWordData() {
       if (indopakWordData && qpcWordData && englishWbwData) return true;
       if (wordDataPromise) return wordDataPromise;
 
       wordDataPromise = (async () => {
         try {
-          const [indopakResponse, qpcResponse, englishResponse] = await Promise.all([
-            fetch("./indopak-nastaleeq.json"),
+          const indopakLoaded = await loadIndopakWordData();
+          if (!indopakLoaded) throw new Error("IndoPak word data could not be loaded.");
+
+          const [qpcResponse, englishResponse] = await Promise.all([
             fetch("./qpc-hafs-word-by-word.json"),
             fetch("./english-wbw-translation.json")
           ]);
-          if (!indopakResponse.ok) throw new Error(`IndoPak data: HTTP ${indopakResponse.status}`);
           if (!qpcResponse.ok) throw new Error(`QPC Uthmani data: HTTP ${qpcResponse.status}`);
           if (!englishResponse.ok) throw new Error(`English WBW data: HTTP ${englishResponse.status}`);
 
-          const [indopakData, qpcData, englishData] = await Promise.all([
-            indopakResponse.json(),
+          const [qpcData, englishData] = await Promise.all([
             qpcResponse.json(),
             englishResponse.json()
           ]);
 
-          if (!indopakData || typeof indopakData !== "object" ||
-              !qpcData || typeof qpcData !== "object" ||
+          if (!qpcData || typeof qpcData !== "object" ||
               !englishData || typeof englishData !== "object") {
             throw new Error("Word data files have an unexpected format.");
           }
 
-          indopakWordData = indopakData;
-          indopakAyahEndMarkerByVerse = new Map();
-          for (const entry of Object.values(indopakData)) {
-            if (!entry || !(String(entry.text || "").includes("۟") || isAyahEndWord(entry.text))) continue;
-            const verseKey = `${entry.surah}:${entry.ayah}`;
-            indopakAyahEndMarkerByVerse.set(verseKey, entry.text);
-          }
           qpcWordData = qpcData;
           englishWbwData = englishData;
-          console.info("Loaded separate IndoPak, QPC Uthmani, and English word-by-word datasets.");
+          console.info("Loaded QPC Uthmani and English word-by-word datasets.");
           return true;
         } catch (error) {
-          console.warn("Local word datasets could not be loaded; using Quran.com API word data instead.", error);
-          indopakWordData = null;
+          console.warn("Additional local word datasets could not be loaded; using Quran.com API word data where available.", error);
           qpcWordData = null;
           englishWbwData = null;
           return false;
@@ -7070,7 +7097,7 @@
 
       indopakWordLookupPromise = (async () => {
         try {
-          const wordsLoaded = await loadWordData();
+          const wordsLoaded = await loadIndopakWordData();
           if (!wordsLoaded || !indopakWordData) {
             throw new Error("The IndoPak word dataset could not be loaded.");
           }
@@ -7796,13 +7823,15 @@ function renderAboutPage() {
 
     async function buildVocabularyQuizPool() {
       if (mishkatVocabularyQuizPool) return mishkatVocabularyQuizPool;
-      const [qpcResponse, englishResponse, study] = await Promise.all([
-        fetch(new URL("qpc-hafs-word-by-word.json", document.baseURI)),
-        fetch(new URL("english-wbw-translation.json", document.baseURI)),
+      const [wordsLoaded, study] = await Promise.all([
+        loadWordData(),
         loadWordStudyData()
       ]);
-      if (!qpcResponse.ok || !englishResponse.ok) throw new Error("Quran word data could not be loaded.");
-      const [quizQpcData, quizEnglishData] = await Promise.all([qpcResponse.json(), englishResponse.json()]);
+      if (!wordsLoaded || !qpcWordData || !englishWbwData) {
+        throw new Error("Quran word data could not be loaded.");
+      }
+      const quizQpcData = qpcWordData;
+      const quizEnglishData = englishWbwData;
       const pool = [];
       const ambiguousGroupedTranslations = new Set();
       for (const [location, meaning] of Object.entries(quizEnglishData)) {
@@ -8103,7 +8132,7 @@ function renderAboutPage() {
         }
         if (hash !== "/" && Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length === 0) await loadPageMap();
         if (hash !== "/") {
-          if (pageLayout === "13" || displayMode === "reading-arabic") await loadSelectedPageLayout();
+          if (pageLayout === "13" || displayMode === "reading-arabic" || displayMode === "mushaf") await loadSelectedPageLayout();
           else await loadWordData();
         }
         populateEveryAyahQariDropdown();
