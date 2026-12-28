@@ -1258,6 +1258,18 @@
       backface-visibility: hidden;
     }
 
+    .mushaf-spread-underlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .mushaf-spread-current {
+      position: relative;
+      z-index: 2;
+    }
+
     .mushaf-spread-page.turning-forward {
       z-index: 5;
       transform-origin: left center;
@@ -10481,15 +10493,15 @@ function renderAboutPage() {
       }
     }
 
-    function renderMushafSpreadMarkup() {
-      const first = mushafBookPages[mushafBookIndex];
-      const second = mushafBookPages[mushafBookIndex + 1];
+    function renderMushafSpreadMarkup(index = mushafBookIndex, className = "") {
+      const first = mushafBookPages[index];
+      const second = mushafBookPages[index + 1];
       const left = second
         ? renderMushafPageMarkup(second)
         : '<div class="mushaf-container"><div translate="no" class="mushaf-page" aria-hidden="true" style="visibility:hidden;"></div></div>';
       const right = first ? renderMushafPageMarkup(first) : "";
       return `
-        <div class="mushaf-spread" id="mushafSpread">
+        <div class="mushaf-spread ${className}" ${className.includes("mushaf-spread-current") ? 'id="mushafSpread"' : ""}>
           <div class="mushaf-spread-page mushaf-left-page">${left}</div>
           <div class="mushaf-spread-page mushaf-right-page">${right}</div>
         </div>
@@ -10501,10 +10513,25 @@ function renderAboutPage() {
       const targetIndex = mushafBookIndex + (direction > 0 ? 2 : -2);
       if (targetIndex < 0 || targetIndex >= mushafBookPages.length) return;
       const slot = document.getElementById("mushafBookPageSlot");
-      const turningPage = slot?.querySelector(direction > 0 ? ".mushaf-right-page" : ".mushaf-left-page");
-      if (!slot || !turningPage) return;
+      const currentSpread = slot?.querySelector(".mushaf-spread");
+      if (!slot || !currentSpread) return;
 
       mushafFlipBusy = true;
+      const targetSpreadMarkup = renderMushafSpreadMarkup(targetIndex, "mushaf-spread-underlay");
+      currentSpread.insertAdjacentHTML("beforebegin", targetSpreadMarkup);
+      const underlay = slot.querySelector(".mushaf-spread-underlay");
+      const turningPage = currentSpread.querySelector(direction > 0 ? ".mushaf-right-page" : ".mushaf-left-page");
+      if (!underlay || !turningPage) {
+        mushafFlipBusy = false;
+        underlay?.remove();
+        return;
+      }
+      underlay.style.position = "absolute";
+      underlay.style.inset = "0";
+      underlay.style.zIndex = "1";
+      underlay.style.pointerEvents = "none";
+      currentSpread.style.position = "relative";
+      currentSpread.style.zIndex = "2";
       turningPage.classList.remove("turning-forward", "turning-backward");
       void turningPage.offsetWidth;
       turningPage.classList.add(direction > 0 ? "turning-forward" : "turning-backward");
@@ -10567,7 +10594,7 @@ function renderAboutPage() {
         <section class="mushaf-book" aria-label="Two-page Quran book">
           ${heading}
           <div class="mushaf-book-stage" id="mushafBookStage" ontouchstart="startMushafTouch(event)" ontouchend="endMushafTouch(event)">
-            <div id="mushafBookPageSlot" class="mushaf-book-page-slot" style="width:100%;">${renderMushafSpreadMarkup()}</div>
+            <div id="mushafBookPageSlot" class="mushaf-book-page-slot" style="width:100%;">${renderMushafSpreadMarkup(mushafBookIndex, "mushaf-spread-current")}</div>
           </div>
           <div class="mushaf-jump-controls theme-card border rounded-xl p-2 sm:p-3">
             <span class="font-semibold theme-accent-text text-xs">Jump to</span>
