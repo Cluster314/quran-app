@@ -3468,6 +3468,39 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
 #mishkatPageLoading .startup-label{color:var(--text-muted,#94a3b8);font-size:12px;letter-spacing:.02em}
 </style>
 <script>document.documentElement.classList.add("mishkat-startup-loading");</script>
+
+<script>
+async function fetchSplitJson(input) {
+  const manifestResponse = await fetch(input);
+  if (!manifestResponse.ok) return manifestResponse;
+  const manifest = await manifestResponse.clone().json().catch(() => null);
+  if (!manifest || manifest.__mishkatSplit !== 1) return manifestResponse;
+
+  const data = manifest.base;
+  const manifestUrl = new URL(manifestResponse.url || input, document.baseURI);
+  const partsFolder = manifestUrl.pathname.split('/').pop() + '.parts/';
+
+  // Download chunks concurrently, but merge them in manifest order. This is
+  // important for array chunks because their original ordering is meaningful.
+  const parts = await Promise.all(manifest.chunks.map(async chunk => {
+    const chunkUrl = new URL(partsFolder + chunk.file, manifestUrl);
+    const response = await fetch(chunkUrl);
+    if (!response.ok) {
+      throw new Error('Split JSON chunk failed: ' + chunk.file + ' (' + response.status + ')');
+    }
+    return { chunk, part: await response.json() };
+  }));
+
+  for (const { chunk, part } of parts) {
+    let target = data;
+    for (const key of chunk.path) target = target[key];
+    if (chunk.mode === 'array') target.push(...part);
+    else Object.assign(target, part);
+  }
+
+  return { ok: true, json: async () => data };
+}
+</script>
 </head>
 <body class="font-sans min-h-screen flex flex-col pb-20 max-w-full overflow-x-hidden mishkat-layout">
 <div id="mishkatStartupLoading" role="status" aria-live="polite"><div class="startup-spinner"></div><div class="startup-label">Preparing your reading place…</div></div>
@@ -4421,7 +4454,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
 
     async function loadExactWordsData() {
       if (exactWordsPromise) return exactWordsPromise;
-      exactWordsPromise = fetch(new URL("exact-words-keys.json", document.baseURI)).then(response => {
+      exactWordsPromise = fetchSplitJson(new URL("exact-words-keys.json", document.baseURI)).then(response => {
         if (!response.ok) throw new Error("Could not load exact word index.");
         return response.json();
       }).then(json => json && json.data ? json.data : {}).catch(error => {
@@ -5373,7 +5406,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
     async function loadQuranTopics() {
       if (quranTopicsData) return quranTopicsData;
       if (!quranTopicsLoadPromise) {
-        quranTopicsLoadPromise = fetch(new URL("quran-topics.json", document.baseURI).href)
+        quranTopicsLoadPromise = fetchSplitJson(new URL("quran-topics.json", document.baseURI).href)
           .then(response => {
             if (!response.ok) throw new Error("Topics data could not be loaded");
             return response.json();
@@ -6904,7 +6937,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       overlay.classList.remove("hidden");
       try {
         if (!surahInfoCache) {
-          const response = await fetch("surah-info-en.json");
+          const response = await fetchSplitJson("surah-info-en.json");
           if (!response.ok) throw new Error("Could not load surah information");
           surahInfoCache = await response.json();
         }
@@ -7116,7 +7149,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       if (wordMorphologyPromise) return wordMorphologyPromise;
       wordMorphologyPromise = (async () => {
         try {
-          const response = await fetch("./word-morphology.json");
+          const response = await fetchSplitJson("./word-morphology.json");
           if (!response.ok) throw new Error(`Word morphology: HTTP ${response.status}`);
           const data = await response.json();
           if (!data || !data.words || typeof data.words !== "object") {
@@ -7136,7 +7169,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       if (wordPronounSuffixPromise) return wordPronounSuffixPromise;
       wordPronounSuffixPromise = (async () => {
         try {
-          const response = await fetch("./word-pronoun-suffixes.json");
+          const response = await fetchSplitJson("./word-pronoun-suffixes.json");
           if (!response.ok) throw new Error(`Word pronoun suffixes: HTTP ${response.status}`);
           const data = await response.json();
           if (!data || !data.words || typeof data.words !== "object") {
@@ -7312,8 +7345,8 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       qpcV4TajweedPromise = (async () => {
         try {
           const [wordResponse, pageResponse] = await Promise.all([
-            fetch("./tajweed_font/qpc-v4.json"),
-            fetch("./tajweed_font/qpc-v4-tajweed-15-lines.json")
+            fetchSplitJson("./tajweed_font/qpc-v4.json"),
+            fetchSplitJson("./tajweed_font/qpc-v4-tajweed-15-lines.json")
           ]);
           if (!wordResponse.ok) throw new Error(`QPC V4 word map: HTTP ${wordResponse.status}`);
           if (!pageResponse.ok) throw new Error(`QPC V4 page map: HTTP ${pageResponse.status}`);
@@ -7392,7 +7425,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
 
       indopakWordDataPromise = (async () => {
         try {
-          const response = await fetch("./indopak-nastaleeq.json");
+          const response = await fetchSplitJson("./indopak-nastaleeq.json");
           if (!response.ok) throw new Error(`IndoPak data: HTTP ${response.status}`);
           const data = await response.json();
           if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -7425,7 +7458,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
       if (englishWbwPromise) return englishWbwPromise;
       englishWbwPromise = (async () => {
         try {
-          const response = await fetch(new URL("english-wbw-translation.json", document.baseURI));
+          const response = await fetchSplitJson(new URL("english-wbw-translation.json", document.baseURI));
           if (!response.ok) throw new Error(`English WBW data: HTTP ${response.status}`);
           const data = await response.json();
           if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -7446,7 +7479,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
     async function loadQpcWordData() {
       if (qpcWordData) return true;
       try {
-        const response = await fetch("./qpc-hafs-word-by-word.json");
+        const response = await fetchSplitJson("./qpc-hafs-word-by-word.json");
         if (!response.ok) throw new Error(`QPC Uthmani data: HTTP ${response.status}`);
         const data = await response.json();
         if (!data || typeof data !== "object") throw new Error("QPC Uthmani data has an unexpected format.");
@@ -7536,7 +7569,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
         try {
           await loadIndopakWordLookup();
 
-          const response = await fetch("./15_line_mushaf_data.json");
+          const response = await fetchSplitJson("./15_line_mushaf_data.json");
           if (!response.ok) throw new Error(`Mushaf layout: HTTP ${response.status}`);
           const layout = await response.json();
           if (!layout || typeof layout !== "object") {
@@ -7574,7 +7607,7 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
             throw new Error("The IndoPak word data could not be loaded.");
           }
 
-          const response = await fetch("./indopak-13-lines-layout-qudratullah.json");
+          const response = await fetchSplitJson("./indopak-13-lines-layout-qudratullah.json");
           if (!response.ok) throw new Error(`13-line layout: HTTP ${response.status}`);
           const source = await response.json();
           if (!source || !Array.isArray(source.pages) || source.pages.length !== INDOPAK_13_LINE_PAGE_COUNT) {
@@ -8990,7 +9023,7 @@ function renderAboutPage() {
     async function loadClearQuranFootnotes() {
       if (clearQuranFootnotesData) return clearQuranFootnotesData;
       if (!clearQuranFootnotesPromise) {
-        clearQuranFootnotesPromise = fetch("clear-quran-footnotes.json")
+        clearQuranFootnotesPromise = fetchSplitJson("clear-quran-footnotes.json")
           .then(response => {
             if (!response.ok) throw new Error("HTTP " + response.status);
             return response.json();
