@@ -3480,18 +3480,17 @@ async function fetchSplitJson(input) {
   const manifestUrl = new URL(manifestResponse.url || input, document.baseURI);
   const partsFolder = manifestUrl.pathname.split('/').pop() + '.parts/';
 
-  // Download chunks concurrently, but merge them in manifest order. This is
-  // important for array chunks because their original ordering is meaningful.
-  const parts = await Promise.all(manifest.chunks.map(async chunk => {
+  // Process one chunk at a time to avoid holding every parsed chunk in
+  // memory while also building the merged dataset. Manifest order matters
+  // for array chunks, so keep this loop sequential.
+  for (const chunk of manifest.chunks) {
     const chunkUrl = new URL(partsFolder + chunk.file, manifestUrl);
     const response = await fetch(chunkUrl);
     if (!response.ok) {
       throw new Error('Split JSON chunk failed: ' + chunk.file + ' (' + response.status + ')');
     }
-    return { chunk, part: await response.json() };
-  }));
+    const part = await response.json();
 
-  for (const { chunk, part } of parts) {
     let target = data;
     for (const key of chunk.path) target = target[key];
     if (chunk.mode === 'array') target.push(...part);
