@@ -4684,7 +4684,7 @@ async function fetchSplitJson(input) {
           </div>
           <div class="word-study-translation" dir="ltr">${studyTranslation ? escapeHtml(studyTranslation) : "Translation unavailable"}</div>
           <div class="word-study-coordinate">${escapeHtml(location || "Unavailable")}</div>
-          ${viewAyahUrl ? `<a class="word-study-view-ayah" href="${escapeHtml(viewAyahUrl)}" target="_blank" rel="noopener noreferrer">View full ayah ↗</a>` : ""}
+          ${viewAyahUrl ? `<button type="button" class="word-study-view-ayah" onclick="showAyahActionPanel(&quot;${escapeHtml(location)}&quot;)">View full ayah ↗</button>` : ""}
           <div class="word-study-section">
             <div class="word-study-label">Direct copies · ${Array.isArray(exactLocations) ? exactLocations.length : 1}</div>
             <div class="word-study-direct-coordinates" id="wordStudyDirectList"></div>
@@ -12089,6 +12089,8 @@ function renderAboutPage() {
       color:#ffffff !important;
     }
 
+    .mishkat-popup-topmost { z-index: var(--mishkat-popup-stack, 30001) !important; }
+
     .settings-dialog { position:relative; }
     .settings-change-loading {
       position:absolute;
@@ -12162,7 +12164,38 @@ function renderAboutPage() {
       };
       window.syncMishkatPopupScrollLock = syncPopupScrollLock;
       /* Popup roots are direct children of body. Watching the entire subtree made this run for every inner UI update and could slow down unrelated buttons. */
-      new MutationObserver(syncPopupScrollLock).observe(document.body, {childList:true, attributes:true, attributeFilter:['class','style','hidden']});
+      let popupStackOrder = 30000;
+      let topmostPopup = null;
+      const promotePopup = popup => {
+        if (!popup || !isOpen(popup) || popup === topmostPopup) return;
+        if (topmostPopup) topmostPopup.classList.remove('mishkat-popup-topmost');
+        topmostPopup = popup;
+        popup.style.setProperty('--mishkat-popup-stack', String(++popupStackOrder));
+        popup.classList.add('mishkat-popup-topmost');
+      };
+      const popupObserver = new MutationObserver(records => {
+        for (const record of records) {
+          if (record.type === 'childList') {
+            for (const node of record.addedNodes) {
+              if (node.nodeType === 1) {
+                const popup = node.matches?.(blockingPopupSelector) ? node : node.querySelector?.(blockingPopupSelector);
+                if (popup) promotePopup(popup);
+              }
+            }
+          } else if (record.type === 'attributes') {
+            const popup = record.target;
+            if (popup.matches?.(blockingPopupSelector) && isOpen(popup)) {
+              const wasHidden = record.attributeName === 'class'
+                ? /(^|\\s)hidden(\\s|$)/.test(record.oldValue || '')
+                : record.attributeName === 'hidden' ? record.oldValue !== null
+                : false;
+              if (wasHidden || !topmostPopup || !isOpen(topmostPopup)) promotePopup(popup);
+            }
+          }
+        }
+        syncPopupScrollLock();
+      });
+      popupObserver.observe(document.body, {childList:true, attributes:true, attributeOldValue:true, attributeFilter:['class','style','hidden']});
       syncPopupScrollLock();
     })();
   </script>
