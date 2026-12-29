@@ -26,6 +26,21 @@ def main():
     with open(input_file, "r", encoding="utf-8") as file:
         source = json.load(file)
 
+    if source.get("__mishkatSplit") == 1:
+        manifest = source
+        source = manifest["base"]
+        parts_folder = input_file.parent / (input_file.name + ".parts")
+        for chunk in manifest["chunks"]:
+            with open(parts_folder / chunk["file"], "r", encoding="utf-8") as part_file:
+                part = json.load(part_file)
+            target = source
+            for key in chunk["path"]:
+                target = target[key]
+            if chunk["mode"] == "array":
+                target.extend(part)
+            else:
+                target.update(part)
+
     tables = source["tables"]
     root_rows = tables["roots"]["rows"]
     location_rows = tables["root_words"]["rows"]
