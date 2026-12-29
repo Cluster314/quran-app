@@ -6631,13 +6631,22 @@ async function fetchSplitJson(input) {
     }
 
     function playbackScrollLoop() {
-      if (!isPlayingAudio || quranRadioActive) {
+      if (document.hidden || !isPlayingAudio || quranRadioActive) {
         playbackScrollFrame = 0;
         return;
       }
       updatePlaybackScroll();
       playbackScrollFrame = requestAnimationFrame(playbackScrollLoop);
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (playbackScrollFrame) cancelAnimationFrame(playbackScrollFrame);
+        playbackScrollFrame = 0;
+      } else if (isPlayingAudio && !quranRadioActive && !playbackScrollFrame) {
+        playbackScrollFrame = requestAnimationFrame(playbackScrollLoop);
+      }
+    });
 
     function startPlaybackScroll() {
       if (playbackScrollFrame) cancelAnimationFrame(playbackScrollFrame);
@@ -10921,10 +10930,13 @@ function renderAboutPage() {
 
         const clock = new THREE.Clock();
         let raf = 0;
+        let renderRunning = false;
         const render = () => {
+          raf = 0;
           if (!canvas.isConnected) {
-            cancelAnimationFrame(raf);
+            renderRunning = false;
             observer.disconnect();
+            document.removeEventListener("visibilitychange", handleMirrorVisibility);
             window.removeEventListener("pointermove",move);
             window.removeEventListener("pointerdown",move);
             renderer.dispose();
@@ -10934,6 +10946,11 @@ function renderAboutPage() {
             env.dispose();
             return;
           }
+          if (document.hidden) {
+            renderRunning = false;
+            return;
+          }
+          renderRunning = true;
           const t = clock.getElapsedTime();
           currentX += (targetX-currentX)*.075;
           currentY += (targetY-currentY)*.075;
@@ -10943,7 +10960,20 @@ function renderAboutPage() {
           renderer.render(scene,camera);
           raf = requestAnimationFrame(render);
         };
-        render();
+        const handleMirrorVisibility = () => {
+          if (document.hidden) {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+            renderRunning = false;
+          } else if (canvas.isConnected && !renderRunning) {
+            raf = requestAnimationFrame(render);
+          }
+        };
+        document.addEventListener("visibilitychange", handleMirrorVisibility);
+        if (!document.hidden) {
+          renderRunning = true;
+          raf = requestAnimationFrame(render);
+        }
       } catch (error) {
         console.error("QUL 3D mirror could not start:",error);
         canvas.dataset.started = "error";
