@@ -12233,29 +12233,31 @@ function renderAboutPage() {
       display:none !important;
       content:none !important;
     }
-    /* Decorative Mushaf-style frame around the complete page. */
+    /* Fine ornamental frame set INSIDE the page, around the text area. */
     .mushaf-spread-page .mushaf-page {
-      border:3px double rgba(153,116,57,.78) !important;
+      border:1px solid #b89b68 !important;
       box-shadow:
-        0 3px 8px rgba(40,27,10,.16),
-        0 14px 30px rgba(0,0,0,.20),
-        inset 0 0 0 4px #f8f0df,
-        inset 0 0 0 5px rgba(153,116,57,.78),
+        0 2px 4px rgba(40,27,10,.10),
+        0 14px 36px rgba(0,0,0,.22),
+        inset 0 0 0 5px #f8f0df,
+        inset 0 0 0 6px #c9ad78,
         inset 0 0 0 9px #f8f0df,
-        inset 0 0 0 10px rgba(153,116,57,.48) !important;
+        inset 0 0 0 10px rgba(167,132,75,.55) !important;
     }
     .mushaf-spread-page .mushaf-page::before {
-      z-index:1 !important;
-      inset:12px !important;
-      border:1px solid rgba(153,116,57,.68) !important;
-      outline:1px solid rgba(153,116,57,.34);
+      z-index:0 !important;
+      inset:clamp(14px,2.1vw,24px) !important;
+      border:1px solid rgba(153,116,57,.72) !important;
+      border-radius:2px !important;
+      outline:1px solid rgba(153,116,57,.28);
       outline-offset:3px;
       background:
-        radial-gradient(circle at 0 0, rgba(153,116,57,.8) 0 2px, transparent 2.5px),
-        radial-gradient(circle at 100% 0, rgba(153,116,57,.8) 0 2px, transparent 2.5px),
-        radial-gradient(circle at 0 100%, rgba(153,116,57,.8) 0 2px, transparent 2.5px),
-        radial-gradient(circle at 100% 100%, rgba(153,116,57,.8) 0 2px, transparent 2.5px);
-      background-repeat:no-repeat;
+        radial-gradient(circle, rgba(153,116,57,.88) 0 1.5px, transparent 2px) top left / 18px 18px no-repeat,
+        radial-gradient(circle, rgba(153,116,57,.88) 0 1.5px, transparent 2px) top right / 18px 18px no-repeat,
+        radial-gradient(circle, rgba(153,116,57,.88) 0 1.5px, transparent 2px) bottom left / 18px 18px no-repeat,
+        radial-gradient(circle, rgba(153,116,57,.88) 0 1.5px, transparent 2px) bottom right / 18px 18px no-repeat,
+        linear-gradient(90deg, transparent, rgba(153,116,57,.18), transparent) top / 100% 1px no-repeat,
+        linear-gradient(90deg, transparent, rgba(153,116,57,.18), transparent) bottom / 100% 1px no-repeat;
       pointer-events:none;
     }
     /* Keep the text rows ruled, but remove the final rule at the page bottom. */
