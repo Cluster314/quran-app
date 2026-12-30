@@ -12173,6 +12173,59 @@ function renderAboutPage() {
       }
     }
 
+    /* 15-line Mushaf pages need readable Arabic sizing on the spread. */
+    .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+    .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+      font-size:1.22rem !important;
+      line-height:1.12 !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+      font-size:1.38rem !important;
+    }
+    @media (max-width:700px) {
+      .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+      .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+        font-size:.7rem !important;
+      }
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+        font-size:.9rem !important;
+      }
+    }
+
+    /* Put each guide exactly through the vertical center of its matching text row.
+       The guide inset matches the spread page's actual inner grid padding. */
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+      --mushaf-guide-top:clamp(12px,2.4vw,28px);
+      --mushaf-guide-bottom:clamp(12px,2.4vw,28px);
+    }
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
+      background-image:linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(50% - .5px),
+        rgba(153,116,57,.32) calc(50% - .5px),
+        rgba(153,116,57,.32) calc(50% + .5px),
+        transparent calc(50% + .5px),
+        transparent 100%
+      ) !important;
+      background-size:100% calc(100% / var(--mushaf-line-count,15)) !important;
+      background-repeat:repeat-y !important;
+    }
+    @media (max-width:700px) {
+      .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+        --mushaf-guide-top:10px;
+        --mushaf-guide-bottom:10px;
+      }
+    }
+    @media (max-width:420px) {
+      .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+        --mushaf-guide-top:8px;
+        --mushaf-guide-bottom:8px;
+      }
+    }
+
     /* Tajweed font styles can carry fixed dark colors; force OLED selected text
        and any nested glyph spans to use the OLED foreground color. */
     :root[data-theme="oled"] #wordStudyPopup .word-study-selected-word,
