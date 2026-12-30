@@ -2511,18 +2511,18 @@
         max-width:min(2400px, calc(100vw - 3rem)) !important;
       }
     }
-    /* Keep the Arabic reading column at the same viewport ratio on laptops
-       and large monitors. The selected Quran font size scales that ratio. */
+    /* Size the Arabic reading column from the usable viewport width,
+       accounting for the sidebar state instead of the changing #app width. */
     .arabic-aligned-flow {
-      width: min(calc(82% * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
-      max-width: min(calc(82% * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
+      width: min(calc((100vw - 3rem - var(--arabic-sidebar-offset, 252px)) * 0.82 * var(--quran-font-setting-scale, 1)), 2400px) !important;
+      max-width: min(calc((100vw - 3rem - var(--arabic-sidebar-offset, 252px)) * 0.82 * var(--quran-font-setting-scale, 1)), 2400px) !important;
       margin-inline: auto !important;
+      box-sizing: border-box;
     }
-    /* Keep the opening pages inside the normal reading column. Their lines
-       fill and compress within this column, not across the browser viewport. */
+    /* Opening pages use the same responsive column width as every other page. */
     .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
-      width: min(930px, 95%) !important;
-      max-width: 930px !important;
+      width: min(calc((100vw - 3rem - var(--arabic-sidebar-offset, 252px)) * 0.82 * var(--quran-font-setting-scale, 1)), 2400px) !important;
+      max-width: min(calc((100vw - 3rem - var(--arabic-sidebar-offset, 252px)) * 0.82 * var(--quran-font-setting-scale, 1)), 2400px) !important;
       margin-inline: auto !important;
       padding-inline: 8px !important;
       box-sizing: border-box;
@@ -2792,8 +2792,12 @@
     body.arabic-reading-mode-active #arabicFocusModeBtn{display:grid}
     body.arabic-focus-mode #arabicFocusModeBtn{left:14px;right:auto}
     @media(max-width:900px){#arabicFocusModeBtn{left:10px}}
+    @media(min-width:901px){body.mishkat-layout.sidebar-collapsed #arabicFocusModeBtn{left:90px}}
+    body.arabic-focus-mode #arabicFocusModeBtn{left:14px}
     @media(max-width:700px){#arabicFocusModeBtn{top:max(10px,env(safe-area-inset-top));width:38px;height:38px}}
-    body.arabic-focus-mode{padding-left:0 !important}
+    body.arabic-focus-mode{--arabic-sidebar-offset:0px;padding-left:0 !important}
+    body.mishkat-layout.sidebar-collapsed{--arabic-sidebar-offset:76px}
+    @media(max-width:900px){body.mishkat-layout{--arabic-sidebar-offset:0px}}
     body.arabic-focus-mode #mishkatSidebar,
     body.arabic-focus-mode #mobileSidebarMenuButton,
     body.arabic-focus-mode #mobileSidebarOverlay,
