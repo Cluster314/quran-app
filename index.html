@@ -12233,6 +12233,36 @@ function renderAboutPage() {
       display:none !important;
       content:none !important;
     }
+    /* Decorative Mushaf-style frame around the complete page. */
+    .mushaf-spread-page .mushaf-page {
+      border:3px double rgba(153,116,57,.78) !important;
+      box-shadow:
+        0 3px 8px rgba(40,27,10,.16),
+        0 14px 30px rgba(0,0,0,.20),
+        inset 0 0 0 4px #f8f0df,
+        inset 0 0 0 5px rgba(153,116,57,.78),
+        inset 0 0 0 9px #f8f0df,
+        inset 0 0 0 10px rgba(153,116,57,.48) !important;
+    }
+    .mushaf-spread-page .mushaf-page::before {
+      z-index:1 !important;
+      inset:12px !important;
+      border:1px solid rgba(153,116,57,.68) !important;
+      outline:1px solid rgba(153,116,57,.34);
+      outline-offset:3px;
+      background:
+        radial-gradient(circle at 0 0, rgba(153,116,57,.8) 0 2px, transparent 2.5px),
+        radial-gradient(circle at 100% 0, rgba(153,116,57,.8) 0 2px, transparent 2.5px),
+        radial-gradient(circle at 0 100%, rgba(153,116,57,.8) 0 2px, transparent 2.5px),
+        radial-gradient(circle at 100% 100%, rgba(153,116,57,.8) 0 2px, transparent 2.5px);
+      background-repeat:no-repeat;
+      pointer-events:none;
+    }
+    /* Keep the text rows ruled, but remove the final rule at the page bottom. */
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line:last-of-type {
+      background-image:none !important;
+    }
+
     .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line {
       align-self:stretch !important;
       display:flex !important;
