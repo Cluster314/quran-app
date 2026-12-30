@@ -2511,20 +2511,12 @@
         max-width:min(2400px, calc(100vw - 3rem)) !important;
       }
     }
-    /* Arabic Mode's reading column grows from its normal width at 100%. */
+    /* Keep the Arabic reading column at the same viewport ratio on laptops
+       and large monitors. The selected Quran font size scales that ratio. */
     .arabic-aligned-flow {
-      width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
-      max-width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
-    }
-
-    /* Laptop and Chromebook screens need a narrower Arabic reading column.
-       Keep the wider desktop layout unchanged on large monitors. */
-    @media (min-width: 641px) and (max-width: 1600px) {
-      .arabic-aligned-flow {
-        width: min(82vw, 1240px) !important;
-        max-width: min(82vw, 1240px) !important;
-        margin-inline: auto !important;
-      }
+      width: min(calc(82vw * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
+      max-width: min(calc(82vw * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
+      margin-inline: auto !important;
     }
     /* Keep the opening pages inside the normal reading column. Their lines
        fill and compress within this column, not across the browser viewport. */
@@ -2795,9 +2787,12 @@
     #scrollProgressBar{height:100%;width:0%;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 78%,white),var(--accent));box-shadow:0 0 9px color-mix(in srgb,var(--accent) 75%,transparent);transition:width .08s linear}
     #readingModeCorner{position:fixed;top:12px;right:14px;z-index:12040}
     #readingModeCorner select{max-width:min(44vw,190px);padding:.48rem .7rem;border:1px solid var(--border-color);border-radius:.7rem;background:var(--bg-card);color:var(--text-primary);font-size:.75rem;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.12)}
-    #arabicFocusModeBtn{display:none;position:fixed;top:12px;right:14px;z-index:12041;width:40px;height:40px;place-items:center;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-card);color:var(--text-primary);box-shadow:0 3px 14px rgba(0,0,0,.12);font-size:1.1rem;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+    #arabicFocusModeBtn{display:none;position:fixed;top:12px;left:266px;right:auto;z-index:12041;width:40px;height:40px;place-items:center;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-card);color:var(--text-primary);box-shadow:0 3px 14px rgba(0,0,0,.12);font-size:1.1rem;cursor:pointer;transition:left .22s ease,background .18s,border-color .18s,transform .18s}
     #arabicFocusModeBtn:hover{border-color:var(--accent);background:var(--bg-inner);transform:scale(1.05)}
     body.arabic-reading-mode-active #arabicFocusModeBtn{display:grid}
+    body.arabic-focus-mode #arabicFocusModeBtn{left:14px;right:auto}
+    @media(max-width:900px){#arabicFocusModeBtn{left:10px}}
+    @media(max-width:700px){#arabicFocusModeBtn{top:max(10px,env(safe-area-inset-top));width:38px;height:38px}}
     body.arabic-focus-mode{padding-left:0 !important}
     body.arabic-focus-mode #mishkatSidebar,
     body.arabic-focus-mode #mobileSidebarMenuButton,
@@ -5758,6 +5753,7 @@ async function fetchSplitJson(input) {
       document.documentElement.dataset.quranFontSize = String(displayLevel);
       const selectedSizeScale = 1 + ((displayLevel - 1) * 0.10);
       const combinedScale = selectedSizeScale * getQuranDeviceFontScale();
+      document.documentElement.style.setProperty("--quran-font-setting-scale", String(selectedSizeScale));
       document.documentElement.style.setProperty("--font-size-scale", String(combinedScale));
       document.documentElement.style.setProperty("--quran-font-scale", String(combinedScale * 2));
       if (userInitiated) localStorage.setItem("quran_font_size_pending_local", "true");
