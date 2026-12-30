@@ -7341,8 +7341,9 @@ async function fetchSplitJson(input) {
         document.head.appendChild(style);
       }
       const lightOverrides = "0 #100C08, 1 #999999, 2 #999999, 3 #E875B0, 4 #FF6A00, 5 #FFB800, 6 #40BFFF, 7 #087A45, 8 #9B2BB5, 9 #F50018";
+      const mushafOverrides = "0 #100C08, 1 #777777, 2 #777777, 3 #D92B91, 4 #F04A00, 5 #F2A900, 6 #005BFF, 7 #006B35, 8 #8A16C9, 9 #E60024";
       const darkOverrides = "0 #F4EBD8, 1 #A6A6A6, 2 #C0C0C0, 3 #E875B0, 4 #FF762B, 5 #FFC21A, 6 #40BFFF, 7 #18C982, 8 #B65CFF, 9 #FF354B";
-      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${darkOverrides};}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
+      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${darkOverrides};}@font-palette-values --QPCV4MushafPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${mushafOverrides};}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
           const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
@@ -7352,7 +7353,7 @@ async function fetchSplitJson(input) {
             if (!match) return;
             const selected = localStorage.getItem("quran_tajweed_palette") || "custom";
             element.style.fontPalette = isMushaf
-              ? `--QPCV4LightPage${match[1]}`
+              ? `--QPCV4MushafPage${match[1]}`
               : selected === "custom"
                 ? (isDark ? `--QPCV4DarkPage${match[1]}` : `--QPCV4LightPage${match[1]}`)
                 : `--QPCV4Default${selected}Page${match[1]}`;
@@ -7375,7 +7376,7 @@ async function fetchSplitJson(input) {
       const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
       const isMushaf = document.body.classList.contains("mushaf-mode-active");
       const paletteName = isMushaf
-        ? `--QPCV4LightPage${fontPage}`
+        ? `--QPCV4MushafPage${fontPage}`
         : selected === "custom"
           ? (isDark ? `--QPCV4DarkPage${fontPage}` : `--QPCV4LightPage${fontPage}`)
           : `--QPCV4Default${selected}Page${fontPage}`;
@@ -12362,7 +12363,30 @@ function renderAboutPage() {
       animation:settings-change-spin .7s linear infinite;
     }
     @keyframes settings-change-spin { to { transform:rotate(360deg); } }
-  </style>
+  
+    /* Visible ornamental frame inside the Mushaf page; scoped to Mushaf Mode. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page {
+      position:relative !important;
+      border:1px solid #b18a4e !important;
+      box-shadow:0 8px 24px rgba(0,0,0,.18), inset 0 0 0 3px rgba(255,250,232,.95), inset 0 0 0 4px rgba(177,138,78,.72) !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page::before {
+      content:"" !important; display:block !important; position:absolute !important;
+      z-index:2 !important; inset:clamp(18px,2.8vw,30px) clamp(13px,2vw,22px) !important;
+      border:1px solid rgba(151,111,49,.8) !important; border-radius:0 !important;
+      outline:1px solid rgba(151,111,49,.35) !important; outline-offset:3px !important;
+      pointer-events:none !important;
+      background:
+        radial-gradient(ellipse at center,#b18a4e 0 1.3px,transparent 1.8px) left top / 13px 13px no-repeat,
+        radial-gradient(ellipse at center,#b18a4e 0 1.3px,transparent 1.8px) right top / 13px 13px no-repeat,
+        radial-gradient(ellipse at center,#b18a4e 0 1.3px,transparent 1.8px) left bottom / 13px 13px no-repeat,
+        radial-gradient(ellipse at center,#b18a4e 0 1.3px,transparent 1.8px) right bottom / 13px 13px no-repeat,
+        linear-gradient(135deg,transparent 46%,rgba(177,138,78,.9) 48%,rgba(177,138,78,.9) 52%,transparent 54%) left top / 17px 17px no-repeat,
+        linear-gradient(225deg,transparent 46%,rgba(177,138,78,.9) 48%,rgba(177,138,78,.9) 52%,transparent 54%) right top / 17px 17px no-repeat,
+        linear-gradient(45deg,transparent 46%,rgba(177,138,78,.9) 48%,rgba(177,138,78,.9) 52%,transparent 54%) left bottom / 17px 17px no-repeat,
+        linear-gradient(315deg,transparent 46%,rgba(177,138,78,.9) 48%,rgba(177,138,78,.9) 52%,transparent 54%) right bottom / 17px 17px no-repeat;
+    }
+</style>
   <script>
     (() => {
       const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #mishkatHelpPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup';
