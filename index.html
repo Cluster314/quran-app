@@ -12197,8 +12197,9 @@ function renderAboutPage() {
     /* Put each guide exactly through the vertical center of its matching text row.
        The guide inset matches the spread page's actual inner grid padding. */
     .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
-      --mushaf-guide-top:clamp(12px,2.4vw,28px);
-      --mushaf-guide-bottom:clamp(12px,2.4vw,28px);
+      /* Match the actual vertical padding applied to every spread page. */
+      --mushaf-guide-top:clamp(30px,4vw,42px);
+      --mushaf-guide-bottom:clamp(23px,3vw,32px);
     }
     .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
       background-image:linear-gradient(
