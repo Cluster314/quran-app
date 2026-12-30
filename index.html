@@ -2805,7 +2805,7 @@
     body.arabic-focus-mode #mobileSidebarEdge,
     body.arabic-focus-mode #readingModeCorner{display:none !important}
     body.arabic-focus-mode > #app{width:100% !important;max-width:100% !important;margin-left:auto !important;margin-right:auto !important}
-    body.arabic-focus-mode #floatingAudioBtn{opacity:.035 !important;transition:opacity .2s ease,transform .2s ease}
+    body.arabic-focus-mode #floatingAudioBtn{opacity:0 !important;transition:opacity .2s ease,transform .2s ease}
     body.arabic-focus-mode #floatingAudioBtn:hover,
     body.arabic-focus-mode #floatingAudioBtn:focus-visible{opacity:1 !important}
     @media(max-width:700px){#arabicFocusModeBtn{top:max(10px,env(safe-area-inset-top));right:10px;width:38px;height:38px}}
@@ -8045,6 +8045,7 @@ async function fetchSplitJson(input) {
         const page = match ? Number(match[1]) : 1;
         displayMode = newMode;
         document.body.classList.remove("mushaf-mode-active");
+        syncArabicFocusModeAvailability();
         params.delete("mode");
         if (newMode !== "verse") params.set("mode", newMode);
         const query = params.toString();
