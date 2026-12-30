@@ -2795,6 +2795,20 @@
     #scrollProgressBar{height:100%;width:0%;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 78%,white),var(--accent));box-shadow:0 0 9px color-mix(in srgb,var(--accent) 75%,transparent);transition:width .08s linear}
     #readingModeCorner{position:fixed;top:12px;right:14px;z-index:12040}
     #readingModeCorner select{max-width:min(44vw,190px);padding:.48rem .7rem;border:1px solid var(--border-color);border-radius:.7rem;background:var(--bg-card);color:var(--text-primary);font-size:.75rem;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.12)}
+    #arabicFocusModeBtn{display:none;position:fixed;top:12px;right:14px;z-index:12041;width:40px;height:40px;place-items:center;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-card);color:var(--text-primary);box-shadow:0 3px 14px rgba(0,0,0,.12);font-size:1.1rem;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+    #arabicFocusModeBtn:hover{border-color:var(--accent);background:var(--bg-inner);transform:scale(1.05)}
+    body.arabic-reading-mode-active #arabicFocusModeBtn{display:grid}
+    body.arabic-focus-mode{padding-left:0 !important}
+    body.arabic-focus-mode #mishkatSidebar,
+    body.arabic-focus-mode #mobileSidebarMenuButton,
+    body.arabic-focus-mode #mobileSidebarOverlay,
+    body.arabic-focus-mode #mobileSidebarEdge,
+    body.arabic-focus-mode #readingModeCorner{display:none !important}
+    body.arabic-focus-mode > #app{width:100% !important;max-width:100% !important;margin-left:auto !important;margin-right:auto !important}
+    body.arabic-focus-mode #floatingAudioBtn{opacity:.035 !important;transition:opacity .2s ease,transform .2s ease}
+    body.arabic-focus-mode #floatingAudioBtn:hover,
+    body.arabic-focus-mode #floatingAudioBtn:focus-visible{opacity:1 !important}
+    @media(max-width:700px){#arabicFocusModeBtn{top:max(10px,env(safe-area-inset-top));right:10px;width:38px;height:38px}}
     #quranReadingRange{position:fixed;top:12px;left:calc(50% + 126px);transform:translateX(-50%);z-index:12039;max-width:min(54vw,600px);padding:.58rem 1.05rem;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-card);color:var(--text-primary);font-size:.92rem;font-weight:750;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 14px rgba(0,0,0,.1);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
     body.mishkat-layout.sidebar-collapsed #quranReadingRange{left:calc(50% + 38px)}
     #quranReadingRange.hidden{display:none !important}
@@ -3890,6 +3904,7 @@ async function fetchSplitJson(input) {
       <option value="verse">Verse</option><option value="reading-arabic">Arabic</option><option value="reading-translation">Translation</option>
     </select>
   </div>
+  <button type="button" id="arabicFocusModeBtn" onclick="toggleArabicFocusMode()" aria-label="Enter focus mode" aria-pressed="false" title="Enter focus mode">⛶</button>
   <div id="quranReadingRange" class="hidden" aria-live="polite"></div>
   <button type="button" id="mobileSidebarMenuButton" aria-label="Open navigation menu" aria-controls="mishkatSidebar" aria-expanded="false" onclick="openMishkatMobileSidebar()">☰</button>
   <div id="mobileSidebarOverlay" aria-hidden="true" onclick="closeMishkatMobileSidebar()"></div>
@@ -7958,8 +7973,29 @@ async function fetchSplitJson(input) {
     function exitMushafMode() {
       displayMode = "verse";
       document.body.classList.remove("mushaf-mode-active");
+      syncArabicFocusModeAvailability();
       syncMushafSidebarAccess();
       setCurrentRoute("/");
+    }
+
+    function syncArabicFocusModeAvailability() {
+      const isArabicReading = displayMode === "reading-arabic" && !document.body.classList.contains("mushaf-mode-active");
+      document.body.classList.toggle("arabic-reading-mode-active", isArabicReading);
+      if (!isArabicReading) document.body.classList.remove("arabic-focus-mode");
+      const button = document.getElementById("arabicFocusModeBtn");
+      if (button) {
+        const active = document.body.classList.contains("arabic-focus-mode");
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+        button.setAttribute("aria-label", active ? "Exit focus mode" : "Enter focus mode");
+        button.title = active ? "Exit focus mode" : "Enter focus mode";
+        button.textContent = active ? "⤢" : "⛶";
+      }
+    }
+
+    function toggleArabicFocusMode() {
+      if (displayMode !== "reading-arabic" || document.body.classList.contains("mushaf-mode-active")) return;
+      document.body.classList.toggle("arabic-focus-mode");
+      syncArabicFocusModeAvailability();
     }
 
     function changeDisplayMode(newMode) {
@@ -8018,6 +8054,7 @@ async function fetchSplitJson(input) {
 
       displayMode = newMode;
       document.body.classList.toggle("mushaf-mode-active", displayMode === "mushaf");
+      syncArabicFocusModeAvailability();
       params.delete("mode");
       if (newMode !== "verse") params.set("mode", newMode);
       const query = params.toString();
@@ -8652,6 +8689,7 @@ function renderAboutPage() {
           }
           displayMode = "mushaf";
           document.body.classList.add("mushaf-mode-active");
+          syncArabicFocusModeAvailability();
           syncMushafSidebarAccess();
           if (chaptersData.length === 0) await loadChapters();
           await loadSelectedPageLayout();
@@ -8666,6 +8704,7 @@ function renderAboutPage() {
         }
         document.body.classList.remove("mushaf-mode-active");
         syncMushafSidebarAccess();
+        syncArabicFocusModeAvailability();
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
