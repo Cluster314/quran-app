@@ -12227,6 +12227,73 @@ function renderAboutPage() {
       }
     }
 
+    /* Align each guide to its own real CSS-grid row, rather than approximating
+       all row centers with a repeating gradient across the page. */
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
+      display:none !important;
+      content:none !important;
+    }
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line {
+      align-self:stretch !important;
+      display:flex !important;
+      align-items:center !important;
+      position:relative;
+      background-image:linear-gradient(
+        to bottom,
+        transparent calc(50% - .5px),
+        rgba(153,116,57,.32) calc(50% - .5px),
+        rgba(153,116,57,.32) calc(50% + .5px),
+        transparent calc(50% + .5px)
+      ) !important;
+      background-repeat:no-repeat !important;
+      background-size:100% 100% !important;
+    }
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line > .mushaf-line-content {
+      display:block;
+      flex:1 1 auto;
+      width:100%;
+      text-align:inherit;
+    }
+
+    /* In fullscreen, size the whole two-page spread as one object.
+       This keeps the page ratio while using the available screen width. */
+    .mushaf-book:fullscreen .mushaf-book-stage {
+      padding:0 54px !important;
+      overflow:visible;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot {
+      width:min(calc(100vw - 120px), calc((100vh - 160px) * 1.414)) !important;
+      height:100%;
+      max-width:none !important;
+      flex:0 1 auto;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot > .mushaf-spread {
+      width:100% !important;
+      height:100%;
+      max-width:none !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page {
+      flex:1 1 50% !important;
+      width:50% !important;
+      min-width:0;
+      height:100%;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-container {
+      width:100% !important;
+      height:100%;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page {
+      width:100% !important;
+      height:100% !important;
+      aspect-ratio:.707;
+    }
+    @media (max-width:640px) {
+      .mushaf-book:fullscreen .mushaf-book-stage { padding:0 34px !important; }
+      .mushaf-book:fullscreen #mushafBookPageSlot {
+        width:min(calc(100vw - 76px), calc((100vh - 150px) * 1.414)) !important;
+      }
+    }
+
     /* Tajweed font styles can carry fixed dark colors; force OLED selected text
        and any nested glyph spans to use the OLED foreground color. */
     :root[data-theme="oled"] #wordStudyPopup .word-study-selected-word,
