@@ -2511,15 +2511,20 @@
         max-width:min(2400px, calc(100vw - 3rem)) !important;
       }
     }
-    /* Keep the Arabic column centered inside the available app content area.
-       Its width scales with the selected Quran font size, not the screen breakpoint. */
-    .arabic-aligned-flow,
-    .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
-      width: min(calc(82% * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
-      max-width: min(calc(82% * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      box-sizing: border-box;
+    /* Use the app's actual content width as the reference, so the sidebar
+       is excluded automatically on laptops and desktops. */
+    @media (min-width: 701px) {
+      body.mishkat-layout > #app:has(.arabic-aligned-flow) {
+        container-type: inline-size;
+      }
+      .arabic-aligned-flow,
+      .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
+        width: min(calc(82cqw * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
+        max-width: min(calc(82cqw * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        box-sizing: border-box;
+      }
     }
     .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
       padding-inline: 8px !important;
