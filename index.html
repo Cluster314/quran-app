@@ -12114,8 +12114,9 @@ function renderAboutPage() {
 
     /* Match guide positions to the exact content box used by the Mushaf grid. */
     .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
-      --mushaf-guide-top:clamp(30px,4vw,42px);
-      --mushaf-guide-bottom:clamp(23px,3vw,32px);
+      /* The guide grid must use the same vertical inset as the page's CSS padding. */
+      --mushaf-guide-top:clamp(15px,calc(3.2vw + 1px),31px);
+      --mushaf-guide-bottom:clamp(15px,calc(3.2vw + 1px),31px);
       display:grid !important;
       align-content:stretch !important;
       justify-items:stretch;
@@ -12148,8 +12149,8 @@ function renderAboutPage() {
 
     /* Thirteen-line pages have their own roomier line spacing and larger script. */
     .mushaf-spread-page .mushaf-page.mushaf-layout-13 {
-      --mushaf-guide-top:clamp(30px,4vw,42px);
-      --mushaf-guide-bottom:clamp(23px,3vw,32px);
+      --mushaf-guide-top:clamp(15px,calc(3.2vw + 1px),31px);
+      --mushaf-guide-bottom:clamp(15px,calc(3.2vw + 1px),31px);
       grid-template-rows:repeat(var(--mushaf-line-count,13),minmax(0,1fr));
     }
     .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
