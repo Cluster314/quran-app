@@ -2511,19 +2511,17 @@
         max-width:min(2400px, calc(100vw - 3rem)) !important;
       }
     }
-    /* Use the app's actual content width as the reference, so the sidebar
-       is excluded automatically on laptops and desktops. */
+    /* Keep the Arabic reading column at the same proportion of the
+       usable app area on every desktop/laptop size. Font size must not
+       change the column width. */
     @media (min-width: 701px) {
-      body.mishkat-layout > #app:has(.arabic-aligned-flow) {
-        container-type: inline-size;
-      }
       .arabic-aligned-flow,
       .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
-        width: min(calc(82cqw * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
-        max-width: min(calc(82cqw * var(--quran-font-setting-scale, 1)), 2400px, 100%) !important;
+        width: 82% !important;
+        max-width: 2400px !important;
         margin-left: auto !important;
         margin-right: auto !important;
-        box-sizing: border-box;
+        box-sizing: border-box !important;
       }
     }
     .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
@@ -3183,14 +3181,34 @@
       }
     }
 
-    /* Keep line widths responsive on laptops without overriding the centered flow column. */
-    @media (min-width:701px) and (max-width:1400px) {
+    /* All desktop Arabic lines use the same measure inside the reading column.
+       This intentionally overrides older 600px/660px and opening-page caps. */
+    @media (min-width: 701px) {
+      .arabic-aligned-page,
+      .arabic-aligned-page.arabic-aligned-opening-page {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
       .arabic-aligned-page .mushaf-line,
       .arabic-aligned-page .mushaf-line.para-ending-line,
       .arabic-aligned-page .mushaf-line.surah-ending-line,
-      .arabic-aligned-page .mushaf-line.last-reading-line {
-        width:min(660px, 48vw) !important;
-        max-width:min(660px, 48vw) !important;
+      .arabic-aligned-page .mushaf-line.last-reading-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.para-ending-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.surah-ending-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.last-reading-line {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+      .arabic-aligned-page .mushaf-line-content,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
       }
     }
 
