@@ -3540,6 +3540,10 @@ function getMishkatSplitSelection(manifestName) {
       if(a) addSurahRange(Number(a[0]),Number(b?b[0]:a[0]));
     }
   }
+  if(surahNumbers.size) {
+    const selected=[...surahNumbers];
+    addSurahRange(Math.min(...selected)-1,Math.max(...selected)+1);
+  }
   const words=/(?:indopak-nastaleeq|english-wbw-translation|qpc-hafs-word-by-word|qpc-v4)\.json$/i.test(manifestName);
   const pages=/(?:15_line_mushaf_data|indopak-13-lines-layout-qudratullah)\.json$/i.test(manifestName);
   if(words&&pageNumbers.size&&pageLayout==="13") return ()=>true;
