@@ -1,1 +1,211 @@
-{"__mishkatSplit":1,"base":{"pages":[]},"chunks":[{"path":[],"file":"part-001.json","mode":"object"},{"path":["pages"],"file":"part-002.json","mode":"array"},{"path":["pages"],"file":"part-003.json","mode":"array"},{"path":["pages"],"file":"part-004.json","mode":"array"}]}
+{
+  "__mishkatSplit": 1,
+  "base": {
+    "pages": []
+  },
+  "chunks": [
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-001-030.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-031-060.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-061-090.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-091-120.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-121-150.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-151-180.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-181-210.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-211-240.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-241-270.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-271-300.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-301-330.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-331-360.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-361-390.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-391-420.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-421-450.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-451-480.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-481-510.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-511-540.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-541-570.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-571-600.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-601-630.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-631-660.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-661-690.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-691-720.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-721-750.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-751-780.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-781-810.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-811-840.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "pages"
+      ],
+      "file": "pages-841-849.json",
+      "mode": "array"
+    }
+  ]
+}

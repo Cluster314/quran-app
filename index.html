@@ -3504,34 +3504,76 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
 <script>document.documentElement.classList.add("mishkat-startup-loading");</script>
 
 <script>
-async function fetchSplitJson(input) {
-  const manifestResponse = await fetch(input);
-  if (!manifestResponse.ok) return manifestResponse;
-  const manifest = await manifestResponse.clone().json().catch(() => null);
-  if (!manifest || manifest.__mishkatSplit !== 1) return manifestResponse;
+const mishkatSplitChunkCache = new Map();
 
-  const data = manifest.base;
-  const manifestUrl = new URL(manifestResponse.url || input, document.baseURI);
-  const partsFolder = manifestUrl.pathname.split('/').pop() + '.parts/';
-
-  // Process one chunk at a time to avoid holding every parsed chunk in
-  // memory while also building the merged dataset. Manifest order matters
-  // for array chunks, so keep this loop sequential.
-  for (const chunk of manifest.chunks) {
-    const chunkUrl = new URL(partsFolder + chunk.file, manifestUrl);
-    const response = await fetch(chunkUrl);
-    if (!response.ok) {
-      throw new Error('Split JSON chunk failed: ' + chunk.file + ' (' + response.status + ')');
-    }
-    const part = await response.json();
-
-    let target = data;
-    for (const key of chunk.path) target = target[key];
-    if (chunk.mode === 'array') target.push(...part);
-    else Object.assign(target, part);
+function getMishkatSplitSelection(manifestName) {
+  const hash = (location.hash || "#/").replace(/^#/, "").split("?")[0] || "/";
+  const pageNumbers = new Set();
+  const surahNumbers = new Set();
+  const addSurahRange = (from, to) => { for (let id=Math.max(1,from); id<=Math.min(114,to); id++) surahNumbers.add(id); };
+  const addPages = (from, to) => { for (let p=Math.max(1,from); p<=Math.min(pageLayout==="13"?849:610,to); p++) pageNumbers.add(p); };
+  let match = hash.match(/^\/(\d+)-(\d+)\/?$/);
+  if (match) addSurahRange(Number(match[1]),Number(match[2]));
+  match = hash.match(/^\/(\d+):(\d+)-(?:((\d+):)?(\d+))\/?$/);
+  if (match) addSurahRange(Number(match[1]),Number(match[4]||match[1]));
+  match = hash.match(/^\/page\/(\d+)(?:-(\d+))?\/?$/) || hash.match(/^\/mushaf\/(\d+)-(\d+)\/?$/);
+  if (match) addPages(Number(match[1]),Number(match[2]||match[1]));
+  if (!surahNumbers.size && !pageNumbers.size && hash.startsWith("/juz/") && typeof getJuzBoundariesFromPageMap==="function") {
+    const jm=hash.match(/^\/juz\/(\d+)(?:-(\d+))?/), bounds=getJuzBoundariesFromPageMap();
+    const first=jm&&bounds[Number(jm[1])], last=jm&&bounds[Number(jm[2]||jm[1])];
+    if(first&&last) addSurahRange(Number(first[0]),Number(last[2]));
   }
+  if(surahNumbers.size&&!pageNumbers.size&&pageLayout!=="13") {
+    const matching=[];
+    Object.entries(INDOPAK_15_LINE_PAGE_STARTS||{}).forEach(([page,start])=>{
+      if(surahNumbers.has(Number(start&&start[0]))) matching.push(Number(page));
+    });
+    if(matching.length) {
+      const first=Math.min(...matching), last=Math.max(...matching);
+      addPages(first,last);
+    }
+  }
+  if(pageNumbers.size&&!surahNumbers.size&&pageLayout!=="13") {
+    for(const p of pageNumbers) {
+      const a=INDOPAK_15_LINE_PAGE_STARTS&&INDOPAK_15_LINE_PAGE_STARTS[p];
+      const b=INDOPAK_15_LINE_PAGE_STARTS&&INDOPAK_15_LINE_PAGE_STARTS[p+1];
+      if(a) addSurahRange(Number(a[0]),Number(b?b[0]:a[0]));
+    }
+  }
+  const words=/(?:indopak-nastaleeq|english-wbw-translation|qpc-hafs-word-by-word|qpc-v4)\.json$/i.test(manifestName);
+  const pages=/(?:15_line_mushaf_data|indopak-13-lines-layout-qudratullah)\.json$/i.test(manifestName);
+  if(words&&pageNumbers.size&&pageLayout==="13") return ()=>true;
+  if(words&&surahNumbers.size) return chunk=>{const m=String(chunk.file).match(/surah-(\d{3})\.json$/i);return !m||surahNumbers.has(Number(m[1]));};
+  if(pages&&pageNumbers.size) return chunk=>{const m=String(chunk.file).match(/pages-(\d+)-(\d+)\.json$/i);return !m||[...pageNumbers].some(p=>p>=Number(m[1])&&p<=Number(m[2]));};
+  return ()=>true;
+}
 
-  return { ok: true, json: async () => data };
+async function fetchSplitJson(input, options={}) {
+  const manifestResponse=await fetch(input);
+  if(!manifestResponse.ok)return manifestResponse;
+  const manifest=await manifestResponse.clone().json().catch(()=>null);
+  if(!manifest||manifest.__mishkatSplit!==1)return manifestResponse;
+  const data=JSON.parse(JSON.stringify(manifest.base||{}));
+  const manifestUrl=new URL(manifestResponse.url||input,document.baseURI);
+  const manifestName=manifestUrl.pathname.split('/').pop();
+  const partsFolder=manifestName+'.parts/';
+  const includeChunk=options.all?()=>true:getMishkatSplitSelection(manifestName);
+  for(const chunk of manifest.chunks) {
+    if(!includeChunk(chunk))continue;
+    const chunkUrl=new URL(partsFolder+chunk.file,manifestUrl), key=chunkUrl.href;
+    let part=mishkatSplitChunkCache.get(key);
+    if(!part) {
+      const response=await fetch(chunkUrl);
+      if(!response.ok)throw new Error('Split JSON chunk failed: '+chunk.file+' ('+response.status+')');
+      part=await response.json();
+      mishkatSplitChunkCache.set(key,part);
+    }
+    let target=data;
+    for(const keyPart of chunk.path)target=target[keyPart];
+    if(chunk.mode==='array')target.push(...part);
+    else Object.assign(target,part);
+  }
+  return {ok:true,json:async()=>data};
 }
 </script>
 </head>
@@ -7384,7 +7426,6 @@ async function fetchSplitJson(input) {
     }
 
     async function loadTajweedData() {
-      if (qpcV4TajweedWordData && qpcV4TajweedFontPageByWordId) return true;
       if (qpcV4TajweedPromise) return qpcV4TajweedPromise;
 
       qpcV4TajweedPromise = (async () => {
@@ -7431,8 +7472,12 @@ async function fetchSplitJson(input) {
           });
           if (unmapped) throw new Error(`${unmapped} QPC V4 words have no Tajweed font page.`);
 
-          qpcV4TajweedWordData = wordData;
-          qpcV4TajweedFontPageByWordId = fontPageByWordId;
+          qpcV4TajweedWordData = Object.assign(qpcV4TajweedWordData || {}, wordData);
+          const previousFontPages = qpcV4TajweedFontPageByWordId;
+          const mergedFontPages = new Uint16Array(Math.max(previousFontPages ? previousFontPages.length : 0, fontPageByWordId.length));
+          if (previousFontPages) mergedFontPages.set(previousFontPages);
+          mergedFontPages.set(fontPageByWordId);
+          qpcV4TajweedFontPageByWordId = mergedFontPages;
           console.info(`Loaded ${Object.keys(wordData).length} QPC V4 Tajweed words across 604 font pages.`);
           return true;
         } catch (error) {
@@ -7465,7 +7510,6 @@ async function fetchSplitJson(input) {
     let indopakWordDataPromise = null;
 
     async function loadIndopakWordData() {
-      if (indopakWordData) return true;
       if (indopakWordDataPromise) return indopakWordDataPromise;
 
       indopakWordDataPromise = (async () => {
@@ -7477,9 +7521,9 @@ async function fetchSplitJson(input) {
             throw new Error("IndoPak data has an unexpected format.");
           }
 
-          indopakWordData = data;
+          indopakWordData = Object.assign(indopakWordData || {}, data);
           indopakAyahEndMarkerByVerse = new Map();
-          for (const entry of Object.values(data)) {
+          for (const entry of Object.values(indopakWordData)) {
             if (!entry || !(String(entry.text || "").includes("۟") || isAyahEndWord(entry.text))) continue;
             const verseKey = `${entry.surah}:${entry.ayah}`;
             indopakAyahEndMarkerByVerse.set(verseKey, entry.text);
@@ -7499,7 +7543,6 @@ async function fetchSplitJson(input) {
     }
 
     async function loadEnglishWbwData() {
-      if (englishWbwData) return true;
       if (englishWbwPromise) return englishWbwPromise;
       englishWbwPromise = (async () => {
         try {
@@ -7509,7 +7552,7 @@ async function fetchSplitJson(input) {
           if (!data || typeof data !== "object" || Array.isArray(data)) {
             throw new Error("English WBW data has an unexpected format.");
           }
-          englishWbwData = data;
+          englishWbwData = Object.assign(englishWbwData || {}, data);
           return true;
         } catch (error) {
           console.warn("English word-by-word data could not be loaded.", error);
@@ -7522,13 +7565,12 @@ async function fetchSplitJson(input) {
     }
 
     async function loadQpcWordData() {
-      if (qpcWordData) return true;
       try {
         const response = await fetchSplitJson("./qpc-hafs-word-by-word.json");
         if (!response.ok) throw new Error(`QPC Uthmani data: HTTP ${response.status}`);
         const data = await response.json();
         if (!data || typeof data !== "object") throw new Error("QPC Uthmani data has an unexpected format.");
-        qpcWordData = data;
+        qpcWordData = Object.assign(qpcWordData || {}, data);
         console.info("Loaded QPC Uthmani word dataset.");
         return true;
       } catch (error) {
@@ -7540,7 +7582,6 @@ async function fetchSplitJson(input) {
 
     async function loadWordData() {
       const selectedFont = localStorage.getItem("quran_font") || "indopak";
-      if (indopakWordData && englishWbwData && (selectedFont !== "qpc" || qpcWordData)) return true;
       if (wordDataPromise) return wordDataPromise;
 
       wordDataPromise = (async () => {
@@ -7567,7 +7608,6 @@ async function fetchSplitJson(input) {
     }
 
     async function loadIndopakWordLookup() {
-      if (indopakWordById.size) return true;
       if (indopakWordLookupPromise) return indopakWordLookupPromise;
 
       indopakWordLookupPromise = (async () => {
@@ -7577,7 +7617,7 @@ async function fetchSplitJson(input) {
             throw new Error("The IndoPak word dataset could not be loaded.");
           }
 
-          const idLookup = new Map();
+          const idLookup = indopakWordById;
           Object.entries(indopakWordData).forEach(([location, entry]) => {
             if (!entry || entry.id === undefined || entry.id === null) return;
             const id = Number(entry.id);
@@ -7604,10 +7644,6 @@ async function fetchSplitJson(input) {
     }
 
     async function loadMushafData() {
-      if (mushafLayoutData15 && indopakWordById.size) {
-        if (pageLayout !== "13") mushafLayoutData = mushafLayoutData15;
-        return true;
-      }
       if (mushafLayoutPromise) return mushafLayoutPromise;
 
       mushafLayoutPromise = (async () => {
@@ -7621,8 +7657,8 @@ async function fetchSplitJson(input) {
             throw new Error("The merged Mushaf layout has an unexpected format.");
           }
 
-          mushafLayoutData15 = layout;
-          if (pageLayout !== "13") mushafLayoutData = layout;
+          mushafLayoutData15 = Object.assign(mushafLayoutData15 || {}, layout);
+          if (pageLayout !== "13") mushafLayoutData = mushafLayoutData15;
           console.info(`Loaded ${Object.keys(layout).length} 15-line pages and ${indopakWordById.size} IndoPak word IDs.`);
           return true;
         } catch (error) {
@@ -7639,10 +7675,6 @@ async function fetchSplitJson(input) {
 
 
     async function load13LineLayoutData() {
-      if (mushafLayoutData13) {
-        if (pageLayout === "13") mushafLayoutData = mushafLayoutData13;
-        return true;
-      }
       if (mushafLayout13Promise) return mushafLayout13Promise;
 
       mushafLayout13Promise = (async () => {
@@ -7655,7 +7687,7 @@ async function fetchSplitJson(input) {
           const response = await fetchSplitJson("./indopak-13-lines-layout-qudratullah.json");
           if (!response.ok) throw new Error(`13-line layout: HTTP ${response.status}`);
           const source = await response.json();
-          if (!source || !Array.isArray(source.pages) || source.pages.length !== INDOPAK_13_LINE_PAGE_COUNT) {
+          if (!source || !Array.isArray(source.pages)) {
             throw new Error("The 13-line layout data has an unexpected format.");
           }
 
@@ -7728,17 +7760,13 @@ async function fetchSplitJson(input) {
             }
           });
 
-          if (Object.keys(pageStarts).length !== INDOPAK_13_LINE_PAGE_COUNT) {
-            throw new Error("The 13-line layout is missing one or more page starting verses.");
-          }
-
-          mushafLayoutData13 = normalized;
-          INDOPAK_13_LINE_PAGE_STARTS = pageStarts;
-          INDOPAK_13_LINE_PAGE_ENDS = pageEnds;
-          INDOPAK_13_LINE_VERSE_PAGE_RANGES = versePageRanges;
-          REVERSE_13_LINE_PAGE_LOOKUP = reverseLookup;
+          mushafLayoutData13 = Object.assign(mushafLayoutData13 || {}, normalized);
+          INDOPAK_13_LINE_PAGE_STARTS = Object.assign(INDOPAK_13_LINE_PAGE_STARTS || {}, pageStarts);
+          INDOPAK_13_LINE_PAGE_ENDS = Object.assign(INDOPAK_13_LINE_PAGE_ENDS || {}, pageEnds);
+          INDOPAK_13_LINE_VERSE_PAGE_RANGES = Object.assign(INDOPAK_13_LINE_VERSE_PAGE_RANGES || {}, versePageRanges);
+          REVERSE_13_LINE_PAGE_LOOKUP = Object.assign(REVERSE_13_LINE_PAGE_LOOKUP || {}, reverseLookup);
           if (pageLayout === "13") {
-            mushafLayoutData = normalized;
+            mushafLayoutData = mushafLayoutData13;
             MAX_PAGES = INDOPAK_13_LINE_PAGE_COUNT;
           }
           console.info("Loaded 849 pages of the 13-line Indo-Pak layout.");
