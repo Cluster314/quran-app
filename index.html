@@ -1666,21 +1666,19 @@
       row-gap:clamp(2px,.35vw,5px);
     }
 
-    /* Page 2: keep each line at its natural text width, like page 1. */
+    /* Page 2 uses the same full-width line layout as page 1. */
     .mushaf-page-2 .mushaf-opening-content > .mushaf-line {
-      width:fit-content !important;
+      width:100% !important;
       max-width:100% !important;
-      justify-self:center !important;
-      margin-left:auto !important;
-      margin-right:auto !important;
-      text-align:center !important;
-      text-align-last:center !important;
+      min-width:0 !important;
+      justify-self:stretch !important;
+      margin-inline:0 !important;
       box-sizing:border-box;
     }
     .mushaf-page-2 .mushaf-opening-content > .mushaf-line .mushaf-line-content {
-      width:auto !important;
+      width:100% !important;
       max-width:100% !important;
-      justify-content:center !important;
+      min-width:0 !important;
     }
 
     /* Keep both leaves of the Mushaf spread visually identical. */
