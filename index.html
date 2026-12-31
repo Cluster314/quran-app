@@ -2511,29 +2511,21 @@
         max-width:min(2400px, calc(100vw - 3rem)) !important;
       }
     }
-    /* Arabic Mode's reading column grows from its normal width at 100%. */
-    .arabic-aligned-flow {
-      width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
-      max-width: min(calc(2400px * var(--quran-font-scale, 1) / 2), 100%);
-    }
-
-    /* Laptop and Chromebook screens need a narrower Arabic reading column.
-       Keep the wider desktop layout unchanged on large monitors. */
-    @media (min-width: 641px) and (max-width: 1600px) {
-      .arabic-aligned-flow {
-        width: min(82vw, 1240px) !important;
-        max-width: min(82vw, 1240px) !important;
-        margin-inline: auto !important;
+    /* Keep the Arabic reading column at the same proportion of the
+       usable app area on every desktop/laptop size. Font size must not
+       change the column width. */
+    @media (min-width: 701px) {
+      .arabic-aligned-flow,
+      .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
+        width: 82% !important;
+        max-width: 2400px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        box-sizing: border-box !important;
       }
     }
-    /* Keep the opening pages inside the normal reading column. Their lines
-       fill and compress within this column, not across the browser viewport. */
     .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
-      width: min(930px, 95%) !important;
-      max-width: 930px !important;
-      margin-inline: auto !important;
       padding-inline: 8px !important;
-      box-sizing: border-box;
     }
     /* Opening pages keep the normal Arabic font size, but their lines use
        their natural content width instead of stretching across the reading column. */
@@ -2795,6 +2787,25 @@
     #scrollProgressBar{height:100%;width:0%;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 78%,white),var(--accent));box-shadow:0 0 9px color-mix(in srgb,var(--accent) 75%,transparent);transition:width .08s linear}
     #readingModeCorner{position:fixed;top:12px;right:14px;z-index:12040}
     #readingModeCorner select{max-width:min(44vw,190px);padding:.48rem .7rem;border:1px solid var(--border-color);border-radius:.7rem;background:var(--bg-card);color:var(--text-primary);font-size:.75rem;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.12)}
+    #arabicFocusModeBtn{display:none;position:fixed;top:12px;left:266px;right:auto;z-index:12041;width:40px;height:40px;place-items:center;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-card);color:var(--text-primary);box-shadow:0 3px 14px rgba(0,0,0,.12);font-size:1.1rem;cursor:pointer;transition:left .22s ease,background .18s,border-color .18s,transform .18s}
+    #arabicFocusModeBtn:hover{border-color:var(--accent);background:var(--bg-inner);transform:scale(1.05)}
+    body.quran-reading-mode-active #arabicFocusModeBtn{display:grid}
+    body.reading-focus-mode #arabicFocusModeBtn{left:14px;right:auto}
+    @media(max-width:900px){#arabicFocusModeBtn{left:10px}}
+    @media(min-width:901px){body.mishkat-layout.sidebar-collapsed #arabicFocusModeBtn{left:90px}}
+    body.reading-focus-mode #arabicFocusModeBtn{left:14px}
+    @media(max-width:700px){#arabicFocusModeBtn{top:max(10px,env(safe-area-inset-top));width:38px;height:38px}}
+    body.reading-focus-mode{padding-left:0 !important}
+    body.reading-focus-mode #mishkatSidebar,
+    body.reading-focus-mode #mobileSidebarMenuButton,
+    body.reading-focus-mode #mobileSidebarOverlay,
+    body.reading-focus-mode #mobileSidebarEdge,
+    body.reading-focus-mode #readingModeCorner{display:none !important}
+    body.reading-focus-mode > #app{width:100% !important;max-width:100% !important;margin-left:auto !important;margin-right:auto !important}
+    body.reading-focus-mode #floatingAudioBtn{opacity:0 !important;transition:opacity .2s ease,transform .2s ease}
+    body.reading-focus-mode #floatingAudioBtn:hover,
+    body.reading-focus-mode #floatingAudioBtn:focus-visible{opacity:1 !important}
+    @media(max-width:700px){#arabicFocusModeBtn{top:max(10px,env(safe-area-inset-top));right:10px;width:38px;height:38px}}
     #quranReadingRange{position:fixed;top:12px;left:calc(50% + 126px);transform:translateX(-50%);z-index:12039;max-width:min(54vw,600px);padding:.58rem 1.05rem;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-card);color:var(--text-primary);font-size:.92rem;font-weight:750;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 14px rgba(0,0,0,.1);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
     body.mishkat-layout.sidebar-collapsed #quranReadingRange{left:calc(50% + 38px)}
     #quranReadingRange.hidden{display:none !important}
@@ -2971,23 +2982,23 @@
       box-sizing: border-box !important;
     }
 
-    /* Surah-ending lines should keep their natural text width instead of
-       distributing a short final line across the entire reading column. */
-    .arabic-aligned-page .mushaf-line.surah-ending-line {
-      width: fit-content !important;
-      max-width: 100% !important;
+    /* Surah-ending lines use the same reading width and word distribution
+       as ordinary lines, so the final ayah does not look compressed. */
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line.surah-ending-line {
+      width: min(calc(750px * var(--quran-font-scale, 2) / 2), 100%) !important;
+      max-width: min(calc(750px * var(--quran-font-scale, 2) / 2), 100%) !important;
       justify-self: center !important;
       margin-inline: auto !important;
-      justify-content: center !important;
-      text-align: center !important;
-      text-align-last: center !important;
+      justify-content: space-between !important;
+      text-align: justify !important;
+      text-align-last: justify !important;
     }
-    .arabic-aligned-page .mushaf-line.surah-ending-line .mushaf-line-content {
-      width: fit-content !important;
+    .arabic-aligned-page:not(.arabic-aligned-opening-page) .mushaf-line.surah-ending-line .mushaf-line-content {
+      width: 100% !important;
       max-width: 100% !important;
-      justify-content: center !important;
-      text-align: center !important;
-      text-align-last: center !important;
+      justify-content: space-between !important;
+      text-align: justify !important;
+      text-align-last: justify !important;
     }
 
 
@@ -3170,21 +3181,44 @@
       }
     }
 
-    /* Laptop and Chromebook screens get a moderately narrower reading column.
-       Only the available width changes here; Quran font sizes stay untouched. */
-    @media (min-width:701px) and (max-width:1400px) {
-      .arabic-aligned-flow,
-      .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
-        width:min(78vw, 1080px) !important;
-        max-width:min(78vw, 1080px) !important;
-        margin-inline:auto !important;
+    /* All desktop Arabic lines use the same measure inside the reading column.
+       This intentionally overrides older 600px/660px and opening-page caps. */
+    @media (min-width: 701px) {
+      .arabic-aligned-page,
+      .arabic-aligned-page.arabic-aligned-opening-page {
+        width: 100% !important;
+        max-width: 100% !important;
       }
       .arabic-aligned-page .mushaf-line,
       .arabic-aligned-page .mushaf-line.para-ending-line,
       .arabic-aligned-page .mushaf-line.surah-ending-line,
-      .arabic-aligned-page .mushaf-line.last-reading-line {
-        width:min(660px, 48vw) !important;
-        max-width:min(660px, 48vw) !important;
+      .arabic-aligned-page .mushaf-line.last-reading-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.mushaf-justified,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.para-ending-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.surah-ending-line,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line.last-reading-line {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+      .arabic-aligned-page .mushaf-line-content,
+      .arabic-aligned-page.arabic-aligned-opening-page .mushaf-line-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+    }
+
+    /* Focus mode uses the same Arabic text size as normal mode.
+       Only the reading column gets a small width increase on desktop. */
+    @media (min-width: 701px) {
+      body.reading-focus-mode .arabic-aligned-flow,
+      body.reading-focus-mode .arabic-aligned-flow:has(.arabic-aligned-opening-page) {
+        width: 84% !important;
+        max-width: 2500px !important;
       }
     }
 
@@ -3890,6 +3924,7 @@ async function fetchSplitJson(input) {
       <option value="verse">Verse</option><option value="reading-arabic">Arabic</option><option value="reading-translation">Translation</option>
     </select>
   </div>
+  <button type="button" id="arabicFocusModeBtn" onclick="toggleArabicFocusMode()" aria-label="Enter focus mode" aria-pressed="false" title="Enter focus mode">⛶</button>
   <div id="quranReadingRange" class="hidden" aria-live="polite"></div>
   <button type="button" id="mobileSidebarMenuButton" aria-label="Open navigation menu" aria-controls="mishkatSidebar" aria-expanded="false" onclick="openMishkatMobileSidebar()">☰</button>
   <div id="mobileSidebarOverlay" aria-hidden="true" onclick="closeMishkatMobileSidebar()"></div>
@@ -5743,6 +5778,7 @@ async function fetchSplitJson(input) {
       document.documentElement.dataset.quranFontSize = String(displayLevel);
       const selectedSizeScale = 1 + ((displayLevel - 1) * 0.10);
       const combinedScale = selectedSizeScale * getQuranDeviceFontScale();
+      document.documentElement.style.setProperty("--quran-font-setting-scale", String(selectedSizeScale));
       document.documentElement.style.setProperty("--font-size-scale", String(combinedScale));
       document.documentElement.style.setProperty("--quran-font-scale", String(combinedScale * 2));
       if (userInitiated) localStorage.setItem("quran_font_size_pending_local", "true");
@@ -7305,8 +7341,9 @@ async function fetchSplitJson(input) {
         document.head.appendChild(style);
       }
       const lightOverrides = "0 #100C08, 1 #999999, 2 #999999, 3 #E875B0, 4 #FF6A00, 5 #FFB800, 6 #40BFFF, 7 #087A45, 8 #9B2BB5, 9 #F50018";
+      const mushafOverrides = "0 #100C08, 1 #777777, 2 #777777, 3 #D92B91, 4 #F04A00, 5 #F2A900, 6 #005BFF, 7 #006B35, 8 #8A16C9, 9 #E60024";
       const darkOverrides = "0 #F4EBD8, 1 #A6A6A6, 2 #C0C0C0, 3 #E875B0, 4 #FF762B, 5 #FFC21A, 6 #40BFFF, 7 #18C982, 8 #B65CFF, 9 #FF354B";
-      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${darkOverrides};}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
+      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${darkOverrides};}@font-palette-values --QPCV4MushafPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${mushafOverrides};}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
           const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
@@ -7316,7 +7353,7 @@ async function fetchSplitJson(input) {
             if (!match) return;
             const selected = localStorage.getItem("quran_tajweed_palette") || "custom";
             element.style.fontPalette = isMushaf
-              ? `--QPCV4LightPage${match[1]}`
+              ? `--QPCV4MushafPage${match[1]}`
               : selected === "custom"
                 ? (isDark ? `--QPCV4DarkPage${match[1]}` : `--QPCV4LightPage${match[1]}`)
                 : `--QPCV4Default${selected}Page${match[1]}`;
@@ -7339,7 +7376,7 @@ async function fetchSplitJson(input) {
       const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
       const isMushaf = document.body.classList.contains("mushaf-mode-active");
       const paletteName = isMushaf
-        ? `--QPCV4LightPage${fontPage}`
+        ? `--QPCV4MushafPage${fontPage}`
         : selected === "custom"
           ? (isDark ? `--QPCV4DarkPage${fontPage}` : `--QPCV4LightPage${fontPage}`)
           : `--QPCV4Default${selected}Page${fontPage}`;
@@ -7958,8 +7995,29 @@ async function fetchSplitJson(input) {
     function exitMushafMode() {
       displayMode = "verse";
       document.body.classList.remove("mushaf-mode-active");
+      syncArabicFocusModeAvailability();
       syncMushafSidebarAccess();
       setCurrentRoute("/");
+    }
+
+    function syncArabicFocusModeAvailability() {
+      const isQuranReading = ["verse", "reading-arabic", "reading-translation"].includes(displayMode) && !document.body.classList.contains("mushaf-mode-active");
+      document.body.classList.toggle("quran-reading-mode-active", isQuranReading);
+      if (!isQuranReading) document.body.classList.remove("reading-focus-mode");
+      const button = document.getElementById("arabicFocusModeBtn");
+      if (button) {
+        const active = document.body.classList.contains("reading-focus-mode");
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+        button.setAttribute("aria-label", active ? "Exit focus mode" : "Enter focus mode");
+        button.title = active ? "Exit focus mode" : "Enter focus mode";
+        button.textContent = active ? "⤢" : "⛶";
+      }
+    }
+
+    function toggleArabicFocusMode() {
+      if (!["verse", "reading-arabic", "reading-translation"].includes(displayMode) || document.body.classList.contains("mushaf-mode-active")) return;
+      document.body.classList.toggle("reading-focus-mode");
+      syncArabicFocusModeAvailability();
     }
 
     function changeDisplayMode(newMode) {
@@ -8009,6 +8067,7 @@ async function fetchSplitJson(input) {
         const page = match ? Number(match[1]) : 1;
         displayMode = newMode;
         document.body.classList.remove("mushaf-mode-active");
+        syncArabicFocusModeAvailability();
         params.delete("mode");
         if (newMode !== "verse") params.set("mode", newMode);
         const query = params.toString();
@@ -8018,6 +8077,7 @@ async function fetchSplitJson(input) {
 
       displayMode = newMode;
       document.body.classList.toggle("mushaf-mode-active", displayMode === "mushaf");
+      syncArabicFocusModeAvailability();
       params.delete("mode");
       if (newMode !== "verse") params.set("mode", newMode);
       const query = params.toString();
@@ -8652,6 +8712,7 @@ function renderAboutPage() {
           }
           displayMode = "mushaf";
           document.body.classList.add("mushaf-mode-active");
+          syncArabicFocusModeAvailability();
           syncMushafSidebarAccess();
           if (chaptersData.length === 0) await loadChapters();
           await loadSelectedPageLayout();
@@ -8666,6 +8727,7 @@ function renderAboutPage() {
         }
         document.body.classList.remove("mushaf-mode-active");
         syncMushafSidebarAccess();
+        syncArabicFocusModeAvailability();
         document.getElementById("displayModeSelect").value = displayMode;
 
         if (chaptersData.length === 0) await loadChapters();
@@ -12053,8 +12115,9 @@ function renderAboutPage() {
 
     /* Match guide positions to the exact content box used by the Mushaf grid. */
     .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
-      --mushaf-guide-top:clamp(30px,4vw,42px);
-      --mushaf-guide-bottom:clamp(23px,3vw,32px);
+      /* The guide grid must use the same vertical inset as the page's CSS padding. */
+      --mushaf-guide-top:clamp(15px,calc(3.2vw + 1px),31px);
+      --mushaf-guide-bottom:clamp(15px,calc(3.2vw + 1px),31px);
       display:grid !important;
       align-content:stretch !important;
       justify-items:stretch;
@@ -12087,8 +12150,8 @@ function renderAboutPage() {
 
     /* Thirteen-line pages have their own roomier line spacing and larger script. */
     .mushaf-spread-page .mushaf-page.mushaf-layout-13 {
-      --mushaf-guide-top:clamp(30px,4vw,42px);
-      --mushaf-guide-bottom:clamp(23px,3vw,32px);
+      --mushaf-guide-top:clamp(15px,calc(3.2vw + 1px),31px);
+      --mushaf-guide-bottom:clamp(15px,calc(3.2vw + 1px),31px);
       grid-template-rows:repeat(var(--mushaf-line-count,13),minmax(0,1fr));
     }
     .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
@@ -12108,6 +12171,159 @@ function renderAboutPage() {
       .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
       .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line .mushaf-line-content {
         font-size:1.12rem !important;
+      }
+    }
+
+    /* 15-line Mushaf pages need readable Arabic sizing on the spread. */
+    .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+    .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+      font-size:1.22rem !important;
+      line-height:1.12 !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+      font-size:1.38rem !important;
+    }
+    @media (max-width:700px) {
+      .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+      .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+        font-size:.7rem !important;
+      }
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+        font-size:.9rem !important;
+      }
+    }
+
+    /* Put each guide exactly through the vertical center of its matching text row.
+       The guide inset matches the spread page's actual inner grid padding. */
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+      /* Match the actual vertical padding applied to every spread page. */
+      --mushaf-guide-top:clamp(30px,4vw,42px);
+      --mushaf-guide-bottom:clamp(23px,3vw,32px);
+    }
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
+      background-image:linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(50% - .5px),
+        rgba(153,116,57,.32) calc(50% - .5px),
+        rgba(153,116,57,.32) calc(50% + .5px),
+        transparent calc(50% + .5px),
+        transparent 100%
+      ) !important;
+      background-size:100% calc(100% / var(--mushaf-line-count,15)) !important;
+      background-repeat:repeat-y !important;
+    }
+    @media (max-width:700px) {
+      .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+        --mushaf-guide-top:10px;
+        --mushaf-guide-bottom:10px;
+      }
+    }
+    @media (max-width:420px) {
+      .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+        --mushaf-guide-top:8px;
+        --mushaf-guide-bottom:8px;
+      }
+    }
+
+    /* Align each guide to its own real CSS-grid row, rather than approximating
+       all row centers with a repeating gradient across the page. */
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page)::after {
+      display:none !important;
+      content:none !important;
+    }
+    /* Fine ornamental frame set INSIDE the page, around the text area. */
+    .mushaf-spread-page .mushaf-page {
+      border:1px solid #b89b68 !important;
+      box-shadow:
+        0 2px 4px rgba(40,27,10,.10),
+        0 14px 36px rgba(0,0,0,.22),
+        inset 0 0 0 5px #f8f0df,
+        inset 0 0 0 6px #c9ad78,
+        inset 0 0 0 9px #f8f0df,
+        inset 0 0 0 10px rgba(167,132,75,.55) !important;
+    }
+    .mushaf-spread-page .mushaf-page::before {
+      z-index:0 !important;
+      inset:clamp(14px,2.1vw,24px) !important;
+      border:1px solid rgba(153,116,57,.72) !important;
+      border-radius:2px !important;
+      outline:1px solid rgba(153,116,57,.28);
+      outline-offset:3px;
+      background:
+        radial-gradient(circle, rgba(153,116,57,.88) 0 1.5px, transparent 2px) top left / 18px 18px no-repeat,
+        radial-gradient(circle, rgba(153,116,57,.88) 0 1.5px, transparent 2px) top right / 18px 18px no-repeat,
+        radial-gradient(circle, rgba(153,116,57,.88) 0 1.5px, transparent 2px) bottom left / 18px 18px no-repeat,
+        radial-gradient(circle, rgba(153,116,57,.88) 0 1.5px, transparent 2px) bottom right / 18px 18px no-repeat,
+        linear-gradient(90deg, transparent, rgba(153,116,57,.18), transparent) top / 100% 1px no-repeat,
+        linear-gradient(90deg, transparent, rgba(153,116,57,.18), transparent) bottom / 100% 1px no-repeat;
+      pointer-events:none;
+    }
+    /* Keep the text rows ruled, but remove the final rule at the page bottom. */
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line:last-of-type {
+      background-image:none !important;
+    }
+
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line {
+      align-self:stretch !important;
+      display:flex !important;
+      align-items:center !important;
+      position:relative;
+      background-image:linear-gradient(
+        to bottom,
+        transparent calc(94% - .5px),
+        rgba(153,116,57,.32) calc(94% - .5px),
+        rgba(153,116,57,.32) calc(94% + .5px),
+        transparent calc(94% + .5px)
+      ) !important;
+      background-repeat:no-repeat !important;
+      background-size:100% 100% !important;
+    }
+    .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line > .mushaf-line-content {
+      display:block;
+      flex:1 1 auto;
+      width:100%;
+      text-align:inherit;
+    }
+
+    /* In fullscreen, size the whole two-page spread as one object.
+       This keeps the page ratio while using the available screen width. */
+    .mushaf-book:fullscreen .mushaf-book-stage {
+      padding:0 54px !important;
+      overflow:visible;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot {
+      width:min(calc(100vw - 120px), calc((100vh - 160px) * 1.414)) !important;
+      height:100%;
+      max-width:none !important;
+      flex:0 1 auto;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot > .mushaf-spread {
+      width:100% !important;
+      height:100%;
+      max-width:none !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page {
+      flex:1 1 50% !important;
+      width:50% !important;
+      min-width:0;
+      height:100%;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-container {
+      width:100% !important;
+      height:100%;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page {
+      width:100% !important;
+      height:100% !important;
+      aspect-ratio:.707;
+    }
+    @media (max-width:640px) {
+      .mushaf-book:fullscreen .mushaf-book-stage { padding:0 34px !important; }
+      .mushaf-book:fullscreen #mushafBookPageSlot {
+        width:min(calc(100vw - 76px), calc((100vh - 150px) * 1.414)) !important;
       }
     }
 
@@ -12147,7 +12363,86 @@ function renderAboutPage() {
       animation:settings-change-spin .7s linear infinite;
     }
     @keyframes settings-change-spin { to { transform:rotate(360deg); } }
-  </style>
+  
+    /* Visible ornamental frame inside the Mushaf page; scoped to Mushaf Mode. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page {
+      position:relative !important;
+      border:1px solid #b18a4e !important;
+      box-shadow:0 8px 24px rgba(0,0,0,.18), inset 0 0 0 3px rgba(255,250,232,.95), inset 0 0 0 4px rgba(177,138,78,.72) !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page::before {
+      content:"" !important; display:block !important; position:absolute !important;
+      z-index:2 !important; inset:clamp(18px,2.8vw,30px) clamp(13px,2vw,22px) !important;
+      border:1px solid rgba(151,111,49,.8) !important; border-radius:0 !important;
+      outline:1px solid rgba(151,111,49,.35) !important; outline-offset:3px !important;
+      pointer-events:none !important;
+      background:
+        radial-gradient(ellipse at center,#b18a4e 0 1.3px,transparent 1.8px) left top / 13px 13px no-repeat,
+        radial-gradient(ellipse at center,#b18a4e 0 1.3px,transparent 1.8px) right top / 13px 13px no-repeat,
+        radial-gradient(ellipse at center,#b18a4e 0 1.3px,transparent 1.8px) left bottom / 13px 13px no-repeat,
+        radial-gradient(ellipse at center,#b18a4e 0 1.3px,transparent 1.8px) right bottom / 13px 13px no-repeat,
+        linear-gradient(135deg,transparent 46%,rgba(177,138,78,.9) 48%,rgba(177,138,78,.9) 52%,transparent 54%) left top / 17px 17px no-repeat,
+        linear-gradient(225deg,transparent 46%,rgba(177,138,78,.9) 48%,rgba(177,138,78,.9) 52%,transparent 54%) right top / 17px 17px no-repeat,
+        linear-gradient(45deg,transparent 46%,rgba(177,138,78,.9) 48%,rgba(177,138,78,.9) 52%,transparent 54%) left bottom / 17px 17px no-repeat,
+        linear-gradient(315deg,transparent 46%,rgba(177,138,78,.9) 48%,rgba(177,138,78,.9) 52%,transparent 54%) right bottom / 17px 17px no-repeat;
+    }
+
+    /* Final spread-header placement: all metadata sits above the ornamental frame. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page {
+      border:3px solid #a98243 !important;
+      box-shadow:
+        0 8px 24px rgba(0,0,0,.18),
+        inset 0 0 0 2px #f8f0df,
+        inset 0 0 0 3px #c9ad78 !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-header {
+      position:absolute !important;
+      top:clamp(5px,.8vw,10px) !important;
+      left:clamp(22px,3.2vw,38px) !important;
+      right:clamp(22px,3.2vw,38px) !important;
+      width:auto !important;
+      display:grid !important;
+      grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important;
+      justify-items:stretch !important;
+      align-items:center !important;
+      direction:ltr !important;
+      text-align:center !important;
+      z-index:5 !important;
+      font-size:clamp(.72rem,1.05vw,.95rem) !important;
+      line-height:1.25 !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-surah {
+      grid-column:1 !important;
+      justify-self:center !important;
+      align-self:center !important;
+      text-align:center !important;
+      font-family:'SurahNameV2','V4SurahNameColor',serif !important;
+      font-size:1.25em !important;
+      line-height:1.2 !important;
+      white-space:nowrap !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-number {
+      grid-column:2 !important;
+      justify-self:center !important;
+      align-self:center !important;
+      text-align:center !important;
+      font-size:1.55em !important;
+      line-height:1.15 !important;
+      font-weight:700 !important;
+      font-family:'Host Grotesk',Arial,sans-serif !important;
+      direction:ltr !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-juz {
+      grid-column:3 !important;
+      justify-self:center !important;
+      align-self:center !important;
+      text-align:center !important;
+      font-family:'QuranCommon',serif !important;
+      font-size:1.35em !important;
+      line-height:1.2 !important;
+      white-space:nowrap !important;
+    }
+</style>
   <script>
     (() => {
       const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #mishkatHelpPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup';
