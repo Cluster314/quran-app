@@ -10424,24 +10424,15 @@ function renderAboutPage() {
 
     function getMushafPageMetadata(page) {
       const entries = Object.entries(page.lines || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
-      let openingVerse = "";
-      let pageSurahNumber = 0;
-
+      let openingVerse = "1:1";
       for (const [, line] of entries) {
-        const type = String(line.type || "ayah").toLowerCase();
-        if (type === "surah_name") {
-          const headerSurah = Number(line.surah_number);
-          if (headerSurah >= 1 && headerSurah <= 114) pageSurahNumber = headerSurah;
-        }
-        if (type !== "ayah" || openingVerse) continue;
+        if (String(line.type || "").toLowerCase() !== "ayah") continue;
         const firstId = Number(line.first_word_id);
         const entry = Number.isFinite(firstId) ? indopakWordById.get(firstId) : null;
         const key = getMushafVerseKey(entry);
-        if (key) openingVerse = key;
+        if (key) { openingVerse = key; break; }
       }
-
-      const surahNumber = pageSurahNumber || Number(openingVerse.split(":")[0]) || 1;
-      if (!openingVerse) openingVerse = `${surahNumber}:1`;
+      const surahNumber = Number(openingVerse.split(":")[0]) || 1;
       let juzNumber = 1;
       [...MUSHAF_PARA_STARTS].forEach((start, index) => {
         if (compareMushafVerseKeys(start, openingVerse) <= 0) juzNumber = index + 1;
@@ -10452,8 +10443,7 @@ function renderAboutPage() {
       });
       const selectedFont = localStorage.getItem("quran_font") === "qpc" ? "qpc" : "indopak";
       return {
-        surahNumber,
-        surahGlyph: getSurahNameGlyph(surahNumber),
+        surahLigature: "surah" + String(surahNumber).padStart(3, "0"),
         juzLigature: "j" + String(juzNumber).padStart(3, "0"),
         juzNumber, manzilNumber, selectedFont
       };
@@ -10487,12 +10477,9 @@ function renderAboutPage() {
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
           <div translate="no" class="mushaf-page ${pageLayout === "13" ? "mushaf-layout-13" : "mushaf-layout-15"} ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""}" style="--mushaf-line-count:${highestLine};grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
             <div class="mushaf-meta-header" aria-label="Page information">
-              <span class="mushaf-meta-juz">${metadata.juzLigature}</span>
+              <span class="mushaf-meta-surah">${metadata.surahLigature}</span>
               <span class="mushaf-meta-number ${metadata.selectedFont}">${pageNumber}</span>
-              <span class="quran-common-surah-header mushaf-meta-surah" aria-label="Surah ${metadata.surahNumber}">
-                <span class="quran-common-surah-header-frame" aria-hidden="true">header</span>
-                <span class="quran-common-surah-header-name">${metadata.surahGlyph}</span>
-              </span>
+              <span class="mushaf-meta-juz">${metadata.juzLigature}</span>
             </div>
             ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},auto);">${linesHtml}</div>` : linesHtml}
           </div>
@@ -12402,39 +12389,11 @@ function renderAboutPage() {
 
     /* Final spread-header placement: all metadata sits above the ornamental frame. */
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page {
-      border:2px solid #a98243 !important;
+      border:3px solid #a98243 !important;
       box-shadow:
         0 8px 24px rgba(0,0,0,.18),
-        inset 0 0 0 3px #f8f0df,
-        inset 0 0 0 4px #c9ad78,
-        inset 0 0 0 7px #f8f0df,
-        inset 0 0 0 8px rgba(167,132,75,.72) !important;
-    }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page::before {
-      inset:17px !important;
-      border:1px solid rgba(164,128,69,.58) !important;
-      background:
-        radial-gradient(ellipse at 0 0, rgba(177,138,78,.48) 0 2px, transparent 2.8px),
-        radial-gradient(ellipse at 100% 0, rgba(177,138,78,.48) 0 2px, transparent 2.8px),
-        radial-gradient(ellipse at 0 100%, rgba(177,138,78,.48) 0 2px, transparent 2.8px),
-        radial-gradient(ellipse at 100% 100%, rgba(177,138,78,.48) 0 2px, transparent 2.8px) !important;
-      pointer-events:none !important;
-    }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page::after {
-      content:"" !important;
-      position:absolute !important;
-      inset:23px !important;
-      border:1px solid rgba(164,128,69,.3) !important;
-      pointer-events:none !important;
-      background:
-        linear-gradient(#a98243,#a98243) left top/18px 2px no-repeat,
-        linear-gradient(#a98243,#a98243) left top/2px 18px no-repeat,
-        linear-gradient(#a98243,#a98243) right top/18px 2px no-repeat,
-        linear-gradient(#a98243,#a98243) right top/2px 18px no-repeat,
-        linear-gradient(#a98243,#a98243) left bottom/18px 2px no-repeat,
-        linear-gradient(#a98243,#a98243) left bottom/2px 18px no-repeat,
-        linear-gradient(#a98243,#a98243) right bottom/18px 2px no-repeat,
-        linear-gradient(#a98243,#a98243) right bottom/2px 18px no-repeat !important;
+        inset 0 0 0 2px #f8f0df,
+        inset 0 0 0 3px #c9ad78 !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-header {
       position:absolute !important;
@@ -12453,53 +12412,13 @@ function renderAboutPage() {
       line-height:1.25 !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-surah {
-      grid-column:3 !important;
+      grid-column:1 !important;
       justify-self:center !important;
       align-self:center !important;
-      display:flex !important;
-      position:relative !important;
-      align-items:center !important;
-      justify-content:center !important;
-      width:clamp(92px,13vw,138px) !important;
-      height:2.1em !important;
-      direction:rtl !important;
-      white-space:nowrap !important;
-      font-size:1em !important;
-      line-height:1 !important;
-    }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-surah .quran-common-surah-header-frame,
-    body.mushaf-mode-active .mushaf-page .quran-common-surah-header-frame {
-      position:absolute !important;
-      inset:0 !important;
-      display:flex !important;
-      align-items:center !important;
-      justify-content:center !important;
-      font-family:'QuranCommon',serif !important;
-      font-size:2.35em !important;
-      line-height:1 !important;
-      white-space:nowrap !important;
-    }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-surah .quran-common-surah-header-name,
-    body.mushaf-mode-active .mushaf-page .quran-common-surah-header-name {
-      position:relative !important;
-      z-index:1 !important;
-      display:inline-block !important;
-      transform:translateY(-.08em) !important;
-      font-family:'V4SurahNameColor',serif !important;
-      font-size:1.18em !important;
-      line-height:1.1 !important;
-      white-space:nowrap !important;
-    }
-    body.mushaf-mode-active .mushaf-page .quran-common-surah-header {
-      position:relative !important;
-      display:flex !important;
-      align-items:center !important;
-      justify-content:center !important;
-      width:min(600px,100%) !important;
-      height:2.8em !important;
-      min-height:2.5em !important;
-      margin:0 auto !important;
-      direction:rtl !important;
+      text-align:center !important;
+      font-family:'SurahNameV2','V4SurahNameColor',serif !important;
+      font-size:1.25em !important;
+      line-height:1.2 !important;
       white-space:nowrap !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-number {
