@@ -12602,7 +12602,7 @@ function renderAboutPage() {
               const wasHidden = record.attributeName === 'class'
                 ? /(^|\\s)hidden(\\s|$)/.test(record.oldValue || '')
                 : record.attributeName === 'hidden' ? record.oldValue !== null
-                : record.attributeName === 'style' ? /(?:^|;)\\s*(?:display\\s*:\\s*none|visibility\\s*:\\s*hidden)/i.test(record.oldValue || '')
+                : record.attributeName === 'style' ? /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(record.oldValue || '')
                 : false;
               if (wasHidden || !topmostPopup || !isOpen(topmostPopup)) promotePopup(popup);
             }
