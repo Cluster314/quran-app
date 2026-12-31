@@ -9,203 +9,261 @@
         "pages"
       ],
       "file": "pages-001-030.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 1,
+      "lastWordId": 2955
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-031-060.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 2956,
+      "lastWordId": 5869
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-061-090.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 5870,
+      "lastWordId": 8762
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-091-120.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 8763,
+      "lastWordId": 11610
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-121-150.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 11611,
+      "lastWordId": 14470
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-151-180.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 14471,
+      "lastWordId": 17429
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-181-210.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 17430,
+      "lastWordId": 20438
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-211-240.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 20439,
+      "lastWordId": 23314
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-241-270.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 23315,
+      "lastWordId": 26083
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-271-300.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 26084,
+      "lastWordId": 28973
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-301-330.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 28974,
+      "lastWordId": 32039
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-331-360.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 32040,
+      "lastWordId": 35022
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-361-390.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 35023,
+      "lastWordId": 37928
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-391-420.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 37929,
+      "lastWordId": 40989
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-421-450.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 40990,
+      "lastWordId": 44189
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-451-480.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 44190,
+      "lastWordId": 47054
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-481-510.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 47055,
+      "lastWordId": 50106
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-511-540.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 50107,
+      "lastWordId": 53332
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-541-570.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 53333,
+      "lastWordId": 56307
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-571-600.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 56308,
+      "lastWordId": 59396
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-601-630.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 59397,
+      "lastWordId": 62639
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-631-660.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 62640,
+      "lastWordId": 65792
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-661-690.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 65793,
+      "lastWordId": 68752
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-691-720.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 68753,
+      "lastWordId": 71533
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-721-750.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 71534,
+      "lastWordId": 74497
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-751-780.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 74498,
+      "lastWordId": 77257
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-781-810.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 77258,
+      "lastWordId": 80121
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-811-840.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 80122,
+      "lastWordId": 83045
     },
     {
       "path": [
         "pages"
       ],
       "file": "pages-841-849.json",
-      "mode": "array"
+      "mode": "array",
+      "firstWordId": 83046,
+      "lastWordId": 83668
     }
   ]
 }

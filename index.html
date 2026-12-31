@@ -3545,6 +3545,10 @@ function getMishkatSplitSelection(manifestName) {
   if(words&&pageNumbers.size&&pageLayout==="13") return ()=>true;
   if(words&&surahNumbers.size) return chunk=>{const m=String(chunk.file).match(/surah-(\d{3})\.json$/i);return !m||surahNumbers.has(Number(m[1]));};
   if(pages&&pageNumbers.size) return chunk=>{const m=String(chunk.file).match(/pages-(\d+)-(\d+)\.json$/i);return !m||[...pageNumbers].some(p=>p>=Number(m[1])&&p<=Number(m[2]));};
+  if(pages&&surahNumbers.size&&pageLayout==="13"&&indopakWordData) {
+    const ids=Object.values(indopakWordData).filter(entry=>entry&&surahNumbers.has(Number(entry.surah))).map(entry=>Number(entry.id)).filter(Number.isFinite);
+    if(ids.length) { const low=Math.min(...ids), high=Math.max(...ids); return chunk=>Number(chunk.firstWordId)<=high&&Number(chunk.lastWordId)>=low; }
+  }
   return ()=>true;
 }
 
