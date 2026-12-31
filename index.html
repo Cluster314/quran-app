@@ -3505,6 +3505,20 @@ html.mishkat-startup-loading,html.mishkat-startup-loading body{overflow:hidden!i
 
 <script>
 const mishkatSplitChunkCache = new Map();
+const MISHKAT_SPLIT_CACHE_LIMIT = 3;
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) mishkatSplitChunkCache.clear();
+});
+
+function cacheMishkatSplitChunk(key, value) {
+  mishkatSplitChunkCache.delete(key);
+  mishkatSplitChunkCache.set(key, value);
+  while (mishkatSplitChunkCache.size > MISHKAT_SPLIT_CACHE_LIMIT) {
+    const oldestKey = mishkatSplitChunkCache.keys().next().value;
+    mishkatSplitChunkCache.delete(oldestKey);
+  }
+}
 
 function getMishkatSplitSelection(manifestName) {
   const hash = (location.hash || "#/").replace(/^#/, "").split("?")[0] || "/";
@@ -3577,11 +3591,14 @@ async function fetchSplitJson(input, options={}) {
     if(!includeChunk(chunk))continue;
     const chunkUrl=new URL(partsFolder+chunk.file,manifestUrl), key=chunkUrl.href;
     let part=mishkatSplitChunkCache.get(key);
-    if(!part) {
+    if(part) {
+      mishkatSplitChunkCache.delete(key);
+      mishkatSplitChunkCache.set(key,part);
+    } else {
       const response=await fetch(chunkUrl);
       if(!response.ok)throw new Error('Split JSON chunk failed: '+chunk.file+' ('+response.status+')');
       part=await response.json();
-      mishkatSplitChunkCache.set(key,part);
+      cacheMishkatSplitChunk(key,part);
     }
     let target=data;
     for(const keyPart of chunk.path)target=target[keyPart];
