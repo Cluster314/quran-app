@@ -1,1 +1,66 @@
-{"__mishkatSplit":1,"base":{"tables":{"pages":{"rows":[]}}},"chunks":[{"path":["tables"],"file":"part-001.json","mode":"object"},{"path":["tables","pages"],"file":"part-002.json","mode":"object"},{"path":["tables","pages","rows"],"file":"part-003.json","mode":"array"},{"path":["tables","pages","rows"],"file":"part-004.json","mode":"array"}]}
+{
+  "__mishkatSplit": 1,
+  "base": {
+    "tables": {
+      "pages": {
+        "rows": []
+      }
+    }
+  },
+  "chunks": [
+    {
+      "path": [
+        "tables",
+        "pages",
+        "rows"
+      ],
+      "file": "pages-001-100.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "tables",
+        "pages",
+        "rows"
+      ],
+      "file": "pages-101-200.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "tables",
+        "pages",
+        "rows"
+      ],
+      "file": "pages-201-300.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "tables",
+        "pages",
+        "rows"
+      ],
+      "file": "pages-301-400.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "tables",
+        "pages",
+        "rows"
+      ],
+      "file": "pages-401-500.json",
+      "mode": "array"
+    },
+    {
+      "path": [
+        "tables",
+        "pages",
+        "rows"
+      ],
+      "file": "pages-501-610.json",
+      "mode": "array"
+    }
+  ]
+}

@@ -3546,6 +3546,13 @@ function getMishkatSplitSelection(manifestName) {
   }
   const words=/(?:indopak-nastaleeq|english-wbw-translation|qpc-hafs-word-by-word|qpc-v4)\.json$/i.test(manifestName);
   const pages=/(?:15_line_mushaf_data|indopak-13-lines-layout-qudratullah)\.json$/i.test(manifestName);
+  const surahScoped=/(?:exact-words-keys|word-morphology|word-pronoun-suffixes|clear-quran-footnotes)\.json$/i.test(manifestName);
+  if(surahScoped) {
+    const selected=new Set(surahNumbers);
+    if(pageLayout==="13"&&pageNumbers.size&&window.mishkat13PageSurahs instanceof Set) for(const id of window.mishkat13PageSurahs) selected.add(id);
+    if(selected.size) return chunk=>{const m=String(chunk.file).match(/surahs-(\d{3})-(\d{3})\.json$/i);return !m||[...selected].some(id=>id>=Number(m[1])&&id<=Number(m[2]));};
+  }
+  if(/qpc-v4-tajweed-15-lines\.json$/i.test(manifestName)&&pageLayout!=="13"&&pageNumbers.size) return chunk=>{const m=String(chunk.file).match(/pages-(\d+)-(\d+)\.json$/i);return !m||[...pageNumbers].some(p=>p>=Number(m[1])&&p<=Number(m[2]));};
   if(words&&pageNumbers.size&&pageLayout==="13") return chunk=>{const selected=window.mishkat13PageSurahs instanceof Set?window.mishkat13PageSurahs:null;if(!selected||!selected.size)return false;const m=String(chunk.file).match(/surah-(\d{3})\.json$/i);return !m||selected.has(Number(m[1]));};
   if(words&&surahNumbers.size) return chunk=>{const m=String(chunk.file).match(/surah-(\d{3})\.json$/i);return !m||surahNumbers.has(Number(m[1]));};
   if(pages&&pageNumbers.size) return chunk=>{const m=String(chunk.file).match(/pages-(\d+)-(\d+)\.json$/i);if(!m)return true;const first=Number(m[1]),last=Number(m[2]),selected=[...pageNumbers],low=Math.min(...selected);return selected.some(p=>p>=first&&p<=last)||(last<low&&last===Math.floor((low-1)/30)*30);};
@@ -3579,6 +3586,7 @@ async function fetchSplitJson(input, options={}) {
     let target=data;
     for(const keyPart of chunk.path)target=target[keyPart];
     if(chunk.mode==='array')target.push(...part);
+    else if(chunk.mode==='merge-arrays') for(const [key,value] of Object.entries(part)) target[key]=Array.isArray(value)?[...(target[key]||[]),...value]:value;
     else Object.assign(target,part);
   }
   return {ok:true,json:async()=>data};
@@ -4514,6 +4522,7 @@ async function fetchSplitJson(input, options={}) {
 
     let wordStudyDataPromise = null;
     let exactWordsPromise = null;
+    let exactWordsData = null;
     let wordStudyPopup = null;
     const rootLocationIndexPromises = new Map();
     const rootFilePromises = new Map();
@@ -4541,9 +4550,15 @@ async function fetchSplitJson(input, options={}) {
       exactWordsPromise = fetchSplitJson(new URL("exact-words-keys.json", document.baseURI)).then(response => {
         if (!response.ok) throw new Error("Could not load exact word index.");
         return response.json();
-      }).then(json => json && json.data ? json.data : {}).catch(error => {
+      }).then(json => {
+        const incoming = json && json.data ? json.data : {};
+        exactWordsData = exactWordsData || {};
+        for (const [form, locations] of Object.entries(incoming)) {
+          exactWordsData[form] = [...new Set([...(exactWordsData[form] || []), ...(Array.isArray(locations) ? locations : [])])];
+        }
+        return exactWordsData;
+      }).finally(() => {
         exactWordsPromise = null;
-        throw error;
       });
       return exactWordsPromise;
     }
@@ -7239,7 +7254,6 @@ async function fetchSplitJson(input, options={}) {
     let wordPronounSuffixPromise = null;
 
     async function loadWordMorphologyData() {
-      if (wordMorphologyData) return wordMorphologyData;
       if (wordMorphologyPromise) return wordMorphologyPromise;
       wordMorphologyPromise = (async () => {
         try {
@@ -7249,7 +7263,7 @@ async function fetchSplitJson(input, options={}) {
           if (!data || !data.words || typeof data.words !== "object") {
             throw new Error("Word morphology data has an unexpected format.");
           }
-          wordMorphologyData = data.words;
+          wordMorphologyData = Object.assign(wordMorphologyData || {}, data.words);
           return wordMorphologyData;
         } finally {
           wordMorphologyPromise = null;
@@ -7259,7 +7273,6 @@ async function fetchSplitJson(input, options={}) {
     }
 
     async function loadWordPronounSuffixData() {
-      if (wordPronounSuffixData) return wordPronounSuffixData;
       if (wordPronounSuffixPromise) return wordPronounSuffixPromise;
       wordPronounSuffixPromise = (async () => {
         try {
@@ -7269,7 +7282,7 @@ async function fetchSplitJson(input, options={}) {
           if (!data || !data.words || typeof data.words !== "object") {
             throw new Error("Word pronoun suffix data has an unexpected format.");
           }
-          wordPronounSuffixData = data.words;
+          wordPronounSuffixData = Object.assign(wordPronounSuffixData || {}, data.words);
           return wordPronounSuffixData;
         } finally {
           wordPronounSuffixPromise = null;
@@ -7473,12 +7486,12 @@ async function fetchSplitJson(input, options={}) {
             for (let id = first; id <= last; id++) fontPageByWordId[id] = page;
           });
 
-          let unmapped = 0;
+          let mapped = 0;
           Object.values(wordData).forEach(entry => {
             const id = Number(entry && entry.id);
-            if (!Number.isInteger(id) || !fontPageByWordId[id]) unmapped++;
+            if (Number.isInteger(id) && fontPageByWordId[id]) mapped++;
           });
-          if (unmapped) throw new Error(`${unmapped} QPC V4 words have no Tajweed font page.`);
+          if (!mapped) throw new Error("No loaded QPC V4 words matched the selected Tajweed pages.");
 
           qpcV4TajweedWordData = Object.assign(qpcV4TajweedWordData || {}, wordData);
           const previousFontPages = qpcV4TajweedFontPageByWordId;
@@ -9136,7 +9149,6 @@ function renderAboutPage() {
     let clearQuranFootnotesPromise = null;
 
     async function loadClearQuranFootnotes() {
-      if (clearQuranFootnotesData) return clearQuranFootnotesData;
       if (!clearQuranFootnotesPromise) {
         clearQuranFootnotesPromise = fetchSplitJson("clear-quran-footnotes.json")
           .then(response => {
@@ -9144,13 +9156,16 @@ function renderAboutPage() {
             return response.json();
           })
           .then(data => {
-            clearQuranFootnotesData = data && typeof data === "object" ? data : {};
+            clearQuranFootnotesData = Object.assign(clearQuranFootnotesData || {}, data && typeof data === "object" ? data : {});
             return clearQuranFootnotesData;
           })
           .catch(error => {
             console.warn("Clear Quran footnotes could not be loaded:", error);
-            clearQuranFootnotesData = {};
+            clearQuranFootnotesData = clearQuranFootnotesData || {};
             return clearQuranFootnotesData;
+          })
+          .finally(() => {
+            clearQuranFootnotesPromise = null;
           });
       }
       return clearQuranFootnotesPromise;

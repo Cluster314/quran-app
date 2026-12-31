@@ -1,1 +1,21 @@
-{"__mishkatSplit":1,"base":{},"chunks":[{"path":[],"file":"part-001.json","mode":"object"},{"path":[],"file":"part-002.json","mode":"object"}]}
+{
+  "__mishkatSplit": 1,
+  "base": {},
+  "chunks": [
+    {
+      "path": [],
+      "file": "letters-A-H.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "letters-I-Q.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "letters-R-Z.json",
+      "mode": "object"
+    }
+  ]
+}

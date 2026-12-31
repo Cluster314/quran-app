@@ -1,1 +1,26 @@
-{"__mishkatSplit":1,"base":{},"chunks":[{"path":[],"file":"part-001.json","mode":"object"},{"path":[],"file":"part-002.json","mode":"object"}]}
+{
+  "__mishkatSplit": 1,
+  "base": {},
+  "chunks": [
+    {
+      "path": [],
+      "file": "surahs-001-007.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surahs-008-018.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surahs-019-038.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surahs-039-114.json",
+      "mode": "object"
+    }
+  ]
+}

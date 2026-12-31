@@ -1,1 +1,36 @@
-{"__mishkatSplit":1,"base":{"data":{}},"chunks":[{"path":[],"file":"part-001.json","mode":"object"},{"path":["data"],"file":"part-002.json","mode":"object"},{"path":["data"],"file":"part-003.json","mode":"object"}]}
+{
+  "__mishkatSplit": 1,
+  "base": {
+    "data": {}
+  },
+  "chunks": [
+    {
+      "path": [
+        "data"
+      ],
+      "file": "surahs-001-007.json",
+      "mode": "merge-arrays"
+    },
+    {
+      "path": [
+        "data"
+      ],
+      "file": "surahs-008-018.json",
+      "mode": "merge-arrays"
+    },
+    {
+      "path": [
+        "data"
+      ],
+      "file": "surahs-019-038.json",
+      "mode": "merge-arrays"
+    },
+    {
+      "path": [
+        "data"
+      ],
+      "file": "surahs-039-114.json",
+      "mode": "merge-arrays"
+    }
+  ]
+}
