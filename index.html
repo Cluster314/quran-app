@@ -8322,6 +8322,14 @@ function renderAboutPage() {
     function renderChangelogPage() {
       const app = document.getElementById("app");
       const entries = [
+        { date: "December 31, 2026", title: "A more focused reader and lighter data loading", items: [
+          "Added Focus Mode to verse and translation reading.",
+          "Refined Mushaf page framing, header placement, and line spacing.",
+          "Improved popup stacking so new popups can appear above existing ones without closing them.",
+          "Resplit large Quran, Word Study, and reference datasets into smaller chunks and load only the data needed for the current reading selection.",
+          "Bound the split-data cache and reduced background work when the browser tab is hidden.",
+          "Fixed single-Surah routes so opening a Surah loads its relevant data chunks instead of potentially selecting every chunk."
+        ]},
         { date: "December 17, 2026", title: "A clearer start, translation study, accessibility, and trust", items: [
           "Added clear Start reading and Find an ayah entry points to the homepage.",
           "Added side-by-side comparison of The Clear Quran and Sahih International from the ayah action panel.",
