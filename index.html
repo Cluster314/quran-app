@@ -3510,6 +3510,35 @@
       }
     }
 
+
+    /* Opening Mushaf pages (1–2): fine-tune their alignment and header scale. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page {
+      position:relative !important;
+      left:-4px !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page::before {
+      transform:translateY(6px) !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-opening-content {
+      transform:translateY(6px) !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .quran-common-surah-header-frame {
+      font-size:2.8rem !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-header {
+      left:clamp(12px,1.5vw,18px) !important;
+      right:clamp(12px,1.5vw,18px) !important;
+      font-size:clamp(.78rem,1.02vw,.98rem) !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-surah {
+      justify-self:start !important;
+      text-align:left !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-juz {
+      justify-self:end !important;
+      text-align:right !important;
+    }
+
 </style>
 
 <style id="mishkatStartupLoadingStyles">
