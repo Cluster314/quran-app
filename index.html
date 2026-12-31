@@ -3528,6 +3528,10 @@ function getMishkatSplitSelection(manifestName) {
   const addPages = (from, to) => { for (let p=Math.max(1,from); p<=Math.min(pageLayout==="13"?849:610,to); p++) pageNumbers.add(p); };
   let match = hash.match(/^\/(\d+)-(\d+)\/?$/);
   if (match) addSurahRange(Number(match[1]),Number(match[2]));
+  else {
+    const singleSurahRoute = hash.match(/^\/(\d+)(?:\/\d+)?\/?$/);
+    if (singleSurahRoute) addSurahRange(Number(singleSurahRoute[1]),Number(singleSurahRoute[1]));
+  }
   match = hash.match(/^\/(\d+):(\d+)-(?:((\d+):)?(\d+))\/?$/);
   if (match) addSurahRange(Number(match[1]),Number(match[4]||match[1]));
   match = hash.match(/^\/page\/(\d+)(?:-(\d+))?\/?$/) || hash.match(/^\/mushaf\/(\d+)-(\d+)\/?$/);
