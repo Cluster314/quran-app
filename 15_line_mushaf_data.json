@@ -1,1 +1,111 @@
-{"__mishkatSplit":1,"base":{},"chunks":[{"path":[],"file":"part-001.json","mode":"object"},{"path":[],"file":"part-002.json","mode":"object"},{"path":[],"file":"part-003.json","mode":"object"},{"path":[],"file":"part-004.json","mode":"object"}]}
+{
+  "__mishkatSplit": 1,
+  "base": {},
+  "chunks": [
+    {
+      "path": [],
+      "file": "pages-001-030.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-031-060.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-061-090.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-091-120.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-121-150.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-151-180.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-181-210.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-211-240.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-241-270.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-271-300.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-301-330.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-331-360.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-361-390.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-391-420.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-421-450.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-451-480.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-481-510.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-511-540.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-541-570.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-571-600.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "pages-601-610.json",
+      "mode": "object"
+    }
+  ]
+}

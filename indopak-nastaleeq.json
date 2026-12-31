@@ -1,1 +1,576 @@
-{"__mishkatSplit":1,"base":{},"chunks":[{"path":[],"file":"part-001.json","mode":"object"},{"path":[],"file":"part-002.json","mode":"object"},{"path":[],"file":"part-003.json","mode":"object"},{"path":[],"file":"part-004.json","mode":"object"},{"path":[],"file":"part-005.json","mode":"object"},{"path":[],"file":"part-006.json","mode":"object"},{"path":[],"file":"part-007.json","mode":"object"},{"path":[],"file":"part-008.json","mode":"object"},{"path":[],"file":"part-009.json","mode":"object"},{"path":[],"file":"part-010.json","mode":"object"},{"path":[],"file":"part-011.json","mode":"object"},{"path":[],"file":"part-012.json","mode":"object"},{"path":[],"file":"part-013.json","mode":"object"},{"path":[],"file":"part-014.json","mode":"object"}]}
+{
+  "__mishkatSplit": 1,
+  "base": {},
+  "chunks": [
+    {
+      "path": [],
+      "file": "surah-001.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-002.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-003.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-004.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-005.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-006.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-007.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-008.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-009.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-010.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-011.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-012.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-013.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-014.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-015.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-016.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-017.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-018.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-019.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-020.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-021.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-022.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-023.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-024.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-025.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-026.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-027.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-028.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-029.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-030.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-031.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-032.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-033.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-034.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-035.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-036.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-037.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-038.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-039.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-040.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-041.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-042.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-043.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-044.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-045.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-046.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-047.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-048.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-049.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-050.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-051.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-052.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-053.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-054.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-055.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-056.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-057.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-058.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-059.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-060.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-061.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-062.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-063.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-064.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-065.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-066.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-067.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-068.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-069.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-070.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-071.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-072.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-073.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-074.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-075.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-076.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-077.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-078.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-079.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-080.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-081.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-082.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-083.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-084.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-085.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-086.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-087.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-088.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-089.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-090.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-091.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-092.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-093.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-094.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-095.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-096.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-097.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-098.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-099.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-100.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-101.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-102.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-103.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-104.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-105.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-106.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-107.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-108.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-109.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-110.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-111.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-112.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-113.json",
+      "mode": "object"
+    },
+    {
+      "path": [],
+      "file": "surah-114.json",
+      "mode": "object"
+    }
+  ]
+}
