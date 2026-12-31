@@ -5041,7 +5041,6 @@ async function fetchSplitJson(input, options={}) {
       if (!overlay || !content) return;
 
       if (show) {
-        closeAyahActionPanel();
         overlay.classList.remove("hidden");
         setTimeout(() => {
           content.classList.remove("translate-y-full", "sm:scale-95");
@@ -5922,7 +5921,6 @@ async function fetchSplitJson(input, options={}) {
     function toggleSettingsPopup(show) {
       const popup = document.getElementById("settingsPopup");
       if (!popup) return;
-      if (show) closeAyahActionPanel();
       popup.classList.toggle("hidden", !show);
       if (show) {
         switchSettingsTab("appearance");
@@ -7111,7 +7109,6 @@ async function fetchSplitJson(input, options={}) {
     }
 
     async function toggleTafsir(verseKey) {
-      closeAyahActionPanel();
       let popup = document.getElementById("tafsirPopup");
       if (!popup) {
         popup = document.createElement("div");
@@ -7220,7 +7217,6 @@ async function fetchSplitJson(input, options={}) {
     }
 
     async function showTranslationComparison(verseKey) {
-      closeAyahActionPanel();
       closeTranslationComparison();
       const popup = document.createElement("div");
       popup.id = "translationComparisonPopup";
@@ -12539,7 +12535,7 @@ function renderAboutPage() {
 </style>
   <script>
     (() => {
-      const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #mishkatHelpPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup';
+      const blockingPopupSelector = '#accountPopup, #settingsPopup, #audioModalOverlay, #tafsirPopup, .search-backdrop, #quranNavigationPopup, #mishkatHelpPopup, #ayahActionPanel, #wordStudyPopup, #translationComparisonPopup, #similarAyatPopup, #surahInfoOverlay, #globalSearchPopup';
       let locked = false;
       let savedScrollY = 0;
       let savedBodyStyles = null;
@@ -12606,6 +12602,7 @@ function renderAboutPage() {
               const wasHidden = record.attributeName === 'class'
                 ? /(^|\\s)hidden(\\s|$)/.test(record.oldValue || '')
                 : record.attributeName === 'hidden' ? record.oldValue !== null
+                : record.attributeName === 'style' ? /(?:^|;)\\s*(?:display\\s*:\\s*none|visibility\\s*:\\s*hidden)/i.test(record.oldValue || '')
                 : false;
               if (wasHidden || !topmostPopup || !isOpen(topmostPopup)) promotePopup(popup);
             }
