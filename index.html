@@ -12573,18 +12573,18 @@ function renderAboutPage() {
     /* Final Mushaf spread corrections: use the available Surah-name font,
        reduce oversized metadata, and remove the redundant opening text frame. */
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-header {
-      font-size:clamp(.48rem,.68vw,.62rem) !important;
+      font-size:clamp(.62rem,.88vw,.78rem) !important;
       line-height:1.2 !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-surah {
       font-family:'V4SurahNameColor',serif !important;
-      font-size:1em !important;
+      font-size:1.15em !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-number {
-      font-size:1.1em !important;
+      font-size:1.35em !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-juz {
-      font-size:1em !important;
+      font-size:1.2em !important;
     }
     body.mushaf-mode-active .mushaf-opening-content {
       border:0 !important;
@@ -12594,19 +12594,13 @@ function renderAboutPage() {
       box-shadow:none !important;
     }
     body.mushaf-mode-active .mushaf-opening-content .quran-common-surah-header-frame {
-      font-size:0 !important;
-      border:1px solid rgba(173,135,72,.72);
-      border-radius:5px;
-      box-sizing:border-box;
-      inset:3px;
+      font-family:'QuranCommon',serif !important;
+      font-size:3.6rem !important;
+      line-height:1 !important;
+      border:0 !important;
+      background:none !important;
     }
-    body.mushaf-mode-active .mushaf-opening-content .quran-common-surah-header-frame::before {
-      content:"";
-      position:absolute;
-      inset:3px;
-      border:1px solid rgba(173,135,72,.42);
-      border-radius:3px;
-    }
+
 </style>
   <script>
     (() => {
