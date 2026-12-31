@@ -1,0 +1,131 @@
+name: Resplit Quran JSON datasets
+
+on:
+  push:
+    branches:
+      - resplit-json-data
+    paths:
+      - .github/workflows/resplit-quran-json.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  resplit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: resplit-json-data
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Rebuild and resplit datasets
+        run: |
+          python - <<'PY'
+          import json
+          import shutil
+          from pathlib import Path
+
+          ROOT = Path(".")
+          TARGETS = {
+              "indopak-nastaleeq.json": "surah",
+              "qpc-hafs-word-by-word.json": "surah",
+              "english-wbw-translation.json": "surah",
+              "tajweed_font/qpc-v4.json": "surah",
+              "15_line_mushaf_data.json": "pages",
+          }
+
+          def read_json(path):
+              with open(path, "r", encoding="utf-8") as f:
+                  return json.load(f)
+
+          def rebuild(path, manifest):
+              data = manifest.get("base", {})
+              for chunk in manifest.get("chunks", []):
+                  part = read_json(path.parent / (path.name + ".parts") / chunk["file"])
+                  target = data
+                  for key in chunk.get("path", []):
+                      target = target[key]
+                  if chunk.get("mode") == "array":
+                      target.extend(part)
+                  else:
+                      target.update(part)
+              return data
+
+          for relative, strategy in TARGETS.items():
+              path = ROOT / relative
+              manifest = read_json(path)
+              if manifest.get("__mishkatSplit") != 1:
+                  raise RuntimeError(f"Unexpected split manifest: {relative}")
+
+              original = rebuild(path, manifest)
+              if not isinstance(original, dict):
+                  raise TypeError(f"Expected object dataset: {relative}")
+
+              groups = {}
+              if strategy == "surah":
+                  for key, value in original.items():
+                      surah = str(value.get("surah")) if isinstance(value, dict) and value.get("surah") is not None else str(key).split(":", 1)[0]
+                      if not surah.isdigit() or not 1 <= int(surah) <= 114:
+                          raise ValueError(f"Cannot determine Surah for {relative} key {key!r}")
+                      groups.setdefault(int(surah), {})[key] = value
+                  ordered = sorted(groups.items())
+                  prefix = "surah"
+              else:
+                  page_items = sorted(original.items(), key=lambda item: int(item[0]))
+                  for index in range(0, len(page_items), 30):
+                      page_slice = page_items[index:index + 30]
+                      first = int(page_slice[0][0])
+                      last = int(page_slice[-1][0])
+                      groups[f"{first:03d}-{last:03d}"] = dict(page_slice)
+                  ordered = list(groups.items())
+                  prefix = "pages"
+
+              parts_dir = path.parent / (path.name + ".parts")
+              if parts_dir.exists():
+                  shutil.rmtree(parts_dir)
+              parts_dir.mkdir(parents=True)
+
+              new_chunks = []
+              rebuilt_count = 0
+              for number, group in ordered:
+                  if strategy == "surah":
+                      filename = f"surah-{int(number):03d}.json"
+                  else:
+                      filename = f"pages-{number}.json"
+                  payload = group
+                  with open(parts_dir / filename, "w", encoding="utf-8") as f:
+                      json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+                  new_chunks.append({"path": [], "file": filename, "mode": "object"})
+                  rebuilt_count += len(payload)
+
+              if rebuilt_count != len(original):
+                  raise RuntimeError(f"Entry-count mismatch for {relative}: {rebuilt_count} != {len(original)}")
+
+              verification = {}
+              for chunk in new_chunks:
+                  verification.update(read_json(parts_dir / chunk["file"]))
+              if verification != original:
+                  raise RuntimeError(f"Content verification failed for {relative}")
+
+              new_manifest = {"__mishkatSplit": 1, "base": {}, "chunks": new_chunks}
+              with open(path, "w", encoding="utf-8") as f:
+                  json.dump(new_manifest, f, ensure_ascii=False, indent=2)
+                  f.write("\n")
+              print(f"{relative}: verified {len(original):,} entries in {len(new_chunks)} chunks")
+
+          PY
+      - name: Commit resplit datasets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add indopak-nastaleeq.json indopak-nastaleeq.json.parts qpc-hafs-word-by-word.json qpc-hafs-word-by-word.json.parts english-wbw-translation.json english-wbw-translation.json.parts tajweed_font/qpc-v4.json tajweed_font/qpc-v4.json.parts 15_line_mushaf_data.json 15_line_mushaf_data.json.parts
+          if git diff --cached --quiet; then
+            echo "No dataset changes."
+          else
+            git commit -m "Resplit Quran datasets by Surah and page"
+            git push origin HEAD:resplit-json-data
+          fi
