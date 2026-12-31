@@ -3546,9 +3546,9 @@ function getMishkatSplitSelection(manifestName) {
   }
   const words=/(?:indopak-nastaleeq|english-wbw-translation|qpc-hafs-word-by-word|qpc-v4)\.json$/i.test(manifestName);
   const pages=/(?:15_line_mushaf_data|indopak-13-lines-layout-qudratullah)\.json$/i.test(manifestName);
-  if(words&&pageNumbers.size&&pageLayout==="13") return ()=>true;
+  if(words&&pageNumbers.size&&pageLayout==="13") return chunk=>{const selected=window.mishkat13PageSurahs instanceof Set?window.mishkat13PageSurahs:null;if(!selected||!selected.size)return false;const m=String(chunk.file).match(/surah-(\d{3})\.json$/i);return !m||selected.has(Number(m[1]));};
   if(words&&surahNumbers.size) return chunk=>{const m=String(chunk.file).match(/surah-(\d{3})\.json$/i);return !m||surahNumbers.has(Number(m[1]));};
-  if(pages&&pageNumbers.size) return chunk=>{const m=String(chunk.file).match(/pages-(\d+)-(\d+)\.json$/i);return !m||[...pageNumbers].some(p=>p>=Number(m[1])&&p<=Number(m[2]));};
+  if(pages&&pageNumbers.size) return chunk=>{const m=String(chunk.file).match(/pages-(\d+)-(\d+)\.json$/i);if(!m)return true;const first=Number(m[1]),last=Number(m[2]),selected=[...pageNumbers],low=Math.min(...selected);return selected.some(p=>p>=first&&p<=last)||(last<low&&last===Math.floor((low-1)/30)*30);};
   if(pages&&surahNumbers.size&&pageLayout==="13"&&indopakWordData) {
     const ids=Object.values(indopakWordData).filter(entry=>entry&&surahNumbers.has(Number(entry.surah))).map(entry=>Number(entry.id)).filter(Number.isFinite);
     if(ids.length) { const low=Math.min(...ids), high=Math.max(...ids); return chunk=>Number(chunk.firstWordId)<=high&&Number(chunk.lastWordId)>=low; }
@@ -7687,17 +7687,26 @@ async function fetchSplitJson(input, options={}) {
 
       mushafLayout13Promise = (async () => {
         try {
-          await loadIndopakWordLookup();
-          if (!indopakWordById.size) {
-            throw new Error("The IndoPak word data could not be loaded.");
-          }
-
           const response = await fetchSplitJson("./indopak-13-lines-layout-qudratullah.json");
           if (!response.ok) throw new Error(`13-line layout: HTTP ${response.status}`);
           const source = await response.json();
           if (!source || !Array.isArray(source.pages)) {
             throw new Error("The 13-line layout data has an unexpected format.");
           }
+
+          const hash = (location.hash || "#/").replace(/^#/, "").split("?")[0] || "/";
+          const routeParts = hash.split("/").filter(Boolean);
+          const selectedPages = routeParts[0] === "page" || routeParts[0] === "mushaf" ? { first:Number(routeParts[1]), last:Number((routeParts[1] || "").split("-")[1] || routeParts[1]) } : null;
+          const selectedSurahs = new Set();
+          let currentSurah = 0;
+          source.pages.sort((a,b)=>Number(a.page_number)-Number(b.page_number)).forEach(page=>{
+            (page.lines||[]).forEach(line=>{ if(String(line.line_type||"").toLowerCase()==="surah_name"&&Number(line.surah_number)>0) currentSurah=Number(line.surah_number); });
+            const pageNumber=Number(page.page_number);
+            if(selectedPages&&pageNumber>=selectedPages.first&&pageNumber<=selectedPages.last&&currentSurah) selectedSurahs.add(currentSurah);
+          });
+          if(selectedSurahs.size) { const expanded=new Set(selectedSurahs); for(const id of selectedSurahs){if(id>1)expanded.add(id-1);if(id<114)expanded.add(id+1);} window.mishkat13PageSurahs=expanded; } else window.mishkat13PageSurahs=null;
+          await loadIndopakWordLookup();
+          if (!indopakWordById.size) throw new Error("The IndoPak word data could not be loaded.");
 
           const normalized = {};
           const pageStarts = {};
