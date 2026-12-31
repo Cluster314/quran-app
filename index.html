@@ -4409,13 +4409,30 @@ async function fetchSplitJson(input, options={}) {
     let selectedEveryAyahQari = localStorage.getItem("every_ayah_qari") || "Alafasy_128kbps";
     let totalSecondsOnApp = parseInt(localStorage.getItem("quran_total_time_seconds") || "0", 10);
 
-    function initTotalTimeTracker() {
-      setInterval(() => {
+    let totalTimeTrackerInterval = null;
+
+    function startTotalTimeTracker() {
+      if (document.hidden || totalTimeTrackerInterval !== null) return;
+      totalTimeTrackerInterval = setInterval(() => {
         totalSecondsOnApp++;
         localStorage.setItem("quran_total_time_seconds", totalSecondsOnApp);
         updateTimeTrackerDisplay();
         refreshReadingStreakDisplay();
       }, 1000);
+    }
+
+    function stopTotalTimeTracker() {
+      if (totalTimeTrackerInterval === null) return;
+      clearInterval(totalTimeTrackerInterval);
+      totalTimeTrackerInterval = null;
+    }
+
+    function initTotalTimeTracker() {
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopTotalTimeTracker();
+        else startTotalTimeTracker();
+      });
+      startTotalTimeTracker();
       updateTimeTrackerDisplay();
     }
 
