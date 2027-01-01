@@ -10357,7 +10357,7 @@ function renderAboutPage() {
 
         if (displayMode === "mushaf") {
           mushafPagesForRange.push(...getPagesForVerseRange(filtered));
-        } else {
+        } else if (displayMode !== "reading-arabic") {
           const showBismillah = (sId !== 1 && sId !== 9) && (startFilter === 1);
           const surahSectionHtml = `
             <div class="mb-8">
@@ -10373,10 +10373,10 @@ function renderAboutPage() {
               ${renderContent(filtered, translations)}
             </div>
           `;
-          contentContainer.innerHTML += surahSectionHtml;
+          contentContainer.insertAdjacentHTML("beforeend", surahSectionHtml);
         }
 
-        await new Promise(r => setTimeout(r, 5));
+        await new Promise(r => setTimeout(r, 0));
       }
 
       if (displayMode === "mushaf") {
