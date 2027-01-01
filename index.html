@@ -12691,17 +12691,34 @@ function renderAboutPage() {
       white-space:nowrap !important;
     }
 
-    /* Use the page's normal horizontal row guides around the Surah heading
-       and Basmala: three full-width separators, without boxing the text. */
-    body.mushaf-mode-active .mushaf-page .quran-common-surah-header {
+    /* Header and Basmala occupy ordinary Mushaf grid rows. Their rule,
+       row sizing, and vertical alignment match every Quran text line. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-basmala-line.quran-common-bismillah {
+      align-self:stretch !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      box-sizing:border-box !important;
+      width:100% !important;
+      height:100% !important;
+      min-height:0 !important;
+      max-height:none !important;
+      margin:0 !important;
+      padding:0 !important;
       border:0 !important;
+      border-radius:0 !important;
+      box-shadow:none !important;
+      background-image:linear-gradient(
+        to bottom,
+        transparent calc(94% - .5px),
+        rgba(153,116,57,.32) calc(94% - .5px),
+        rgba(153,116,57,.32) calc(94% + .5px),
+        transparent calc(94% + .5px)
+      ) !important;
+      background-repeat:no-repeat !important;
+      background-size:100% 100% !important;
       overflow:hidden !important;
-      box-shadow:inset 0 1px 0 rgba(153,116,57,.32), inset 0 -1px 0 rgba(153,116,57,.32) !important;
-    }
-    body.mushaf-mode-active .mushaf-page .mushaf-basmala-line.quran-common-bismillah {
-      border:0 !important;
-      overflow:hidden !important;
-      box-shadow:inset 0 -1px 0 rgba(153,116,57,.32) !important;
     }
 
     /* Final pages retain the exact row height of a full page, leaving unused
