@@ -12683,9 +12683,9 @@ function renderAboutPage() {
       align-items:center !important;
       justify-content:center !important;
       font-family:'V4SurahNameColor',serif !important;
-      font-size:calc(.75rem * var(--font-size-scale,1)) !important;
+      font-size:calc(.68rem * var(--font-size-scale,1)) !important;
       line-height:1 !important;
-      transform:translateY(-2px) !important;
+      transform:translateY(2px) !important;
       visibility:visible !important;
       opacity:1 !important;
       white-space:nowrap !important;
@@ -12757,11 +12757,11 @@ function renderAboutPage() {
         linear-gradient(135deg, #fff9e9 0%, #f7edda 48%, #f3e7d0 100%) !important;
       background-repeat:repeat-y,no-repeat,no-repeat !important;
       background-size:
-        100% calc((100% - var(--mushaf-guide-top, clamp(30px,4vw,42px)) - var(--mushaf-guide-bottom, clamp(23px,3vw,32px)) - 6px) * 14 / 15),
+        100% calc((100% - var(--mushaf-guide-top, clamp(30px,4vw,42px)) - var(--mushaf-guide-bottom, clamp(23px,3vw,32px)) - 10px) * 14 / 15),
         100% 100%,
         100% 100% !important;
       background-position:
-        0 calc(var(--mushaf-guide-top, clamp(30px,4vw,42px)) + 6px),
+        0 calc(var(--mushaf-guide-top, clamp(30px,4vw,42px)) + 10px),
         0 0,
         0 0 !important;
     }
@@ -12778,11 +12778,11 @@ function renderAboutPage() {
         linear-gradient(135deg, #fff9e9 0%, #f7edda 48%, #f3e7d0 100%) !important;
       background-repeat:repeat-y,no-repeat,no-repeat !important;
       background-size:
-        100% calc((100% - var(--mushaf-guide-top, clamp(30px,4vw,42px)) - var(--mushaf-guide-bottom, clamp(23px,3vw,32px)) - 6px) * 12 / 13),
+        100% calc((100% - var(--mushaf-guide-top, clamp(30px,4vw,42px)) - var(--mushaf-guide-bottom, clamp(23px,3vw,32px)) - 10px) * 12 / 13),
         100% 100%,
         100% 100% !important;
       background-position:
-        0 calc(var(--mushaf-guide-top, clamp(30px,4vw,42px)) + 6px),
+        0 calc(var(--mushaf-guide-top, clamp(30px,4vw,42px)) + 10px),
         0 0,
         0 0 !important;
     }
@@ -12791,6 +12791,16 @@ function renderAboutPage() {
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-basmala-line.quran-common-bismillah {
       background-image:none !important;
     }
+    /* Keep every line's contents, including Surah headers and Basmala, in step with the lowered guides. */
+    body.mushaf-mode-active .mushaf-page > .mushaf-line,
+    body.mushaf-mode-active .mushaf-page > .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-page > .mushaf-basmala-line.quran-common-bismillah,
+    body.mushaf-mode-active .mushaf-page .mushaf-opening-content > .mushaf-line,
+    body.mushaf-mode-active .mushaf-page .mushaf-opening-content > .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-page .mushaf-opening-content > .mushaf-basmala-line.quran-common-bismillah {
+      transform:translateY(4px) !important;
+    }
+
     /* Surah headers and Basmala use an existing Mushaf line slot; they never
        add height or create an extra row outside the 15/13 ruled-line grid. */
     body.mushaf-mode-active .mushaf-page .mushaf-opening-content {
