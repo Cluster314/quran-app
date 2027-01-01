@@ -8332,18 +8332,19 @@ async function fetchSplitJson(input, options={}) {
       }
       const button = document.getElementById("mushafModeSidebarButton");
       if (!button) return;
-      const allowed = isMishkatDeveloper();
-      button.disabled = !allowed;
-      button.title = allowed ? "Open the developer Mushaf Mode preview" : "Coming soon!";
+      const smallScreen = window.matchMedia("(max-width: 700px)").matches;
+      button.disabled = false;
+      button.title = smallScreen ? "Mushaf Mode requires a larger screen" : "Open Mushaf Mode";
       const label = button.querySelector(".mishkat-sidebar-link-label");
-      if (label) label.innerHTML = allowed
-        ? "Mushaf Mode <span class=\"text-2xs theme-text-muted\">· Dev preview</span>"
-        : "Mushaf Mode <span class=\"text-2xs theme-text-muted\">· Coming soon!</span>";
+      if (label) label.innerHTML = smallScreen
+        ? "Mushaf Mode <span class=\"text-2xs theme-text-muted\">· Larger screen required</span>"
+        : "Mushaf Mode";
     }
+    window.addEventListener("resize", syncMushafSidebarAccess);
 
     async function openMushafMode() {
-      if (!isMishkatDeveloper()) {
-        showToast("Mushaf Mode is coming soon!", "📖");
+      if (window.matchMedia("(max-width: 700px)").matches) {
+        showToast("Mushaf Mode does not work on small screens. Please use a tablet or desktop.", "📖");
         return;
       }
       const currentPath = getCurrentRoute().split("?")[0];
@@ -8474,6 +8475,15 @@ async function fetchSplitJson(input, options={}) {
       const cleanPath = path.startsWith('/') ? path : '/' + path;
       const [pathPart, queryPart] = cleanPath.split('?');
       const params = new URLSearchParams(queryPart || '');
+
+      if (displayMode === "mushaf" && pathPart === "/") {
+        displayMode = "verse";
+        document.body.classList.remove("mushaf-mode-active");
+        syncMushafSidebarAccess();
+        syncArabicFocusModeAvailability();
+        setCurrentRoute("/");
+        return;
+      }
 
       if (displayMode === "mushaf") {
         let page = 1;
@@ -9092,14 +9102,14 @@ function renderAboutPage() {
           }
         }
         if (hash.startsWith("/mushaf/")) {
-          await window.mishkatDeveloperAccessReady;
           const match = hash.match(/^\/mushaf\/(\d+)-(\d+)$/);
           const firstPage = match ? Number(match[1]) : 1;
           const secondPage = match ? Number(match[2]) : firstPage + 1;
-          if (!isMishkatDeveloper()) {
+          if (window.matchMedia("(max-width: 700px)").matches) {
             displayMode = "verse";
             document.body.classList.remove("mushaf-mode-active");
-            showToast("Mushaf Mode is coming soon!", "📖");
+            syncMushafSidebarAccess();
+            showToast("Mushaf Mode does not work on small screens. Please use a tablet or desktop.", "📖");
             setCurrentRoute("/", true);
             return;
           }
@@ -13158,6 +13168,52 @@ function renderAboutPage() {
         width:min(calc(100vw - 56px), calc((100vh - 120px) * 1.36)) !important;
         height:min(calc((100vw - 56px) / 1.36), calc(100vh - 120px)) !important;
         max-height:calc(100vh - 120px) !important;
+      }
+    }
+    /* Final Mushaf refinements: opening pages use natural row heights instead of
+       squeezing their Surah heading, Basmala, and ayah lines into 15 equal tracks. */
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+    }
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .mushaf-opening-content {
+      display:grid !important;
+      height:auto !important;
+      min-height:0 !important;
+      grid-template-rows:none !important;
+      grid-auto-rows:max-content !important;
+      align-content:center !important;
+      row-gap:.12rem !important;
+      padding:0 !important;
+      margin:auto 0 !important;
+    }
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .mushaf-basmala-line.quran-common-bismillah {
+      height:auto !important;
+      min-height:0 !important;
+      max-height:none !important;
+      align-self:center !important;
+      overflow:visible !important;
+    }
+
+    /* Slightly smaller Arabic script in fullscreen; regular mode stays unchanged. */
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line .mushaf-line-content {
+      font-size:1.5rem !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+      font-size:1.25rem !important;
+    }
+    @media (max-width:700px) {
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line,
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-13 .mushaf-line .mushaf-line-content {
+        font-size:.98rem !important;
+      }
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line,
+      .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page.mushaf-layout-15 .mushaf-line .mushaf-line-content {
+        font-size:.78rem !important;
       }
     }
 </style>
