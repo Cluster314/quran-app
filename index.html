@@ -4138,7 +4138,7 @@ async function fetchSplitJson(input, options={}) {
           <div class="text-sm theme-text-muted mt-2 space-y-2">
             <p>Choose <strong>Read Quran</strong> in the sidebar to jump to a Surah, Juz, page, or ayah. Pick <strong>Single</strong> to open one selection or <strong>Range</strong> to read between two selections.</p>
             <p>Use the reading-mode selector to switch between <strong>Verse</strong>, <strong>Arabic</strong>, and <strong>Translation</strong> views. Arabic mode focuses on the Mushaf text; Verse mode displays ayahs individually.</p>
-            <p>The page-layout setting offers 15-line and 13-line layouts. The 13-line layout is available in Arabic mode and the developer Mushaf Mode preview.</p>
+            <p>The page-layout setting offers 15-line and 13-line layouts. The 13-line layout is available in Arabic mode and Mushaf Mode.</p>
           </div>
         </details>
         <details class="theme-inner border rounded-xl p-3">
@@ -4316,7 +4316,7 @@ async function fetchSplitJson(input, options={}) {
       <nav class="space-y-1" aria-label="Explore Mishkat">
         <button type="button" class="mishkat-sidebar-link primary" onclick="navigate('/')"><span class="mishkat-sidebar-icon">⌂</span><span class="mishkat-sidebar-link-label">Home</span></button>
         <button type="button" id="readQuranSidebarButton" class="mishkat-sidebar-link" onclick="openQuranNavigationPopup()" title="Read Quran"><span class="mishkat-sidebar-icon">📖</span><span class="mishkat-sidebar-link-label">Read Quran</span></button>
-        <button type="button" id="mushafModeSidebarButton" class="mishkat-sidebar-link" onclick="openMushafMode()" disabled title="Coming soon!"><span class="mishkat-sidebar-icon">📖</span><span class="mishkat-sidebar-link-label">Mushaf Mode <span class="text-2xs theme-text-muted">· Coming soon!</span></span></button>
+        <button type="button" id="mushafModeSidebarButton" class="mishkat-sidebar-link" onclick="openMushafMode()" title="Open Mushaf Mode"><span class="mishkat-sidebar-icon">📖</span><span class="mishkat-sidebar-link-label">Mushaf Mode</span></button>
         <button type="button" class="mishkat-sidebar-link" onclick="openGlobalSearch()"><span class="mishkat-sidebar-icon">⌕</span><span class="mishkat-sidebar-link-label">Search</span></button>
       </nav>
     </div>
