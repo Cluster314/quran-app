@@ -10599,7 +10599,7 @@ function renderAboutPage() {
       });
       const selectedFont = localStorage.getItem("quran_font") === "qpc" ? "qpc" : "indopak";
       return {
-        surahLigature: "surah" + String(surahNumber).padStart(3, "0"),
+        surahLigature: getSurahNameGlyph(surahNumber),
         juzLigature: "j" + String(juzNumber).padStart(3, "0"),
         juzNumber, manzilNumber, selectedFont
       };
