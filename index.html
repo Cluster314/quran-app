@@ -3511,28 +3511,29 @@
     }
 
 
-    /* Opening Mushaf pages (1–2): fine-tune their alignment and header scale. */
+    /* Opening Mushaf pages (1–2): refine vertical frame placement and metadata. */
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page {
       position:relative !important;
       left:-4px !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page::before {
-      transform:translateY(6px) !important;
+      transform:translateY(12px) !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-opening-content {
-      transform:translateY(6px) !important;
+      transform:translateY(12px) !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .quran-common-surah-header-frame {
       font-size:2.8rem !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-header {
-      left:clamp(12px,1.5vw,18px) !important;
-      right:clamp(12px,1.5vw,18px) !important;
+      left:clamp(24px,2.7vw,32px) !important;
+      right:clamp(24px,2.7vw,32px) !important;
       font-size:clamp(.78rem,1.02vw,.98rem) !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-surah {
       justify-self:start !important;
       text-align:left !important;
+      font-family:'SurahNameV2',serif !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-juz {
       justify-self:end !important;
@@ -12606,7 +12607,7 @@ function renderAboutPage() {
       line-height:1.2 !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-surah {
-      font-family:'V4SurahNameColor',serif !important;
+      font-family:'SurahNameV2',serif !important;
       font-size:1.15em !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-meta-number {
