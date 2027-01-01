@@ -10631,7 +10631,7 @@ function renderAboutPage() {
 
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
-          <div translate="no" class="mushaf-page ${pageLayout === "13" ? "mushaf-layout-13" : "mushaf-layout-15"} ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""}" style="--mushaf-line-count:${highestLine};grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+          <div translate="no" class="mushaf-page ${pageLayout === "13" ? "mushaf-layout-13" : "mushaf-layout-15"} ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""} ${(pageLayout === "13" ? Number(pageNumber) === 849 : Number(pageNumber) === 610) ? "mushaf-last-page" : ""}" style="--mushaf-line-count:${highestLine};grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
             <div class="mushaf-meta-header" aria-label="Page information">
               <span class="mushaf-meta-surah">${metadata.surahLigature}</span>
               <span class="mushaf-meta-number ${metadata.selectedFont}">${pageNumber}</span>
@@ -12690,6 +12690,30 @@ function renderAboutPage() {
       opacity:1 !important;
       white-space:nowrap !important;
     }
+
+    /* Frame the Surah header and Basmala as separate, single-line rows. */
+    body.mushaf-mode-active .mushaf-page .quran-common-surah-header {
+      border-top:1px solid rgba(151,111,49,.8) !important;
+      border-bottom:1px solid rgba(151,111,49,.8) !important;
+      overflow:hidden !important;
+    }
+    body.mushaf-mode-active .mushaf-page .mushaf-basmala-line.quran-common-bismillah {
+      border-bottom:1px solid rgba(151,111,49,.8) !important;
+      overflow:hidden !important;
+    }
+
+    /* Short final pages keep their natural row heights at the top. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-last-page {
+      grid-template-rows:repeat(var(--mushaf-line-count),auto) !important;
+      align-content:start !important;
+      align-items:start !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-last-page > .mushaf-line,
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-last-page > .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-last-page > .mushaf-basmala-line {
+      align-self:start !important;
+    }
+
 
 </style>
   <script>
