@@ -13048,18 +13048,18 @@ function renderAboutPage() {
 
     /* Slightly enlarge the Mushaf book in both layouts without changing text sizing. */
     body.mushaf-mode-active .mushaf-book {
-      max-width:1240px !important;
+      max-width:1280px !important;
     }
     body.mushaf-mode-active .mushaf-book-stage {
-      padding-left:40px !important;
-      padding-right:40px !important;
+      padding-left:32px !important;
+      padding-right:32px !important;
     }
     body.mushaf-mode-active .mushaf-spread-page {
-      max-width:620px !important;
+      max-width:640px !important;
     }
     body.mushaf-mode-active .mushaf-book-stage #mushafBookPageSlot,
     body.mushaf-mode-active .mushaf-book-stage .mushaf-spread {
-      max-width:1240px !important;
+      max-width:1280px !important;
     }
     .mushaf-book:fullscreen .mushaf-book-stage {
       padding:0 30px !important;
@@ -13133,9 +13133,9 @@ function renderAboutPage() {
 
     /* Further reduce fullscreen Mushaf size, preserving the 1.36 spread ratio. */
     .mushaf-book:fullscreen #mushafBookPageSlot {
-      width:min(calc(100vw - 160px), calc((100vh - 230px) * 1.36)) !important;
-      height:min(calc((100vw - 160px) / 1.36), calc(100vh - 230px)) !important;
-      max-height:calc(100vh - 230px) !important;
+      width:min(calc(100vw - 140px), calc((100vh - 200px) * 1.36)) !important;
+      height:min(calc((100vw - 140px) / 1.36), calc(100vh - 200px)) !important;
+      max-height:calc(100vh - 200px) !important;
       aspect-ratio:1.36 !important;
     }
     .mushaf-book:fullscreen #mushafBookPageSlot > .mushaf-spread {
@@ -13155,9 +13155,9 @@ function renderAboutPage() {
     }
     @media (max-width:640px) {
       .mushaf-book:fullscreen #mushafBookPageSlot {
-        width:min(calc(100vw - 64px), calc((100vh - 140px) * 1.36)) !important;
-        height:min(calc((100vw - 64px) / 1.36), calc(100vh - 140px)) !important;
-        max-height:calc(100vh - 140px) !important;
+        width:min(calc(100vw - 56px), calc((100vh - 120px) * 1.36)) !important;
+        height:min(calc((100vw - 56px) / 1.36), calc(100vh - 120px)) !important;
+        max-height:calc(100vh - 120px) !important;
       }
     }
 </style>
