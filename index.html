@@ -3686,17 +3686,17 @@
     /* Fullscreen spread dimensions are calculated from one fixed ratio.
        Each page then fills exactly half the spread without independent stretching. */
     .mushaf-book:fullscreen #mushafBookPageSlot {
-      width:min(calc(100vw - 120px), calc((100vh - 160px) * 1.32)) !important;
-      height:min(calc((100vw - 120px) / 1.32), calc(100vh - 160px)) !important;
+      width:min(calc(100vw - 120px), calc((100vh - 160px) * 1.36)) !important;
+      height:min(calc((100vw - 120px) / 1.36), calc(100vh - 160px)) !important;
       min-height:0 !important;
       max-height:calc(100vh - 160px) !important;
-      aspect-ratio:1.32 !important;
+      aspect-ratio:1.36 !important;
       box-sizing:border-box !important;
     }
     .mushaf-book:fullscreen #mushafBookPageSlot > .mushaf-spread {
       width:100% !important;
       height:100% !important;
-      aspect-ratio:1.32 !important;
+      aspect-ratio:1.36 !important;
       display:flex !important;
       align-items:stretch !important;
     }
@@ -3718,12 +3718,12 @@
       height:100% !important;
       min-height:0 !important;
       max-height:100% !important;
-      aspect-ratio:.66 !important;
+      aspect-ratio:.68 !important;
     }
     @media (max-width:640px) {
       .mushaf-book:fullscreen #mushafBookPageSlot {
-        width:min(calc(100vw - 76px), calc((100vh - 150px) * 1.32)) !important;
-        height:min(calc((100vw - 76px) / 1.32), calc(100vh - 150px)) !important;
+        width:min(calc(100vw - 76px), calc((100vh - 150px) * 1.36)) !important;
+        height:min(calc((100vw - 76px) / 1.36), calc(100vh - 150px)) !important;
       }
     }
 
