@@ -13216,6 +13216,60 @@ function renderAboutPage() {
         font-size:.78rem !important;
       }
     }
+    /* Definitive opening-page spacing: the first two printed pages have
+       natural-height rows with real vertical breathing room, not 15 compressed slots. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      justify-content:center !important;
+      grid-template-rows:none !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page > .mushaf-opening-content {
+      display:grid !important;
+      flex:0 0 auto !important;
+      width:100% !important;
+      height:auto !important;
+      min-height:0 !important;
+      max-height:none !important;
+      grid-template-rows:none !important;
+      grid-auto-rows:max-content !important;
+      align-content:center !important;
+      align-items:center !important;
+      row-gap:.38rem !important;
+      margin:0 !important;
+      padding:0 !important;
+      transform:none !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-opening-content > .mushaf-line {
+      display:block !important;
+      align-self:center !important;
+      height:auto !important;
+      min-height:1.55em !important;
+      max-height:none !important;
+      line-height:1.45 !important;
+      overflow:visible !important;
+      transform:none !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-opening-content > .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-opening-content > .mushaf-basmala-line.quran-common-bismillah {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      align-self:center !important;
+      width:100% !important;
+      height:auto !important;
+      min-height:2.1em !important;
+      max-height:none !important;
+      line-height:1.25 !important;
+      margin:0 !important;
+      overflow:visible !important;
+      transform:none !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-opening-content > .mushaf-line .mushaf-line-content {
+      line-height:1.45 !important;
+      align-items:baseline !important;
+    }
 </style>
   <script>
     (() => {
