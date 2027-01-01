@@ -2090,7 +2090,7 @@
        a separate fullscreen scale so the page never collapses into tiny glyphs. */
     .mushaf-book {
       width:100% !important;
-      max-width:1050px !important;
+      max-width:1160px !important;
       margin-left:auto !important;
       margin-right:auto !important;
     }
@@ -2101,12 +2101,12 @@
       padding-right:54px;
     }
     .mushaf-spread-page {
-      max-width:525px !important;
+      max-width:580px !important;
     }
     .mushaf-book-stage #mushafBookPageSlot,
     .mushaf-book-stage .mushaf-spread {
       width:100%;
-      max-width:1050px;
+      max-width:1160px;
       margin-left:auto;
       margin-right:auto;
     }
@@ -12456,35 +12456,37 @@ function renderAboutPage() {
       overflow:visible;
     }
     .mushaf-book:fullscreen #mushafBookPageSlot {
-      width:min(calc(100vw - 120px), calc((100vh - 160px) * 1.414)) !important;
-      height:100%;
+      width:min(calc(100vw - 120px), calc((100vh - 160px) * 1.32)) !important;
+      height:auto;
       max-width:none !important;
       flex:0 1 auto;
     }
     .mushaf-book:fullscreen #mushafBookPageSlot > .mushaf-spread {
       width:100% !important;
-      height:100%;
+      height:auto !important;
       max-width:none !important;
+      aspect-ratio:1.32;
     }
     .mushaf-book:fullscreen .mushaf-spread-page {
       flex:1 1 50% !important;
       width:50% !important;
       min-width:0;
-      height:100%;
+      height:auto !important;
+      align-self:stretch;
     }
     .mushaf-book:fullscreen .mushaf-spread-page .mushaf-container {
       width:100% !important;
-      height:100%;
+      height:auto !important;
     }
     .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page {
       width:100% !important;
-      height:100% !important;
+      height:auto !important;
       aspect-ratio:.66;
     }
     @media (max-width:640px) {
       .mushaf-book:fullscreen .mushaf-book-stage { padding:0 34px !important; }
       .mushaf-book:fullscreen #mushafBookPageSlot {
-        width:min(calc(100vw - 76px), calc((100vh - 150px) * 1.414)) !important;
+        width:min(calc(100vw - 76px), calc((100vh - 150px) * 1.32)) !important;
       }
     }
 
