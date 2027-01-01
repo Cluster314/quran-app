@@ -2101,7 +2101,7 @@
     .mushaf-book-stage #mushafBookPageSlot,
     .mushaf-book-stage .mushaf-spread {
       width:100%;
-      max-width:1160px;
+      max-width:1200px;
       margin-left:auto;
       margin-right:auto;
     }
@@ -10631,7 +10631,7 @@ function renderAboutPage() {
 
       return `
         <div class="mushaf-container text-center" id="page-mushaf-${pageNumber}">
-          <div translate="no" class="mushaf-page ${pageLayout === "13" ? "mushaf-layout-13" : "mushaf-layout-15"} ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""} ${(pageLayout === "13" ? Number(pageNumber) === 849 : Number(pageNumber) === 610) ? "mushaf-last-page" : ""}" style="--mushaf-line-count:${highestLine};grid-template-rows:repeat(${highestLine},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
+          <div translate="no" class="mushaf-page ${pageLayout === "13" ? "mushaf-layout-13" : "mushaf-layout-15"} ${Number(pageNumber) === 2 ? "mushaf-page-2" : ""} ${Number(pageNumber) <= 2 ? "mushaf-opening-page" : ""} ${(pageLayout === "13" ? Number(pageNumber) === 849 : Number(pageNumber) === 610) ? "mushaf-last-page" : ""}" style="--mushaf-line-count:${pageLayout === "13" ? 13 : 15};grid-template-rows:repeat(${pageLayout === "13" ? 13 : 15},minmax(0,1fr));" role="group" aria-label="Text-rendered Quran page ${pageNumber}">
             <div class="mushaf-meta-header" aria-label="Page information">
               <span class="mushaf-meta-surah">${metadata.surahLigature}</span>
               <span class="mushaf-meta-number ${metadata.selectedFont}">${pageNumber}</span>
@@ -12724,15 +12724,30 @@ function renderAboutPage() {
     /* Final pages retain the exact row height of a full page, leaving unused
        rows blank instead of stretching or compressing the lines that exist. */
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-last-page {
-      grid-template-rows:repeat(var(--mushaf-line-count),minmax(0,calc(100% / 15))) !important;
-      align-content:start !important;
+      grid-template-rows:repeat(15,minmax(0,1fr)) !important;
+      align-content:stretch !important;
       align-items:stretch !important;
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-last-page.mushaf-layout-13 {
-      grid-template-rows:repeat(var(--mushaf-line-count),minmax(0,calc(100% / 13))) !important;
+      grid-template-rows:repeat(13,minmax(0,1fr)) !important;
     }
 
 
+    /* Non-opening pages always use a fixed 15/13-slot grid with one rule between each slot. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
+      grid-template-rows:repeat(15,minmax(0,1fr)) !important;
+      align-content:stretch !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page).mushaf-layout-13 {
+      grid-template-rows:repeat(13,minmax(0,1fr)) !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-line,
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-basmala-line.quran-common-bismillah {
+      background-image:linear-gradient(to bottom,transparent calc(94% - .5px),rgba(153,116,57,.32) calc(94% - .5px),rgba(153,116,57,.32) calc(94% + .5px),transparent calc(94% + .5px)) !important;
+      background-repeat:no-repeat !important;
+      background-size:100% 100% !important;
+    }
     /* Surah headers and Basmala use an existing Mushaf line slot; they never
        add height or create an extra row outside the 15/13 ruled-line grid. */
     body.mushaf-mode-active .mushaf-page .mushaf-opening-content {
