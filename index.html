@@ -3663,6 +3663,121 @@
     }
 
 
+    /* Keep the spread only moderately wide; enforce the same geometry outside fullscreen. */
+    body.mushaf-mode-active #mushafBookPageSlot {
+      aspect-ratio:1.32 !important;
+      height:auto !important;
+    }
+    body.mushaf-mode-active #mushafBookPageSlot > .mushaf-spread {
+      width:100% !important;
+      aspect-ratio:1.32 !important;
+      height:100% !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page {
+      min-width:0 !important;
+      min-height:0 !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page {
+      width:100% !important;
+      aspect-ratio:.66 !important;
+      box-sizing:border-box !important;
+    }
+
+    /* Fullscreen spread dimensions are calculated from one fixed ratio.
+       Each page then fills exactly half the spread without independent stretching. */
+    .mushaf-book:fullscreen #mushafBookPageSlot {
+      width:min(calc(100vw - 120px), calc((100vh - 160px) * 1.32)) !important;
+      height:min(calc((100vw - 120px) / 1.32), calc(100vh - 160px)) !important;
+      min-height:0 !important;
+      max-height:calc(100vh - 160px) !important;
+      aspect-ratio:1.32 !important;
+      box-sizing:border-box !important;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot > .mushaf-spread {
+      width:100% !important;
+      height:100% !important;
+      aspect-ratio:1.32 !important;
+      display:flex !important;
+      align-items:stretch !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page {
+      flex:0 0 50% !important;
+      width:50% !important;
+      height:100% !important;
+      min-width:0 !important;
+      min-height:0 !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-container {
+      width:100% !important;
+      height:100% !important;
+      min-height:0 !important;
+      max-height:100% !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page {
+      width:100% !important;
+      height:100% !important;
+      min-height:0 !important;
+      max-height:100% !important;
+      aspect-ratio:.66 !important;
+    }
+    @media (max-width:640px) {
+      .mushaf-book:fullscreen #mushafBookPageSlot {
+        width:min(calc(100vw - 76px), calc((100vh - 150px) * 1.32)) !important;
+        height:min(calc((100vw - 76px) / 1.32), calc(100vh - 150px)) !important;
+      }
+    }
+
+    /* Pages 1–2: no guide lines, centered compact text, and tighter line spacing. */
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      align-content:center !important;
+    }
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .mushaf-opening-content {
+      display:grid !important;
+      width:100% !important;
+      height:auto !important;
+      min-height:0 !important;
+      grid-template-rows:none !important;
+      grid-auto-rows:max-content !important;
+      align-content:center !important;
+      justify-content:center !important;
+      justify-items:stretch !important;
+      row-gap:.08rem !important;
+      padding:0 !important;
+      margin:auto 0 !important;
+    }
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .mushaf-opening-content > *,
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page > * {
+      background-image:none !important;
+      border-top:0 !important;
+      border-bottom:0 !important;
+      box-shadow:none !important;
+      transform:none !important;
+    }
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page::before,
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page::after,
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .mushaf-opening-content::before,
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .mushaf-opening-content::after {
+      content:none !important;
+      display:none !important;
+    }
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .mushaf-line {
+      align-self:center !important;
+      min-height:0 !important;
+      height:auto !important;
+      line-height:1.08 !important;
+    }
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-page.mushaf-opening-page .mushaf-basmala-line.quran-common-bismillah {
+      height:auto !important;
+      min-height:0 !important;
+      max-height:none !important;
+      line-height:1.05 !important;
+    }
+
+
 </style>
 
 <style id="mishkatStartupLoadingStyles">
