@@ -13045,6 +13045,42 @@ function renderAboutPage() {
     }
 
 
+
+    /* Slightly enlarge the Mushaf book in both layouts without changing text sizing. */
+    body.mushaf-mode-active .mushaf-book {
+      max-width:1240px !important;
+    }
+    body.mushaf-mode-active .mushaf-book-stage {
+      padding-left:40px !important;
+      padding-right:40px !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page {
+      max-width:620px !important;
+    }
+    body.mushaf-mode-active .mushaf-book-stage #mushafBookPageSlot,
+    body.mushaf-mode-active .mushaf-book-stage .mushaf-spread {
+      max-width:1240px !important;
+    }
+    .mushaf-book:fullscreen .mushaf-book-stage {
+      padding:0 30px !important;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot {
+      width:min(calc(100vw - 60px), calc((100vh - 110px) * 1.8)) !important;
+      max-height:calc(100vh - 110px) !important;
+    }
+    @media (max-width:640px) {
+      body.mushaf-mode-active .mushaf-book-stage {
+        padding-left:20px !important;
+        padding-right:20px !important;
+      }
+      .mushaf-book:fullscreen .mushaf-book-stage {
+        padding:0 20px !important;
+      }
+      .mushaf-book:fullscreen #mushafBookPageSlot {
+        width:min(calc(100vw - 40px), calc((100vh - 100px) * 1.8)) !important;
+        max-height:calc(100vh - 100px) !important;
+      }
+    }
 </style>
   <script>
     (() => {
