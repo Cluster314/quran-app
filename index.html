@@ -3506,31 +3506,32 @@
     }
 
 
-    /* Opening Mushaf pages (1–2): refine vertical frame placement and metadata. */
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page {
+    /* Apply the refined page alignment and metadata to every Mushaf page. */
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page {
       position:relative !important;
       left:-4px !important;
     }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page::before {
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page::before {
       transform:translateY(12px) !important;
     }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-opening-content {
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page > .mushaf-opening-content,
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page > .mushaf-line {
       transform:translateY(12px) !important;
     }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .quran-common-surah-header-frame {
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page .quran-common-surah-header-frame {
       font-size:2.8rem !important;
     }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-header {
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-meta-header {
       left:clamp(24px,2.7vw,32px) !important;
       right:clamp(24px,2.7vw,32px) !important;
       font-size:clamp(.78rem,1.02vw,.98rem) !important;
     }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-surah {
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-meta-surah {
       justify-self:start !important;
       text-align:left !important;
       font-family:'V4SurahNameColor',serif !important;
     }
-    body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-opening-page .mushaf-meta-juz {
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-meta-juz {
       justify-self:end !important;
       text-align:right !important;
     }
@@ -12648,7 +12649,7 @@ function renderAboutPage() {
       margin-top:0 !important;
       margin-bottom:0 !important;
     }
-    body.mushaf-mode-active .mushaf-opening-content .quran-common-surah-header-frame {
+    body.mushaf-mode-active .mushaf-page .quran-common-surah-header-frame {
       position:absolute !important;
       inset:0 !important;
       display:flex !important;
@@ -12661,19 +12662,20 @@ function renderAboutPage() {
       background:none !important;
       pointer-events:none !important;
     }
-    body.mushaf-mode-active .mushaf-opening-content .quran-common-surah-header {
+    body.mushaf-mode-active .mushaf-page .quran-common-surah-header {
       position:relative !important;
       display:flex !important;
       align-items:center !important;
       justify-content:center !important;
-      width:min(600px,100%) !important;
-      height:calc(2.8em * var(--font-size-scale,1)) !important;
-      min-height:calc(2.5em * var(--font-size-scale,1)) !important;
+      width:100% !important;
+      height:2.8em !important;
+      min-height:2.8em !important;
+      max-height:2.8em !important;
       margin:0 auto !important;
       direction:rtl !important;
       white-space:nowrap !important;
     }
-    body.mushaf-mode-active .mushaf-opening-content .quran-common-surah-header-name {
+    body.mushaf-mode-active .mushaf-page .quran-common-surah-header-name {
       position:absolute !important;
       inset:0 !important;
       z-index:1 !important;
