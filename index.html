@@ -13065,8 +13065,25 @@ function renderAboutPage() {
       padding:0 30px !important;
     }
     .mushaf-book:fullscreen #mushafBookPageSlot {
-      width:min(calc(100vw - 60px), calc((100vh - 110px) * 1.8)) !important;
-      max-height:calc(100vh - 110px) !important;
+      width:min(calc(100vw - 60px), calc((100vh - 80px) * 1.36)) !important;
+      height:min(calc((100vw - 60px) / 1.36), calc(100vh - 80px)) !important;
+      max-height:calc(100vh - 80px) !important;
+      aspect-ratio:1.36 !important;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot > .mushaf-spread {
+      width:100% !important;
+      height:100% !important;
+      aspect-ratio:1.36 !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page {
+      flex:0 0 50% !important;
+      width:50% !important;
+      height:100% !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page {
+      width:100% !important;
+      height:100% !important;
+      aspect-ratio:.68 !important;
     }
     @media (max-width:640px) {
       body.mushaf-mode-active .mushaf-book-stage {
@@ -13077,8 +13094,10 @@ function renderAboutPage() {
         padding:0 20px !important;
       }
       .mushaf-book:fullscreen #mushafBookPageSlot {
-        width:min(calc(100vw - 40px), calc((100vh - 100px) * 1.8)) !important;
-        max-height:calc(100vh - 100px) !important;
+        width:min(calc(100vw - 40px), calc((100vh - 70px) * 1.36)) !important;
+        height:min(calc((100vw - 40px) / 1.36), calc(100vh - 70px)) !important;
+        max-height:calc(100vh - 70px) !important;
+        aspect-ratio:1.36 !important;
       }
     }
 </style>
