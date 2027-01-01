@@ -10637,7 +10637,7 @@ function renderAboutPage() {
               <span class="mushaf-meta-number ${metadata.selectedFont}">${pageNumber}</span>
               ${metadata.firstPageLabel ? '<span class="mushaf-meta-juz mushaf-meta-first-page-label">' + metadata.firstPageLabel.text + '</span>' : '<span class="mushaf-meta-juz">' + metadata.juzLigature + '</span>'}
             </div>
-            ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},auto);">${linesHtml}</div>` : linesHtml}
+            ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},minmax(0,1fr));">${linesHtml}</div>` : linesHtml}
           </div>
         </div>
       `;
@@ -12730,6 +12730,27 @@ function renderAboutPage() {
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page.mushaf-last-page.mushaf-layout-13 {
       grid-template-rows:repeat(var(--mushaf-line-count),minmax(0,calc(100% / 13))) !important;
+    }
+
+
+    /* Surah headers and Basmala use an existing Mushaf line slot; they never
+       add height or create an extra row outside the 15/13 ruled-line grid. */
+    body.mushaf-mode-active .mushaf-page .mushaf-opening-content {
+      display:grid !important;
+      grid-template-rows:repeat(var(--mushaf-line-count),minmax(0,1fr)) !important;
+      min-height:0 !important;
+      height:100% !important;
+    }
+    body.mushaf-mode-active .mushaf-page .quran-common-surah-header,
+    body.mushaf-mode-active .mushaf-page .mushaf-basmala-line.quran-common-bismillah {
+      align-self:stretch !important;
+      height:100% !important;
+      min-height:0 !important;
+      max-height:none !important;
+      margin:0 !important;
+      box-sizing:border-box !important;
+      white-space:nowrap !important;
+      overflow:hidden !important;
     }
 
 
