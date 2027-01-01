@@ -2190,6 +2190,7 @@
     .mushaf-meta-number.indopak { font-family:var(--quran-font-family),'Host Grotesk',sans-serif; }
     .mushaf-meta-number.qpc { font-family:'QPC Uthmani Hafs','Host Grotesk',sans-serif; }
     .mushaf-meta-juz { justify-self:end; align-self:center; direction:ltr; font-family:'QuranCommon',serif; font-size:1.25em; white-space:nowrap; line-height:1.2; }
+    .mushaf-meta-first-page-label { font-family:'QPCV4TajweedPage350',serif !important; font-palette:--QPCV4MonoPage350 !important; font-size:1.65em !important; line-height:1 !important; }
     .mushaf-meta-footer { position:absolute; bottom:clamp(9px,1.15vw,14px); left:clamp(20px,3vw,34px); right:clamp(20px,3vw,34px); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; z-index:3; color:#725b37; font-size:clamp(.48rem,.86vw,.72rem); line-height:1.2; pointer-events:none; }
     .mushaf-meta-footer .mushaf-meta-number { grid-column:2; }
     .mushaf-spread-page .mushaf-page { padding-top:clamp(30px,4vw,42px) !important; padding-bottom:clamp(23px,3vw,32px) !important; }
@@ -7489,7 +7490,7 @@ async function fetchSplitJson(input, options={}) {
       const lightOverrides = "0 #100C08, 1 #999999, 2 #999999, 3 #E875B0, 4 #FF6A00, 5 #FFB800, 6 #40BFFF, 7 #087A45, 8 #9B2BB5, 9 #F50018";
       const mushafOverrides = "0 #100C08, 1 #777777, 2 #777777, 3 #D92B91, 4 #F04A00, 5 #F2A900, 6 #005BFF, 7 #006B35, 8 #8A16C9, 9 #E60024";
       const darkOverrides = "0 #F4EBD8, 1 #A6A6A6, 2 #C0C0C0, 3 #E875B0, 4 #FF762B, 5 #FFC21A, 6 #40BFFF, 7 #18C982, 8 #B65CFF, 9 #FF354B";
-      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${darkOverrides};}@font-palette-values --QPCV4MushafPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${mushafOverrides};}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
+      style.textContent += `@font-face{font-family:'QPCV4TajweedPage${page}';src:url('./tajweed_font/p${page}.ttf') format('truetype');font-display:swap;}@font-palette-values --QPCV4LightPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${lightOverrides};}@font-palette-values --QPCV4DarkPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${darkOverrides};}@font-palette-values --QPCV4MushafPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:${mushafOverrides};}@font-palette-values --QPCV4MonoPage${page}{font-family:'QPCV4TajweedPage${page}';base-palette:0;override-colors:0 #725b37, 1 #725b37, 2 #725b37, 3 #725b37, 4 #725b37, 5 #725b37, 6 #725b37, 7 #725b37, 8 #725b37, 9 #725b37;}${[0,1,2,3,4,5].map(index => `@font-palette-values --QPCV4Default${index}Page${page}{font-family:'QPCV4TajweedPage${page}';base-palette:${index};}`).join("")}`;
       if (!window.qpcV4PaletteObserver) {
         const updatePalettes = () => {
           const isDark = ["dark", "oled"].includes(document.documentElement.getAttribute("data-theme"));
@@ -10573,7 +10574,7 @@ function renderAboutPage() {
       return aa[0] - bb[0] || aa[1] - bb[1];
     }
 
-    function getMushafPageMetadata(page) {
+    function getMushafPageMetadata(page, pageNumber) {
       const entries = Object.entries(page.lines || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
       let openingVerse = "1:1";
       for (const [, line] of entries) {
@@ -10593,9 +10594,12 @@ function renderAboutPage() {
         if (compareMushafVerseKeys(start, openingVerse) <= 0) manzilNumber = index + 1;
       });
       const selectedFont = localStorage.getItem("quran_font") === "qpc" ? "qpc" : "indopak";
+      const firstPageLabel = Number(pageNumber) === 1 ? { text: "ﱁ", fontPage: 350 } : null;
+      if (firstPageLabel) ensureTajweedFontFace(firstPageLabel.fontPage);
       return {
         surahLigature: getSurahNameGlyph(surahNumber),
         juzLigature: "j" + String(juzNumber).padStart(3, "0"),
+        firstPageLabel,
         juzNumber, manzilNumber, selectedFont
       };
     }
@@ -10605,7 +10609,7 @@ function renderAboutPage() {
         return `<div class="mushaf-page flex items-center justify-center"><p class="text-sm" style="color:#8b342b;">Mushaf layout data for page ${pageNumber} is missing.</p></div>`;
       }
 
-      const metadata = getMushafPageMetadata(page);
+      const metadata = getMushafPageMetadata(page, pageNumber);
       const lineEntries = Object.entries(page.lines)
         .sort((a, b) => Number(a[0]) - Number(b[0]));
       const highestLine = lineEntries.reduce((max, item) => Math.max(max, Number(item[0]) || 0), 0) || lineEntries.length;
@@ -10630,7 +10634,7 @@ function renderAboutPage() {
             <div class="mushaf-meta-header" aria-label="Page information">
               <span class="mushaf-meta-surah">${metadata.surahLigature}</span>
               <span class="mushaf-meta-number ${metadata.selectedFont}">${pageNumber}</span>
-              <span class="mushaf-meta-juz">${metadata.juzLigature}</span>
+              ${metadata.firstPageLabel ? '<span class="mushaf-meta-juz mushaf-meta-first-page-label">' + metadata.firstPageLabel.text + '</span>' : '<span class="mushaf-meta-juz">' + metadata.juzLigature + '</span>'}
             </div>
             ${Number(pageNumber) <= 2 ? `<div class="mushaf-opening-content" style="grid-template-rows:repeat(${highestLine},auto);">${linesHtml}</div>` : linesHtml}
           </div>
