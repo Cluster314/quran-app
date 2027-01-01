@@ -3541,6 +3541,35 @@
       text-align:right !important;
     }
 
+    /* Use a wider two-page spread ratio in both regular and fullscreen Mushaf mode. */
+    body.mushaf-mode-active #mushafBookPageSlot {
+      aspect-ratio:1.42 !important;
+      height:auto !important;
+    }
+    body.mushaf-mode-active #mushafBookPageSlot > .mushaf-spread {
+      aspect-ratio:1.42 !important;
+      height:auto !important;
+    }
+    body.mushaf-mode-active .mushaf-spread-page .mushaf-page {
+      aspect-ratio:.71 !important;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot {
+      width:min(calc(100vw - 120px), calc((100vh - 160px) * 1.42)) !important;
+      aspect-ratio:1.42 !important;
+    }
+    .mushaf-book:fullscreen #mushafBookPageSlot > .mushaf-spread {
+      aspect-ratio:1.42 !important;
+    }
+    .mushaf-book:fullscreen .mushaf-spread-page .mushaf-page {
+      aspect-ratio:.71 !important;
+    }
+    @media (max-width:640px) {
+      .mushaf-book:fullscreen #mushafBookPageSlot {
+        width:min(calc(100vw - 76px), calc((100vh - 150px) * 1.42)) !important;
+      }
+    }
+
+
 </style>
 
 <style id="mishkatStartupLoadingStyles">
