@@ -12746,12 +12746,11 @@ function renderAboutPage() {
        internal boundaries between the 15 or 13 equal-height slots. */
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) {
       background-image:
-        repeating-linear-gradient(
+        linear-gradient(
           to bottom,
-          transparent 0,
-          transparent calc(100% / 15 - 1px),
-          rgba(153,116,57,.32) calc(100% / 15 - 1px),
-          rgba(153,116,57,.32) calc(100% / 15)
+          transparent calc(100% - 1px),
+          rgba(153,116,57,.32) calc(100% - 1px),
+          rgba(153,116,57,.32) 100%
         ),
         radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.72), transparent 58%),
         linear-gradient(135deg, #fff9e9 0%, #f7edda 48%, #f3e7d0 100%) !important;
@@ -12767,12 +12766,11 @@ function renderAboutPage() {
     }
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page).mushaf-layout-13 {
       background-image:
-        repeating-linear-gradient(
+        linear-gradient(
           to bottom,
-          transparent 0,
-          transparent calc(100% / 13 - 1px),
-          rgba(153,116,57,.32) calc(100% / 13 - 1px),
-          rgba(153,116,57,.32) calc(100% / 13)
+          transparent calc(100% - 1px),
+          rgba(153,116,57,.32) calc(100% - 1px),
+          rgba(153,116,57,.32) 100%
         ),
         radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.72), transparent 58%),
         linear-gradient(135deg, #fff9e9 0%, #f7edda 48%, #f3e7d0 100%) !important;
