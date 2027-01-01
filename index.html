@@ -12791,11 +12791,13 @@ function renderAboutPage() {
     body.mushaf-mode-active .mushaf-spread-page .mushaf-page:not(.mushaf-opening-page) > .mushaf-basmala-line.quran-common-bismillah {
       background-image:none !important;
     }
-    /* Keep every line's contents, including Surah headers and Basmala, in step with the lowered guides. */
+    /* Quran text sits slightly higher while Surah headers and Basmala keep their lowered alignment. */
     body.mushaf-mode-active .mushaf-page > .mushaf-line,
+    body.mushaf-mode-active .mushaf-page .mushaf-opening-content > .mushaf-line {
+      transform:translateY(2px) !important;
+    }
     body.mushaf-mode-active .mushaf-page > .quran-common-surah-header,
     body.mushaf-mode-active .mushaf-page > .mushaf-basmala-line.quran-common-bismillah,
-    body.mushaf-mode-active .mushaf-page .mushaf-opening-content > .mushaf-line,
     body.mushaf-mode-active .mushaf-page .mushaf-opening-content > .quran-common-surah-header,
     body.mushaf-mode-active .mushaf-page .mushaf-opening-content > .mushaf-basmala-line.quran-common-bismillah {
       transform:translateY(4px) !important;
