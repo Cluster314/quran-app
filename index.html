@@ -8010,9 +8010,11 @@ async function fetchSplitJson(input, options={}) {
 
       mushafLayoutPromise = (async () => {
         try {
-          await loadIndopakWordLookup();
-
-          const response = await fetchSplitJson("./15_line_mushaf_data.json");
+          const [lookupLoaded, response] = await Promise.all([
+            loadIndopakWordLookup(),
+            fetchSplitJson("./15_line_mushaf_data.json")
+          ]);
+          if (!lookupLoaded) throw new Error("IndoPak word lookup could not be loaded.");
           if (!response.ok) throw new Error(`Mushaf layout: HTTP ${response.status}`);
           const layout = await response.json();
           if (!layout || typeof layout !== "object") {
@@ -8154,21 +8156,28 @@ async function fetchSplitJson(input, options={}) {
     }
 
     async function loadSelectedPageLayout() {
+      const selectedFont = localStorage.getItem("quran_font") || "indopak";
+      const layoutPromise = pageLayout === "13"
+        ? load13LineLayoutData()
+        : loadMushafData();
+
+      const needsArabicAssets = displayMode === "reading-arabic" || displayMode === "mushaf";
+      const assetsPromise = needsArabicAssets
+        ? Promise.all([
+            loadIndopakWordData(),
+            selectedFont === "tajweed" ? loadTajweedData() : Promise.resolve(true),
+            loadEnglishWbwData()
+          ])
+        : Promise.resolve([]);
+
+      await Promise.all([layoutPromise, assetsPromise]);
+
       if (pageLayout === "13") {
-        await load13LineLayoutData();
         mushafLayoutData = mushafLayoutData13;
         MAX_PAGES = INDOPAK_13_LINE_PAGE_COUNT;
       } else {
-        await loadMushafData();
         mushafLayoutData = mushafLayoutData15;
         MAX_PAGES = Object.keys(INDOPAK_15_LINE_PAGE_STARTS).length || 610;
-      }
-      if (displayMode === "reading-arabic" || displayMode === "mushaf") {
-        await loadIndopakWordData();
-        if (localStorage.getItem("quran_font") === "tajweed") {
-          await loadTajweedData();
-        }
-        await loadEnglishWbwData();
       }
       populateDropdowns();
       return true;
