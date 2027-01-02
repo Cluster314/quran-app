@@ -8557,6 +8557,16 @@ function renderAboutPage() {
             <div class="absolute -right-10 -bottom-16 opacity-[0.06] text-[13rem] leading-none pointer-events-none" aria-hidden="true">۞</div>
           </div>
 
+          <div class="theme-card border rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="relative z-10">
+              <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-2">August 1, 2026 – January 1, 2027</p>
+              <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Five months of Mishkat</h2>
+              <p class="theme-text-muted leading-relaxed">Alhamdulillah — five months of building, learning, and making Quran reading and study more accessible. Thank you to everyone who has read, explored, shared feedback, and helped Mishkat grow.</p>
+              <p class="theme-accent-text text-sm font-bold mt-4">مشكاة · 5 MONTHS · الْحَمْدُ لِلَّٰهِ</p>
+            </div>
+            <div class="absolute -right-5 -bottom-10 opacity-[0.06] text-[9rem] leading-none pointer-events-none" aria-hidden="true">۞</div>
+          </div>
+
           <div class="grid sm:grid-cols-2 gap-4">
             <article class="theme-card border rounded-2xl p-5 sm:p-6">
               <div class="text-2xl mb-3">📖</div>
@@ -8625,6 +8635,14 @@ function renderAboutPage() {
     function renderChangelogPage() {
       const app = document.getElementById("app");
       const entries = [
+        { date: "January 2, 2027", title: "Five months of Mishkat — Mushaf Mode is here", items: [
+          "Celebrated five months since Mishkat began on August 1, 2026.",
+          "Published Mushaf Mode for everyone, with page-spread reading on supported larger screens.",
+          "Improved the first two Mushaf pages so their Arabic content uses natural vertical spacing instead of compressed line slots.",
+          "Adjusted Mushaf sizing and fullscreen typography, and clarified the larger-screen requirement on small devices.",
+          "Made the Mishkat sidebar logo return to the homepage instead of reopening Mushaf Mode.",
+          "Improved long-range loading in normal reading modes to avoid repeatedly rebuilding previously rendered content."
+        ]},
         { date: "December 31, 2026", title: "A more focused reader and lighter data loading", items: [
           "Added Focus Mode to verse and translation reading.",
           "Refined Mushaf page framing, header placement, and line spacing.",
