@@ -13327,16 +13327,20 @@ function renderAboutPage() {
       align-items:baseline !important;
     }
 
-    /* Compact Mushaf typography on school-sized laptop displays. */
+    /* Make Mushaf script genuinely smaller on school-sized laptop displays.
+       Target every nested line and its text, including the opening pages. */
     @media (min-width:701px) and (max-width:1450px) {
-      body.mushaf-mode-active .mushaf-spread-page .mushaf-page > .mushaf-line {
-        font-size:clamp(.34rem,.44vw,.48rem) !important;
+      body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-line,
+      body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-line-content,
+      body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-word {
+        font-size:clamp(.72rem,.9vw,.9rem) !important;
       }
       body.mushaf-mode-active .mushaf-spread-page .mushaf-page .quran-common-surah-header-frame {
-        font-size:2rem !important;
+        font-size:1.65rem !important;
       }
-      body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-basmala {
-        font-size:clamp(.68rem,1.25vw,1rem) !important;
+      body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-basmala,
+      body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-basmala-line {
+        font-size:clamp(.68rem,.9vw,.9rem) !important;
       }
     }
 </style>
