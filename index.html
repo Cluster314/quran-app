@@ -6168,7 +6168,7 @@ async function fetchSplitJson(input, options={}) {
       return Math.max(0.9, Math.min(1.25, width / 1200));
     }
 
-    function changeQuranFontSize(value, userInitiated = false) {
+    function changeQuranFontSize(value, userInitiated = false, visiblePagesOnly = false) {
       const displayLevel = Math.max(1, Math.min(5, Math.round(Number(value) || 1)));
       document.documentElement.dataset.quranFontSize = String(displayLevel);
       const selectedSizeScale = 1 + ((displayLevel - 1) * 0.10);
@@ -6184,6 +6184,10 @@ async function fetchSplitJson(input, options={}) {
       if (label) label.textContent = String(displayLevel);
       requestAnimationFrame(() => {
         document.querySelectorAll(".arabic-aligned-page").forEach(page => {
+          if (visiblePagesOnly) {
+            const rect = page.getBoundingClientRect();
+            if (rect.bottom < -250 || rect.top > window.innerHeight + 250) return;
+          }
           page.querySelectorAll(".mushaf-line").forEach(line => line.style.removeProperty("--arabic-word-margin"));
           if (typeof fitArabicAlignedWordPadding === "function") fitArabicAlignedWordPadding(page);
         });
@@ -6203,7 +6207,17 @@ async function fetchSplitJson(input, options={}) {
     }
 
     changeQuranFontSize(getQuranFontSizeLevel());
-    window.addEventListener("resize", () => changeQuranFontSize(getQuranFontSizeLevel()));
+    let quranFontResizeTimer = 0;
+    let lastQuranDeviceFontScale = getQuranDeviceFontScale();
+    window.addEventListener("resize", () => {
+      window.clearTimeout(quranFontResizeTimer);
+      quranFontResizeTimer = window.setTimeout(() => {
+        const nextScale = getQuranDeviceFontScale();
+        if (Math.abs(nextScale - lastQuranDeviceFontScale) < 0.015) return;
+        lastQuranDeviceFontScale = nextScale;
+        changeQuranFontSize(getQuranFontSizeLevel(), false, true);
+      }, 180);
+    }, { passive: true });
 
     function setWideScreenMode(enabled) {
       const isEnabled = Boolean(enabled);
