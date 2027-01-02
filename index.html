@@ -13326,6 +13326,19 @@ function renderAboutPage() {
       line-height:1.45 !important;
       align-items:baseline !important;
     }
+
+    /* Compact Mushaf typography on school-sized laptop displays. */
+    @media (min-width:701px) and (max-width:1450px) {
+      body.mushaf-mode-active .mushaf-spread-page .mushaf-page > .mushaf-line {
+        font-size:clamp(.34rem,.44vw,.48rem) !important;
+      }
+      body.mushaf-mode-active .mushaf-spread-page .mushaf-page .quran-common-surah-header-frame {
+        font-size:2rem !important;
+      }
+      body.mushaf-mode-active .mushaf-spread-page .mushaf-page .mushaf-basmala {
+        font-size:clamp(.68rem,1.25vw,1rem) !important;
+      }
+    }
 </style>
   <script>
     (() => {
