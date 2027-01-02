@@ -8558,13 +8558,28 @@ function renderAboutPage() {
           </div>
 
           <div class="theme-card border rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-            <div class="relative z-10">
+            <div class="relative z-10 max-w-4xl">
               <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-2">August 1, 2026 – January 1, 2027</p>
-              <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Five months of Mishkat</h2>
-              <p class="theme-text-muted leading-relaxed">Alhamdulillah — five months of building, learning, and making Quran reading and study more accessible. Thank you to everyone who has read, explored, shared feedback, and helped Mishkat grow.</p>
-              <p class="theme-accent-text text-sm font-bold mt-4">مشكاة · 5 MONTHS · الْحَمْدُ لِلَّٰهِ</p>
+              <h2 class="text-2xl sm:text-3xl font-extrabold mb-4">Five months of Mishkat</h2>
+              <p class="theme-text-muted leading-relaxed">Alhamdulillah! On January 1, Mishkat reached five months since the project began on August 1, 2026. What started as a small Quran-reading project has grown through many rounds of building, testing, fixing, and learning.</p>
+              <p class="theme-text-muted leading-relaxed mt-3">Over these five months, Mishkat has grown into a place to read the Quran in different scripts and layouts, listen to recitations, explore translations and tafsir, study words and roots, search the Quran, browse topics, save bookmarks, and follow reading progress. The goal throughout has been to make these tools easier to approach without making the experience unnecessarily complicated.</p>
+              <p class="theme-text-muted leading-relaxed mt-3">This milestone also marks the public release of Mushaf Mode: a two-page Mushaf-style reading view designed for larger screens. It brings page-aligned Quran reading into Mishkat, alongside the existing verse, Arabic, and translation modes. Open **Mushaf Mode** from the sidebar on a tablet or desktop to try it.</p>
+              <p class="theme-text-muted leading-relaxed mt-3">A huge thank-you to everyone who has tried Mishkat, reported issues, suggested features, shared feedback, or simply spent time reading with it. Every bug report and small suggestion has helped shape the project. There is still plenty to improve, and this is only one milestone along the way.</p>
+              <p class="theme-accent-text text-sm font-extrabold mt-5">مشكاة · FIVE MONTHS · الْحَمْدُ لِلَّٰهِ</p>
             </div>
             <div class="absolute -right-5 -bottom-10 opacity-[0.06] text-[9rem] leading-none pointer-events-none" aria-hidden="true">۞</div>
+          </div>
+          <div class="theme-card border rounded-2xl p-6 sm:p-8">
+            <div class="flex flex-wrap items-start gap-4">
+              <div class="text-3xl" aria-hidden="true">📖</div>
+              <div class="flex-1 min-w-0">
+                <p class="theme-accent-text text-xs font-bold uppercase tracking-widest mb-2">Now available to everyone</p>
+                <h2 class="text-2xl font-extrabold mb-3">Introducing Mushaf Mode</h2>
+                <p class="theme-text-muted leading-relaxed">Read the Quran in a page-based, two-page Mushaf layout. Mushaf Mode is now publicly available — it is no longer a developer preview. It is designed for tablets and desktop screens, where both pages can be displayed comfortably.</p>
+                <p class="theme-text-muted leading-relaxed mt-3">To open it, choose **Mushaf Mode** in the Mishkat sidebar. You can move through the Mushaf page by page, with the familiar page presentation and Arabic text layout. On small screens, Mishkat will explain that a larger screen is needed instead of opening a cramped layout.</p>
+                <p class="theme-text-muted text-sm mt-3">Prefer the regular reader? Verse, Arabic reading, and translation modes are still available as before.</p>
+              </div>
+            </div>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
@@ -8635,7 +8650,7 @@ function renderAboutPage() {
     function renderChangelogPage() {
       const app = document.getElementById("app");
       const entries = [
-        { date: "January 2, 2027", title: "Five months of Mishkat — Mushaf Mode is here", items: [
+        { date: "January 1, 2027", title: "Five months of Mishkat — Mushaf Mode is here", items: [
           "Celebrated five months since Mishkat began on August 1, 2026.",
           "Published Mushaf Mode for everyone, with page-spread reading on supported larger screens.",
           "Improved the first two Mushaf pages so their Arabic content uses natural vertical spacing instead of compressed line slots.",
